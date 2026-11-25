@@ -1,8 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
 
-// No generated schema types for this project.
-type Db = SupabaseClient
+// No generated schema types for this project; keep the client untyped.
+// deno-lint-ignore no-explicit-any
+type Db = SupabaseClient<any, "public", any>
 
 type VerifyBody = {
   action?: string
@@ -10,6 +11,7 @@ type VerifyBody = {
   hwid?: string
   nonce?: string
   client_started_at?: number
+  visitor_id?: string
 }
 
 type LicenseRow = {
@@ -90,7 +92,7 @@ async function sha256Hex(value: string): Promise<string> {
     .join("")
 }
 
-// Signed receipts.
+// --- Signed receipts -------------------------------------------------------
 // The app only trusts `ok: true` when it carries a receipt signed with this
 // Ed25519 key (public half: MacWallEntitlement.signingPublicKeyBase64). A proxy
 // that rewrites the JSON cannot sign it. Field names/types must match
@@ -324,8 +326,9 @@ async function verifyLicense(args: {
   })
 }
 
-// One 24 h trial per Mac (hash of IOPlatformUUID). The first start is kept here,
-// so deleting the app's settings or reinstalling doesn't start a new trial.
+// --- Per-Mac free trial -----------------------------------------------------
+// One 24 h trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
+// reinstalling no longer starts a new trial: the first start is kept here.
 
 const TRIAL_SECONDS = 24 * 60 * 60
 const MAX_CLIENT_BACKDATE_SECONDS = 30 * 24 * 60 * 60
@@ -393,6 +396,68 @@ async function startDeviceTrial(args: {
   })
 }
 
+// --- Claim a fresh purchase by the Mac that opened checkout ------------------
+// The app opens checkout with its install id (`visitor_id`); the site stores it
+// on the pending license (`checkout_visitor_id`). The browser's macwall://activate
+// hand-off often never reaches the app (a prompt, a blocked redirect, another
+// browser), so the app asks here after checkout. Only a license bought in the
+// last 48 hours that no Mac (other than this one) has activated is handed over,
+// so a guessed install id can't move a license someone already uses.
+
+const CLAIM_WINDOW_MS = 48 * 60 * 60 * 1000
+
+async function claimCheckout(args: {
+  supabase: Db
+  visitorId: string
+  hwid: string
+  nonce: string | null
+}): Promise<Response> {
+  const since = new Date(Date.now() - CLAIM_WINDOW_MS).toISOString()
+  const { data: rows, error } = await args.supabase
+    .from("macwall_licenses")
+    .select(
+      "id, license_key, source, status, customer_email, whop_membership_id, stripe_checkout_session_id, plan_slug, max_devices, trial_ends_at"
+    )
+    .eq("checkout_visitor_id", args.visitorId)
+    .in("status", ["active", "trial"])
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(3)
+  if (error) {
+    console.error("[macwall-license-verify] claim_lookup_failed", error.message)
+    return json({ ok: false, error: "license_lookup_failed" }, 503)
+  }
+
+  const hwidHash = await sha256Hex(args.hwid)
+  for (const row of (rows ?? []) as LicenseRow[]) {
+    const keyHash = await sha256Hex(row.license_key.toUpperCase())
+    const { data: devices, error: devicesError } = await args.supabase
+      .from("macwall_license_devices")
+      .select("hwid_hash")
+      .eq("license_key_hash", keyHash)
+    if (devicesError) {
+      console.error("[macwall-license-verify] claim_devices_failed", devicesError.message)
+      return json({ ok: false, error: "license_lookup_failed" }, 503)
+    }
+    const others = (devices ?? []).filter((d) => d.hwid_hash !== hwidHash)
+    if (others.length > 0) continue
+
+    const verified = await verifyLicense({
+      supabase: args.supabase,
+      licenseKey: row.license_key,
+      hwid: args.hwid,
+      nonce: args.nonce,
+      license: row,
+    })
+    if (!verified.ok) return verified
+    const body = await verified.json()
+    return json({ ...body, license_key: row.license_key }, verified.status)
+  }
+
+  // Nothing paid yet (or already on another Mac): the app keeps waiting.
+  return json({ ok: false, error: "no_claimable_purchase" }, 404)
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return json({ ok: true }, 204)
   if (req.method !== "POST") {
@@ -429,6 +494,17 @@ Deno.serve(async (req: Request) => {
       nonce,
       clientStartedAt: body.client_started_at,
     })
+  }
+
+  if (body.action === "claim_checkout") {
+    const visitorId = typeof body.visitor_id === "string" ? body.visitor_id.trim() : ""
+    if (!hwid || hwid.length > 128) {
+      return json({ ok: false, error: "missing_hwid" }, 400)
+    }
+    if (visitorId.length < 32 || visitorId.length > 128) {
+      return json({ ok: false, error: "missing_visitor_id" }, 400)
+    }
+    return claimCheckout({ supabase, visitorId, hwid, nonce })
   }
 
   const licenseKey = normalizeLicenseKey(body.license_key ?? "")
