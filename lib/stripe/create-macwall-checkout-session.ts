@@ -73,6 +73,11 @@ export type CreateMacWallCheckoutInput = {
    * campaign it came from.
    */
   utm?: CheckoutUtm | null
+  /**
+   * Hash of the browser's checkout cookie (lib/checkout/checkout-binding.ts).
+   * verify-session returns the license key only to that browser.
+   */
+  browserBindingHash?: string | null
 }
 
 export type CheckoutUtm = {
@@ -183,6 +188,9 @@ export async function createMacWallCheckoutSession(
       ...(customerEmail ? { customer_email: customerEmail } : {}),
       ...(visitorId ? { visitor_id: visitorId } : {}),
       checkout_intent: input.intent ?? "click",
+      ...(input.browserBindingHash
+        ? { checkout_binding: input.browserBindingHash }
+        : {}),
       ...(input.utm?.source ? { utm_source: input.utm.source } : {}),
       ...(input.utm?.medium ? { utm_medium: input.utm.medium } : {}),
       ...(input.utm?.campaign ? { utm_campaign: input.utm.campaign } : {}),
