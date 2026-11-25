@@ -123,13 +123,15 @@ export function ReviewDecisionBar({
   const [missing, setMissing] = useState(false)
   const [reason, setReason] = useState<string | null>(null)
   const [reasonMissing, setReasonMissing] = useState(false)
+  // Checks the server returned on approve, when the list had none or fewer.
+  const [serverWarnings, setServerWarnings] = useState<string[] | null>(null)
   const inlineNoteId = useId()
   const dialogNoteId = useId()
   const reasonGroupId = useId()
 
   const busy = acting !== null
   const canApprove = Boolean(upload.rightsAttestedAt)
-  const warnings = upload.approvalWarnings
+  const warnings = serverWarnings ?? upload.approvalWarnings
   const dialog = CONFIRM[confirming]
   // A preset reason carries the message; "other" needs the moderator's words.
   const noteRequired =
@@ -156,6 +158,16 @@ export function ReviewDecisionBar({
       setNote("")
       setNoteOpen(false)
       setReason(null)
+      setServerWarnings(null)
+    } else if (action === "approve" && result.warnings?.length) {
+      // The server found checks to confirm: show them and let the moderator
+      // approve anyway from the dialog.
+      setServerWarnings(result.warnings)
+      if (fromDialog) {
+        setDialogError(null)
+      } else {
+        openDialog("approve")
+      }
     } else if (fromDialog) {
       setDialogError(result.message)
     } else {

@@ -10,6 +10,8 @@ import { ipKeywordFlags } from "@/lib/admin/ip-flags"
 import {
   approvalWarnings,
   rejectionNotes,
+  sameFileUploads,
+  type SameFileRow,
 } from "@/lib/admin/upload-review-rules"
 import {
   MARKETING_GALLERY_CACHE_TAG,
@@ -134,25 +136,50 @@ function mapUpload(
   }
 }
 
-function sameFileKey(row: UploadRow) {
-  return `${row.submitter_id}|${row.file_size_bytes}|${row.duration_seconds}`
+type SameFileDbRow = {
+  id: string
+  submitter_id: string
+  file_size_bytes: number
+  duration_seconds: number
+  status: string
+}
+
+/**
+ * Pending and approved uploads from these installs, from the whole table, so
+ * an earlier approved copy counts even when it isn't in the listed rows.
+ */
+async function loadSameFileCandidates(
+  submitterIds: string[]
+): Promise<SameFileRow[]> {
+  const rows: SameFileDbRow[] = []
+  // A few installs per request keeps the query string short.
+  for (let i = 0; i < submitterIds.length; i += 50) {
+    const { data, error } = await getSupabaseAdmin()
+      .from("community_uploads")
+      .select("id,submitter_id,file_size_bytes,duration_seconds,status")
+      .in("submitter_id", submitterIds.slice(i, i + 50))
+      .in("status", ["pending", "approved"])
+      .limit(5000)
+    if (error) throw new Error(error.message)
+    rows.push(...((data ?? []) as SameFileDbRow[]))
+  }
+  return rows.map((row) => ({
+    id: row.id,
+    submitterId: row.submitter_id,
+    fileSizeBytes: row.file_size_bytes,
+    durationSeconds: row.duration_seconds,
+    status: row.status,
+  }))
 }
 
 /** Other uploads from the same install with this exact size and length. */
 async function findSameFileUploads(
   upload: AdminCommunityUpload
-): Promise<Array<{ status: string }>> {
-  const { data, error } = await getSupabaseAdmin()
-    .from("community_uploads")
-    .select("id,status")
-    .eq("submitter_id", upload.submitterId)
-    .eq("file_size_bytes", upload.fileSizeBytes)
-    .eq("duration_seconds", upload.durationSeconds)
-    .neq("id", upload.id)
-    .in("status", ["pending", "approved"])
-    .limit(5)
-  if (error) throw new Error(error.message)
-  return (data ?? []) as Array<{ status: string }>
+): Promise<SameFileRow[]> {
+  return sameFileUploads(
+    upload,
+    await loadSameFileCandidates([upload.submitterId])
+  )
 }
 
 /** Thrown when approving needs the moderator to confirm the checks first. */
@@ -180,18 +207,26 @@ export async function listCommunityUploads(
   const { data, error } = await query
   if (error) throw new Error(error.message)
   const rows = data as UploadRow[]
-  // Same-file uploads among the listed rows; approve re-checks the table.
-  const byFile = new Map<string, UploadRow[]>()
-  for (const row of rows) {
-    const key = sameFileKey(row)
-    byFile.set(key, [...(byFile.get(key) ?? []), row])
-  }
+  // The duplicate check reads the whole table, the same way approve does, so
+  // the Approve button and the server agree on whether to confirm.
+  const pending = rows.filter((row) => row.status === "pending")
+  const candidates = await loadSameFileCandidates([
+    ...new Set(pending.map((row) => row.submitter_id)),
+  ])
   return rows.map((row) =>
     mapUpload(
       row,
-      (byFile.get(sameFileKey(row)) ?? []).filter(
-        (other) => other.id !== row.id && other.status !== "rejected"
-      )
+      row.status === "pending"
+        ? sameFileUploads(
+            {
+              id: row.id,
+              submitterId: row.submitter_id,
+              fileSizeBytes: row.file_size_bytes,
+              durationSeconds: row.duration_seconds,
+            },
+            candidates
+          )
+        : []
     )
   )
 }

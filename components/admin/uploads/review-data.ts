@@ -220,8 +220,20 @@ export function useReviewQueue() {
                     }
           ),
         })
-        const json = await readJson<object>(res)
+        const json = await readJson<{ warnings?: unknown }>(res)
         if (!res.ok) {
+          const warnings = Array.isArray(json.warnings)
+            ? json.warnings.filter((w): w is string => typeof w === "string")
+            : []
+          if (res.status === 409 && warnings.length) {
+            // Checks the list didn't show: confirm them in the dialog.
+            setActing(null)
+            return {
+              ok: false,
+              message: describeApiError(json.error, ACTION_FAILURE[action]),
+              warnings,
+            }
+          }
           throw new Error(describeApiError(json.error, ACTION_FAILURE[action]))
         }
       } catch (error) {

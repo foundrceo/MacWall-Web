@@ -138,3 +138,31 @@ export function approvalWarnings(upload: RightsCheckInput): string[] {
   }
   return warnings
 }
+
+export type SameFileRow = {
+  id: string
+  submitterId: string
+  fileSizeBytes: number
+  durationSeconds: number
+  status: string
+}
+
+/**
+ * The other uploads that look like the same file as `upload`: same install,
+ * exact size and length, still pending or already approved. The list view
+ * and the approve route both feed this the whole table's matches, so they
+ * always agree on the duplicate warning.
+ */
+export function sameFileUploads(
+  upload: Omit<SameFileRow, "status">,
+  candidates: ReadonlyArray<SameFileRow>
+): SameFileRow[] {
+  return candidates.filter(
+    (other) =>
+      other.id !== upload.id &&
+      other.submitterId === upload.submitterId &&
+      other.fileSizeBytes === upload.fileSizeBytes &&
+      other.durationSeconds === upload.durationSeconds &&
+      (other.status === "pending" || other.status === "approved")
+  )
+}

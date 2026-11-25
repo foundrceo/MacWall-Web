@@ -11,7 +11,8 @@ const js = ts.transpileModule(source, {
     module: ts.ModuleKind.ESNext,
   },
 }).outputText
-const { REJECTION_REASONS, rejectionNotes, approvalWarnings } = await import(
+const { REJECTION_REASONS, rejectionNotes, approvalWarnings, sameFileUploads } =
+  await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
 )
 
@@ -142,4 +143,58 @@ test("rejecting needs a reason on the server, approving checks warnings", () => 
     "utf8"
   )
   assert.match(approve, /status: 409/)
+})
+
+test("an approved copy outside the listed rows still counts as a duplicate", () => {
+  // The Pending view lists only pending rows; the earlier approved copy comes
+  // from the whole-table query, the same one approve uses.
+  const listed = {
+    id: "u2",
+    submitterId: "install-a",
+    fileSizeBytes: 12_345_678,
+    durationSeconds: 12.5,
+  }
+  const table = [
+    { ...listed, status: "pending" },
+    { ...listed, id: "u1", status: "approved" },
+    { ...listed, id: "u0", status: "rejected" },
+    { ...listed, id: "u3", submitterId: "install-b", status: "approved" },
+    { ...listed, id: "u4", fileSizeBytes: 1, status: "approved" },
+  ]
+  const same = sameFileUploads(listed, table)
+  assert.deepEqual(
+    same.map((u) => u.id),
+    ["u1"]
+  )
+  const warnings = approvalWarnings({
+    category: "Nature",
+    rightsBasis: "own_work",
+    licenseType: null,
+    sourceUrl: null,
+    ipFlags: [],
+    sameFileUploads: same,
+  })
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /approved/)
+})
+
+test("the queue and approve read duplicates from the same whole-table query", () => {
+  const uploads = fs.readFileSync("lib/admin/uploads.ts", "utf8")
+  const list = uploads.slice(
+    uploads.indexOf("export async function listCommunityUploads"),
+    uploads.indexOf("export async function getCommunityUpload")
+  )
+  assert.match(list, /loadSameFileCandidates\(/)
+  assert.match(uploads, /async function findSameFileUploads[\s\S]*?loadSameFileCandidates\(/)
+})
+
+test("a 409 with warnings opens the approve dialog instead of a dead end", () => {
+  const data = fs.readFileSync("components/admin/uploads/review-data.ts", "utf8")
+  assert.match(data, /res\.status === 409 && warnings\.length/)
+  const bar = fs.readFileSync(
+    "components/admin/uploads/review-decision-bar.tsx",
+    "utf8"
+  )
+  assert.match(bar, /setServerWarnings\(result\.warnings\)/)
+  assert.match(bar, /openDialog\("approve"\)/)
 })

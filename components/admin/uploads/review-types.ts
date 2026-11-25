@@ -17,7 +17,14 @@ export type UploadFilter = UploadStatus | "all"
 export type ReviewAction = "approve" | "reject" | "request-info" | "block"
 export type { ModerationEvent }
 
-export type DecisionResult = { ok: true } | { ok: false; message: string }
+export type DecisionResult =
+  | { ok: true }
+  | {
+      ok: false
+      message: string
+      /** Approve: checks the server found that the moderator hasn't seen. */
+      warnings?: string[]
+    }
 
 /** Extra input some decisions carry beyond the note. */
 export type DecisionOptions = {
@@ -78,8 +85,7 @@ export const EVENT_META: Record<string, { label: string; tone: Tone }> = {
 const API_ERRORS: Record<string, string> = {
   message_required: "Write what you need from the uploader first.",
   rejection_reason_required: "Pick a reason for the uploader first.",
-  approval_checks_unconfirmed:
-    "This upload has new checks to review. Refresh the queue.",
+  approval_checks_unconfirmed: "Review these checks before approving.",
   reason_required: "Write the reason for blocking first.",
   rights_declaration_missing:
     "This upload has no rights declaration, so it can't be approved.",
