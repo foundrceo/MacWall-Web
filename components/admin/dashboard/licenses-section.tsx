@@ -19,7 +19,7 @@ export function LicensesSection({ snapshot }: SectionProps) {
       title="Licenses"
       description="Every license on record. Only Macs activated follows the date range."
     >
-      <StatGroup columns={4}>
+      <StatGroup columns={5}>
         <Stat
           label="Active licenses"
           value={licenses.activeLicenses}
@@ -43,6 +43,11 @@ export function LicensesSection({ snapshot }: SectionProps) {
               ? "All time"
               : `In the last ${data.rangeDays} days`
           }
+        />
+        <Stat
+          label="Paid, no Mac yet"
+          value={data.paidLicensesWithoutMac ?? "–"}
+          hint="Paid 1 to 30 days ago, never activated"
         />
       </StatGroup>
 

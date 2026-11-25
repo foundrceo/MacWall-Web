@@ -50,6 +50,8 @@ export type AnalyticsResponse = {
   totalLikes: number
   activatedDevicesAllTime: number
   activatedDevicesInRange: number
+  /** Paid 1 to 30 days ago, no Mac activated (device rows); null if unknown. */
+  paidLicensesWithoutMac: number | null
   wallpaperCategoryCounts: Array<{ category: string; count: number }>
   topLikedWallpapers: Array<{
     id: string

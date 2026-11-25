@@ -132,7 +132,6 @@ export async function createMacWallCheckoutSession(
     const unitAmount = licenseOfferPriceCents(offer, region)
     const planSlug = offer.maxDevices >= 5 ? "pro_plus" : "pro"
     const licenseKey = generateMacWallLicenseKey()
-    const encodedKey = encodeURIComponent(licenseKey)
     const promoCode = normalizeConversionPromo(
       input.promoCode,
       parseOfferUntil(input.offerUntil)
@@ -228,7 +227,9 @@ export async function createMacWallCheckoutSession(
               })),
             }
           : {}),
-        success_url: `${siteOrigin}/activate?key=${encodedKey}&session_id={CHECKOUT_SESSION_ID}`,
+        // No key in the URL (browser history, analytics referrers): /activate
+        // reads it from the paid session through /api/checkout/verify-session.
+        success_url: `${siteOrigin}/activate?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteOrigin}/pricing`,
         client_reference_id: licenseKey,
         locale: "auto",

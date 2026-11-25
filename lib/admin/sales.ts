@@ -1,5 +1,7 @@
 import "server-only"
 
+import { createHash } from "node:crypto"
+
 import type { AnalyticsEventRow } from "@/lib/analytics/admin-metrics"
 import { netRevenueForAmount } from "@/lib/admin/sales-math"
 import { fetchStripeLive, type StripePaidCharge } from "@/lib/admin/stripe-live"
@@ -244,6 +246,69 @@ export async function fetchAllDeviceActivations(
   const { data, error } = await query
   if (error) throw new Error(error.message)
   return (data ?? []) as DeviceRow[]
+}
+
+/** Paid this long ago and still no Mac: worth a "how to activate" nudge. */
+const NO_MAC_AFTER_MS = 24 * 60 * 60 * 1000
+const NO_MAC_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
+
+/** The hash macwall-license-verify stores: SHA-256 hex of the upper-cased key. */
+export function licenseKeyHash(licenseKey: string): string {
+  return createHash("sha256").update(licenseKey.toUpperCase()).digest("hex")
+}
+
+/**
+ * Paid licenses (paid 1 to 30 days ago) that no Mac has activated.
+ * macwall_licenses.activated_at is when the payment cleared, not a Mac
+ * activation; only a macwall_license_devices row means a Mac uses the key.
+ */
+export function countPaidWithoutMac(
+  licenses: ReadonlyArray<{ license_key: string; activated_at: string | null }>,
+  deviceKeyHashes: ReadonlySet<string>,
+  now = Date.now()
+): number {
+  return licenses.filter((row) => {
+    const paidAt = row.activated_at ? Date.parse(row.activated_at) : NaN
+    return (
+      Number.isFinite(paidAt) &&
+      paidAt <= now - NO_MAC_AFTER_MS &&
+      paidAt >= now - NO_MAC_WINDOW_MS &&
+      !deviceKeyHashes.has(licenseKeyHash(row.license_key))
+    )
+  }).length
+}
+
+export async function fetchPaidLicensesWithoutMac(
+  now = Date.now()
+): Promise<number> {
+  const supabase = getSupabaseAdmin()
+  const { data, error } = await supabase
+    .from("macwall_licenses")
+    .select("license_key, activated_at")
+    .eq("status", "active")
+    .eq("source", "stripe")
+    .gte("activated_at", new Date(now - NO_MAC_WINDOW_MS).toISOString())
+    .lte("activated_at", new Date(now - NO_MAC_AFTER_MS).toISOString())
+    .limit(5000)
+  if (error) throw new Error(error.message)
+  const licenses = (data ?? []) as Array<{
+    license_key: string
+    activated_at: string | null
+  }>
+
+  const hashes = licenses.map((row) => licenseKeyHash(row.license_key))
+  const withDevice = new Set<string>()
+  for (let i = 0; i < hashes.length; i += 200) {
+    const { data: devices, error: deviceError } = await supabase
+      .from("macwall_license_devices")
+      .select("license_key_hash")
+      .in("license_key_hash", hashes.slice(i, i + 200))
+    if (deviceError) throw new Error(deviceError.message)
+    for (const row of (devices ?? []) as Array<{ license_key_hash: string }>) {
+      withDevice.add(row.license_key_hash)
+    }
+  }
+  return countPaidWithoutMac(licenses, withDevice, now)
 }
 
 /** Pure: computes the full sales summary from all sale rows. */

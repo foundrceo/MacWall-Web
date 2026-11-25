@@ -162,6 +162,26 @@ export type SendResult =
   | { ok: true; id: string | null }
   | { ok: false; rateLimited: boolean }
 
+/**
+ * RFC 8058 one-click unsubscribe. Only the HTTPS URL by default: given a
+ * mailto as well, Apple Mail's Unsubscribe sent an email to support@ that
+ * nobody processed, so those people kept getting mail. EMAIL_UNSUBSCRIBE_MAILTO
+ * adds a mailto back once an address is handled automatically.
+ */
+export function listUnsubscribeHeaders(
+  oneClickUrl: string | null,
+  mailto: string | null = Deno.env.get("EMAIL_UNSUBSCRIBE_MAILTO")?.trim() ||
+    null
+): Record<string, string> {
+  if (!oneClickUrl) return {}
+  return {
+    "List-Unsubscribe": mailto
+      ? `<${oneClickUrl}>, <mailto:${mailto}?subject=unsubscribe>`
+      : `<${oneClickUrl}>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  }
+}
+
 export async function sendMarketingEmail(args: {
   resendKey: string
   from: string
@@ -173,11 +193,7 @@ export async function sendMarketingEmail(args: {
   /** Resend delivers it later (ISO 8601); omit to send now. */
   scheduledAt?: string
 }): Promise<SendResult> {
-  const headers: Record<string, string> = {}
-  if (args.unsubscribeOneClick) {
-    headers["List-Unsubscribe"] = `<${args.unsubscribeOneClick}>, <mailto:${supportEmail()}?subject=unsubscribe>`
-    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
-  }
+  const headers = listUnsubscribeHeaders(args.unsubscribeOneClick)
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
