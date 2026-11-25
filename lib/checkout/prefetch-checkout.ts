@@ -6,6 +6,7 @@ import {
   type CheckoutSessionResult,
   parseCheckoutCreateError,
 } from "@/lib/checkout/checkout-session-client"
+import { solveTurnstile } from "@/lib/checkout/turnstile-client"
 
 type CachedCheckout = {
   url: string
@@ -160,6 +161,20 @@ function isCoolingDown(key: string): boolean {
   return true
 }
 
+async function challengeSiteKey(response: Response): Promise<string | null> {
+  try {
+    const data = (await response.json()) as {
+      challenge?: string
+      site_key?: string
+    }
+    return data.challenge === "turnstile" && data.site_key?.trim()
+      ? data.site_key.trim()
+      : null
+  } catch {
+    return null
+  }
+}
+
 type PrefetchOptions = {
   /** User-initiated click: bypass background failure cooldown. */
   force?: boolean
@@ -209,15 +224,25 @@ export function prefetchCheckoutSession(
       const until = options.until?.trim()
       if (until) body.until = until
 
-      const response = await fetch("/api/checkout/create-session", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify(body),
-      })
+      const post = (payload: Record<string, string>) =>
+        fetch("/api/checkout/create-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(payload),
+        })
+      let response = await post(body)
+      // 428: checkout wants a Turnstile check first. Only a real click shows
+      // it; a hover prefetch just waits for that click.
+      if (response.status === 428 && options.force) {
+        const siteKey = await challengeSiteKey(response.clone())
+        const token = siteKey ? await solveTurnstile(siteKey) : null
+        if (!token) return { ok: false, error: DEFAULT_CHECKOUT_ERROR }
+        response = await post({ ...body, turnstile_token: token })
+      }
       if (!response.ok) {
         const error = await parseCheckoutCreateError(response)
         failureCooldownUntil.set(key, Date.now() + FAILURE_COOLDOWN_MS)

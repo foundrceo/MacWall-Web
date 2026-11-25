@@ -1434,6 +1434,7 @@ async function handlePaymentFailed(args: {
   const reason = paymentIntent.last_payment_error?.message ?? "payment_failed"
 
   let checkoutSessionId: string | null = null
+  let sessionOpen = false
   let licenseKey: string | null =
     paymentIntent.metadata?.license_key?.trim() || null
 
@@ -1445,6 +1446,7 @@ async function handlePaymentFailed(args: {
     const session = sessions.data[0]
     if (session) {
       checkoutSessionId = session.id
+      sessionOpen = session.status === "open"
       if (!licenseKey) licenseKey = licenseKeyFromSession(session) || null
       if (!email) email = sessionCustomerEmail(session)
     }
@@ -1464,12 +1466,63 @@ async function handlePaymentFailed(args: {
   // still retry and succeed on the same page.
   await markCheckoutOpened(args.supabase, checkoutSessionId)
 
+  const expired = sessionOpen
+    ? await expireAfterTooManyFailures({
+        stripe: args.stripe,
+        paymentIntentId: paymentIntent.id,
+        checkoutSessionId,
+      })
+    : false
+
   return Response.json({
     ok: true,
     checkout_session_id: checkoutSessionId,
     marked_opened: true,
     failure: reason.slice(0, 120),
+    ...(expired ? { expired_after_failures: true } : {}),
   })
+}
+
+/**
+ * Card testers run ~10 stolen cards through one Checkout Session. With
+ * CHECKOUT_MAX_FAILED_PAYMENTS set (off when unset; 6 leaves room for a real
+ * buyer trying a few cards), the session is closed once that many charges
+ * on it have failed, so the next card needs a new session, which the
+ * create-session brakes can then refuse.
+ */
+async function expireAfterTooManyFailures(args: {
+  stripe: Stripe
+  paymentIntentId: string
+  checkoutSessionId: string
+}): Promise<boolean> {
+  const limit = Number.parseInt(
+    Deno.env.get("CHECKOUT_MAX_FAILED_PAYMENTS")?.trim() ?? "",
+    10
+  )
+  if (!Number.isInteger(limit) || limit < 1) return false
+  try {
+    const charges = await args.stripe.charges.list({
+      payment_intent: args.paymentIntentId,
+      limit: 100,
+    })
+    const failed = charges.data.filter(
+      (charge) => charge.status === "failed"
+    ).length
+    if (failed < limit) return false
+    await args.stripe.checkout.sessions.expire(args.checkoutSessionId)
+    console.error(
+      "[stripe-license-email] session_expired_after_failures",
+      args.checkoutSessionId,
+      failed
+    )
+    return true
+  } catch (e) {
+    console.error(
+      "[stripe-license-email] expire_after_failures",
+      e instanceof Error ? e.message : "error"
+    )
+    return false
+  }
 }
 
 async function handleCheckoutSessionCreated(args: {

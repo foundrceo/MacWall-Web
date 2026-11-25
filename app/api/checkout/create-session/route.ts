@@ -14,6 +14,7 @@ import {
   isLikelyBotUserAgent,
 } from "@/lib/http/bot-user-agent"
 import { TIKTOK_CLICK_ID_COOKIE } from "@/lib/analytics/tiktok-shared"
+import { guardCheckoutRequest } from "@/lib/checkout/abuse-guard"
 import { AFFONSO_REFERRAL_COOKIE } from "@/lib/macwall-affiliate"
 import {
   CHECKOUT_LEAD_EMAIL_COOKIE,
@@ -86,7 +87,8 @@ async function startCheckout(
   promoCode: string | null,
   offerUntil: string | null,
   lead: CheckoutLeadInput,
-  intent: "click" | "prefetch" = "click"
+  intent: "click" | "prefetch" = "click",
+  turnstileToken: string | null = null
 ) {
   const rate = checkCheckoutRateLimit(clientIpFromRequest(request))
   if (rate.limited) {
@@ -98,6 +100,24 @@ async function startCheckout(
   }
 
   const cookieStore = await cookies()
+  const visitorId =
+    lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
+
+  // Card-testing brakes (shared quotas, Turnstile); off unless configured.
+  const guard = await guardCheckoutRequest({
+    request,
+    visitorId,
+    turnstileToken,
+  })
+  if (!guard.ok) {
+    return {
+      ok: false as const,
+      error: guard.error,
+      status: guard.status,
+      siteKey: guard.status === 428 ? guard.siteKey : null,
+    }
+  }
+
   const affonsoReferral =
     cookieStore.get(AFFONSO_REFERRAL_COOKIE)?.value?.trim().slice(0, 255) || ""
   // Geo headers, cookie, then language first; the IP lookup only
@@ -110,8 +130,6 @@ async function startCheckout(
 
   const email =
     lead.email || cookieStore.get(CHECKOUT_LEAD_EMAIL_COOKIE)?.value || null
-  const visitorId =
-    lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
 
   // Both cookies exist only when ad consent allowed the pixel, so a
   // non-consenting visitor sends no TikTok match data.
@@ -220,6 +238,7 @@ export async function POST(request: Request) {
   // POST is how the site warms a session on hover; the real click is
   // reported separately, so default to "prefetch".
   let intent: "click" | "prefetch" = "prefetch"
+  let turnstileToken: string | null = null
   try {
     const body = (await request.json()) as {
       offer?: string
@@ -230,6 +249,7 @@ export async function POST(request: Request) {
       visitor_id?: string
       visitorId?: string
       intent?: string
+      turnstile_token?: string
     }
     offerSlug = body.offer?.trim() || null
     planSlug = body.plan?.trim() || null
@@ -238,6 +258,10 @@ export async function POST(request: Request) {
     email = body.email?.trim() || null
     visitorId = body.visitor_id?.trim() || body.visitorId?.trim() || null
     intent = body.intent === "click" ? "click" : "prefetch"
+    turnstileToken =
+      typeof body.turnstile_token === "string"
+        ? body.turnstile_token.trim().slice(0, 2048) || null
+        : null
   } catch {
     offerSlug = null
     planSlug = null
@@ -264,11 +288,20 @@ export async function POST(request: Request) {
     promoCode,
     offerUntil,
     { email, visitorId },
-    intent
+    intent,
+    turnstileToken
   )
 
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: result.status })
+    // 428: the page shows a Turnstile check and sends its token back.
+    const siteKey = "siteKey" in result ? result.siteKey : null
+    return NextResponse.json(
+      {
+        error: result.error,
+        ...(siteKey ? { challenge: "turnstile", site_key: siteKey } : {}),
+      },
+      { status: result.status }
+    )
   }
 
   const response = NextResponse.json({ url: result.url })
