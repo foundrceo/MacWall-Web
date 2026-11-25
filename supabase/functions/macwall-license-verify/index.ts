@@ -326,6 +326,77 @@ async function verifyLicense(args: {
   })
 }
 
+// --- This Mac's slot ----------------------------------------------------------
+// Unlink frees this Mac's slot on the server (before, Unlink only cleared the
+// app, so the Mac kept counting toward the limit). Both actions need the key
+// and this Mac's hwid, like activation; they work for any license status so a
+// refunded or expired key can still be removed.
+
+async function licenseDeviceCount(supabase: Db, keyHash: string): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("macwall_license_devices")
+    .select("hwid_hash", { count: "exact", head: true })
+    .eq("license_key_hash", keyHash)
+  if (error) {
+    console.error("[macwall-license-verify] device_count_failed", error.message)
+    return null
+  }
+  return count ?? 0
+}
+
+async function unlinkDevice(args: {
+  supabase: Db
+  licenseKey: string
+  hwid: string
+  license: LicenseRow
+}): Promise<Response> {
+  const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
+  const hwidHash = await sha256Hex(args.hwid)
+  const { data, error } = await args.supabase
+    .from("macwall_license_devices")
+    .delete()
+    .eq("license_key_hash", keyHash)
+    .eq("hwid_hash", hwidHash)
+    .select("hwid_hash")
+  if (error) {
+    console.error("[macwall-license-verify] unlink_failed", error.message)
+    return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  const devicesInUse = await licenseDeviceCount(args.supabase, keyHash)
+  return json({
+    ok: true,
+    removed: (data ?? []).length > 0,
+    devices_in_use: devicesInUse,
+    max_devices: resolveMaxDevices(args.license),
+  })
+}
+
+async function deviceStatus(args: {
+  supabase: Db
+  licenseKey: string
+  hwid: string
+  license: LicenseRow
+}): Promise<Response> {
+  const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
+  const hwidHash = await sha256Hex(args.hwid)
+  const { data, error } = await args.supabase
+    .from("macwall_license_devices")
+    .select("hwid_hash")
+    .eq("license_key_hash", keyHash)
+  if (error) {
+    console.error("[macwall-license-verify] device_status_failed", error.message)
+    return json({ ok: false, error: "license_lookup_failed" }, 503)
+  }
+  const rows = (data ?? []) as Array<{ hwid_hash: string }>
+  return json({
+    ok: true,
+    status: args.license.status,
+    devices_in_use: rows.length,
+    max_devices: resolveMaxDevices(args.license),
+    this_mac_linked: rows.some((row) => row.hwid_hash === hwidHash),
+  })
+}
+
 // --- Per-Mac free trial -----------------------------------------------------
 // One 24 h trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
 // reinstalling no longer starts a new trial: the first start is kept here.
@@ -535,6 +606,13 @@ Deno.serve(async (req: Request) => {
       },
       404
     )
+  }
+
+  if (body.action === "unlink_device") {
+    return unlinkDevice({ supabase, licenseKey, hwid, license: license as LicenseRow })
+  }
+  if (body.action === "device_status") {
+    return deviceStatus({ supabase, licenseKey, hwid, license: license as LicenseRow })
   }
 
   return verifyLicense({
