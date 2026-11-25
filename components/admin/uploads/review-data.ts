@@ -10,6 +10,7 @@ import { toast } from "sonner"
 
 import {
   describeApiError,
+  type DecisionOptions,
   type DecisionResult,
   type ModerationEvent,
   type ReviewAction,
@@ -196,7 +197,8 @@ export function useReviewQueue() {
     async (
       upload: UploadItem,
       action: ReviewAction,
-      note: string
+      note: string,
+      options: DecisionOptions = {}
     ): Promise<DecisionResult> => {
       const text = note.trim()
       setActing(action)
@@ -210,7 +212,12 @@ export function useReviewQueue() {
               ? { message: text }
               : action === "block"
                 ? { reason: text }
-                : { reviewNotes: text }
+                : action === "reject"
+                  ? { reviewNotes: text, reason: options.reason ?? null }
+                  : {
+                      reviewNotes: text,
+                      confirmWarnings: options.confirmWarnings === true,
+                    }
           ),
         })
         const json = await readJson<object>(res)

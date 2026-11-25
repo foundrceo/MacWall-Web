@@ -69,6 +69,8 @@ const IP_KEYWORD_GROUPS: Record<string, string[]> = {
     "gravity falls",
     "the simpsons",
     "breaking bad",
+    "captain america",
+    "gossip girl",
   ],
   Games: [
     "minecraft",
