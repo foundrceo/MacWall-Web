@@ -3,7 +3,6 @@ import {
   Clock01Icon,
   ComputerIcon,
   File01Icon,
-  Flag01Icon,
   Folder01Icon,
   HeartIcon,
   UserIcon,
@@ -11,6 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { ReactNode } from "react"
 import { WallpaperCard } from "@/components/wallpaper-gallery/wallpaper-card"
+import { WallpaperReportButton } from "@/components/wallpaper-gallery/wallpaper-report-button"
 import { WallpaperSetOnMacButton } from "@/components/wallpaper-gallery/wallpaper-set-on-mac-button"
 import { WallpaperShareButton } from "@/components/wallpaper-gallery/wallpaper-share-button"
 import { WallpaperVideoPlayer } from "@/components/wallpaper-gallery/wallpaper-video-player"
@@ -50,7 +50,6 @@ import {
   WALLPAPER_SECTION_FONT_CLASS,
   WALLPAPER_SECTION_SERIF_HEADING_CLASS,
 } from "@/lib/public-catalog/typography"
-import { buildWallpaperReportMessage } from "@/lib/support/shared"
 import type { WallpaperDetailContent } from "@/lib/seo/wallpaper-detail-content"
 import { macFitLabel } from "@/lib/seo/wallpaper-detail-copy"
 import type { WallpaperDetailLinks } from "@/lib/seo/wallpaper-detail-links"
@@ -59,12 +58,18 @@ import {
   displayResolutionLabel,
   MAC_DISPLAY_SPECS_ACCESSED,
 } from "@/lib/seo/mac-displays"
-import { macwall } from "@/lib/macwall-site"
 import { categoryDisplayLabel } from "@/lib/seo/category-seo"
 import { cn } from "@/lib/utils"
 
 const META_ICON_SIZE = 17
 const META_ICON_STROKE = 1.75
+const META_ICON_CLASS = "shrink-0 text-white/50"
+
+/** A row in Details that goes somewhere (a link, or the report form). */
+const META_LINK_ROW_CLASS = cn(
+  "flex items-center gap-3 text-[15px] leading-snug transition hover:text-white",
+  GALLERY_TEXT_PRIMARY_CLASS
+)
 
 /** Borderless chips on detail: gallery pills use GALLERY_CHIP_CLASS. */
 const DETAIL_CHIP_CLASS =
@@ -101,10 +106,6 @@ export function WallpaperDetail({
   const categoryLabel = categoryDisplayLabel(wallpaper.category)
   const categoryHref = wallpapersGalleryHref(categorySlug)
   const shareUrl = wallpaperShareUrl(wallpaper, origin)
-  // Reports go to the support inbox by email.
-  const reportChatHref = `mailto:${macwall.supportEmail}?subject=${encodeURIComponent(
-    `Report wallpaper: ${wallpaper.name}`
-  )}&body=${encodeURIComponent(buildWallpaperReportMessage(wallpaper, shareUrl))}`
   const loopTime = formatLoopDuration(wallpaper.durationSeconds)
   const sizeLabel = formatFileSize(wallpaper.fileSizeBytes)
   // A named author, MacWall for its own loops, or "Community upload": never
@@ -399,9 +400,14 @@ export function WallpaperDetail({
             <MetaLinkRow href={categoryHref} icon={Folder01Icon}>
               {categoryLabel}
             </MetaLinkRow>
-            <MetaLinkRow href={reportChatHref} icon={Flag01Icon}>
-              Report wallpaper
-            </MetaLinkRow>
+            <WallpaperReportButton
+              wallpaperId={wallpaper.id}
+              wallpaperName={wallpaper.name}
+              className={META_LINK_ROW_CLASS}
+              iconClassName={META_ICON_CLASS}
+              iconSize={META_ICON_SIZE}
+              iconStroke={META_ICON_STROKE}
+            />
           </MetaBlock>
         </aside>
       </section>
@@ -532,7 +538,7 @@ function MetaIcon({
       icon={icon}
       size={META_ICON_SIZE}
       strokeWidth={META_ICON_STROKE}
-      className="shrink-0 text-white/50"
+      className={META_ICON_CLASS}
       aria-hidden
     />
   )
@@ -589,22 +595,8 @@ function MetaLinkRow({
   icon: typeof UserIcon
   children: ReactNode
 }>) {
-  const className = cn(
-    "flex items-center gap-3 text-[15px] leading-snug transition hover:text-white",
-    GALLERY_TEXT_PRIMARY_CLASS
-  )
-
-  if (href.startsWith("mailto:")) {
-    return (
-      <a href={href} className={className}>
-        <MetaIcon icon={icon} />
-        {children}
-      </a>
-    )
-  }
-
   return (
-    <Link href={href} className={className}>
+    <Link href={href} className={META_LINK_ROW_CLASS}>
       <MetaIcon icon={icon} />
       {children}
     </Link>
