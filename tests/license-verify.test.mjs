@@ -19,7 +19,20 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
       eq(col, value) { q.filters.push(row => row[col] === value); return builder },
       in(col, values) { q.filters.push(row => values.includes(row[col])); return builder },
       gte(col, value) { q.filters.push(row => row[col] >= value); return builder },
-      ilike(col, value) { q.filters.push(row => String(row[col] ?? '').toLowerCase() === String(value).toLowerCase()); return builder },
+      ilike(col, pattern) {
+        // Postgres ILIKE: % and _ are wildcards, backslash escapes them.
+        let re = ''
+        for (let i = 0; i < pattern.length; i++) {
+          const c = pattern[i]
+          if (c === '\\' && i + 1 < pattern.length) re += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          else if (c === '%') re += '.*'
+          else if (c === '_') re += '.'
+          else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        }
+        const matcher = new RegExp(`^${re}$`, 'i')
+        q.filters.push(row => matcher.test(String(row[col] ?? '')))
+        return builder
+      },
       order() { return builder },
       limit(n) { q.limit = n; return builder },
       maybeSingle() { q.single = true; return builder },
@@ -89,4 +102,172 @@ test('the handler routes unlink_device and device_status after the key lookup', 
     assert.ok(at > lookup, `${action} needs the license row (an unknown key is a 404 first)`)
     assert.ok(at < serve.indexOf('return verifyLicense('), `${action} must not activate`)
   }
+})
+
+// --- send_key -----------------------------------------------------------------
+
+const source = (await import('node:fs')).readFileSync(FILE, 'utf8')
+const constant = name => {
+  const match = new RegExp(`const ${name} =\\s*([^\\n]+(?:\\n\\s+"[^\\n]+)?)`).exec(source)
+  return Function(`return (${match[1].trim()})`)()
+}
+const consts = Object.fromEntries(['SEND_KEY_MESSAGE', 'SEND_KEY_PER_SUBJECT_PER_DAY', 'SEND_KEY_PER_IP_PER_HOUR', 'SEND_KEY_MAX_LICENSES', 'RECEIPT_SCAN_DAYS', 'RECEIPT_SCAN_PAGES', 'LICENSE_COLUMNS'].map(n => [n, constant(n)]))
+
+function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}} = {}) {
+  const sent = []
+  const quotaCalls = []
+  const stripeCalls = []
+  const supabase = fakeSupabase({macwall_licenses: licenses})
+  supabase.rpc = async (name, params) => {
+    quotaCalls.push({name, ...params})
+    if (quotaDown) return {data: null, error: {message: 'down'}}
+    return {data: quota(params), error: null}
+  }
+  const fetch = async (url, options = {}) => {
+    if (String(url).startsWith('https://api.stripe.com/')) {
+      stripeCalls.push(String(url))
+      const path = String(url).slice('https://api.stripe.com/v1/'.length)
+      const body = typeof stripe === 'function' ? stripe(path) : stripe[path]
+      return body ? Response.json(body) : new Response('{}', {status: 404})
+    }
+    sent.push({url: String(url), headers: options.headers, body: JSON.parse(options.body)})
+    return Response.json({ok: true, sent: true})
+  }
+  const pending = []
+  const fns = loadFunctions(FILE, ['json', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'isTrustedCaller', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
+    ...consts,
+    Deno: {env: {get: name => (name === 'STRIPE_SECRET_KEY' ? 'sk_test_offline' : undefined)}},
+    console: {error() {}, log() {}},
+    fetch,
+    AbortSignal,
+    globalThis: {EdgeRuntime: {waitUntil: promise => { pending.push(promise) }}},
+  })
+  const call = async (query, {key, headers = {}} = {}) => {
+    const req = new Request('https://example.test/functions/v1/macwall-license-verify', {method: 'POST', headers: {'x-forwarded-for': '198.51.100.7, 10.0.0.1', ...headers}})
+    const res = await fns.sendKey({supabase, req, supabaseUrl: 'https://project.test', serviceKey: 'service-offline', query: fns.parseSendKeyQuery(query, key)})
+    await Promise.all(pending.splice(0))
+    return {status: res.status, body: await res.json()}
+  }
+  return {fns, call, sent, quotaCalls, stripeCalls}
+}
+
+test('send_key reads emails, receipt numbers, payment ids and keys; nothing else', () => {
+  const {fns} = sendKeyHarness()
+  assert.deepEqual(fns.parseSendKeyQuery(' Buyer@Example.TEST ', undefined), {kind: 'email', value: 'buyer@example.test'})
+  assert.deepEqual(fns.parseSendKeyQuery('#2034-5521', undefined), {kind: 'receipt', value: '2034-5521'})
+  assert.deepEqual(fns.parseSendKeyQuery('Receipt 2034 - 5521', undefined), {kind: 'receipt', value: '2034-5521'})
+  assert.deepEqual(fns.parseSendKeyQuery('pi_3PqRstUvWxYz1234', undefined), {kind: 'payment_intent', value: 'pi_3PqRstUvWxYz1234'})
+  assert.deepEqual(fns.parseSendKeyQuery('ch_3PqRstUvWxYz1234', undefined), {kind: 'charge', value: 'ch_3PqRstUvWxYz1234'})
+  assert.deepEqual(fns.parseSendKeyQuery('cs_live_a1B2c3D4e5F6', undefined), {kind: 'checkout_session', value: 'cs_live_a1B2c3D4e5F6'})
+  assert.deepEqual(fns.parseSendKeyQuery(undefined, ' mw-abcd-efgh-jklm '), {kind: 'license_key', value: KEY})
+  for (const junk of ['', 'hello', 'buyer@', '12345678', 'x'.repeat(300), 42, null]) {
+    assert.equal(fns.parseSendKeyQuery(junk, undefined), null, `rejects ${String(junk).slice(0, 20)}`)
+  }
+})
+
+test('send_key answers the same whether or not the address bought, and mails only the license\'s own address', async () => {
+  const licenses = [license({id: '11111111-1111-1111-1111-111111111111', customer_email: 'Buyer@Example.test'}), license({id: '22222222-2222-2222-2222-222222222222', license_key: 'MW-REFU-NDED-KEYS', status: 'revoked', customer_email: 'buyer@example.test'})]
+  const hit = sendKeyHarness({licenses})
+  const found = await hit.call('buyer@example.test')
+  const miss = sendKeyHarness({licenses})
+  const notFound = await miss.call('nobody@example.test')
+  assert.deepEqual(found, notFound, 'identical answer for a buyer and a stranger')
+  assert.equal(found.status, 200)
+  assert.equal(found.body.ok, true)
+  assert.equal(JSON.stringify(found).includes('MW-'), false, 'the answer never carries a key')
+  assert.equal(miss.sent.length, 0)
+  assert.equal(hit.sent.length, 1, 'a refunded license is never resent')
+  assert.equal(hit.sent[0].url, 'https://project.test/functions/v1/stripe-license-email')
+  assert.equal(hit.sent[0].headers['x-macwall-action'], 'resend-license-key')
+  assert.deepEqual(hit.sent[0].body, {license_id: '11111111-1111-1111-1111-111111111111'}, 'only the license id is passed: the email goes to the address on file')
+})
+
+test('send_key escapes LIKE wildcards so a_b@x.test can\'t match axb@x.test', async () => {
+  const {call, sent} = sendKeyHarness({licenses: [license({id: '11111111-1111-1111-1111-111111111111', customer_email: 'axb@x.test'})]})
+  await call('a_b@x.test')
+  assert.equal(sent.length, 0)
+})
+
+test('send_key finds a purchase by Stripe receipt number, charge or payment intent', async () => {
+  const lic = license({id: '33333333-3333-3333-3333-333333333333', stripe_payment_intent_id: 'pi_found12345'})
+  const pages = path => {
+    if (path.startsWith('charges?') && !path.includes('starting_after')) return {data: [{id: 'ch_a', receipt_number: '1111-2222', payment_intent: 'pi_other'}], has_more: true}
+    if (path.includes('starting_after=ch_a')) return {data: [{id: 'ch_b', receipt_number: '2034-5521', payment_intent: 'pi_found12345'}], has_more: false}
+    if (path === 'charges/ch_found12345') return {id: 'ch_found12345', payment_intent: 'pi_found12345'}
+    return null
+  }
+  for (const query of ['#2034-5521', 'ch_found12345', 'pi_found12345']) {
+    const {call, sent} = sendKeyHarness({licenses: [lic], stripe: pages})
+    assert.equal((await call(query)).body.ok, true)
+    assert.deepEqual(sent.map(s => s.body.license_id), ['33333333-3333-3333-3333-333333333333'], query)
+  }
+  const {call, sent, stripeCalls} = sendKeyHarness({licenses: [lic], stripe: path => (path.startsWith('charges?') ? {data: [{id: 'ch_z', receipt_number: '9999-9999'}], has_more: true} : null)})
+  await call('#2034-5521')
+  assert.equal(sent.length, 0)
+  assert.equal(stripeCalls.length, consts.RECEIPT_SCAN_PAGES, 'the receipt scan is bounded')
+})
+
+test('send_key is rate limited per IP and per address, hashing both', async () => {
+  const ipLimited = sendKeyHarness({licenses: [license({id: '11111111-1111-1111-1111-111111111111'})], quota: p => p.p_operation !== 'send_key_ip'})
+  const limited = await ipLimited.call('buyer@example.test')
+  assert.equal(limited.status, 429)
+  assert.equal(ipLimited.sent.length, 0)
+
+  const subjectLimited = sendKeyHarness({licenses: [license({id: '11111111-1111-1111-1111-111111111111'})], quota: p => p.p_operation !== 'send_key_subject'})
+  const quiet = await subjectLimited.call('buyer@example.test')
+  assert.equal(quiet.status, 200, 'a 4th request looks like any other')
+  assert.equal(subjectLimited.sent.length, 0, '...but sends nothing')
+
+  const counted = sendKeyHarness()
+  await counted.call('buyer@example.test')
+  assert.deepEqual(counted.quotaCalls.map(c => [c.p_operation, c.p_limit, c.p_window_seconds]), [['send_key_ip', consts.SEND_KEY_PER_IP_PER_HOUR, 3600], ['send_key_subject', consts.SEND_KEY_PER_SUBJECT_PER_DAY, 86400]])
+  for (const c of counted.quotaCalls) {
+    assert.match(c.p_subject_hash, /^[0-9a-f]{64}$/)
+    assert.equal(JSON.stringify(c).includes('buyer@example.test') || JSON.stringify(c).includes('198.51.100.7'), false)
+  }
+
+  const site = sendKeyHarness()
+  await site.call('buyer@example.test', {headers: {authorization: 'Bearer service-offline'}})
+  assert.deepEqual(site.quotaCalls.map(c => c.p_operation), ['send_key_subject'], 'the website limits per visitor itself')
+
+  const down = sendKeyHarness({quotaDown: true, licenses: [license({id: '11111111-1111-1111-1111-111111111111'})]})
+  assert.equal((await down.call('buyer@example.test')).status, 503, 'no quota, no email')
+  assert.equal(down.sent.length, 0)
+})
+
+test('send_key with nothing usable is a 400 that reveals nothing', async () => {
+  const {call, quotaCalls} = sendKeyHarness()
+  const res = await call('not an email')
+  assert.equal(res.status, 400)
+  assert.equal(quotaCalls.length, 0)
+})
+
+test('stripe-license-email resends to the address on the license, once a day per license', async () => {
+  const file = 'supabase/functions/stripe-license-email/index.ts'
+  const deliveries = []
+  const rows = {macwall_licenses: [
+    {id: '11111111-1111-1111-1111-111111111111', license_key: KEY, status: 'active', customer_email: 'Buyer@Example.test', max_devices: 5},
+    {id: '22222222-2222-2222-2222-222222222222', license_key: 'MW-REFU-NDED-KEYS', status: 'revoked', customer_email: 'x@example.test', max_devices: 3},
+  ]}
+  const {handleResendLicenseKey} = loadFunctions(file, ['handleResendLicenseKey', 'parseDeviceCount'], {
+    MAX_LICENSE_DEVICES: 100,
+    Deno: {env: {get: () => undefined}},
+    console: {error() {}, log() {}},
+    deliverLicenseEmail: async args => { deliveries.push(args); return {ok: true, id: 'email-1'} },
+  })
+  const supabase = fakeSupabase(rows)
+  const ok = await handleResendLicenseKey({supabase, resendKey: 're_offline', from: 'MacWall <licenses@example.test>', licenseId: '11111111-1111-1111-1111-111111111111'})
+  assert.deepEqual(await ok.json(), {ok: true, sent: true})
+  assert.equal(deliveries[0].to, 'Buyer@Example.test')
+  assert.equal(deliveries[0].licenseKey, KEY)
+  assert.equal(deliveries[0].maxDevices, 5)
+  assert.match(deliveries[0].idempotencyKey, /^license-resend\/11111111-1111-1111-1111-111111111111\/\d{4}-\d{2}-\d{2}$/)
+  const refunded = await handleResendLicenseKey({supabase, resendKey: 're_offline', from: 'x', licenseId: '22222222-2222-2222-2222-222222222222'})
+  assert.deepEqual(await refunded.json(), {ok: true, sent: false})
+  assert.equal(deliveries.length, 1)
+  assert.equal((await handleResendLicenseKey({supabase, resendKey: 'r', from: 'x', licenseId: "1' or 1=1"})).status, 400)
+
+  const serve = (await import('node:fs')).readFileSync(file, 'utf8').split('Deno.serve(')[1]
+  const branch = serve.slice(serve.indexOf('"resend-license-key"'))
+  assert.ok(branch.indexOf('adminAuthorized(req)') < branch.indexOf('handleResendLicenseKey('), 'only the service key may trigger a resend')
 })

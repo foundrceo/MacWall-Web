@@ -477,6 +477,8 @@ async function deliverLicenseEmail(args: {
   licenseKey: string
   maxDevices: number
   maxAttempts?: number
+  /** Resends need their own key: Resend drops a repeat of `license/<key>` for 24 h. */
+  idempotencyKey?: string
 }): Promise<ResendSendResult> {
   const mail = buildLicenseEmail({
     appName: args.appName,
@@ -493,9 +495,61 @@ async function deliverLicenseEmail(args: {
     subject: mail.subject,
     html: mail.html,
     text: mail.text,
-    idempotencyKey: `license/${args.licenseKey}`,
+    idempotencyKey: args.idempotencyKey ?? `license/${args.licenseKey}`,
     maxAttempts: args.maxAttempts,
   })
+}
+
+/**
+ * "Send my key" (macwall-license-verify `send_key`, server to server): the
+ * purchase email again, to the address on the license and nowhere else. One
+ * resend per license per day; the answer never carries the key or the address.
+ */
+async function handleResendLicenseKey(args: {
+  supabase: ReturnType<typeof createClient>
+  resendKey: string
+  from: string
+  licenseId: unknown
+}): Promise<Response> {
+  if (typeof args.licenseId !== "string" || !/^[0-9a-f-]{36}$/i.test(args.licenseId)) {
+    return Response.json({ ok: false, error: "invalid_license_id" }, { status: 400 })
+  }
+  const { data: license, error } = await args.supabase
+    .from("macwall_licenses")
+    .select("id, license_key, status, customer_email, max_devices")
+    .eq("id", args.licenseId)
+    .maybeSingle()
+  if (error) {
+    return Response.json({ ok: false, error: "license_lookup_failed" }, { status: 503 })
+  }
+  const row = license as {
+    id: string
+    license_key: string
+    status: string
+    customer_email: string | null
+    max_devices: number | null
+  } | null
+  const to = row?.customer_email?.trim() ?? ""
+  if (!row || !["active", "trial"].includes(row.status) || !to || !/^[\x20-\x7E]+$/.test(to)) {
+    return Response.json({ ok: true, sent: false })
+  }
+  const day = new Date().toISOString().slice(0, 10)
+  const sent = await deliverLicenseEmail({
+    resendKey: args.resendKey,
+    from: args.from,
+    appName: Deno.env.get("APP_NAME")?.trim() || "MacWall",
+    to,
+    licenseKey: row.license_key,
+    maxDevices: parseDeviceCount(String(row.max_devices ?? "")) ?? 3,
+    maxAttempts: 2,
+    idempotencyKey: `license-resend/${row.id}/${day}`,
+  })
+  if (!sent.ok) {
+    console.error("[stripe-license-email] key_resend_failed", row.id, sent.error)
+    return Response.json({ ok: false, error: "send_failed" }, { status: 502 })
+  }
+  console.log("[stripe-license-email] key_resent", row.id)
+  return Response.json({ ok: true, sent: true })
 }
 
 const MAX_LICENSE_DEVICES = 100
@@ -1400,6 +1454,24 @@ Deno.serve(async (req: Request) => {
           Number(new URL(req.url).searchParams.get("limit") || "3") || 3
         )
       ),
+    })
+  }
+
+  if (req.headers.get("x-macwall-action")?.trim() === "resend-license-key") {
+    if (!adminAuthorized(req)) {
+      return Response.json({ ok: false, error: "unauthorized" }, { status: 401 })
+    }
+    if (!supabaseUrl || !supabaseServiceKey || !resendKey || !from) {
+      return Response.json({ ok: false, error: "missing_config" }, { status: 500 })
+    }
+    const payload = (await req.json().catch(() => null)) as { license_id?: unknown } | null
+    return handleResendLicenseKey({
+      supabase: createClient(supabaseUrl, supabaseServiceKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }),
+      resendKey,
+      from,
+      licenseId: payload?.license_id,
     })
   }
 

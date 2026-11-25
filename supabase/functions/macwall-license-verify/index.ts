@@ -12,6 +12,8 @@ type VerifyBody = {
   nonce?: string
   client_started_at?: number
   visitor_id?: string
+  /** send_key: an email address, a Stripe receipt number or a payment id. */
+  query?: string
 }
 
 type LicenseRow = {
@@ -397,6 +399,272 @@ async function deviceStatus(args: {
   })
 }
 
+// --- Send my key ----------------------------------------------------------------
+// Self-serve key recovery (lost email, Pro unlocked by itself so the key was
+// never seen). Takes an email, a Stripe receipt number, a payment id or (from
+// the app) the key itself, and emails the key to the address the license was
+// bought with, never to the one typed. The answer is always the same, and the
+// lookup and email run after it, so it can't tell anyone which addresses bought.
+
+const SEND_KEY_MESSAGE =
+  "If that matches a purchase, the key is on its way to the email used at checkout."
+const SEND_KEY_PER_SUBJECT_PER_DAY = 3
+const SEND_KEY_PER_IP_PER_HOUR = 20
+const SEND_KEY_MAX_LICENSES = 3
+const RECEIPT_SCAN_DAYS = 180
+const RECEIPT_SCAN_PAGES = 10
+
+type SendKeyQuery =
+  | { kind: "email"; value: string }
+  | { kind: "receipt"; value: string }
+  | { kind: "payment_intent"; value: string }
+  | { kind: "charge"; value: string }
+  | { kind: "checkout_session"; value: string }
+  | { kind: "license_key"; value: string }
+
+function parseSendKeyQuery(rawQuery: unknown, rawKey: unknown): SendKeyQuery | null {
+  if (typeof rawKey === "string" && rawKey.trim()) {
+    const key = normalizeLicenseKey(rawKey)
+    return key.length <= 64 ? { kind: "license_key", value: key } : null
+  }
+  if (typeof rawQuery !== "string") return null
+  const text = rawQuery.trim()
+  if (!text || text.length > 254) return null
+  if (/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(text)) {
+    return { kind: "email", value: text.toLowerCase() }
+  }
+  const receipt = /^(?:receipt\s*)?#?\s*(\d{4})\s*-\s*(\d{4})$/i.exec(text)
+  if (receipt) return { kind: "receipt", value: `${receipt[1]}-${receipt[2]}` }
+  if (/^pi_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "payment_intent", value: text }
+  if (/^ch_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "charge", value: text }
+  if (/^cs_(live|test)_[A-Za-z0-9]{8,128}$/.test(text)) {
+    return { kind: "checkout_session", value: text }
+  }
+  return null
+}
+
+/** The caller's IP, for the per-IP limit (Supabase and Cloudflare forward it). */
+function clientIp(req: Request): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+  return (
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    forwarded ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "unknown"
+  )
+}
+
+/** HMAC of the subject, so the quota table never holds an address or IP. */
+async function quotaSubjectHash(secret: string, subject: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  )
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(subject))
+  return Array.from(new Uint8Array(mac))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+}
+
+async function consumeQuota(args: {
+  supabase: Db
+  serviceKey: string
+  operation: string
+  subject: string
+  limit: number
+  windowSeconds: 3600 | 86400
+}): Promise<boolean> {
+  const { data, error } = await args.supabase.rpc("consume_macwall_public_quota", {
+    p_operation: args.operation,
+    p_subject_hash: await quotaSubjectHash(args.serviceKey, args.subject),
+    p_limit: args.limit,
+    p_window_seconds: args.windowSeconds,
+  })
+  if (error) throw new Error("quota_unavailable")
+  return data === true
+}
+
+/** The website's route already limits per visitor IP and calls with the service key. */
+function isTrustedCaller(req: Request, serviceKey: string): boolean {
+  const auth = req.headers.get("authorization")?.trim() ?? ""
+  return auth.startsWith("Bearer ") && auth.slice(7) === serviceKey
+}
+
+const LICENSE_COLUMNS = "id, license_key, status, customer_email"
+
+async function stripeGet(path: string): Promise<Record<string, unknown> | null> {
+  const secret = Deno.env.get("STRIPE_SECRET_KEY")?.trim()
+  if (!secret) return null
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!res?.ok) return null
+  return (await res.json().catch(() => null)) as Record<string, unknown> | null
+}
+
+/** Stripe can't search charges by receipt number: page through recent ones. */
+async function paymentIntentForReceipt(receiptNumber: string): Promise<string | null> {
+  const since = Math.floor(Date.now() / 1000) - RECEIPT_SCAN_DAYS * 24 * 60 * 60
+  let after: string | null = null
+  for (let page = 0; page < RECEIPT_SCAN_PAGES; page++) {
+    const query = `charges?limit=100&created[gte]=${since}` + (after ? `&starting_after=${after}` : "")
+    const list = await stripeGet(query)
+    const charges = (list?.data ?? []) as Array<Record<string, unknown>>
+    const hit = charges.find((c) => c.receipt_number === receiptNumber)
+    if (hit) return typeof hit.payment_intent === "string" ? hit.payment_intent : null
+    if (list?.has_more !== true || charges.length === 0) return null
+    after = String(charges[charges.length - 1].id)
+  }
+  return null
+}
+
+async function findLicensesForSendKey(supabase: Db, query: SendKeyQuery): Promise<LicenseRow[]> {
+  const base = () =>
+    supabase.from("macwall_licenses").select(LICENSE_COLUMNS).in("status", ["active", "trial"])
+  let paymentIntent: string | null = null
+  switch (query.kind) {
+    case "email": {
+      // ilike, not eq: checkout kept the buyer's capitals. Escape LIKE wildcards.
+      const pattern = query.value.replace(/[\\%_]/g, (c) => `\\${c}`)
+      const { data } = await base()
+        .ilike("customer_email", pattern)
+        .order("created_at", { ascending: false })
+        .limit(SEND_KEY_MAX_LICENSES)
+      return (data ?? []) as LicenseRow[]
+    }
+    case "license_key": {
+      const { data } = await base().eq("license_key", query.value).limit(1)
+      return (data ?? []) as LicenseRow[]
+    }
+    case "checkout_session": {
+      const { data } = await base().eq("stripe_checkout_session_id", query.value).limit(1)
+      return (data ?? []) as LicenseRow[]
+    }
+    case "payment_intent":
+      paymentIntent = query.value
+      break
+    case "charge": {
+      const charge = await stripeGet(`charges/${encodeURIComponent(query.value)}`)
+      paymentIntent = typeof charge?.payment_intent === "string" ? charge.payment_intent : null
+      break
+    }
+    case "receipt":
+      paymentIntent = await paymentIntentForReceipt(query.value)
+      break
+  }
+  if (!paymentIntent) return []
+  const { data } = await base().eq("stripe_payment_intent_id", paymentIntent).limit(1)
+  return (data ?? []) as LicenseRow[]
+}
+
+/** The license email goes out through stripe-license-email, the same path as at purchase. */
+async function resendLicenseEmail(args: {
+  supabaseUrl: string
+  serviceKey: string
+  licenseId: string
+}): Promise<boolean> {
+  const res = await fetch(`${args.supabaseUrl}/functions/v1/stripe-license-email`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${args.serviceKey}`,
+      "Content-Type": "application/json",
+      "x-macwall-action": "resend-license-key",
+    },
+    body: JSON.stringify({ license_id: args.licenseId }),
+    signal: AbortSignal.timeout(30_000),
+  }).catch(() => null)
+  return res?.ok === true
+}
+
+async function deliverKeysForQuery(args: {
+  supabase: Db
+  supabaseUrl: string
+  serviceKey: string
+  query: SendKeyQuery
+}): Promise<number> {
+  const licenses = await findLicensesForSendKey(args.supabase, args.query)
+  let sent = 0
+  for (const license of licenses.slice(0, SEND_KEY_MAX_LICENSES)) {
+    if (!license.customer_email?.trim()) continue
+    const ok = await resendLicenseEmail({
+      supabaseUrl: args.supabaseUrl,
+      serviceKey: args.serviceKey,
+      licenseId: license.id,
+    })
+    if (ok) sent++
+  }
+  // Counts and kinds only: never the address, receipt or key.
+  console.log("[macwall-license-verify] send_key", args.query.kind, licenses.length, sent)
+  return sent
+}
+
+/** Work that must finish after the answer is sent (Supabase Edge Runtime). */
+function runAfterResponse(work: Promise<unknown>): void {
+  const guarded = work.catch((error) => {
+    console.error("[macwall-license-verify] send_key_failed", String(error))
+  })
+  const runtime = (globalThis as {
+    EdgeRuntime?: { waitUntil?: (promise: Promise<unknown>) => void }
+  }).EdgeRuntime
+  runtime?.waitUntil?.(guarded)
+}
+
+async function sendKey(args: {
+  supabase: Db
+  req: Request
+  supabaseUrl: string
+  serviceKey: string
+  query: SendKeyQuery | null
+}): Promise<Response> {
+  if (!args.query) {
+    return json({ ok: false, error: "invalid_query", message: "Enter the email you paid with, or your receipt number." }, 400)
+  }
+  try {
+    if (
+      !isTrustedCaller(args.req, args.serviceKey) &&
+      !(await consumeQuota({
+        supabase: args.supabase,
+        serviceKey: args.serviceKey,
+        operation: "send_key_ip",
+        subject: `ip:${clientIp(args.req)}`,
+        limit: SEND_KEY_PER_IP_PER_HOUR,
+        windowSeconds: 3600,
+      }))
+    ) {
+      return json({ ok: false, error: "rate_limited", message: "Too many requests. Try again in an hour." }, 429)
+    }
+    if (
+      !(await consumeQuota({
+        supabase: args.supabase,
+        serviceKey: args.serviceKey,
+        operation: "send_key_subject",
+        subject: `${args.query.kind}:${args.query.value.toLowerCase()}`,
+        limit: SEND_KEY_PER_SUBJECT_PER_DAY,
+        windowSeconds: 86400,
+      }))
+    ) {
+      // Same as a send: a 4th request for one address mustn't reveal anything either.
+      return json({ ok: true, message: SEND_KEY_MESSAGE })
+    }
+  } catch {
+    return json({ ok: false, error: "temporarily_unavailable" }, 503)
+  }
+
+  runAfterResponse(
+    deliverKeysForQuery({
+      supabase: args.supabase,
+      supabaseUrl: args.supabaseUrl,
+      serviceKey: args.serviceKey,
+      query: args.query,
+    })
+  )
+  return json({ ok: true, message: SEND_KEY_MESSAGE })
+}
+
 // --- Per-Mac free trial -----------------------------------------------------
 // One 24 h trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
 // reinstalling no longer starts a new trial: the first start is kept here.
@@ -564,6 +832,16 @@ Deno.serve(async (req: Request) => {
       hwid,
       nonce,
       clientStartedAt: body.client_started_at,
+    })
+  }
+
+  if (body.action === "send_key") {
+    return sendKey({
+      supabase,
+      req,
+      supabaseUrl,
+      serviceKey: supabaseServiceKey,
+      query: parseSendKeyQuery(body.query, body.license_key),
     })
   }
 

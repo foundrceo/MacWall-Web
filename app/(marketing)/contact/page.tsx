@@ -10,6 +10,7 @@ import {
   MarketingBodySection,
   MarketingTitleSection,
 } from "@/components/macwall-marketing/marketing-inner-page"
+import { ResendKeyForm } from "@/components/macwall-marketing/resend-key-form"
 import { macwall } from "@/lib/macwall-site"
 import { JsonLd } from "@/components/seo/json-ld"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
@@ -88,6 +89,18 @@ export default function ContactPage() {
               license or payment questions, write from the email you paid with
               so we can find your purchase.
             </p>
+          </section>
+
+          <section id="resend-key" className="scroll-mt-24 space-y-3">
+            <h2 className="text-lg font-medium text-foreground">
+              Lost your license key?
+            </h2>
+            <p>
+              Enter the email you paid with, or the receipt number from your
+              Stripe receipt. We&apos;ll email the key to the address used at
+              checkout.
+            </p>
+            <ResendKeyForm />
           </section>
 
           <section className="space-y-2">
