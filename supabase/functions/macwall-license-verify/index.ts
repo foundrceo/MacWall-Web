@@ -1,8 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
 
-// No generated schema types for this project.
-type Db = SupabaseClient
+// No generated schema types for this project; keep the client untyped.
+// deno-lint-ignore no-explicit-any
+type Db = SupabaseClient<any, "public", any>
 
 type VerifyBody = {
   action?: string
@@ -10,6 +11,9 @@ type VerifyBody = {
   hwid?: string
   nonce?: string
   client_started_at?: number
+  visitor_id?: string
+  /** send_key: an email address, a Stripe receipt number or a payment id. */
+  query?: string
 }
 
 type LicenseRow = {
@@ -90,7 +94,7 @@ async function sha256Hex(value: string): Promise<string> {
     .join("")
 }
 
-// Signed receipts.
+// --- Signed receipts -------------------------------------------------------
 // The app only trusts `ok: true` when it carries a receipt signed with this
 // Ed25519 key (public half: MacWallEntitlement.signingPublicKeyBase64). A proxy
 // that rewrites the JSON cannot sign it. Field names/types must match
@@ -324,8 +328,388 @@ async function verifyLicense(args: {
   })
 }
 
-// One 24 h trial per Mac (hash of IOPlatformUUID). The first start is kept here,
-// so deleting the app's settings or reinstalling doesn't start a new trial.
+// --- This Mac's slot ----------------------------------------------------------
+// Unlink frees this Mac's slot on the server (before, Unlink only cleared the
+// app, so the Mac kept counting toward the limit). Both actions need the key
+// and this Mac's hwid, like activation; they work for any license status so a
+// refunded or expired key can still be removed.
+
+async function licenseDeviceCount(supabase: Db, keyHash: string): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("macwall_license_devices")
+    .select("hwid_hash", { count: "exact", head: true })
+    .eq("license_key_hash", keyHash)
+  if (error) {
+    console.error("[macwall-license-verify] device_count_failed", error.message)
+    return null
+  }
+  return count ?? 0
+}
+
+// A receipt stays valid on its Mac after the slot is freed, so unlimited
+// unlinks would let one key rotate through any number of Macs. A person
+// moving Macs needs one or two a day.
+const UNLINKS_PER_KEY_PER_DAY = 3
+
+async function unlinkDevice(args: {
+  supabase: Db
+  serviceKey: string
+  licenseKey: string
+  hwid: string
+  license: LicenseRow
+}): Promise<Response> {
+  const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
+  const hwidHash = await sha256Hex(args.hwid)
+  let allowed: boolean
+  try {
+    allowed = await consumeQuota({
+      supabase: args.supabase,
+      serviceKey: args.serviceKey,
+      operation: "unlink_device_key",
+      subject: `key:${keyHash}`,
+      limit: UNLINKS_PER_KEY_PER_DAY,
+      windowSeconds: 86400,
+    })
+  } catch {
+    return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  if (!allowed) {
+    // Counts only, never the key: lets repeated unlinks of one key be spotted.
+    console.log("[macwall-license-verify] unlink_rate_limited", args.license.id)
+    return json(
+      {
+        ok: false,
+        error: "rate_limited",
+        message: "This key was unlinked too many times today. Contact support to free a Mac.",
+      },
+      429
+    )
+  }
+  const { data, error } = await args.supabase
+    .from("macwall_license_devices")
+    .delete()
+    .eq("license_key_hash", keyHash)
+    .eq("hwid_hash", hwidHash)
+    .select("hwid_hash")
+  if (error) {
+    console.error("[macwall-license-verify] unlink_failed", error.message)
+    return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  const devicesInUse = await licenseDeviceCount(args.supabase, keyHash)
+  console.log("[macwall-license-verify] unlink", args.license.id, (data ?? []).length, devicesInUse)
+  return json({
+    ok: true,
+    removed: (data ?? []).length > 0,
+    devices_in_use: devicesInUse,
+    max_devices: resolveMaxDevices(args.license),
+  })
+}
+
+async function deviceStatus(args: {
+  supabase: Db
+  licenseKey: string
+  hwid: string
+  license: LicenseRow
+}): Promise<Response> {
+  const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
+  const hwidHash = await sha256Hex(args.hwid)
+  const { data, error } = await args.supabase
+    .from("macwall_license_devices")
+    .select("hwid_hash")
+    .eq("license_key_hash", keyHash)
+  if (error) {
+    console.error("[macwall-license-verify] device_status_failed", error.message)
+    return json({ ok: false, error: "license_lookup_failed" }, 503)
+  }
+  const rows = (data ?? []) as Array<{ hwid_hash: string }>
+  return json({
+    ok: true,
+    status: args.license.status,
+    devices_in_use: rows.length,
+    max_devices: resolveMaxDevices(args.license),
+    this_mac_linked: rows.some((row) => row.hwid_hash === hwidHash),
+  })
+}
+
+// --- Send my key ----------------------------------------------------------------
+// Self-serve key recovery (lost email, Pro unlocked by itself so the key was
+// never seen). Takes an email, a Stripe receipt number, a payment id or (from
+// the app) the key itself, and emails the key to the address the license was
+// bought with, never to the one typed. The answer is always the same, and the
+// lookup and email run after it, so it can't tell anyone which addresses bought.
+
+const SEND_KEY_MESSAGE =
+  "If that matches a purchase, the key is on its way to the email used at checkout."
+const SEND_KEY_PER_SUBJECT_PER_DAY = 3
+const SEND_KEY_PER_IP_PER_HOUR = 20
+const SEND_KEY_MAX_LICENSES = 3
+const RECEIPT_SCAN_DAYS = 180
+const RECEIPT_SCAN_PAGES = 10
+const SEND_KEY_EMAIL = /^[a-z0-9._+'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}$/i
+
+type SendKeyQuery =
+  | { kind: "email"; value: string }
+  | { kind: "receipt"; value: string }
+  | { kind: "payment_intent"; value: string }
+  | { kind: "charge"; value: string }
+  | { kind: "checkout_session"; value: string }
+  | { kind: "license_key"; value: string }
+
+function parseSendKeyQuery(rawQuery: unknown, rawKey: unknown): SendKeyQuery | null {
+  if (typeof rawKey === "string" && rawKey.trim()) {
+    const key = normalizeLicenseKey(rawKey)
+    return key.length <= 64 ? { kind: "license_key", value: key } : null
+  }
+  if (typeof rawQuery !== "string") return null
+  const text = rawQuery.trim()
+  if (!text || text.length > 254) return null
+  // Plain address characters only. PostgREST reads `*` in a like pattern as
+  // `%`, so a looser check let `*@*.com` match every buyer.
+  if (SEND_KEY_EMAIL.test(text)) {
+    return { kind: "email", value: text.toLowerCase() }
+  }
+  const receipt = /^(?:receipt\s*)?#?\s*(\d{4})\s*-\s*(\d{4})$/i.exec(text)
+  if (receipt) return { kind: "receipt", value: `${receipt[1]}-${receipt[2]}` }
+  if (/^pi_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "payment_intent", value: text }
+  if (/^ch_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "charge", value: text }
+  if (/^cs_(live|test)_[A-Za-z0-9]{8,128}$/.test(text)) {
+    return { kind: "checkout_session", value: text }
+  }
+  return null
+}
+
+/** The caller's IP, for the per-IP limit (Supabase and Cloudflare forward it). */
+function clientIp(req: Request): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+  return (
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    forwarded ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "unknown"
+  )
+}
+
+/** HMAC of the subject, so the quota table never holds an address or IP. */
+async function quotaSubjectHash(secret: string, subject: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  )
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(subject))
+  return Array.from(new Uint8Array(mac))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+}
+
+async function consumeQuota(args: {
+  supabase: Db
+  serviceKey: string
+  operation: string
+  subject: string
+  limit: number
+  windowSeconds: 3600 | 86400
+}): Promise<boolean> {
+  const { data, error } = await args.supabase.rpc("consume_macwall_public_quota", {
+    p_operation: args.operation,
+    p_subject_hash: await quotaSubjectHash(args.serviceKey, args.subject),
+    p_limit: args.limit,
+    p_window_seconds: args.windowSeconds,
+  })
+  if (error) throw new Error("quota_unavailable")
+  return data === true
+}
+
+/** The website's route already limits per visitor IP and calls with the service key. */
+function isTrustedCaller(req: Request, serviceKey: string): boolean {
+  const auth = req.headers.get("authorization")?.trim() ?? ""
+  return auth.startsWith("Bearer ") && auth.slice(7) === serviceKey
+}
+
+const LICENSE_COLUMNS = "id, license_key, status, customer_email"
+
+async function stripeGet(path: string): Promise<Record<string, unknown> | null> {
+  const secret = Deno.env.get("STRIPE_SECRET_KEY")?.trim()
+  if (!secret) return null
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!res?.ok) return null
+  return (await res.json().catch(() => null)) as Record<string, unknown> | null
+}
+
+/** Stripe can't search charges by receipt number: page through recent ones. */
+async function paymentIntentForReceipt(receiptNumber: string): Promise<string | null> {
+  const since = Math.floor(Date.now() / 1000) - RECEIPT_SCAN_DAYS * 24 * 60 * 60
+  let after: string | null = null
+  for (let page = 0; page < RECEIPT_SCAN_PAGES; page++) {
+    const query = `charges?limit=100&created[gte]=${since}` + (after ? `&starting_after=${after}` : "")
+    const list = await stripeGet(query)
+    const charges = (list?.data ?? []) as Array<Record<string, unknown>>
+    const hit = charges.find((c) => c.receipt_number === receiptNumber)
+    if (hit) return typeof hit.payment_intent === "string" ? hit.payment_intent : null
+    if (list?.has_more !== true || charges.length === 0) return null
+    after = String(charges[charges.length - 1].id)
+  }
+  // More charges than the scan reads: an older receipt can't be found this way.
+  console.error("[macwall-license-verify] receipt_scan_exhausted", RECEIPT_SCAN_PAGES * 100)
+  return null
+}
+
+async function findLicensesForSendKey(supabase: Db, query: SendKeyQuery): Promise<LicenseRow[]> {
+  const base = () =>
+    supabase.from("macwall_licenses").select(LICENSE_COLUMNS).in("status", ["active", "trial"])
+  let paymentIntent: string | null = null
+  switch (query.kind) {
+    case "email": {
+      // ilike, not eq: checkout kept the buyer's capitals. The address has no
+      // `%` or `*` (parseSendKeyQuery), `_` is escaped, and only an exact
+      // (case-insensitive) match is kept, so no pattern can reach other buyers.
+      if (!SEND_KEY_EMAIL.test(query.value)) return []
+      const pattern = query.value.replace(/[\\%_*]/g, (c) => `\\${c}`)
+      const { data } = await base()
+        .ilike("customer_email", pattern)
+        .order("created_at", { ascending: false })
+        .limit(SEND_KEY_MAX_LICENSES)
+      return ((data ?? []) as LicenseRow[]).filter(
+        (row) => row.customer_email?.trim().toLowerCase() === query.value
+      )
+    }
+    case "license_key": {
+      const { data } = await base().eq("license_key", query.value).limit(1)
+      return (data ?? []) as LicenseRow[]
+    }
+    case "checkout_session": {
+      const { data } = await base().eq("stripe_checkout_session_id", query.value).limit(1)
+      return (data ?? []) as LicenseRow[]
+    }
+    case "payment_intent":
+      paymentIntent = query.value
+      break
+    case "charge": {
+      const charge = await stripeGet(`charges/${encodeURIComponent(query.value)}`)
+      paymentIntent = typeof charge?.payment_intent === "string" ? charge.payment_intent : null
+      break
+    }
+    case "receipt":
+      paymentIntent = await paymentIntentForReceipt(query.value)
+      break
+  }
+  if (!paymentIntent) return []
+  const { data } = await base().eq("stripe_payment_intent_id", paymentIntent).limit(1)
+  return (data ?? []) as LicenseRow[]
+}
+
+/** The license email goes out through stripe-license-email, the same path as at purchase. */
+async function resendLicenseEmail(args: {
+  supabaseUrl: string
+  serviceKey: string
+  licenseId: string
+}): Promise<boolean> {
+  const res = await fetch(`${args.supabaseUrl}/functions/v1/stripe-license-email`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${args.serviceKey}`,
+      "Content-Type": "application/json",
+      "x-macwall-action": "resend-license-key",
+    },
+    body: JSON.stringify({ license_id: args.licenseId }),
+    signal: AbortSignal.timeout(30_000),
+  }).catch(() => null)
+  return res?.ok === true
+}
+
+async function deliverKeysForQuery(args: {
+  supabase: Db
+  supabaseUrl: string
+  serviceKey: string
+  query: SendKeyQuery
+}): Promise<number> {
+  const licenses = await findLicensesForSendKey(args.supabase, args.query)
+  let sent = 0
+  for (const license of licenses.slice(0, SEND_KEY_MAX_LICENSES)) {
+    if (!license.customer_email?.trim()) continue
+    const ok = await resendLicenseEmail({
+      supabaseUrl: args.supabaseUrl,
+      serviceKey: args.serviceKey,
+      licenseId: license.id,
+    })
+    if (ok) sent++
+  }
+  // Counts and kinds only: never the address, receipt or key.
+  console.log("[macwall-license-verify] send_key", args.query.kind, licenses.length, sent)
+  return sent
+}
+
+/** Work that must finish after the answer is sent (Supabase Edge Runtime). */
+function runAfterResponse(work: Promise<unknown>): void {
+  const guarded = work.catch((error) => {
+    console.error("[macwall-license-verify] send_key_failed", String(error))
+  })
+  const runtime = (globalThis as {
+    EdgeRuntime?: { waitUntil?: (promise: Promise<unknown>) => void }
+  }).EdgeRuntime
+  runtime?.waitUntil?.(guarded)
+}
+
+async function sendKey(args: {
+  supabase: Db
+  req: Request
+  supabaseUrl: string
+  serviceKey: string
+  query: SendKeyQuery | null
+}): Promise<Response> {
+  if (!args.query) {
+    return json({ ok: false, error: "invalid_query", message: "Enter the email you paid with, or your receipt number." }, 400)
+  }
+  try {
+    if (
+      !isTrustedCaller(args.req, args.serviceKey) &&
+      !(await consumeQuota({
+        supabase: args.supabase,
+        serviceKey: args.serviceKey,
+        operation: "send_key_ip",
+        subject: `ip:${clientIp(args.req)}`,
+        limit: SEND_KEY_PER_IP_PER_HOUR,
+        windowSeconds: 3600,
+      }))
+    ) {
+      return json({ ok: false, error: "rate_limited", message: "Too many requests. Try again in an hour." }, 429)
+    }
+    if (
+      !(await consumeQuota({
+        supabase: args.supabase,
+        serviceKey: args.serviceKey,
+        operation: "send_key_subject",
+        subject: `${args.query.kind}:${args.query.value.toLowerCase()}`,
+        limit: SEND_KEY_PER_SUBJECT_PER_DAY,
+        windowSeconds: 86400,
+      }))
+    ) {
+      // Same as a send: a 4th request for one address mustn't reveal anything either.
+      return json({ ok: true, message: SEND_KEY_MESSAGE })
+    }
+  } catch {
+    return json({ ok: false, error: "temporarily_unavailable" }, 503)
+  }
+
+  runAfterResponse(
+    deliverKeysForQuery({
+      supabase: args.supabase,
+      supabaseUrl: args.supabaseUrl,
+      serviceKey: args.serviceKey,
+      query: args.query,
+    })
+  )
+  return json({ ok: true, message: SEND_KEY_MESSAGE })
+}
+
+// --- Per-Mac free trial -----------------------------------------------------
+// One 24 h trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
+// reinstalling no longer starts a new trial: the first start is kept here.
 
 const TRIAL_SECONDS = 24 * 60 * 60
 const MAX_CLIENT_BACKDATE_SECONDS = 30 * 24 * 60 * 60
@@ -393,6 +777,71 @@ async function startDeviceTrial(args: {
   })
 }
 
+// --- Claim a fresh purchase by the Mac that opened checkout ------------------
+// The app opens checkout with its install id (`visitor_id`); the site stores it
+// on the pending license (`checkout_visitor_id`). The browser's macwall://activate
+// hand-off often never reaches the app (a prompt, a blocked redirect, another
+// browser), so the app asks here after checkout. Only a license bought in the
+// last 48 hours that no Mac (other than this one) has activated is handed over,
+// so a guessed install id can't move a license someone already uses.
+
+const CLAIM_WINDOW_MS = 48 * 60 * 60 * 1000
+
+async function claimCheckout(args: {
+  supabase: Db
+  visitorId: string
+  hwid: string
+  nonce: string | null
+}): Promise<Response> {
+  const since = new Date(Date.now() - CLAIM_WINDOW_MS).toISOString()
+  const { data: rows, error } = await args.supabase
+    .from("macwall_licenses")
+    .select(
+      "id, license_key, source, status, customer_email, whop_membership_id, stripe_checkout_session_id, plan_slug, max_devices, trial_ends_at"
+    )
+    .eq("checkout_visitor_id", args.visitorId)
+    .in("status", ["active", "trial"])
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(3)
+  if (error) {
+    console.error("[macwall-license-verify] claim_lookup_failed", error.message)
+    return json({ ok: false, error: "license_lookup_failed" }, 503)
+  }
+
+  const hwidHash = await sha256Hex(args.hwid)
+  for (const row of (rows ?? []) as LicenseRow[]) {
+    const keyHash = await sha256Hex(row.license_key.toUpperCase())
+    const { data: devices, error: devicesError } = await args.supabase
+      .from("macwall_license_devices")
+      .select("hwid_hash")
+      .eq("license_key_hash", keyHash)
+    if (devicesError) {
+      console.error("[macwall-license-verify] claim_devices_failed", devicesError.message)
+      return json({ ok: false, error: "license_lookup_failed" }, 503)
+    }
+    const others = (devices ?? []).filter((d) => d.hwid_hash !== hwidHash)
+    if (others.length > 0) continue
+
+    const verified = await verifyLicense({
+      supabase: args.supabase,
+      licenseKey: row.license_key,
+      hwid: args.hwid,
+      nonce: args.nonce,
+      license: row,
+    })
+    if (!verified.ok) return verified
+    const body = await verified.json()
+    return json({ ...body, license_key: row.license_key }, verified.status)
+  }
+
+  // Nothing paid yet (or already on another Mac): the app keeps waiting. A
+  // normal answer, not a 404: the app polls every 5 s after Buy, and those
+  // 404s (4 for every 200) hid real errors in the function's logs. 4.1.0
+  // reads anything without ok: true as "not yet", so this changes nothing there.
+  return json({ ok: false, pending: true, error: "no_claimable_purchase" })
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return json({ ok: true }, 204)
   if (req.method !== "POST") {
@@ -431,6 +880,27 @@ Deno.serve(async (req: Request) => {
     })
   }
 
+  if (body.action === "send_key") {
+    return sendKey({
+      supabase,
+      req,
+      supabaseUrl,
+      serviceKey: supabaseServiceKey,
+      query: parseSendKeyQuery(body.query, body.license_key),
+    })
+  }
+
+  if (body.action === "claim_checkout") {
+    const visitorId = typeof body.visitor_id === "string" ? body.visitor_id.trim() : ""
+    if (!hwid || hwid.length > 128) {
+      return json({ ok: false, error: "missing_hwid" }, 400)
+    }
+    if (visitorId.length < 32 || visitorId.length > 128) {
+      return json({ ok: false, error: "missing_visitor_id" }, 400)
+    }
+    return claimCheckout({ supabase, visitorId, hwid, nonce })
+  }
+
   const licenseKey = normalizeLicenseKey(body.license_key ?? "")
   if (!licenseKey || !hwid) {
     return json({ ok: false, error: "missing_license_key_or_hwid" }, 400)
@@ -459,6 +929,19 @@ Deno.serve(async (req: Request) => {
       },
       404
     )
+  }
+
+  if (body.action === "unlink_device") {
+    return unlinkDevice({
+      supabase,
+      serviceKey: supabaseServiceKey,
+      licenseKey,
+      hwid,
+      license: license as LicenseRow,
+    })
+  }
+  if (body.action === "device_status") {
+    return deviceStatus({ supabase, licenseKey, hwid, license: license as LicenseRow })
   }
 
   return verifyLicense({
