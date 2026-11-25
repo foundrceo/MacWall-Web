@@ -46,6 +46,7 @@ import {
   authorLabel,
   formatDateTime,
   statusMeta,
+  type DecisionOptions,
   type DecisionResult,
   type ReviewAction,
   type UploadItem,
@@ -78,7 +79,8 @@ export function ReviewDetail({
   onDecide: (
     upload: UploadItem,
     action: ReviewAction,
-    note: string
+    note: string,
+    options?: DecisionOptions
   ) => Promise<DecisionResult>
   className?: string
 }>) {
@@ -205,7 +207,9 @@ export function ReviewDetail({
               key={upload.id}
               upload={upload}
               acting={acting}
-              onDecide={(action, note) => onDecide(upload, action, note)}
+              onDecide={(action, note, options) =>
+                onDecide(upload, action, note, options)
+              }
             />
           ) : null}
         </>
@@ -278,8 +282,10 @@ function ReviewPreview({ upload }: Readonly<{ upload: UploadItem }>) {
 /** What a moderator should know before deciding, right under the preview. */
 function Callouts({ upload }: Readonly<{ upload: UploadItem }>) {
   const waiting = upload.status === "pending" && upload.infoRequestedAt
+  const checks = upload.status === "pending" ? upload.approvalWarnings : []
   if (
     upload.ipFlags.length === 0 &&
+    checks.length === 0 &&
     !waiting &&
     !upload.reviewNotes &&
     !upload.approvedWallpaperId
@@ -289,6 +295,16 @@ function Callouts({ upload }: Readonly<{ upload: UploadItem }>) {
 
   return (
     <div className="space-y-2">
+      {checks.length > 0 ? (
+        <Notice tone="warning" title="Check before approving">
+          <ul className="my-1.5 list-disc space-y-1 pl-4">
+            {checks.map((check) => (
+              <li key={check}>{check}</li>
+            ))}
+          </ul>
+        </Notice>
+      ) : null}
+
       {upload.ipFlags.length > 0 ? (
         <Notice tone="warning" title="IP-risk keyword hints">
           <ul className="my-1.5 flex flex-wrap gap-1.5">

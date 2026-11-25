@@ -8,6 +8,12 @@ import { notifyCommunityUploadReviewed } from "@/lib/push/notify-visitor"
 import { r2CopyObject, r2PresignGetUrl } from "@/lib/storage/r2"
 import { ipKeywordFlags } from "@/lib/admin/ip-flags"
 import {
+  approvalWarnings,
+  rejectionNotes,
+  sameFileUploads,
+  type SameFileRow,
+} from "@/lib/admin/upload-review-rules"
+import {
   MARKETING_GALLERY_CACHE_TAG,
   MARKETING_HOME_PICK_CACHE_TAG,
   PUBLIC_CATALOG_CACHE_TAG,
@@ -54,6 +60,8 @@ export type AdminCommunityUpload = {
   infoRequestedAt: string | null
   /** Keyword hits in the title (franchises, brands, real people). Not a finding. */
   ipFlags: string[]
+  /** Rights, category and duplicate checks; approving with any needs a confirm. */
+  approvalWarnings: string[]
 }
 
 type UploadRow = {
@@ -86,7 +94,11 @@ type UploadRow = {
 const UPLOAD_SELECT_COLUMNS =
   "id,submitter_id,title,category,author_name,video_key,thumb_key,resolution,duration_seconds,file_size_bytes,status,review_notes,approved_wallpaper_id,created_at,updated_at,rights_basis,rights_holder,source_url,license_type,rights_evidence_url,rights_attested_at,rights_attestation_version,author_origin_confirmed,info_requested_at"
 
-function mapUpload(row: UploadRow): AdminCommunityUpload {
+function mapUpload(
+  row: UploadRow,
+  sameFileUploads: ReadonlyArray<{ status: string }> = []
+): AdminCommunityUpload {
+  const ipFlags = ipKeywordFlags(`${row.title} ${row.author_name ?? ""}`)
   return {
     id: row.id,
     submitterId: row.submitter_id,
@@ -112,7 +124,69 @@ function mapUpload(row: UploadRow): AdminCommunityUpload {
     rightsAttestationVersion: row.rights_attestation_version,
     authorOriginConfirmed: row.author_origin_confirmed === true,
     infoRequestedAt: row.info_requested_at,
-    ipFlags: ipKeywordFlags(`${row.title} ${row.author_name ?? ""}`),
+    ipFlags,
+    approvalWarnings: approvalWarnings({
+      category: row.category,
+      rightsBasis: row.rights_basis,
+      licenseType: row.license_type,
+      sourceUrl: row.source_url,
+      ipFlags,
+      sameFileUploads,
+    }),
+  }
+}
+
+type SameFileDbRow = {
+  id: string
+  submitter_id: string
+  file_size_bytes: number
+  duration_seconds: number
+  status: string
+}
+
+/**
+ * Pending and approved uploads from these installs, from the whole table, so
+ * an earlier approved copy counts even when it isn't in the listed rows.
+ */
+async function loadSameFileCandidates(
+  submitterIds: string[]
+): Promise<SameFileRow[]> {
+  const rows: SameFileDbRow[] = []
+  // A few installs per request keeps the query string short.
+  for (let i = 0; i < submitterIds.length; i += 50) {
+    const { data, error } = await getSupabaseAdmin()
+      .from("community_uploads")
+      .select("id,submitter_id,file_size_bytes,duration_seconds,status")
+      .in("submitter_id", submitterIds.slice(i, i + 50))
+      .in("status", ["pending", "approved"])
+      .limit(5000)
+    if (error) throw new Error(error.message)
+    rows.push(...((data ?? []) as SameFileDbRow[]))
+  }
+  return rows.map((row) => ({
+    id: row.id,
+    submitterId: row.submitter_id,
+    fileSizeBytes: row.file_size_bytes,
+    durationSeconds: row.duration_seconds,
+    status: row.status,
+  }))
+}
+
+/** Other uploads from the same install with this exact size and length. */
+async function findSameFileUploads(
+  upload: AdminCommunityUpload
+): Promise<SameFileRow[]> {
+  return sameFileUploads(
+    upload,
+    await loadSameFileCandidates([upload.submitterId])
+  )
+}
+
+/** Thrown when approving needs the moderator to confirm the checks first. */
+export class ApprovalChecksError extends Error {
+  constructor(readonly warnings: string[]) {
+    super("approval_checks_unconfirmed")
+    this.name = "ApprovalChecksError"
   }
 }
 
@@ -132,7 +206,29 @@ export async function listCommunityUploads(
 
   const { data, error } = await query
   if (error) throw new Error(error.message)
-  return (data as UploadRow[]).map(mapUpload)
+  const rows = data as UploadRow[]
+  // The duplicate check reads the whole table, the same way approve does, so
+  // the Approve button and the server agree on whether to confirm.
+  const pending = rows.filter((row) => row.status === "pending")
+  const candidates = await loadSameFileCandidates([
+    ...new Set(pending.map((row) => row.submitter_id)),
+  ])
+  return rows.map((row) =>
+    mapUpload(
+      row,
+      row.status === "pending"
+        ? sameFileUploads(
+            {
+              id: row.id,
+              submitterId: row.submitter_id,
+              fileSizeBytes: row.file_size_bytes,
+              durationSeconds: row.duration_seconds,
+            },
+            candidates
+          )
+        : []
+    )
+  )
 }
 
 export async function getCommunityUpload(
@@ -153,7 +249,9 @@ export async function getCommunityUpload(
 export async function approveCommunityUpload(
   uploadId: string,
   wallpaperId?: string | null,
-  reviewNotes?: string | null
+  reviewNotes?: string | null,
+  /** The moderator saw the approval warnings and approves anyway. */
+  confirmWarnings = false
 ) {
   const upload = await getCommunityUpload(uploadId)
   if (!upload) throw new Error("upload_not_found")
@@ -181,6 +279,14 @@ export async function approveCommunityUpload(
 
   if (upload.status !== "pending") throw new Error("upload_not_pending")
   if (!upload.rightsAttestedAt) throw new Error("rights_declaration_missing")
+
+  if (!confirmWarnings) {
+    const warnings = approvalWarnings({
+      ...upload,
+      sameFileUploads: await findSameFileUploads(upload),
+    })
+    if (warnings.length) throw new ApprovalChecksError(warnings)
+  }
 
   const { videoKey, thumbKey } = canonicalCommunityCatalogKeys(
     wallpaperID,
@@ -247,13 +353,19 @@ function videoExtensionFromKey(videoKey: string): string {
   return ["mp4", "mov", "m4v", "webm"].includes(ext) ? ext : "mp4"
 }
 
+/**
+ * Every rejection tells the uploader why: a preset reason (REJECTION_REASONS)
+ * and/or the moderator's own note. Neither is refused.
+ */
 export async function rejectCommunityUpload(
   uploadId: string,
-  reviewNotes?: string
+  reviewNotes?: string,
+  reason?: string | null
 ) {
+  const notes = rejectionNotes(reason, reviewNotes)
+  if (!notes) throw new Error("rejection_reason_required")
   const upload = await getCommunityUpload(uploadId)
   const supabase = getSupabaseAdmin()
-  const notes = reviewNotes?.trim() || null
   const { data, error } = await supabase.rpc("reject_community_upload", {
     p_upload_id: uploadId,
     p_review_notes: notes,

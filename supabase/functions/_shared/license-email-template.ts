@@ -72,7 +72,8 @@ export function buildLicenseEmail(args: LicenseEmailArgs): LicenseEmail {
       },
     ],
     button: { label: `Activate ${appName} Pro`, href: activateHref },
-    note: "Keep this email. You'll need the key to activate another Mac.",
+    // Buyers asked to "cancel my subscription": say plainly that it isn't one.
+    note: "One-time purchase, no subscription, nothing renews. Keep this email: you'll need the key to activate another Mac.",
     reason: `You got this because you bought ${appName} Pro.`,
   }
   const brand: EmailBrand = {

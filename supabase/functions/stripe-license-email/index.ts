@@ -2,9 +2,11 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import Stripe from "npm:stripe@14.25.0"
 import { createClient } from "npm:@supabase/supabase-js@2.105.4"
 
+import { renderEmailHtml, renderEmailText } from "../_shared/email-layout.ts"
 import { buildLicenseEmail } from "../_shared/license-email-template.ts"
 import { buildLifecycleEmail } from "../_shared/lifecycle-emails.ts"
 import {
+  lifecycleCheckoutHref,
   marketingFrom,
   postalAddress,
   sendMarketingEmail,
@@ -992,6 +994,447 @@ async function handleCheckoutCompleted(args: {
   return Response.json({ ok: true, emailed_to: customerEmail })
 }
 
+/**
+ * A delayed payment (crypto, bank debit) failed after the buyer finished
+ * Checkout. The session is complete, so it never expires and recovery never
+ * starts: tell the buyer now that nothing was charged and how to try again.
+ * The license stays pending, which never verifies.
+ */
+async function handleAsyncPaymentFailed(args: {
+  session: Stripe.Checkout.Session
+  supabase: ReturnType<typeof createClient>
+  resendKey: string
+  from: string
+}): Promise<Response> {
+  const { session, supabase, resendKey, from } = args
+  if (session.mode !== "payment" && session.mode !== "subscription") {
+    return Response.json({ ok: true, skipped: "not_payment_checkout" })
+  }
+  if (session.payment_status === "paid") {
+    return Response.json({ ok: true, skipped: "paid" })
+  }
+  const email = sessionCustomerEmail(session)
+  if (!email) return Response.json({ ok: true, skipped: "no_email" })
+
+  const licenseKey = licenseKeyFromSession(session)
+  if (licenseKey) {
+    const { data: license } = await supabase
+      .from("macwall_licenses")
+      .select("status")
+      .eq("license_key", licenseKey)
+      .maybeSingle()
+    if (license?.status === "active") {
+      return Response.json({ ok: true, skipped: "license_active" })
+    }
+  }
+
+  const appName = Deno.env.get("APP_NAME")?.trim() || "MacWall"
+  const mail = buildPaymentFailedEmail({
+    appName,
+    tryAgainHref: lifecycleCheckoutHref({
+      offerSlug: session.metadata?.offer_slug ?? null,
+      email,
+      visitorId: session.metadata?.visitor_id ?? null,
+      medium: "recovery",
+      campaign: "async_payment_failed",
+    }),
+  })
+  const sent = await sendResendEmail({
+    resendKey,
+    from,
+    to: email,
+    subject: mail.subject,
+    html: mail.html,
+    text: mail.text,
+    idempotencyKey: `payment-failed/${session.id}`,
+  })
+  if (!sent.ok) {
+    console.error(
+      "[stripe-license-email] payment_failed_email",
+      sent.status,
+      sent.error
+    )
+    return Response.json(
+      { ok: false, error: sent.error },
+      { status: sent.retryable ? 503 : 502 }
+    )
+  }
+  return Response.json({ ok: true, payment_failed_emailed: true })
+}
+
+function buildPaymentFailedEmail(args: {
+  appName: string
+  tryAgainHref: string
+}): { subject: string; html: string; text: string } {
+  const { appName } = args
+  const content = {
+    subject: `Your ${appName} payment didn't go through`,
+    preheader: "Nothing was charged. You can try again in a minute.",
+    headline: "Your payment didn't go through",
+    paragraphs: [
+      `Your payment for ${appName} Pro failed after checkout, so nothing was charged and no license was issued.`,
+      "You can try again with a card or another payment method.",
+    ],
+    button: { label: "Try again", href: args.tryAgainHref },
+    note: "Already paid? Reply to this email and we'll sort it out.",
+    reason: `You got this because you started buying ${appName} Pro.`,
+  }
+  const brand = {
+    appName,
+    siteUrl: siteBaseUrl(),
+    logoUrl: logoUrl(),
+    supportEmail: supportEmail(),
+  }
+  return {
+    subject: content.subject,
+    html: renderEmailHtml(content, brand),
+    text: renderEmailText(content, brand),
+  }
+}
+
+const LICENSE_KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+/** Same format as lib/license/generate-license-key.ts: MW-XXXX-XXXX-XXXX. */
+function generateLicenseKey(): string {
+  const segment = () => {
+    const bytes = new Uint8Array(4)
+    crypto.getRandomValues(bytes)
+    return Array.from(
+      bytes,
+      (b) => LICENSE_KEY_ALPHABET[b % LICENSE_KEY_ALPHABET.length]
+    ).join("")
+  }
+  return `MW-${segment()}-${segment()}-${segment()}`
+}
+
+/**
+ * Above this, a paid manual invoice is not a MacWall license (the most a
+ * license costs is $34.99) unless its metadata says how many Macs it covers.
+ */
+const MAX_LICENSE_INVOICE_CENTS = 5000
+
+type InvoicePaymentRef = string | { id?: string } | null | undefined
+
+/**
+ * The PaymentIntent that paid an invoice. Webhook endpoints on API
+ * 2025-03-31.basil or later send invoices without `payment_intent` (payments
+ * moved to `invoice.payments`), so when the event has neither, the invoice is
+ * fetched again: this function's Stripe SDK is pinned to an older API version,
+ * which still returns `payment_intent`.
+ */
+async function invoicePaymentIntentId(
+  stripe: Stripe,
+  invoice: { id: string }
+): Promise<string | null> {
+  const fromInvoice = (value: unknown): string | null => {
+    const inv = value as {
+      payment_intent?: InvoicePaymentRef
+      payments?: {
+        data?: Array<{
+          status?: string
+          payment?: { payment_intent?: InvoicePaymentRef }
+        }>
+      }
+    }
+    const ref = (r: InvoicePaymentRef) =>
+      typeof r === "string" ? r : (r?.id ?? null)
+    const direct = ref(inv.payment_intent)
+    if (direct) return direct
+    for (const payment of inv.payments?.data ?? []) {
+      if (payment.status && payment.status !== "paid") continue
+      const id = ref(payment.payment?.payment_intent)
+      if (id) return id
+    }
+    return null
+  }
+  return (
+    fromInvoice(invoice) ||
+    fromInvoice(await stripe.invoices.retrieve(invoice.id))
+  )
+}
+
+/**
+ * A hand-made invoice (Dashboard, billing_reason "manual") was paid. It has
+ * no Checkout session and no license key, so mint a license for the
+ * invoice's email and send it. Invoice metadata can set `max_devices`, or
+ * `macwall_license: "none"` for an invoice that is not a license. Someone
+ * who already owns an active license gets no second key; the log says so,
+ * for a refund.
+ *
+ * The license carries the invoice's PaymentIntent, so refunding the invoice
+ * revokes it, and goes through activate_macwall_stripe_checkout (keyed by the
+ * invoice id) for the same refund check and lock as a Checkout purchase. Two
+ * deliveries of the event that overlap end up with one key: the ledger row is
+ * written first and both read back whichever one won.
+ */
+async function handleInvoicePaid(args: {
+  event: Stripe.Event
+  stripe: Stripe
+  supabase: ReturnType<typeof createClient>
+  resendKey: string
+  from: string
+}): Promise<Response> {
+  const { event, stripe, supabase, resendKey, from } = args
+  const invoice = event.data.object as Stripe.Invoice & {
+    parent?: { subscription_details?: unknown } | null
+  }
+
+  if (
+    invoice.billing_reason !== "manual" ||
+    invoice.subscription ||
+    invoice.parent?.subscription_details
+  ) {
+    return Response.json({ ok: true, skipped: "not_manual_invoice" })
+  }
+  const metadata = invoice.metadata ?? {}
+  if (/^(none|no|skip|false)$/i.test(metadata.macwall_license?.trim() ?? "")) {
+    return Response.json({ ok: true, skipped: "not_a_license" })
+  }
+  const amountPaid = invoice.amount_paid ?? 0
+  if (invoice.status !== "paid" || amountPaid <= 0) {
+    return Response.json({ ok: true, skipped: "not_paid" })
+  }
+  const metadataDevices = parseDeviceCount(metadata.max_devices)
+  if (!metadataDevices && amountPaid > MAX_LICENSE_INVOICE_CENTS) {
+    console.error("[stripe-license-email] invoice_needs_review", invoice.id)
+    return Response.json({ ok: true, skipped: "needs_owner_review" })
+  }
+  const email = invoice.customer_email?.trim().toLowerCase() || ""
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return Response.json(
+      { ok: false, error: "no_customer_email" },
+      { status: 422 }
+    )
+  }
+
+  // The ledger row (keyed by invoice id) is written before the license, so
+  // a retried event reuses the same key instead of minting another one.
+  const { data: ledger, error: ledgerError } = await supabase
+    .from("macwall_stripe_license_emails")
+    .select("license_key,delivery_status")
+    .eq("checkout_session_id", invoice.id)
+    .order("webhook_event_id", { ascending: true })
+    .limit(1)
+  if (ledgerError) {
+    return Response.json(
+      { ok: false, error: "delivery_lookup_failed" },
+      { status: 500 }
+    )
+  }
+  const existing = ledger?.[0] as
+    { license_key: string; delivery_status: string } | undefined
+  if (
+    existing &&
+    (existing.delivery_status === "sent" ||
+      existing.delivery_status === "legacy_unknown")
+  ) {
+    return Response.json({ ok: true, skipped: "already_emailed" })
+  }
+
+  if (!existing) {
+    const { data: owned, error: ownedError } = await supabase
+      .from("macwall_licenses")
+      .select("license_key")
+      .ilike("customer_email", email)
+      .eq("status", "active")
+      .limit(1)
+    if (ownedError) {
+      return Response.json(
+        { ok: false, error: "license_lookup_failed" },
+        { status: 500 }
+      )
+    }
+    if (owned?.length) {
+      console.error(
+        "[stripe-license-email] invoice_paid_by_licensed_buyer",
+        invoice.id
+      )
+      return Response.json({ ok: true, skipped: "already_licensed" })
+    }
+  }
+
+  // Without the PaymentIntent a refund could never revoke this license, so
+  // don't mint until it is known; a 500 makes Stripe deliver the event again.
+  // An invoice marked paid outside Stripe has no payment to refund.
+  let paymentIntentId: string | null
+  try {
+    paymentIntentId = await invoicePaymentIntentId(stripe, invoice)
+  } catch (error) {
+    console.error(
+      "[stripe-license-email] invoice_payment_lookup_failed",
+      invoice.id,
+      error instanceof Error ? error.message : "error"
+    )
+    return Response.json(
+      { ok: false, error: "invoice_payment_lookup_failed" },
+      { status: 500 }
+    )
+  }
+  if (!paymentIntentId && !invoice.paid_out_of_band) {
+    console.error("[stripe-license-email] invoice_payment_missing", invoice.id)
+    return Response.json(
+      { ok: false, error: "invoice_payment_missing" },
+      { status: 500 }
+    )
+  }
+  if (paymentIntentId) {
+    // Refunded before this event arrived: never grant access.
+    const payment = await stripe.paymentIntents.retrieve(paymentIntentId, {
+      expand: ["latest_charge"],
+    })
+    const charge = payment.latest_charge
+    if (
+      charge &&
+      typeof charge !== "string" &&
+      (charge.refunded || charge.amount_refunded >= charge.amount)
+    ) {
+      return Response.json({ ok: true, skipped: "refunded" })
+    }
+    if (payment.status !== "succeeded") {
+      return Response.json(
+        { ok: false, error: "payment_not_succeeded" },
+        { status: 503 }
+      )
+    }
+  }
+
+  const maxDevices = metadataDevices ?? 3
+  let licenseKey = existing?.license_key || ""
+
+  if (!existing) {
+    const { error } = await supabase
+      .from("macwall_stripe_license_emails")
+      .upsert(
+        {
+          webhook_event_id: event.id,
+          checkout_session_id: invoice.id,
+          license_key: generateLicenseKey(),
+          customer_email: email,
+          delivery_status: "pending",
+          sent_at: null,
+        },
+        { onConflict: "webhook_event_id", ignoreDuplicates: true }
+      )
+    if (error) {
+      return Response.json(
+        { ok: false, error: "delivery_ledger_failed" },
+        { status: 500 }
+      )
+    }
+    // An overlapping delivery may have written its row first, and then ours
+    // was dropped: read back the key that won, so there is only ever one.
+    const { data: won, error: wonError } = await supabase
+      .from("macwall_stripe_license_emails")
+      .select("license_key,delivery_status")
+      .eq("checkout_session_id", invoice.id)
+      .order("webhook_event_id", { ascending: true })
+      .limit(1)
+    const winner = won?.[0] as { license_key?: string } | undefined
+    if (wonError || !winner?.license_key) {
+      return Response.json(
+        { ok: false, error: "delivery_lookup_failed" },
+        { status: 500 }
+      )
+    }
+    licenseKey = winner.license_key
+  }
+
+  const { error: licenseError } = await supabase
+    .from("macwall_licenses")
+    .upsert(
+      {
+        license_key: licenseKey,
+        source: "stripe",
+        status: "pending",
+        customer_email: email,
+        stripe_checkout_session_id: invoice.id,
+        stripe_payment_intent_id: paymentIntentId,
+        plan_slug: maxDevices >= 5 ? "pro_plus" : "pro",
+        max_devices: maxDevices,
+        billing_model: "permanent",
+      },
+      { onConflict: "license_key", ignoreDuplicates: true }
+    )
+  if (licenseError) {
+    console.error(
+      "[stripe-license-email] invoice_license_insert",
+      licenseError.message
+    )
+    return Response.json(
+      { ok: false, error: "license_activation_failed" },
+      { status: 500 }
+    )
+  }
+  // Same activation as Checkout: locks on the PaymentIntent and refuses one
+  // that was already refunded.
+  const { data: activation, error: activationError } = await supabase.rpc(
+    "activate_macwall_stripe_checkout",
+    {
+      p_license_key: licenseKey,
+      p_checkout_session_id: invoice.id,
+      p_update: {
+        customer_email: email,
+        stripe_payment_intent_id: paymentIntentId,
+        plan_slug: maxDevices >= 5 ? "pro_plus" : "pro",
+        max_devices: maxDevices,
+        billing_model: "permanent",
+      },
+    }
+  )
+  if (!activationError && activation === "ineligible") {
+    return Response.json({ ok: true, skipped: "ineligible_license" })
+  }
+  if (activationError || activation !== "active") {
+    console.error(
+      "[stripe-license-email] invoice_activation_failed",
+      activationError?.message
+    )
+    return Response.json(
+      { ok: false, error: "license_activation_failed" },
+      { status: 500 }
+    )
+  }
+
+  await cancelCheckoutRecovery(supabase, invoice.id, email)
+  await cancelTrialEndedEmails(supabase, email)
+
+  const appName = Deno.env.get("APP_NAME")?.trim() || "MacWall"
+  const sent = await deliverLicenseEmail({
+    resendKey,
+    from,
+    appName,
+    to: email,
+    licenseKey,
+    maxDevices,
+  })
+  const { error: deliveryUpdateError } = await supabase
+    .from("macwall_stripe_license_emails")
+    .update({
+      delivery_status: sent.ok ? "sent" : "failed",
+      sent_at: sent.ok ? new Date().toISOString() : null,
+      last_error: sent.ok ? null : sent.error,
+    })
+    .eq("checkout_session_id", invoice.id)
+  if (deliveryUpdateError) {
+    return Response.json(
+      { ok: false, error: "delivery_ledger_update_failed" },
+      { status: 500 }
+    )
+  }
+  if (!sent.ok) {
+    console.error(
+      "[stripe-license-email] invoice_license_email",
+      sent.status,
+      sent.error
+    )
+    return Response.json(
+      { ok: false, error: sent.error },
+      { status: sent.retryable ? 503 : 502 }
+    )
+  }
+  return Response.json({ ok: true, emailed_to: email, invoice: invoice.id })
+}
+
 /** How long after the license email the affiliate invite goes out. */
 const AFFILIATE_INVITE_DELAY_MS = 90 * 60 * 1000
 
@@ -1179,6 +1622,7 @@ async function handlePaymentFailed(args: {
   const reason = paymentIntent.last_payment_error?.message ?? "payment_failed"
 
   let checkoutSessionId: string | null = null
+  let sessionOpen = false
   let licenseKey: string | null =
     paymentIntent.metadata?.license_key?.trim() || null
 
@@ -1190,6 +1634,7 @@ async function handlePaymentFailed(args: {
     const session = sessions.data[0]
     if (session) {
       checkoutSessionId = session.id
+      sessionOpen = session.status === "open"
       if (!licenseKey) licenseKey = licenseKeyFromSession(session) || null
       if (!email) email = sessionCustomerEmail(session)
     }
@@ -1209,12 +1654,63 @@ async function handlePaymentFailed(args: {
   // still retry and succeed on the same page.
   await markCheckoutOpened(args.supabase, checkoutSessionId)
 
+  const expired = sessionOpen
+    ? await expireAfterTooManyFailures({
+        stripe: args.stripe,
+        paymentIntentId: paymentIntent.id,
+        checkoutSessionId,
+      })
+    : false
+
   return Response.json({
     ok: true,
     checkout_session_id: checkoutSessionId,
     marked_opened: true,
     failure: reason.slice(0, 120),
+    ...(expired ? { expired_after_failures: true } : {}),
   })
+}
+
+/**
+ * Card testers run ~10 stolen cards through one Checkout Session. With
+ * CHECKOUT_MAX_FAILED_PAYMENTS set (off when unset; 6 leaves room for a real
+ * buyer trying a few cards), the session is closed once that many charges
+ * on it have failed, so the next card needs a new session, which the
+ * create-session brakes can then refuse.
+ */
+async function expireAfterTooManyFailures(args: {
+  stripe: Stripe
+  paymentIntentId: string
+  checkoutSessionId: string
+}): Promise<boolean> {
+  const limit = Number.parseInt(
+    Deno.env.get("CHECKOUT_MAX_FAILED_PAYMENTS")?.trim() ?? "",
+    10
+  )
+  if (!Number.isInteger(limit) || limit < 1) return false
+  try {
+    const charges = await args.stripe.charges.list({
+      payment_intent: args.paymentIntentId,
+      limit: 100,
+    })
+    const failed = charges.data.filter(
+      (charge) => charge.status === "failed"
+    ).length
+    if (failed < limit) return false
+    await args.stripe.checkout.sessions.expire(args.checkoutSessionId)
+    console.error(
+      "[stripe-license-email] session_expired_after_failures",
+      args.checkoutSessionId,
+      failed
+    )
+    return true
+  } catch (e) {
+    console.error(
+      "[stripe-license-email] expire_after_failures",
+      e instanceof Error ? e.message : "error"
+    )
+    return false
+  }
 }
 
 async function handleCheckoutSessionCreated(args: {
@@ -1406,6 +1902,79 @@ async function handleChargeRefunded(args: {
   return Response.json({ ok: true, revoked: revoked ?? 0 })
 }
 
+/**
+ * One place that routes each Stripe event. Crypto, bank debits and other
+ * delayed methods complete the Checkout first and pay later: the license is
+ * minted on checkout.session.async_payment_succeeded, through the same path
+ * as an instant payment. Hand-made invoices are paid outside Checkout, so
+ * invoice.paid mints their license.
+ */
+async function handleStripeEvent(args: {
+  event: Stripe.Event
+  stripe: Stripe
+  supabase: ReturnType<typeof createClient>
+  resendKey: string
+  from: string
+}): Promise<Response> {
+  const { event, stripe, supabase, resendKey, from } = args
+
+  if (event.type === "checkout.session.created") {
+    const session = event.data.object as Stripe.Checkout.Session
+    return handleCheckoutSessionCreated({ session, supabase })
+  }
+
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    const session = event.data.object as Stripe.Checkout.Session
+    return handleCheckoutCompleted({
+      event,
+      stripe,
+      session,
+      supabase,
+      resendKey,
+      from,
+    })
+  }
+
+  if (event.type === "checkout.session.async_payment_failed") {
+    const session = event.data.object as Stripe.Checkout.Session
+    return handleAsyncPaymentFailed({ session, supabase, resendKey, from })
+  }
+
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session
+    return handleCheckoutSessionExpired({ session, supabase })
+  }
+
+  if (event.type === "invoice.paid") {
+    return handleInvoicePaid({ event, stripe, supabase, resendKey, from })
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    return Response.json({ ok: true, skipped: "payment_intent.succeeded" })
+  }
+
+  if (event.type === "payment_intent.payment_failed") {
+    return handlePaymentFailed({ event, stripe, supabase })
+  }
+
+  if (event.type === "charge.refunded") {
+    return handleChargeRefunded({ event, stripe, supabase })
+  }
+
+  if (
+    event.type === "customer.subscription.updated" ||
+    event.type === "customer.subscription.deleted"
+  ) {
+    const subscription = event.data.object as Stripe.Subscription
+    return handleSubscriptionStatusChange({ event, subscription, supabase })
+  }
+
+  return Response.json({ ok: true, skipped: event.type })
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {
@@ -1525,47 +2094,5 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
-  if (event.type === "checkout.session.created") {
-    const session = event.data.object as Stripe.Checkout.Session
-    return handleCheckoutSessionCreated({ session, supabase })
-  }
-
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session
-    return handleCheckoutCompleted({
-      event,
-      stripe,
-      session,
-      supabase,
-      resendKey,
-      from,
-    })
-  }
-
-  if (event.type === "checkout.session.expired") {
-    const session = event.data.object as Stripe.Checkout.Session
-    return handleCheckoutSessionExpired({ session, supabase })
-  }
-
-  if (event.type === "payment_intent.succeeded") {
-    return Response.json({ ok: true, skipped: "payment_intent.succeeded" })
-  }
-
-  if (event.type === "payment_intent.payment_failed") {
-    return handlePaymentFailed({ event, stripe, supabase })
-  }
-
-  if (event.type === "charge.refunded") {
-    return handleChargeRefunded({ event, stripe, supabase })
-  }
-
-  if (
-    event.type === "customer.subscription.updated" ||
-    event.type === "customer.subscription.deleted"
-  ) {
-    const subscription = event.data.object as Stripe.Subscription
-    return handleSubscriptionStatusChange({ event, subscription, supabase })
-  }
-
-  return Response.json({ ok: true, skipped: event.type })
+  return handleStripeEvent({ event, stripe, supabase, resendKey, from })
 })

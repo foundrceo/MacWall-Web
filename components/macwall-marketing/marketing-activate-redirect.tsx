@@ -31,7 +31,13 @@ type VerifyState =
       currency: string | null
     }
   | { status: "unpaid" }
+  /** Checkout finished, the money hasn't settled yet (crypto, bank debit). */
+  | { status: "processing" }
   | { status: "error" }
+
+/** How often, and for how long, /activate re-checks a settling payment. */
+const PROCESSING_POLL_MS = 10_000
+const PROCESSING_POLL_LIMIT = 30
 
 function ActivateRedirectBody() {
   const searchParams = useSearchParams()
@@ -54,6 +60,8 @@ function ActivateRedirectBody() {
     if (!sessionId) return
 
     let cancelled = false
+    let polls = 0
+    let timer: ReturnType<typeof setTimeout> | null = null
     const run = async () => {
       try {
         const res = await fetch(
@@ -72,10 +80,20 @@ function ActivateRedirectBody() {
         const data = (await res.json()) as {
           ok?: boolean
           paid?: boolean
+          processing?: boolean
           licenseKey?: string | null
           amountMajor?: number | null
           amountTotal?: number | null
           currency?: string | null
+        }
+        if (!data.paid && data.processing) {
+          setVerify({ status: "processing" })
+          // Crypto usually settles in minutes; keep checking for a while.
+          if (polls < PROCESSING_POLL_LIMIT) {
+            polls += 1
+            timer = setTimeout(() => void run(), PROCESSING_POLL_MS)
+          }
+          return
         }
         if (!data.paid) {
           setVerify({ status: "unpaid" })
@@ -100,6 +118,7 @@ function ActivateRedirectBody() {
     void run()
     return () => {
       cancelled = true
+      if (timer) clearTimeout(timer)
     }
   }, [sessionId, urlKey])
 
@@ -134,6 +153,29 @@ function ActivateRedirectBody() {
           <SectionLead className="mx-auto mt-4 max-w-[480px]">
             Hang tight, we&apos;re verifying payment with Stripe.
           </SectionLead>
+        </div>
+      </MarketingContainer>
+    )
+  }
+
+  if (verify.status === "processing") {
+    return (
+      <MarketingContainer>
+        <div className="mx-auto max-w-[640px] py-16 text-center md:py-24">
+          <SectionTitle as="h1">Payment processing</SectionTitle>
+          <SectionLead className="mx-auto mt-4 max-w-[480px]">
+            Your payment is still settling. Your license key will arrive by
+            email as soon as it does. You don&apos;t need to pay again.
+          </SectionLead>
+          <p className="mx-auto mt-8 max-w-[440px] text-[14px] text-muted-foreground">
+            Questions? Email{" "}
+            <a
+              href={`mailto:${macwall.supportEmail}`}
+              className="text-foreground underline-offset-2 hover:underline"
+            >
+              {macwall.supportEmail}
+            </a>
+          </p>
         </div>
       </MarketingContainer>
     )

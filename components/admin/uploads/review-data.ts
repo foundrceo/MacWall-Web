@@ -10,6 +10,7 @@ import { toast } from "sonner"
 
 import {
   describeApiError,
+  type DecisionOptions,
   type DecisionResult,
   type ModerationEvent,
   type ReviewAction,
@@ -196,7 +197,8 @@ export function useReviewQueue() {
     async (
       upload: UploadItem,
       action: ReviewAction,
-      note: string
+      note: string,
+      options: DecisionOptions = {}
     ): Promise<DecisionResult> => {
       const text = note.trim()
       setActing(action)
@@ -210,11 +212,28 @@ export function useReviewQueue() {
               ? { message: text }
               : action === "block"
                 ? { reason: text }
-                : { reviewNotes: text }
+                : action === "reject"
+                  ? { reviewNotes: text, reason: options.reason ?? null }
+                  : {
+                      reviewNotes: text,
+                      confirmWarnings: options.confirmWarnings === true,
+                    }
           ),
         })
-        const json = await readJson<object>(res)
+        const json = await readJson<{ warnings?: unknown }>(res)
         if (!res.ok) {
+          const warnings = Array.isArray(json.warnings)
+            ? json.warnings.filter((w): w is string => typeof w === "string")
+            : []
+          if (res.status === 409 && warnings.length) {
+            // Checks the list didn't show: confirm them in the dialog.
+            setActing(null)
+            return {
+              ok: false,
+              message: describeApiError(json.error, ACTION_FAILURE[action]),
+              warnings,
+            }
+          }
           throw new Error(describeApiError(json.error, ACTION_FAILURE[action]))
         }
       } catch (error) {

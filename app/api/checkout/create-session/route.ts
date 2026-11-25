@@ -14,6 +14,14 @@ import {
   isLikelyBotUserAgent,
 } from "@/lib/http/bot-user-agent"
 import { TIKTOK_CLICK_ID_COOKIE } from "@/lib/analytics/tiktok-shared"
+import { guardCheckoutRequest } from "@/lib/checkout/abuse-guard"
+import {
+  CHECKOUT_BINDING_COOKIE,
+  CHECKOUT_BINDING_MAX_AGE_SEC,
+  checkoutBindingHash,
+  newCheckoutBinding,
+  normalizeCheckoutBinding,
+} from "@/lib/checkout/checkout-binding"
 import { AFFONSO_REFERRAL_COOKIE } from "@/lib/macwall-affiliate"
 import {
   CHECKOUT_LEAD_EMAIL_COOKIE,
@@ -37,6 +45,9 @@ const checkCheckoutRateLimit = createInMemoryRateLimiter({
 })
 
 const LEAD_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 30
+
+/** Runs the Turnstile check for a GET checkout link, then opens Checkout. */
+const CHECKOUT_CONTINUE_PATH = "/checkout/continue"
 
 type CheckoutLeadInput = {
   email: string | null
@@ -79,6 +90,31 @@ function attachLeadCookies(
   }
 }
 
+/** This browser's checkout cookie, or a new one to set on the response. */
+async function browserBinding(): Promise<{ value: string; isNew: boolean }> {
+  const cookieStore = await cookies()
+  const existing = normalizeCheckoutBinding(
+    cookieStore.get(CHECKOUT_BINDING_COOKIE)?.value
+  )
+  return existing
+    ? { value: existing, isNew: false }
+    : { value: newCheckoutBinding(), isNew: true }
+}
+
+function attachBindingCookie(
+  response: NextResponse,
+  binding: { value: string; isNew: boolean }
+) {
+  if (!binding.isNew) return
+  response.cookies.set(CHECKOUT_BINDING_COOKIE, binding.value, {
+    path: "/",
+    maxAge: CHECKOUT_BINDING_MAX_AGE_SEC,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    httpOnly: true,
+  })
+}
+
 async function startCheckout(
   request: Request,
   offerSlug: string | null,
@@ -86,7 +122,9 @@ async function startCheckout(
   promoCode: string | null,
   offerUntil: string | null,
   lead: CheckoutLeadInput,
-  intent: "click" | "prefetch" = "click"
+  intent: "click" | "prefetch" = "click",
+  turnstileToken: string | null = null,
+  binding: string | null = null
 ) {
   const rate = checkCheckoutRateLimit(clientIpFromRequest(request))
   if (rate.limited) {
@@ -98,6 +136,24 @@ async function startCheckout(
   }
 
   const cookieStore = await cookies()
+  const visitorId =
+    lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
+
+  // Card-testing brakes (shared quotas, Turnstile); off unless configured.
+  const guard = await guardCheckoutRequest({
+    request,
+    visitorId,
+    turnstileToken,
+  })
+  if (!guard.ok) {
+    return {
+      ok: false as const,
+      error: guard.error,
+      status: guard.status,
+      siteKey: guard.status === 428 ? guard.siteKey : null,
+    }
+  }
+
   const affonsoReferral =
     cookieStore.get(AFFONSO_REFERRAL_COOKIE)?.value?.trim().slice(0, 255) || ""
   // Geo headers, cookie, then language first; the IP lookup only
@@ -110,8 +166,6 @@ async function startCheckout(
 
   const email =
     lead.email || cookieStore.get(CHECKOUT_LEAD_EMAIL_COOKIE)?.value || null
-  const visitorId =
-    lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
 
   // Both cookies exist only when ad consent allowed the pixel, so a
   // non-consenting visitor sends no TikTok match data.
@@ -141,6 +195,7 @@ async function startCheckout(
     tiktok,
     // Email buttons carry utm_*; keep them on the sale.
     utm: checkoutUtmFromParams(new URL(request.url).searchParams),
+    browserBindingHash: binding ? checkoutBindingHash(binding) : null,
   })
 }
 
@@ -176,6 +231,7 @@ export async function GET(request: Request) {
   const promoCode = url.searchParams.get("promo")
   const offerUntil = url.searchParams.get("until")
   const lead = readLeadFromSearchParams(url)
+  const binding = await browserBinding()
 
   const result = await startCheckout(
     request,
@@ -183,11 +239,23 @@ export async function GET(request: Request) {
     planSlug,
     promoCode,
     offerUntil,
-    lead
+    lead,
+    "click",
+    null,
+    binding.value
   )
 
   if (!result.ok) {
     const origin = resolveCheckoutSiteOrigin(request.url)
+    if (result.status === 428) {
+      // A redirect can't show the Turnstile check. The app's Buy button and
+      // every email link land here, so hand the same link (offer, promo,
+      // until, email, visitor_id, utm_*) to a page that runs the check and
+      // then opens Checkout.
+      const resume = new URL(CHECKOUT_CONTINUE_PATH, origin)
+      resume.search = url.search
+      return NextResponse.redirect(resume, 303)
+    }
     const pricing = new URL("/pricing", origin)
     pricing.searchParams.set("checkout_error", result.error.slice(0, 120))
     return NextResponse.redirect(pricing)
@@ -199,6 +267,7 @@ export async function GET(request: Request) {
     result.customerEmail ?? lead.email,
     lead.visitorId
   )
+  attachBindingCookie(response, binding)
   return response
 }
 
@@ -220,6 +289,7 @@ export async function POST(request: Request) {
   // POST is how the site warms a session on hover; the real click is
   // reported separately, so default to "prefetch".
   let intent: "click" | "prefetch" = "prefetch"
+  let turnstileToken: string | null = null
   try {
     const body = (await request.json()) as {
       offer?: string
@@ -230,6 +300,7 @@ export async function POST(request: Request) {
       visitor_id?: string
       visitorId?: string
       intent?: string
+      turnstile_token?: string
     }
     offerSlug = body.offer?.trim() || null
     planSlug = body.plan?.trim() || null
@@ -238,6 +309,10 @@ export async function POST(request: Request) {
     email = body.email?.trim() || null
     visitorId = body.visitor_id?.trim() || body.visitorId?.trim() || null
     intent = body.intent === "click" ? "click" : "prefetch"
+    turnstileToken =
+      typeof body.turnstile_token === "string"
+        ? body.turnstile_token.trim().slice(0, 2048) || null
+        : null
   } catch {
     offerSlug = null
     planSlug = null
@@ -257,6 +332,7 @@ export async function POST(request: Request) {
   if (!promoCode) promoCode = url.searchParams.get("promo")
   if (!offerUntil) offerUntil = url.searchParams.get("until")
 
+  const binding = await browserBinding()
   const result = await startCheckout(
     request,
     offerSlug,
@@ -264,14 +340,25 @@ export async function POST(request: Request) {
     promoCode,
     offerUntil,
     { email, visitorId },
-    intent
+    intent,
+    turnstileToken,
+    binding.value
   )
 
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: result.status })
+    // 428: the page shows a Turnstile check and sends its token back.
+    const siteKey = "siteKey" in result ? result.siteKey : null
+    return NextResponse.json(
+      {
+        error: result.error,
+        ...(siteKey ? { challenge: "turnstile", site_key: siteKey } : {}),
+      },
+      { status: result.status }
+    )
   }
 
   const response = NextResponse.json({ url: result.url })
   attachLeadCookies(response, result.customerEmail ?? email, visitorId)
+  attachBindingCookie(response, binding)
   return response
 }

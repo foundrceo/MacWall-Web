@@ -15,13 +15,19 @@ export async function POST(request: Request, context: RouteContext) {
     const { id } = await context.params
     const body = (await request.json().catch(() => ({}))) as {
       reviewNotes?: string
+      reason?: string
     }
 
-    const result = await rejectCommunityUpload(id, body.reviewNotes)
+    const result = await rejectCommunityUpload(
+      id,
+      typeof body.reviewNotes === "string" ? body.reviewNotes : undefined,
+      typeof body.reason === "string" ? body.reason : null
+    )
     return NextResponse.json({ ok: true, result })
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to reject upload"
-    return NextResponse.json({ error: message }, { status: 500 })
+    const status = message === "rejection_reason_required" ? 400 : 500
+    return NextResponse.json({ error: message }, { status })
   }
 }

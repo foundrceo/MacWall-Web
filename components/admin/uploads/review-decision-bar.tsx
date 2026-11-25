@@ -1,7 +1,8 @@
 "use client"
 
 /**
- * The decision on a pending submission. Approving is one click; rejecting,
+ * The decision on a pending submission. Approving is one click unless the
+ * upload has approval warnings (rights, category, duplicate); rejecting,
  * asking for information and blocking confirm in a dialog that also takes the
  * note. One draft note per submission is shared by every action.
  */
@@ -27,10 +28,17 @@ import {
 } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, IconButton, Notice, Spinner } from "@/components/admin/ui"
+import { REJECTION_REASONS } from "@/lib/admin/upload-review-rules"
 
-import type { DecisionResult, ReviewAction, UploadItem } from "./review-types"
+import type {
+  DecisionOptions,
+  DecisionResult,
+  ReviewAction,
+  UploadItem,
+} from "./review-types"
 
-type ConfirmedAction = Exclude<ReviewAction, "approve">
+/** Approve confirms only when the upload has approval warnings. */
+type ConfirmedAction = ReviewAction
 
 const NOTE_MAX_LENGTH = 2000
 
@@ -49,13 +57,24 @@ const CONFIRM: Record<
     destructive: boolean
   }
 > = {
+  approve: {
+    title: "Approve despite these checks?",
+    description: (name) =>
+      `${name} goes live in the catalog. Approve only if each check below is fine.`,
+    field: "Note to the uploader",
+    placeholder: "Anything the uploader should know",
+    hint: "Shown to the uploader in the MacWall app.",
+    confirm: "Approve anyway",
+    destructive: false,
+  },
   reject: {
     title: "Reject this submission?",
     description: (name) =>
-      `${name} leaves the review queue and the uploader is told it was not accepted. This can't be undone from here.`,
-    field: "Reason for the uploader",
-    placeholder: "Why it can't be published",
-    hint: "Shown to the uploader in the MacWall app.",
+      `${name} leaves the review queue and the uploader is told why. This can't be undone from here.`,
+    field: "More detail for the uploader",
+    placeholder: "Anything to add to the reason",
+    hint: "The reason and this note are shown in the MacWall app.",
+    missing: "Write the reason for the uploader first.",
     confirm: "Reject submission",
     destructive: true,
   },
@@ -89,7 +108,11 @@ export function ReviewDecisionBar({
   upload: UploadItem
   /** The action in flight, for any submission. */
   acting: ReviewAction | null
-  onDecide: (action: ReviewAction, note: string) => Promise<DecisionResult>
+  onDecide: (
+    action: ReviewAction,
+    note: string,
+    options?: DecisionOptions
+  ) => Promise<DecisionResult>
 }>) {
   const [note, setNote] = useState("")
   const [noteOpen, setNoteOpen] = useState(false)
@@ -98,44 +121,72 @@ export function ReviewDecisionBar({
   const [barError, setBarError] = useState<string | null>(null)
   const [dialogError, setDialogError] = useState<string | null>(null)
   const [missing, setMissing] = useState(false)
+  const [reason, setReason] = useState<string | null>(null)
+  const [reasonMissing, setReasonMissing] = useState(false)
+  // Checks the server returned on approve, when the list had none or fewer.
+  const [serverWarnings, setServerWarnings] = useState<string[] | null>(null)
   const inlineNoteId = useId()
   const dialogNoteId = useId()
+  const reasonGroupId = useId()
 
   const busy = acting !== null
   const canApprove = Boolean(upload.rightsAttestedAt)
+  const warnings = serverWarnings ?? upload.approvalWarnings
   const dialog = CONFIRM[confirming]
+  // A preset reason carries the message; "other" needs the moderator's words.
+  const noteRequired =
+    confirming === "reject" ? reason === "other" : Boolean(dialog.missing)
 
   function openDialog(action: ConfirmedAction) {
     setConfirming(action)
     setMissing(false)
+    setReasonMissing(false)
     setDialogError(null)
     setBarError(null)
     setDialogOpen(true)
   }
 
-  async function run(action: ReviewAction) {
+  async function run(action: ReviewAction, fromDialog = false) {
     setBarError(null)
     setDialogError(null)
-    const result = await onDecide(action, note)
+    const result = await onDecide(action, note, {
+      reason: action === "reject" ? reason : null,
+      confirmWarnings: action === "approve" && fromDialog,
+    })
     if (result.ok) {
       setDialogOpen(false)
       setNote("")
       setNoteOpen(false)
-    } else if (action === "approve") {
-      setBarError(result.message)
-    } else {
+      setReason(null)
+      setServerWarnings(null)
+    } else if (action === "approve" && result.warnings?.length) {
+      // The server found checks to confirm: show them and let the moderator
+      // approve anyway from the dialog.
+      setServerWarnings(result.warnings)
+      if (fromDialog) {
+        setDialogError(null)
+      } else {
+        openDialog("approve")
+      }
+    } else if (fromDialog) {
       setDialogError(result.message)
+    } else {
+      setBarError(result.message)
     }
   }
 
   function confirm(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    if (dialog.missing && !note.trim()) {
+    if (confirming === "reject" && !reason) {
+      setReasonMissing(true)
+      return
+    }
+    if (noteRequired && !note.trim()) {
       setMissing(true)
       return
     }
-    void run(confirming)
+    void run(confirming, true)
   }
 
   function submitOnModEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -238,7 +289,9 @@ export function ReviewDecisionBar({
         <Button
           className="order-1 w-full @xl:order-none @xl:w-auto"
           disabled={busy || !canApprove}
-          onClick={() => void run("approve")}
+          onClick={() =>
+            warnings.length > 0 ? openDialog("approve") : void run("approve")
+          }
         >
           {acting === "approve" ? (
             <Spinner className="text-current" />
@@ -271,10 +324,66 @@ export function ReviewDecisionBar({
             </DialogHeader>
 
             <div className="space-y-3 px-5 pt-4 pb-5">
+              {confirming === "approve" ? (
+                <Notice tone="warning" title="Check before approving">
+                  <ul className="my-1.5 list-disc space-y-1 pl-4">
+                    {warnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                </Notice>
+              ) : null}
+              {confirming === "reject" ? (
+                <fieldset
+                  aria-describedby={reasonGroupId}
+                  className="space-y-1.5"
+                >
+                  <legend className="mb-1.5 text-[13px] font-medium">
+                    Reason
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {REJECTION_REASONS.map((option) => (
+                      <label
+                        key={option.id}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                      >
+                        <input
+                          type="radio"
+                          name="rejection-reason"
+                          value={option.id}
+                          checked={reason === option.id}
+                          onChange={() => {
+                            setReason(option.id)
+                            setReasonMissing(false)
+                            setMissing(false)
+                          }}
+                          className="sr-only"
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                  <p
+                    id={reasonGroupId}
+                    className={
+                      reasonMissing
+                        ? "text-xs text-destructive"
+                        : "text-xs text-muted-foreground"
+                    }
+                  >
+                    {reasonMissing
+                      ? "Pick a reason for the uploader first."
+                      : (REJECTION_REASONS.find((r) => r.id === reason)
+                          ?.message ??
+                          "The uploader sees this reason.") ||
+                        "Write the reason below."}
+                  </p>
+                </fieldset>
+              ) : null}
               <Field
                 label={dialog.field}
                 htmlFor={dialogNoteId}
-                optional={!dialog.missing}
+                optional={!noteRequired}
                 hint={dialog.hint}
                 error={missing ? dialog.missing : undefined}
               >

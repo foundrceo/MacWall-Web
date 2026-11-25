@@ -12,6 +12,7 @@ import {
   fetchAllLicensesDetailed,
   fetchAllSales,
   fetchCheckoutRecoveryStats,
+  fetchPaidLicensesWithoutMac,
 } from "@/lib/admin/sales"
 import { fetchStripeLive } from "@/lib/admin/stripe-live"
 import {
@@ -130,10 +131,17 @@ async function loadAnalytics(days: number, sinceIso: string) {
     ])
 
     const allSales = salesResult.rows
-    const recoveryStats = await fetchCheckoutRecoveryStats(
-      sinceIso,
-      stripeLive.charges
-    )
+    const [recoveryStats, paidLicensesWithoutMac] = await Promise.all([
+      fetchCheckoutRecoveryStats(sinceIso, stripeLive.charges),
+      // A dashboard figure, not worth failing the dashboard for.
+      fetchPaidLicensesWithoutMac().catch((error) => {
+        console.warn(
+          "[analytics] paid_without_mac",
+          error instanceof Error ? error.message : "failed"
+        )
+        return null
+      }),
+    ])
 
     if (uploadsResult.error) throw new Error(uploadsResult.error.message)
     if (wallpaperCountResult.error) {
@@ -254,6 +262,7 @@ async function loadAnalytics(days: number, sinceIso: string) {
       totalLikes: likesResult.count ?? 0,
       activatedDevicesAllTime: allDevices.length,
       activatedDevicesInRange: conversionFunnel.activatedDevices,
+      paidLicensesWithoutMac,
       wallpaperCategoryCounts,
       topLikedWallpapers: topLiked,
       sales,

@@ -9,20 +9,75 @@ export function normalizeSupportSessionId(value: string): string {
   return value.trim().toLowerCase()
 }
 
-/** Body for the "Report wallpaper" mailto link on wallpaper detail pages. */
+/** Reasons on the "Report wallpaper" form; one is required. */
+export const WALLPAPER_REPORT_REASONS = [
+  { id: "wrong_video", label: "Wrong video or preview" },
+  { id: "low_quality", label: "Low quality" },
+  { id: "upside_down", label: "Upside down or rotated" },
+  { id: "copyright", label: "Copyright" },
+  { id: "other", label: "Something else" },
+] as const
+
+export type WallpaperReportReason =
+  (typeof WALLPAPER_REPORT_REASONS)[number]["id"]
+
+export const WALLPAPER_REPORT_DETAILS_MAX = 1000
+
+export type WallpaperReport = {
+  reason: WallpaperReportReason
+  details: string
+  email: string | null
+}
+
+const REPORT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i
+
+/**
+ * Checks what the form sent. "Something else" and "Copyright" need a few
+ * words, so a report never arrives with an empty "What's wrong".
+ */
+export function parseWallpaperReport(
+  input: Record<string, unknown>
+): { ok: true; report: WallpaperReport } | { ok: false; error: string } {
+  const reason = WALLPAPER_REPORT_REASONS.find((r) => r.id === input.reason)
+  if (!reason) return { ok: false, error: "reason_required" }
+  const details =
+    typeof input.details === "string"
+      ? input.details.trim().slice(0, WALLPAPER_REPORT_DETAILS_MAX)
+      : ""
+  if ((reason.id === "other" || reason.id === "copyright") && !details) {
+    return { ok: false, error: "details_required" }
+  }
+  const rawEmail =
+    typeof input.email === "string" ? input.email.trim().toLowerCase() : ""
+  if (rawEmail && (!REPORT_EMAIL_RE.test(rawEmail) || rawEmail.length > 254)) {
+    return { ok: false, error: "invalid_email" }
+  }
+  return {
+    ok: true,
+    report: { reason: reason.id, details, email: rawEmail || null },
+  }
+}
+
+/** The support-inbox message for a "Report wallpaper" submission. */
 export function buildWallpaperReportMessage(
   wallpaper: { id: string; name: string; category: string },
-  shareUrl: string
+  shareUrl: string,
+  report: WallpaperReport
 ): string {
+  const reason =
+    WALLPAPER_REPORT_REASONS.find((r) => r.id === report.reason)?.label ??
+    report.reason
   return [
-    "I'd like to report this wallpaper.",
+    "Wallpaper report from the website.",
     "",
     `Wallpaper: ${wallpaper.name}`,
     `ID: ${wallpaper.id}`,
     `Category: ${wallpaper.category}`,
     `URL: ${shareUrl}`,
     "",
-    "What's wrong: ",
+    `What's wrong: ${reason}`,
+    ...(report.details ? ["", report.details] : []),
+    ...(report.email ? ["", `Reply to: ${report.email}`] : []),
   ].join("\n")
 }
 

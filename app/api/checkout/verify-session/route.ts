@@ -1,4 +1,10 @@
+import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+
+import {
+  CHECKOUT_BINDING_COOKIE,
+  checkoutBindingMatches,
+} from "@/lib/checkout/checkout-binding"
 
 import {
   clientIpFromRequest,
@@ -15,6 +21,16 @@ const checkRateLimit = createInMemoryRateLimiter({ max: 30, windowMs: 60_000 })
 /**
  * Verifies a Stripe Checkout Session is paid before the client deep-links
  * a license key or fires purchase conversions.
+ *
+ * The key comes back only to the browser that started this checkout (its
+ * checkout cookie matches the session's `checkout_binding`). Anyone else with
+ * the session id learns only that it was paid, and the buyer gets the key by
+ * email either way.
+ *
+ * Crypto and bank debits complete Checkout before the money settles
+ * (status "complete", payment_status "unpaid"): that answers
+ * `processing: true`, so /activate says the key is on its way instead of
+ * "payment not completed".
  *
  * Prefer Adaptive Pricing presentment (what the customer paid) for ads value.
  * Fall back to integration currency (USD) when presentment is absent.
@@ -35,13 +51,35 @@ export async function GET(request: Request) {
     const paid = session.payment_status === "paid"
 
     if (!paid) {
+      if (session.status === "complete" && session.payment_status === "unpaid") {
+        return NextResponse.json({
+          ok: true,
+          paid: false,
+          processing: true,
+          status: session.status,
+          paymentStatus: session.payment_status,
+        })
+      }
       return NextResponse.json(
-        { ok: false, paid: false, error: "not_paid" },
+        {
+          ok: false,
+          paid: false,
+          error: "not_paid",
+          status: session.status,
+          paymentStatus: session.payment_status,
+        },
         { status: 402 }
       )
     }
 
-    const licenseKey = session.metadata?.license_key?.trim() || null
+    const cookieStore = await cookies()
+    const sameBrowser = checkoutBindingMatches(
+      session.metadata?.checkout_binding,
+      cookieStore.get(CHECKOUT_BINDING_COOKIE)?.value
+    )
+    const licenseKey = sameBrowser
+      ? session.metadata?.license_key?.trim() || null
+      : null
     const presentment = session.presentment_details
     const amountMinor =
       typeof presentment?.presentment_amount === "number"
