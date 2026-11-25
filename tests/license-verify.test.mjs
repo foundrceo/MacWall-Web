@@ -20,12 +20,13 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
       in(col, values) { q.filters.push(row => values.includes(row[col])); return builder },
       gte(col, value) { q.filters.push(row => row[col] >= value); return builder },
       ilike(col, pattern) {
-        // Postgres ILIKE: % and _ are wildcards, backslash escapes them.
+        // Postgres ILIKE: % and _ are wildcards, backslash escapes them. PostgREST
+        // (what supabase-js .ilike() calls) also reads an unescaped * as %.
         let re = ''
         for (let i = 0; i < pattern.length; i++) {
           const c = pattern[i]
           if (c === '\\' && i + 1 < pattern.length) re += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-          else if (c === '%') re += '.*'
+          else if (c === '%' || c === '*') re += '.*'
           else if (c === '_') re += '.'
           else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         }
@@ -53,16 +54,33 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
   return {from, calls, tables}
 }
 
-const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'unlinkDevice', 'deviceStatus'], {
+const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'unlinkDevice', 'deviceStatus'], {
+  UNLINKS_PER_KEY_PER_DAY: 3,
   Deno: {env: {get: () => undefined}},
   console: {error() {}, log() {}},
 })
 
+/** consume_macwall_public_quota: counts per (operation, subject) like the SQL function. */
+function withQuota(supabase, {down = false} = {}) {
+  const used = new Map()
+  supabase.quotaCalls = []
+  supabase.rpc = async (name, params) => {
+    supabase.quotaCalls.push({name, ...params})
+    if (down) return {data: null, error: {message: 'down'}}
+    const id = `${params.p_operation}/${params.p_subject_hash}`
+    used.set(id, (used.get(id) ?? 0) + 1)
+    return {data: used.get(id) <= params.p_limit, error: null}
+  }
+  return supabase
+}
+const unlink = (supabase, hwid, lic = license(), key = KEY) =>
+  fns.unlinkDevice({supabase, serviceKey: 'service-offline', licenseKey: key, hwid, license: lic})
+
 const devices = (...hwids) => hwids.map(h => ({license_key_hash: sha(KEY), hwid_hash: sha(h)}))
 
 test('unlink_device frees only this Mac\'s slot and reports what is left', async () => {
-  const supabase = fakeSupabase({macwall_license_devices: [...devices('mac-a', 'mac-b', 'mac-c'), {license_key_hash: sha('MW-OTHR-KEYS-HERE'), hwid_hash: sha('mac-a')}]})
-  const res = await fns.unlinkDevice({supabase, licenseKey: KEY, hwid: 'mac-b', license: license()})
+  const supabase = withQuota(fakeSupabase({macwall_license_devices: [...devices('mac-a', 'mac-b', 'mac-c'), {license_key_hash: sha('MW-OTHR-KEYS-HERE'), hwid_hash: sha('mac-a')}]}))
+  const res = await unlink(supabase, 'mac-b')
   assert.equal(res.status, 200)
   assert.deepEqual(await res.json(), {ok: true, removed: true, devices_in_use: 2, max_devices: 3})
   assert.equal(supabase.tables.macwall_license_devices.length, 3, 'another key on the same Mac stays')
@@ -70,16 +88,35 @@ test('unlink_device frees only this Mac\'s slot and reports what is left', async
 })
 
 test('unlink_device on a Mac that holds no slot is still ok (nothing removed)', async () => {
-  const supabase = fakeSupabase({macwall_license_devices: devices('mac-a')})
-  const res = await fns.unlinkDevice({supabase, licenseKey: KEY, hwid: 'mac-z', license: license({plan_slug: 'pro_plus', max_devices: 5})})
+  const supabase = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}))
+  const res = await unlink(supabase, 'mac-z', license({plan_slug: 'pro_plus', max_devices: 5}))
   assert.deepEqual(await res.json(), {ok: true, removed: false, devices_in_use: 1, max_devices: 5})
 })
 
 test('unlink_device that cannot reach the table is a 503, never ok', async () => {
-  const supabase = fakeSupabase({macwall_license_devices: devices('mac-a')}, {fail: new Set(['macwall_license_devices.delete'])})
-  const res = await fns.unlinkDevice({supabase, licenseKey: KEY, hwid: 'mac-a', license: license()})
+  const supabase = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}, {fail: new Set(['macwall_license_devices.delete'])}))
+  const res = await unlink(supabase, 'mac-a')
   assert.equal(res.status, 503)
   assert.equal((await res.json()).ok, false)
+})
+
+test('unlink_device is limited per key, so one key can\'t rotate through any number of Macs', async () => {
+  const supabase = withQuota(fakeSupabase({macwall_license_devices: devices('mac-1', 'mac-2', 'mac-3', 'mac-4')}))
+  for (const mac of ['mac-1', 'mac-2', 'mac-3']) assert.equal((await unlink(supabase, mac)).status, 200, mac)
+  const fourth = await unlink(supabase, 'mac-4')
+  assert.equal(fourth.status, 429)
+  assert.deepEqual({ok: (await fourth.json()).ok}, {ok: false})
+  assert.equal(supabase.tables.macwall_license_devices.length, 1, 'the 4th unlink frees nothing')
+  assert.ok(supabase.quotaCalls.every(c => c.p_operation === 'unlink_device_key' && c.p_window_seconds === 86400))
+  assert.ok(supabase.quotaCalls.every(c => /^[0-9a-f]{64}$/.test(c.p_subject_hash) && !JSON.stringify(c).includes(KEY)), 'the quota never holds the key')
+  // Another key is not affected.
+  const other = 'MW-OTHR-KEYS-HERE'
+  supabase.tables.macwall_license_devices.push({license_key_hash: sha(other), hwid_hash: sha('mac-x')})
+  assert.equal((await unlink(supabase, 'mac-x', license({license_key: other}), other)).status, 200)
+
+  const down = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}), {down: true})
+  assert.equal((await unlink(down, 'mac-a')).status, 503, 'no quota, no unlink (the app retries later)')
+  assert.equal(down.tables.macwall_license_devices.length, 1)
 })
 
 test('device_status counts Macs for Settings without linking this one', async () => {
@@ -126,7 +163,7 @@ const constant = name => {
   const match = new RegExp(`const ${name} =\\s*([^\\n]+(?:\\n\\s+"[^\\n]+)?)`).exec(source)
   return Function(`return (${match[1].trim()})`)()
 }
-const consts = Object.fromEntries(['SEND_KEY_MESSAGE', 'SEND_KEY_PER_SUBJECT_PER_DAY', 'SEND_KEY_PER_IP_PER_HOUR', 'SEND_KEY_MAX_LICENSES', 'RECEIPT_SCAN_DAYS', 'RECEIPT_SCAN_PAGES', 'LICENSE_COLUMNS'].map(n => [n, constant(n)]))
+const consts = Object.fromEntries(['SEND_KEY_MESSAGE', 'SEND_KEY_PER_SUBJECT_PER_DAY', 'SEND_KEY_PER_IP_PER_HOUR', 'SEND_KEY_MAX_LICENSES', 'RECEIPT_SCAN_DAYS', 'RECEIPT_SCAN_PAGES', 'LICENSE_COLUMNS', 'SEND_KEY_EMAIL'].map(n => [n, constant(n)]))
 
 function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}} = {}) {
   const sent = []
@@ -201,6 +238,30 @@ test('send_key escapes LIKE wildcards so a_b@x.test can\'t match axb@x.test', as
   const {call, sent} = sendKeyHarness({licenses: [license({id: '11111111-1111-1111-1111-111111111111', customer_email: 'axb@x.test'})]})
   await call('a_b@x.test')
   assert.equal(sent.length, 0)
+})
+
+test('send_key never matches a pattern: PostgREST\'s * wildcard and friends reach no one', async () => {
+  const buyers = ['alice@gmail.com', 'axe@x.com', 'bob@example.com'].map((email, i) =>
+    license({id: `${i + 1}`.repeat(8) + '-1111-1111-1111-111111111111', license_key: `MW-AAAA-BBBB-CCC${i}`, customer_email: email}))
+  for (const pattern of ['*@*.com', 'a*@x.com', '*@gmail.com', 'a%@x.com', '%@%.com', 'a?e@x.com', 'al[i]ce@gmail.com', '"*"@x.com']) {
+    const {call, sent, quotaCalls} = sendKeyHarness({licenses: buyers})
+    const res = await call(pattern)
+    assert.equal(res.status, 400, `${pattern} is not an email address`)
+    assert.equal(sent.length, 0, pattern)
+    assert.equal(quotaCalls.length, 0, pattern)
+  }
+  // Even a query that got past parsing finds only an exact address.
+  const {fns, sent} = sendKeyHarness({licenses: buyers})
+  for (const value of ['*@*.com', 'a*@x.com', '%@gmail.com']) {
+    assert.deepEqual(await fns.findLicensesForSendKey(fakeSupabase({macwall_licenses: buyers}), {kind: 'email', value}), [], value)
+  }
+  const exact = await fns.findLicensesForSendKey(fakeSupabase({macwall_licenses: buyers}), {kind: 'email', value: 'alice@gmail.com'})
+  assert.deepEqual(exact.map(r => r.customer_email), ['alice@gmail.com'])
+  assert.equal(sent.length, 0)
+  // Real addresses still work: plus tags, dots, apostrophes, subdomains, capitals.
+  for (const email of ["o'neil.k+mac@mail.example.co.uk", 'First_Last@Example.COM']) {
+    assert.deepEqual(fns.parseSendKeyQuery(email, undefined), {kind: 'email', value: email.toLowerCase()})
+  }
 })
 
 test('send_key finds a purchase by Stripe receipt number, charge or payment intent', async () => {

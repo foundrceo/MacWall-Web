@@ -346,14 +346,45 @@ async function licenseDeviceCount(supabase: Db, keyHash: string): Promise<number
   return count ?? 0
 }
 
+// A receipt stays valid on its Mac after the slot is freed, so unlimited
+// unlinks would let one key rotate through any number of Macs. A person
+// moving Macs needs one or two a day.
+const UNLINKS_PER_KEY_PER_DAY = 3
+
 async function unlinkDevice(args: {
   supabase: Db
+  serviceKey: string
   licenseKey: string
   hwid: string
   license: LicenseRow
 }): Promise<Response> {
   const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
   const hwidHash = await sha256Hex(args.hwid)
+  let allowed: boolean
+  try {
+    allowed = await consumeQuota({
+      supabase: args.supabase,
+      serviceKey: args.serviceKey,
+      operation: "unlink_device_key",
+      subject: `key:${keyHash}`,
+      limit: UNLINKS_PER_KEY_PER_DAY,
+      windowSeconds: 86400,
+    })
+  } catch {
+    return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  if (!allowed) {
+    // Counts only, never the key: lets repeated unlinks of one key be spotted.
+    console.log("[macwall-license-verify] unlink_rate_limited", args.license.id)
+    return json(
+      {
+        ok: false,
+        error: "rate_limited",
+        message: "This key was unlinked too many times today. Contact support to free a Mac.",
+      },
+      429
+    )
+  }
   const { data, error } = await args.supabase
     .from("macwall_license_devices")
     .delete()
@@ -365,6 +396,7 @@ async function unlinkDevice(args: {
     return json({ ok: false, error: "device_unlink_failed" }, 503)
   }
   const devicesInUse = await licenseDeviceCount(args.supabase, keyHash)
+  console.log("[macwall-license-verify] unlink", args.license.id, (data ?? []).length, devicesInUse)
   return json({
     ok: true,
     removed: (data ?? []).length > 0,
@@ -413,6 +445,7 @@ const SEND_KEY_PER_IP_PER_HOUR = 20
 const SEND_KEY_MAX_LICENSES = 3
 const RECEIPT_SCAN_DAYS = 180
 const RECEIPT_SCAN_PAGES = 10
+const SEND_KEY_EMAIL = /^[a-z0-9._+'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}$/i
 
 type SendKeyQuery =
   | { kind: "email"; value: string }
@@ -430,7 +463,9 @@ function parseSendKeyQuery(rawQuery: unknown, rawKey: unknown): SendKeyQuery | n
   if (typeof rawQuery !== "string") return null
   const text = rawQuery.trim()
   if (!text || text.length > 254) return null
-  if (/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(text)) {
+  // Plain address characters only. PostgREST reads `*` in a like pattern as
+  // `%`, so a looser check let `*@*.com` match every buyer.
+  if (SEND_KEY_EMAIL.test(text)) {
     return { kind: "email", value: text.toLowerCase() }
   }
   const receipt = /^(?:receipt\s*)?#?\s*(\d{4})\s*-\s*(\d{4})$/i.exec(text)
@@ -519,6 +554,8 @@ async function paymentIntentForReceipt(receiptNumber: string): Promise<string | 
     if (list?.has_more !== true || charges.length === 0) return null
     after = String(charges[charges.length - 1].id)
   }
+  // More charges than the scan reads: an older receipt can't be found this way.
+  console.error("[macwall-license-verify] receipt_scan_exhausted", RECEIPT_SCAN_PAGES * 100)
   return null
 }
 
@@ -528,13 +565,18 @@ async function findLicensesForSendKey(supabase: Db, query: SendKeyQuery): Promis
   let paymentIntent: string | null = null
   switch (query.kind) {
     case "email": {
-      // ilike, not eq: checkout kept the buyer's capitals. Escape LIKE wildcards.
-      const pattern = query.value.replace(/[\\%_]/g, (c) => `\\${c}`)
+      // ilike, not eq: checkout kept the buyer's capitals. The address has no
+      // `%` or `*` (parseSendKeyQuery), `_` is escaped, and only an exact
+      // (case-insensitive) match is kept, so no pattern can reach other buyers.
+      if (!SEND_KEY_EMAIL.test(query.value)) return []
+      const pattern = query.value.replace(/[\\%_*]/g, (c) => `\\${c}`)
       const { data } = await base()
         .ilike("customer_email", pattern)
         .order("created_at", { ascending: false })
         .limit(SEND_KEY_MAX_LICENSES)
-      return (data ?? []) as LicenseRow[]
+      return ((data ?? []) as LicenseRow[]).filter(
+        (row) => row.customer_email?.trim().toLowerCase() === query.value
+      )
     }
     case "license_key": {
       const { data } = await base().eq("license_key", query.value).limit(1)
@@ -890,7 +932,13 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body.action === "unlink_device") {
-    return unlinkDevice({ supabase, licenseKey, hwid, license: license as LicenseRow })
+    return unlinkDevice({
+      supabase,
+      serviceKey: supabaseServiceKey,
+      licenseKey,
+      hwid,
+      license: license as LicenseRow,
+    })
   }
   if (body.action === "device_status") {
     return deviceStatus({ supabase, licenseKey, hwid, license: license as LicenseRow })
