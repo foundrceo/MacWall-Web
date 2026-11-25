@@ -139,9 +139,15 @@ test("no failure email when the license is active, paid, or there is no email", 
 function invoiceFixture(options = {}) {
   const calls = []
   const emails = []
+  const stripeCalls = []
   const { handleInvoicePaid } = loadFunctions(
     FILE,
-    ["parseDeviceCount", "generateLicenseKey", "handleInvoicePaid"],
+    [
+      "parseDeviceCount",
+      "generateLicenseKey",
+      "invoicePaymentIntentId",
+      "handleInvoicePaid",
+    ],
     {
       MAX_LICENSE_DEVICES: 100,
       MAX_LICENSE_INVOICE_CENTS: 5000,
@@ -158,6 +164,12 @@ function invoiceFixture(options = {}) {
       console: { error() {} },
     }
   )
+  // Ledger rows by event id; `options.ledger` is a row already there, and
+  // `options.racedLedger` one an overlapping delivery writes just before ours.
+  const ledgerRows = options.ledger
+    ? [{ webhook_event_id: "evt_earlier", ...options.ledger }]
+    : []
+  let ledgerReads = 0
   const supabase = {
     from: (table) => {
       let op = "select"
@@ -165,10 +177,17 @@ function invoiceFixture(options = {}) {
         select: () => q,
         eq: () => q,
         ilike: () => q,
+        order: () => q,
         limit: () => q,
         upsert: (value) => {
           op = "upsert"
           calls.push([table, op, value])
+          if (
+            table === "macwall_stripe_license_emails" &&
+            !ledgerRows.some((r) => r.webhook_event_id === value.webhook_event_id)
+          ) {
+            ledgerRows.push(value)
+          }
           return q
         },
         update: (value) => {
@@ -179,7 +198,14 @@ function invoiceFixture(options = {}) {
         then(resolve, reject) {
           let data = []
           if (op === "select" && table === "macwall_stripe_license_emails") {
-            data = options.ledger ? [options.ledger] : []
+            ledgerReads += 1
+            if (ledgerReads === 2 && options.racedLedger) {
+              ledgerRows.unshift({
+                webhook_event_id: "evt_invoice",
+                ...options.racedLedger,
+              })
+            }
+            data = ledgerRows.slice(0, 1)
           }
           if (op === "select" && table === "macwall_licenses") {
             data = options.licensed ? [{ license_key: "MW-OWNED" }] : []
@@ -188,6 +214,10 @@ function invoiceFixture(options = {}) {
         },
       }
       return q
+    },
+    rpc: async (name, params) => {
+      calls.push([name, "rpc", params])
+      return { data: options.activation ?? "active", error: null }
     },
   }
   const invoice = {
@@ -201,11 +231,34 @@ function invoiceFixture(options = {}) {
     metadata: {},
     ...(options.invoice ?? {}),
   }
+  const stripe = {
+    invoices: {
+      retrieve: async (id) => {
+        stripeCalls.push(["invoices.retrieve", id])
+        return options.retrievedInvoice ?? { id }
+      },
+    },
+    paymentIntents: {
+      retrieve: async (id) => {
+        stripeCalls.push(["paymentIntents.retrieve", id])
+        return {
+          id,
+          status: "succeeded",
+          latest_charge: {
+            amount: 499,
+            amount_refunded: options.refunded ? 499 : 0,
+            refunded: options.refunded === true,
+          },
+        }
+      },
+    },
+  }
   return {
     run: async () =>
       (
         await handleInvoicePaid({
           event: { id: "evt_invoice", data: { object: invoice } },
+          stripe,
           supabase,
           resendKey: "synthetic",
           from: "test@example.test",
@@ -213,6 +266,7 @@ function invoiceFixture(options = {}) {
       ).json(),
     calls,
     emails,
+    stripeCalls,
   }
 }
 
@@ -221,14 +275,20 @@ test("a paid manual invoice mints an active license and emails the key", async (
   const body = await f.run()
   assert.equal(body.ok, true)
   assert.equal(body.emailed_to, "buyer@example.test")
-  const [ledger, license, delivered] = f.calls
+  const [ledger, license, activation, delivered] = f.calls
   assert.equal(ledger[0], "macwall_stripe_license_emails")
   assert.equal(ledger[2].checkout_session_id, "in_test")
   assert.equal(ledger[2].delivery_status, "pending")
   assert.equal(license[0], "macwall_licenses")
-  assert.equal(license[2].status, "active")
+  assert.equal(license[2].status, "pending")
+  assert.equal(license[2].stripe_checkout_session_id, "in_test")
   assert.equal(license[2].max_devices, 3)
   assert.equal(license[2].stripe_payment_intent_id, "pi_invoice")
+  // Activated through the same locked, refund-aware path as Checkout.
+  assert.equal(activation[0], "activate_macwall_stripe_checkout")
+  assert.equal(activation[2].p_checkout_session_id, "in_test")
+  assert.equal(activation[2].p_license_key, license[2].license_key)
+  assert.equal(activation[2].p_update.stripe_payment_intent_id, "pi_invoice")
   assert.match(
     license[2].license_key,
     /^MW-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/
@@ -243,6 +303,7 @@ test("invoice metadata sets the Mac count", async () => {
   await f.run()
   assert.equal(f.calls[1][2].max_devices, 5)
   assert.equal(f.calls[1][2].plan_slug, "pro_plus")
+  assert.equal(f.calls[2][2].p_update.max_devices, 5)
 })
 
 test("a retried invoice reuses the key it already wrote and never mints twice", async () => {
@@ -284,4 +345,75 @@ test("a failed key email is recorded and retried", async () => {
   const res = await f.run()
   assert.equal(res.ok, false)
   assert.equal(f.calls.at(-1)[2].delivery_status, "failed")
+})
+
+test("a basil invoice with no payment_intent still records the PaymentIntent", async () => {
+  // API 2025-03-31.basil and later: the event has `parent`, no payment_intent.
+  const f = invoiceFixture({
+    invoice: { payment_intent: undefined, parent: { quote_details: null } },
+    retrievedInvoice: { id: "in_test", payment_intent: "pi_from_fetch" },
+  })
+  const body = await f.run()
+  assert.equal(body.ok, true)
+  assert.deepEqual(f.stripeCalls[0], ["invoices.retrieve", "in_test"])
+  assert.equal(f.calls[1][2].stripe_payment_intent_id, "pi_from_fetch")
+  assert.equal(f.calls[2][2].p_update.stripe_payment_intent_id, "pi_from_fetch")
+
+  // An expanded `payments` list works too.
+  const expanded = invoiceFixture({
+    invoice: {
+      payment_intent: undefined,
+      payments: {
+        data: [
+          { status: "canceled", payment: { payment_intent: "pi_old" } },
+          { status: "paid", payment: { payment_intent: { id: "pi_paid" } } },
+        ],
+      },
+    },
+  })
+  await expanded.run()
+  assert.equal(expanded.stripeCalls[0][0], "paymentIntents.retrieve")
+  assert.equal(expanded.calls[1][2].stripe_payment_intent_id, "pi_paid")
+})
+
+test("no PaymentIntent means no license yet, so Stripe retries", async () => {
+  const f = invoiceFixture({
+    invoice: { payment_intent: undefined },
+    retrievedInvoice: { id: "in_test" },
+  })
+  const body = await f.run()
+  assert.deepEqual(body, { ok: false, error: "invoice_payment_missing" })
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.emails.length, 0)
+
+  // Marked paid outside Stripe: nothing to refund, so the license is minted.
+  const oob = invoiceFixture({
+    invoice: { payment_intent: undefined, paid_out_of_band: true },
+    retrievedInvoice: { id: "in_test" },
+  })
+  assert.equal((await oob.run()).ok, true)
+  assert.equal(oob.calls[1][2].stripe_payment_intent_id, null)
+})
+
+test("a refunded invoice payment never mints a license", async () => {
+  const f = invoiceFixture({ refunded: true })
+  assert.deepEqual(await f.run(), { ok: true, skipped: "refunded" })
+  assert.equal(f.calls.length, 0)
+  const late = invoiceFixture({ activation: "ineligible" })
+  assert.deepEqual(await late.run(), {
+    ok: true,
+    skipped: "ineligible_license",
+  })
+  assert.equal(late.emails.length, 0)
+})
+
+test("overlapping deliveries end up with one key, the one that won the ledger", async () => {
+  const f = invoiceFixture({
+    racedLedger: { license_key: "MW-WON1-WON1-WON1", delivery_status: "pending" },
+  })
+  const body = await f.run()
+  assert.equal(body.ok, true)
+  const license = f.calls.find((c) => c[0] === "macwall_licenses")
+  assert.equal(license[2].license_key, "MW-WON1-WON1-WON1")
+  assert.equal(f.emails[0].licenseKey, "MW-WON1-WON1-WON1")
 })

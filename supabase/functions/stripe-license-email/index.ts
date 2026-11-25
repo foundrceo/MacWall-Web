@@ -1059,6 +1059,46 @@ function generateLicenseKey(): string {
  */
 const MAX_LICENSE_INVOICE_CENTS = 5000
 
+type InvoicePaymentRef = string | { id?: string } | null | undefined
+
+/**
+ * The PaymentIntent that paid an invoice. Webhook endpoints on API
+ * 2025-03-31.basil or later send invoices without `payment_intent` (payments
+ * moved to `invoice.payments`), so when the event has neither, the invoice is
+ * fetched again: this function's Stripe SDK is pinned to an older API version,
+ * which still returns `payment_intent`.
+ */
+async function invoicePaymentIntentId(
+  stripe: Stripe,
+  invoice: { id: string }
+): Promise<string | null> {
+  const fromInvoice = (value: unknown): string | null => {
+    const inv = value as {
+      payment_intent?: InvoicePaymentRef
+      payments?: {
+        data?: Array<{
+          status?: string
+          payment?: { payment_intent?: InvoicePaymentRef }
+        }>
+      }
+    }
+    const ref = (r: InvoicePaymentRef) =>
+      typeof r === "string" ? r : (r?.id ?? null)
+    const direct = ref(inv.payment_intent)
+    if (direct) return direct
+    for (const payment of inv.payments?.data ?? []) {
+      if (payment.status && payment.status !== "paid") continue
+      const id = ref(payment.payment?.payment_intent)
+      if (id) return id
+    }
+    return null
+  }
+  return (
+    fromInvoice(invoice) ||
+    fromInvoice(await stripe.invoices.retrieve(invoice.id))
+  )
+}
+
 /**
  * A hand-made invoice (Dashboard, billing_reason "manual") was paid. It has
  * no Checkout session and no license key, so mint a license for the
@@ -1066,14 +1106,21 @@ const MAX_LICENSE_INVOICE_CENTS = 5000
  * `macwall_license: "none"` for an invoice that is not a license. Someone
  * who already owns an active license gets no second key; the log says so,
  * for a refund.
+ *
+ * The license carries the invoice's PaymentIntent, so refunding the invoice
+ * revokes it, and goes through activate_macwall_stripe_checkout (keyed by the
+ * invoice id) for the same refund check and lock as a Checkout purchase. Two
+ * deliveries of the event that overlap end up with one key: the ledger row is
+ * written first and both read back whichever one won.
  */
 async function handleInvoicePaid(args: {
   event: Stripe.Event
+  stripe: Stripe
   supabase: ReturnType<typeof createClient>
   resendKey: string
   from: string
 }): Promise<Response> {
-  const { event, supabase, resendKey, from } = args
+  const { event, stripe, supabase, resendKey, from } = args
   const invoice = event.data.object as Stripe.Invoice & {
     parent?: { subscription_details?: unknown } | null
   }
@@ -1112,6 +1159,7 @@ async function handleInvoicePaid(args: {
     .from("macwall_stripe_license_emails")
     .select("license_key,delivery_status")
     .eq("checkout_session_id", invoice.id)
+    .order("webhook_event_id", { ascending: true })
     .limit(1)
   if (ledgerError) {
     return Response.json(
@@ -1151,8 +1199,53 @@ async function handleInvoicePaid(args: {
     }
   }
 
-  const licenseKey = existing?.license_key || generateLicenseKey()
+  // Without the PaymentIntent a refund could never revoke this license, so
+  // don't mint until it is known; a 500 makes Stripe deliver the event again.
+  // An invoice marked paid outside Stripe has no payment to refund.
+  let paymentIntentId: string | null
+  try {
+    paymentIntentId = await invoicePaymentIntentId(stripe, invoice)
+  } catch (error) {
+    console.error(
+      "[stripe-license-email] invoice_payment_lookup_failed",
+      invoice.id,
+      error instanceof Error ? error.message : "error"
+    )
+    return Response.json(
+      { ok: false, error: "invoice_payment_lookup_failed" },
+      { status: 500 }
+    )
+  }
+  if (!paymentIntentId && !invoice.paid_out_of_band) {
+    console.error("[stripe-license-email] invoice_payment_missing", invoice.id)
+    return Response.json(
+      { ok: false, error: "invoice_payment_missing" },
+      { status: 500 }
+    )
+  }
+  if (paymentIntentId) {
+    // Refunded before this event arrived: never grant access.
+    const payment = await stripe.paymentIntents.retrieve(paymentIntentId, {
+      expand: ["latest_charge"],
+    })
+    const charge = payment.latest_charge
+    if (
+      charge &&
+      typeof charge !== "string" &&
+      (charge.refunded || charge.amount_refunded >= charge.amount)
+    ) {
+      return Response.json({ ok: true, skipped: "refunded" })
+    }
+    if (payment.status !== "succeeded") {
+      return Response.json(
+        { ok: false, error: "payment_not_succeeded" },
+        { status: 503 }
+      )
+    }
+  }
+
   const maxDevices = metadataDevices ?? 3
+  let licenseKey = existing?.license_key || ""
 
   if (!existing) {
     const { error } = await supabase
@@ -1161,7 +1254,7 @@ async function handleInvoicePaid(args: {
         {
           webhook_event_id: event.id,
           checkout_session_id: invoice.id,
-          license_key: licenseKey,
+          license_key: generateLicenseKey(),
           customer_email: email,
           delivery_status: "pending",
           sent_at: null,
@@ -1174,22 +1267,34 @@ async function handleInvoicePaid(args: {
         { status: 500 }
       )
     }
+    // An overlapping delivery may have written its row first, and then ours
+    // was dropped: read back the key that won, so there is only ever one.
+    const { data: won, error: wonError } = await supabase
+      .from("macwall_stripe_license_emails")
+      .select("license_key,delivery_status")
+      .eq("checkout_session_id", invoice.id)
+      .order("webhook_event_id", { ascending: true })
+      .limit(1)
+    const winner = won?.[0] as { license_key?: string } | undefined
+    if (wonError || !winner?.license_key) {
+      return Response.json(
+        { ok: false, error: "delivery_lookup_failed" },
+        { status: 500 }
+      )
+    }
+    licenseKey = winner.license_key
   }
 
-  const paymentIntentId =
-    typeof invoice.payment_intent === "string"
-      ? invoice.payment_intent
-      : (invoice.payment_intent?.id ?? null)
   const { error: licenseError } = await supabase
     .from("macwall_licenses")
     .upsert(
       {
         license_key: licenseKey,
         source: "stripe",
-        status: "active",
+        status: "pending",
         customer_email: email,
+        stripe_checkout_session_id: invoice.id,
         stripe_payment_intent_id: paymentIntentId,
-        activated_at: new Date().toISOString(),
         plan_slug: maxDevices >= 5 ? "pro_plus" : "pro",
         max_devices: maxDevices,
         billing_model: "permanent",
@@ -1200,6 +1305,35 @@ async function handleInvoicePaid(args: {
     console.error(
       "[stripe-license-email] invoice_license_insert",
       licenseError.message
+    )
+    return Response.json(
+      { ok: false, error: "license_activation_failed" },
+      { status: 500 }
+    )
+  }
+  // Same activation as Checkout: locks on the PaymentIntent and refuses one
+  // that was already refunded.
+  const { data: activation, error: activationError } = await supabase.rpc(
+    "activate_macwall_stripe_checkout",
+    {
+      p_license_key: licenseKey,
+      p_checkout_session_id: invoice.id,
+      p_update: {
+        customer_email: email,
+        stripe_payment_intent_id: paymentIntentId,
+        plan_slug: maxDevices >= 5 ? "pro_plus" : "pro",
+        max_devices: maxDevices,
+        billing_model: "permanent",
+      },
+    }
+  )
+  if (!activationError && activation === "ineligible") {
+    return Response.json({ ok: true, skipped: "ineligible_license" })
+  }
+  if (activationError || activation !== "active") {
+    console.error(
+      "[stripe-license-email] invoice_activation_failed",
+      activationError?.message
     )
     return Response.json(
       { ok: false, error: "license_activation_failed" },
@@ -1761,7 +1895,7 @@ async function handleStripeEvent(args: {
   }
 
   if (event.type === "invoice.paid") {
-    return handleInvoicePaid({ event, supabase, resendKey, from })
+    return handleInvoicePaid({ event, stripe, supabase, resendKey, from })
   }
 
   if (event.type === "payment_intent.succeeded") {
