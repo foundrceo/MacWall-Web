@@ -793,8 +793,11 @@ async function claimCheckout(args: {
     return json({ ...body, license_key: row.license_key }, verified.status)
   }
 
-  // Nothing paid yet (or already on another Mac): the app keeps waiting.
-  return json({ ok: false, error: "no_claimable_purchase" }, 404)
+  // Nothing paid yet (or already on another Mac): the app keeps waiting. A
+  // normal answer, not a 404: the app polls every 5 s after Buy, and those
+  // 404s (4 for every 200) hid real errors in the function's logs. 4.1.0
+  // reads anything without ok: true as "not yet", so this changes nothing there.
+  return json({ ok: false, pending: true, error: "no_claimable_purchase" })
 }
 
 Deno.serve(async (req: Request) => {

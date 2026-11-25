@@ -104,9 +104,24 @@ test('the handler routes unlink_device and device_status after the key lookup', 
   }
 })
 
+test('claim_checkout polling with nothing paid yet is a 200 pending, not a 404', async () => {
+  const {claimCheckout} = loadFunctions(FILE, ['json', 'sha256Hex', 'claimCheckout'], {
+    CLAIM_WINDOW_MS: 48 * 60 * 60 * 1000,
+    console: {error() {}, log() {}},
+    verifyLicense: async () => { throw new Error('nothing to verify') },
+  })
+  const supabase = fakeSupabase({macwall_licenses: [], macwall_license_devices: []})
+  const res = await claimCheckout({supabase, visitorId: 'v'.repeat(36), hwid: 'mac-a', nonce: null})
+  assert.equal(res.status, 200)
+  assert.deepEqual(await res.json(), {ok: false, pending: true, error: 'no_claimable_purchase'})
+
+  const down = fakeSupabase({}, {fail: new Set(['macwall_licenses.select'])})
+  assert.equal((await claimCheckout({supabase: down, visitorId: 'v'.repeat(36), hwid: 'mac-a', nonce: null})).status, 503, 'a real failure is still an error')
+})
+
 // --- send_key -----------------------------------------------------------------
 
-const source = (await import('node:fs')).readFileSync(FILE, 'utf8')
+const source =(await import('node:fs')).readFileSync(FILE, 'utf8')
 const constant = name => {
   const match = new RegExp(`const ${name} =\\s*([^\\n]+(?:\\n\\s+"[^\\n]+)?)`).exec(source)
   return Function(`return (${match[1].trim()})`)()
