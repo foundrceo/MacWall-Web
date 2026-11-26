@@ -16,7 +16,9 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
     const builder = {
       select(_cols, options) { if (q.op !== 'delete') q.op = 'select'; q.head = Boolean(options?.head); return builder },
       delete() { q.op = 'delete'; return builder },
+      update(values) { q.op = 'update'; q.values = values; return builder },
       eq(col, value) { q.filters.push(row => row[col] === value); return builder },
+      is(col, value) { q.filters.push(row => (row[col] ?? null) === value); return builder },
       in(col, values) { q.filters.push(row => values.includes(row[col])); return builder },
       gte(col, value) { q.filters.push(row => row[col] >= value); return builder },
       ilike(col, pattern) {
@@ -44,6 +46,7 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
           const rows = tables[table] ?? []
           const hit = rows.filter(row => q.filters.every(f => f(row)))
           if (q.op === 'delete') tables[table] = rows.filter(row => !hit.includes(row))
+          if (q.op === 'update') for (const row of hit) Object.assign(row, q.values)
           const data = q.single ? (hit[0] ?? null) : hit.slice(0, q.limit ?? hit.length)
           resolve({data: q.head ? null : data, error: null, count: hit.length})
         } catch (error) { reject(error) }
@@ -54,7 +57,7 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
   return {from, calls, tables}
 }
 
-const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'unlinkDevice', 'deviceStatus'], {
+const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'recordFirstDeviceActivation', 'unlinkDevice', 'deviceStatus'], {
   UNLINKS_PER_KEY_PER_DAY: 3,
   Deno: {env: {get: () => undefined}},
   console: {error() {}, log() {}},
@@ -85,6 +88,24 @@ test('unlink_device frees only this Mac\'s slot and reports what is left', async
   assert.deepEqual(await res.json(), {ok: true, removed: true, devices_in_use: 2, max_devices: 3})
   assert.equal(supabase.tables.macwall_license_devices.length, 3, 'another key on the same Mac stays')
   assert.ok(!supabase.tables.macwall_license_devices.some(r => r.hwid_hash === sha('mac-b') && r.license_key_hash === sha(KEY)))
+})
+
+test('unlink_device keeps when the key was first on a Mac, so the admin never calls it unused', async () => {
+  const lic = license({id: 'lic-1', first_device_activated_at: null})
+  const supabase = withQuota(fakeSupabase({
+    macwall_licenses: [lic],
+    macwall_license_devices: [{license_key_hash: sha(KEY), hwid_hash: sha('mac-a'), activated_at: '2026-11-02T10:00:00Z'}],
+  }))
+  assert.equal((await unlink(supabase, 'mac-a', lic)).status, 200)
+  assert.equal(supabase.tables.macwall_license_devices.length, 0)
+  assert.equal(lic.first_device_activated_at, '2026-11-02T10:00:00Z', 'the slot\'s own activation time')
+  // A later unlink never moves it.
+  supabase.tables.macwall_license_devices.push({license_key_hash: sha(KEY), hwid_hash: sha('mac-b'), activated_at: '2026-11-20T10:00:00Z'})
+  await unlink(supabase, 'mac-b', lic)
+  assert.equal(lic.first_device_activated_at, '2026-11-02T10:00:00Z')
+  // Before the column exists the unlink still succeeds.
+  const old = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}, {fail: new Set(['macwall_licenses.update'])}))
+  assert.equal((await unlink(old, 'mac-a')).status, 200)
 })
 
 test('unlink_device on a Mac that holds no slot is still ok (nothing removed)', async () => {

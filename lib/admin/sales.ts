@@ -260,10 +260,16 @@ export function licenseKeyHash(licenseKey: string): string {
 /**
  * Paid licenses (paid 1 to 30 days ago) that no Mac has activated.
  * macwall_licenses.activated_at is when the payment cleared, not a Mac
- * activation; only a macwall_license_devices row means a Mac uses the key.
+ * activation. A Mac uses the key when it has a macwall_license_devices row;
+ * one that was on a Mac and was unlinked has no row any more, but keeps
+ * first_device_activated_at.
  */
 export function countPaidWithoutMac(
-  licenses: ReadonlyArray<{ license_key: string; activated_at: string | null }>,
+  licenses: ReadonlyArray<{
+    license_key: string
+    activated_at: string | null
+    first_device_activated_at?: string | null
+  }>,
   deviceKeyHashes: ReadonlySet<string>,
   now = Date.now()
 ): number {
@@ -273,6 +279,7 @@ export function countPaidWithoutMac(
       Number.isFinite(paidAt) &&
       paidAt <= now - NO_MAC_AFTER_MS &&
       paidAt >= now - NO_MAC_WINDOW_MS &&
+      !row.first_device_activated_at &&
       !deviceKeyHashes.has(licenseKeyHash(row.license_key))
     )
   }).length
@@ -282,21 +289,32 @@ export async function fetchPaidLicensesWithoutMac(
   now = Date.now()
 ): Promise<number> {
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
-    .from("macwall_licenses")
-    .select("license_key, activated_at")
-    .eq("status", "active")
-    .eq("source", "stripe")
-    .gte("activated_at", new Date(now - NO_MAC_WINDOW_MS).toISOString())
-    .lte("activated_at", new Date(now - NO_MAC_AFTER_MS).toISOString())
-    .limit(5000)
+  const paidLicenses = (columns: string) =>
+    supabase
+      .from("macwall_licenses")
+      .select(columns)
+      .eq("status", "active")
+      .eq("source", "stripe")
+      .gte("activated_at", new Date(now - NO_MAC_WINDOW_MS).toISOString())
+      .lte("activated_at", new Date(now - NO_MAC_AFTER_MS).toISOString())
+      .limit(5000)
+  let { data, error } = await paidLicenses(
+    "license_key, activated_at, first_device_activated_at"
+  )
+  // Before the first_device_activated_at migration: live slots only.
+  if (error?.message.includes("first_device_activated_at")) {
+    ;({ data, error } = await paidLicenses("license_key, activated_at"))
+  }
   if (error) throw new Error(error.message)
-  const licenses = (data ?? []) as Array<{
+  const licenses = (data ?? []) as unknown as Array<{
     license_key: string
     activated_at: string | null
+    first_device_activated_at?: string | null
   }>
 
-  const hashes = licenses.map((row) => licenseKeyHash(row.license_key))
+  const hashes = licenses
+    .filter((row) => !row.first_device_activated_at)
+    .map((row) => licenseKeyHash(row.license_key))
   const withDevice = new Set<string>()
   for (let i = 0; i < hashes.length; i += 200) {
     const { data: devices, error: deviceError } = await supabase

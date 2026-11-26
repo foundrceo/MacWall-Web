@@ -346,6 +346,24 @@ async function licenseDeviceCount(supabase: Db, keyHash: string): Promise<number
   return count ?? 0
 }
 
+/**
+ * Unlink deletes the slot row, the only other sign a Mac ever used the key,
+ * so the admin's "Paid, no Mac yet" would count the key again. Keep when it
+ * was first on a Mac. Best effort: the unlink itself has already succeeded.
+ */
+async function recordFirstDeviceActivation(
+  supabase: Db,
+  licenseId: string,
+  activatedAt: string | null
+): Promise<void> {
+  const { error } = await supabase
+    .from("macwall_licenses")
+    .update({ first_device_activated_at: activatedAt ?? new Date().toISOString() })
+    .eq("id", licenseId)
+    .is("first_device_activated_at", null)
+  if (error) console.error("[macwall-license-verify] first_device_stamp_failed", error.message)
+}
+
 // A receipt stays valid on its Mac after the slot is freed, so unlimited
 // unlinks would let one key rotate through any number of Macs. A person
 // moving Macs needs one or two a day.
@@ -390,10 +408,14 @@ async function unlinkDevice(args: {
     .delete()
     .eq("license_key_hash", keyHash)
     .eq("hwid_hash", hwidHash)
-    .select("hwid_hash")
+    .select("hwid_hash, activated_at")
   if (error) {
     console.error("[macwall-license-verify] unlink_failed", error.message)
     return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  const removed = (data ?? []) as Array<{ activated_at?: string | null }>
+  if (removed.length > 0) {
+    await recordFirstDeviceActivation(args.supabase, args.license.id, removed[0]?.activated_at ?? null)
   }
   const devicesInUse = await licenseDeviceCount(args.supabase, keyHash)
   console.log("[macwall-license-verify] unlink", args.license.id, (data ?? []).length, devicesInUse)

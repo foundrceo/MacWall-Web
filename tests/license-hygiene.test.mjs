@@ -54,6 +54,38 @@ test("paid licenses with no Mac are counted from device rows, not activated_at",
   ]
   const devices = new Set([licenseKeyHash("MW-BBBB-BBBB-BBBB")])
   assert.equal(countPaidWithoutMac(licenses, devices, now), 1)
+
+  // Activated on day 1, unlinked on day 3: no slot row left, but it was on a Mac.
+  const unlinked = [
+    {
+      license_key: "MW-FFFF-FFFF-FFFF",
+      activated_at: hoursAgo(96),
+      first_device_activated_at: hoursAgo(72),
+    },
+  ]
+  assert.equal(countPaidWithoutMac(unlinked, new Set(), now), 0)
+  const verify = fs.readFileSync(
+    "supabase/functions/macwall-license-verify/index.ts",
+    "utf8"
+  )
+  const unlink = verify
+    .split("async function unlinkDevice(")[1]
+    .split("\n}\n")[0]
+  assert.match(
+    unlink,
+    /recordFirstDeviceActivation\(/,
+    "unlink keeps the first activation"
+  )
+  assert.ok(
+    fs
+      .readdirSync("supabase/migrations")
+      .some((name) =>
+        fs
+          .readFileSync(`supabase/migrations/${name}`, "utf8")
+          .includes("add column if not exists first_device_activated_at")
+      ),
+    "the column has a migration"
+  )
 })
 
 test("marketing mail unsubscribes by one-click HTTPS, not a mailto to support", () => {
