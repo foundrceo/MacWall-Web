@@ -346,6 +346,24 @@ async function licenseDeviceCount(supabase: Db, keyHash: string): Promise<number
   return count ?? 0
 }
 
+/**
+ * Unlink deletes the slot row, the only other sign a Mac ever used the key,
+ * so the admin's "Paid, no Mac yet" would count the key again. Keep when it
+ * was first on a Mac. Best effort: the unlink itself has already succeeded.
+ */
+async function recordFirstDeviceActivation(
+  supabase: Db,
+  licenseId: string,
+  activatedAt: string | null
+): Promise<void> {
+  const { error } = await supabase
+    .from("macwall_licenses")
+    .update({ first_device_activated_at: activatedAt ?? new Date().toISOString() })
+    .eq("id", licenseId)
+    .is("first_device_activated_at", null)
+  if (error) console.error("[macwall-license-verify] first_device_stamp_failed", error.message)
+}
+
 // A receipt stays valid on its Mac after the slot is freed, so unlimited
 // unlinks would let one key rotate through any number of Macs. A person
 // moving Macs needs one or two a day.
@@ -390,10 +408,14 @@ async function unlinkDevice(args: {
     .delete()
     .eq("license_key_hash", keyHash)
     .eq("hwid_hash", hwidHash)
-    .select("hwid_hash")
+    .select("hwid_hash, activated_at")
   if (error) {
     console.error("[macwall-license-verify] unlink_failed", error.message)
     return json({ ok: false, error: "device_unlink_failed" }, 503)
+  }
+  const removed = (data ?? []) as Array<{ activated_at?: string | null }>
+  if (removed.length > 0) {
+    await recordFirstDeviceActivation(args.supabase, args.license.id, removed[0]?.activated_at ?? null)
   }
   const devicesInUse = await licenseDeviceCount(args.supabase, keyHash)
   console.log("[macwall-license-verify] unlink", args.license.id, (data ?? []).length, devicesInUse)
@@ -522,10 +544,97 @@ async function consumeQuota(args: {
   return data === true
 }
 
-/** The website's route already limits per visitor IP and calls with the service key. */
-function isTrustedCaller(req: Request, serviceKey: string): boolean {
+function safeEqual(a: string, b: string): boolean {
+  if (!a || !b) return false
+  const x = new TextEncoder().encode(a)
+  const y = new TextEncoder().encode(b)
+  if (x.length !== y.length) return false
+  let diff = 0
+  for (let i = 0; i < x.length; i++) diff |= x[i]! ^ y[i]!
+  return diff === 0
+}
+
+/** Keys the platform injects: the service key and every sb_secret_ key. */
+function runtimeServerKeys(serviceKey: string): string[] {
+  const keys = serviceKey ? [serviceKey] : []
+  try {
+    const named = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, unknown>
+    for (const value of Object.values(named)) {
+      if (typeof value === "string" && value.trim().startsWith("sb_secret_")) keys.push(value.trim())
+    }
+  } catch {
+    // Not set on this project.
+  }
+  return keys
+}
+
+/** Shape check only: these claims are unsigned here, so this never trusts by itself. */
+function looksLikeLegacyServiceRole(jwt: string): boolean {
+  const parts = jwt.split(".")
+  if (parts.length !== 3) return false
+  try {
+    const decode = (s: string) =>
+      JSON.parse(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)))
+    const header = decode(parts[0]!) as { alg?: string }
+    const claims = decode(parts[1]!) as { role?: string; iss?: string; exp?: number }
+    return header.alg === "HS256" && claims.role === "service_role" && claims.iss === "supabase" &&
+      (typeof claims.exp !== "number" || claims.exp > Date.now() / 1000)
+  } catch {
+    return false
+  }
+}
+
+const legacyVerdicts = new Map<string, { ok: boolean; until: number }>()
+
+/**
+ * The website holds the dashboard's legacy service_role JWT, which is not
+ * byte-identical to the key injected here (macwall-apns hit the same thing in
+ * 69cb52a). Supabase Auth's admin endpoint answers 200 only to a validly
+ * signed service_role JWT for this project. Verdicts are cached per token hash.
+ */
+async function authVerifiesServiceRole(supabaseUrl: string, jwt: string): Promise<boolean> {
+  const digest = await sha256Hex(jwt)
+  const cached = legacyVerdicts.get(digest)
+  if (cached && cached.until > Date.now()) return cached.ok
+  let ok: boolean
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=1`, {
+      headers: { apikey: jwt, authorization: `Bearer ${jwt}` },
+      signal: AbortSignal.timeout(5000),
+    })
+    await res.body?.cancel()
+    ok = res.status === 200
+  } catch {
+    return false // fail closed; don't cache a network error
+  }
+  if (legacyVerdicts.size > 100) legacyVerdicts.clear()
+  legacyVerdicts.set(digest, { ok, until: Date.now() + (ok ? 10 : 1) * 60_000 })
+  return ok
+}
+
+/**
+ * The website's route, which already limits per visitor IP: a server key the
+ * platform vouches for (the injected key, an sb_secret_ key, or a legacy
+ * service_role JWT that Supabase Auth verifies), never an unverified claim.
+ */
+async function isTrustedCaller(req: Request, serviceKey: string, supabaseUrl: string): Promise<boolean> {
   const auth = req.headers.get("authorization")?.trim() ?? ""
-  return auth.startsWith("Bearer ") && auth.slice(7) === serviceKey
+  if (!auth.startsWith("Bearer ")) return false
+  const token = auth.slice(7).trim()
+  if (runtimeServerKeys(serviceKey).some((key) => safeEqual(token, key))) return true
+  return looksLikeLegacyServiceRole(token) ? await authVerifiesServiceRole(supabaseUrl, token) : false
+}
+
+/**
+ * Whose IP the per-IP limit counts. A trusted call comes from the website's
+ * Worker, whose own address would put every visitor in one bucket, so it names
+ * the visitor in x-macwall-client-ip. That header is ignored from anyone else.
+ * Nil: a trusted call that names no visitor (the site limited it already).
+ */
+function sendKeyIpSubject(req: Request, trusted: boolean): string | null {
+  if (!trusted) return `ip:${clientIp(req)}`
+  const visitor = req.headers.get("x-macwall-client-ip")?.trim() ?? ""
+  return visitor && visitor !== "unknown" && visitor.length <= 64 ? `ip:${visitor}` : null
 }
 
 const LICENSE_COLUMNS = "id, license_key, status, customer_email"
@@ -666,13 +775,17 @@ async function sendKey(args: {
     return json({ ok: false, error: "invalid_query", message: "Enter the email you paid with, or your receipt number." }, 400)
   }
   try {
+    const ipSubject = sendKeyIpSubject(
+      args.req,
+      await isTrustedCaller(args.req, args.serviceKey, args.supabaseUrl)
+    )
     if (
-      !isTrustedCaller(args.req, args.serviceKey) &&
+      ipSubject &&
       !(await consumeQuota({
         supabase: args.supabase,
         serviceKey: args.serviceKey,
         operation: "send_key_ip",
-        subject: `ip:${clientIp(args.req)}`,
+        subject: ipSubject,
         limit: SEND_KEY_PER_IP_PER_HOUR,
         windowSeconds: 3600,
       }))

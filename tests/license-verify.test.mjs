@@ -16,7 +16,9 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
     const builder = {
       select(_cols, options) { if (q.op !== 'delete') q.op = 'select'; q.head = Boolean(options?.head); return builder },
       delete() { q.op = 'delete'; return builder },
+      update(values) { q.op = 'update'; q.values = values; return builder },
       eq(col, value) { q.filters.push(row => row[col] === value); return builder },
+      is(col, value) { q.filters.push(row => (row[col] ?? null) === value); return builder },
       in(col, values) { q.filters.push(row => values.includes(row[col])); return builder },
       gte(col, value) { q.filters.push(row => row[col] >= value); return builder },
       ilike(col, pattern) {
@@ -44,6 +46,7 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
           const rows = tables[table] ?? []
           const hit = rows.filter(row => q.filters.every(f => f(row)))
           if (q.op === 'delete') tables[table] = rows.filter(row => !hit.includes(row))
+          if (q.op === 'update') for (const row of hit) Object.assign(row, q.values)
           const data = q.single ? (hit[0] ?? null) : hit.slice(0, q.limit ?? hit.length)
           resolve({data: q.head ? null : data, error: null, count: hit.length})
         } catch (error) { reject(error) }
@@ -54,7 +57,7 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
   return {from, calls, tables}
 }
 
-const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'unlinkDevice', 'deviceStatus'], {
+const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'recordFirstDeviceActivation', 'unlinkDevice', 'deviceStatus'], {
   UNLINKS_PER_KEY_PER_DAY: 3,
   Deno: {env: {get: () => undefined}},
   console: {error() {}, log() {}},
@@ -85,6 +88,24 @@ test('unlink_device frees only this Mac\'s slot and reports what is left', async
   assert.deepEqual(await res.json(), {ok: true, removed: true, devices_in_use: 2, max_devices: 3})
   assert.equal(supabase.tables.macwall_license_devices.length, 3, 'another key on the same Mac stays')
   assert.ok(!supabase.tables.macwall_license_devices.some(r => r.hwid_hash === sha('mac-b') && r.license_key_hash === sha(KEY)))
+})
+
+test('unlink_device keeps when the key was first on a Mac, so the admin never calls it unused', async () => {
+  const lic = license({id: 'lic-1', first_device_activated_at: null})
+  const supabase = withQuota(fakeSupabase({
+    macwall_licenses: [lic],
+    macwall_license_devices: [{license_key_hash: sha(KEY), hwid_hash: sha('mac-a'), activated_at: '2026-11-02T10:00:00Z'}],
+  }))
+  assert.equal((await unlink(supabase, 'mac-a', lic)).status, 200)
+  assert.equal(supabase.tables.macwall_license_devices.length, 0)
+  assert.equal(lic.first_device_activated_at, '2026-11-02T10:00:00Z', 'the slot\'s own activation time')
+  // A later unlink never moves it.
+  supabase.tables.macwall_license_devices.push({license_key_hash: sha(KEY), hwid_hash: sha('mac-b'), activated_at: '2026-11-20T10:00:00Z'})
+  await unlink(supabase, 'mac-b', lic)
+  assert.equal(lic.first_device_activated_at, '2026-11-02T10:00:00Z')
+  // Before the column exists the unlink still succeeds.
+  const old = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}, {fail: new Set(['macwall_licenses.update'])}))
+  assert.equal((await unlink(old, 'mac-a')).status, 200)
 })
 
 test('unlink_device on a Mac that holds no slot is still ok (nothing removed)', async () => {
@@ -165,10 +186,11 @@ const constant = name => {
 }
 const consts = Object.fromEntries(['SEND_KEY_MESSAGE', 'SEND_KEY_PER_SUBJECT_PER_DAY', 'SEND_KEY_PER_IP_PER_HOUR', 'SEND_KEY_MAX_LICENSES', 'RECEIPT_SCAN_DAYS', 'RECEIPT_SCAN_PAGES', 'LICENSE_COLUMNS', 'SEND_KEY_EMAIL'].map(n => [n, constant(n)]))
 
-function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}} = {}) {
+function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}, authStatus = 401, secretKeys} = {}) {
   const sent = []
   const quotaCalls = []
   const stripeCalls = []
+  const authProbes = []
   const supabase = fakeSupabase({macwall_licenses: licenses})
   supabase.rpc = async (name, params) => {
     quotaCalls.push({name, ...params})
@@ -182,13 +204,19 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
       const body = typeof stripe === 'function' ? stripe(path) : stripe[path]
       return body ? Response.json(body) : new Response('{}', {status: 404})
     }
+    if (String(url).startsWith('https://project.test/auth/v1/admin/users')) {
+      authProbes.push(options.headers.apikey)
+      return new Response(null, {status: authStatus})
+    }
     sent.push({url: String(url), headers: options.headers, body: JSON.parse(options.body)})
     return Response.json({ok: true, sent: true})
   }
   const pending = []
-  const fns = loadFunctions(FILE, ['json', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'isTrustedCaller', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
+  const env = {STRIPE_SECRET_KEY: 'sk_test_offline', SUPABASE_SECRET_KEYS: secretKeys}
+  const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'safeEqual', 'runtimeServerKeys', 'looksLikeLegacyServiceRole', 'authVerifiesServiceRole', 'isTrustedCaller', 'sendKeyIpSubject', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
     ...consts,
-    Deno: {env: {get: name => (name === 'STRIPE_SECRET_KEY' ? 'sk_test_offline' : undefined)}},
+    legacyVerdicts: new Map(),
+    Deno: {env: {get: name => env[name]}},
     console: {error() {}, log() {}},
     fetch,
     AbortSignal,
@@ -200,7 +228,7 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
     await Promise.all(pending.splice(0))
     return {status: res.status, body: await res.json()}
   }
-  return {fns, call, sent, quotaCalls, stripeCalls}
+  return {fns, call, sent, quotaCalls, stripeCalls, authProbes}
 }
 
 test('send_key reads emails, receipt numbers, payment ids and keys; nothing else', () => {
@@ -309,6 +337,41 @@ test('send_key is rate limited per IP and per address, hashing both', async () =
   const down = sendKeyHarness({quotaDown: true, licenses: [license({id: '11111111-1111-1111-1111-111111111111'})]})
   assert.equal((await down.call('buyer@example.test')).status, 503, 'no quota, no email')
   assert.equal(down.sent.length, 0)
+})
+
+// The site holds the legacy service_role JWT, which is never byte-identical to
+// the function's injected key: an exact compare made every /contact request
+// share the Worker's one 20-an-hour IP bucket.
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url')
+const legacyJwt = `${b64({alg: 'HS256', typ: 'JWT'})}.${b64({iss: 'supabase', role: 'service_role'})}.site-signature`
+
+test('send_key trusts the website\'s legacy service_role JWT once Supabase Auth verifies it', async () => {
+  const site = sendKeyHarness({authStatus: 200})
+  const hash = subject => site.fns.quotaSubjectHash('service-offline', subject)
+  await site.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.9'}})
+  await site.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.10'}})
+  assert.equal(site.authProbes.length, 1, 'the verdict is cached')
+  const ipCalls = site.quotaCalls.filter(c => c.p_operation === 'send_key_ip')
+  assert.deepEqual(ipCalls.map(c => c.p_subject_hash), [await hash('ip:203.0.113.9'), await hash('ip:203.0.113.10')],
+    'each visitor gets their own per-IP bucket, not the Worker\'s address')
+
+  const sbSecret = ['sb', 'secret', 'test'].join('_') + '_' + 'x'.repeat(24)
+  const secret = sendKeyHarness({secretKeys: JSON.stringify({default: sbSecret})})
+  await secret.call('buyer@example.test', {headers: {authorization: `Bearer ${sbSecret}`}})
+  assert.deepEqual(secret.quotaCalls.map(c => c.p_operation), ['send_key_subject'], 'an injected sb_secret_ key is trusted without a probe')
+  assert.equal(secret.authProbes.length, 0)
+})
+
+test('send_key ignores a forged JWT and the visitor header from an untrusted caller', async () => {
+  const forged = sendKeyHarness({authStatus: 401})
+  await forged.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.9'}})
+  const ipCalls = forged.quotaCalls.filter(c => c.p_operation === 'send_key_ip')
+  assert.deepEqual(ipCalls.map(c => c.p_subject_hash), [await forged.fns.quotaSubjectHash('service-offline', 'ip:198.51.100.7')],
+    'an untrusted caller is limited on its own address, whatever it claims')
+  const wrong = sendKeyHarness({authStatus: 200})
+  await wrong.call('buyer@example.test', {headers: {authorization: 'Bearer not-a-key'}})
+  assert.equal(wrong.authProbes.length, 0, 'only a service_role-shaped JWT is sent to Auth')
+  assert.equal(wrong.quotaCalls[0].p_operation, 'send_key_ip')
 })
 
 test('send_key with nothing usable is a 400 that reveals nothing', async () => {
