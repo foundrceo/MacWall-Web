@@ -30,6 +30,7 @@ test('lost-key form asks the license server once per visitor quota, as a trusted
   assert.deepEqual(calls[0],{operation:'send_key_web_ip',limit:10,window:3600})
   assert.equal(calls[1].url,'https://project.test/functions/v1/macwall-license-verify')
   assert.equal(calls[1].headers.Authorization,'Bearer service-offline')
+  assert.equal(calls[1].headers['x-macwall-client-ip'],'192.0.2.1','the function limits the visitor, not the Worker\'s address')
   assert.deepEqual(calls[1].body,{action:'send_key',query:'buyer@example.test'})
   assert.equal(calls[1].deadline,true)
 })

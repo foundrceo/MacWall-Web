@@ -165,10 +165,11 @@ const constant = name => {
 }
 const consts = Object.fromEntries(['SEND_KEY_MESSAGE', 'SEND_KEY_PER_SUBJECT_PER_DAY', 'SEND_KEY_PER_IP_PER_HOUR', 'SEND_KEY_MAX_LICENSES', 'RECEIPT_SCAN_DAYS', 'RECEIPT_SCAN_PAGES', 'LICENSE_COLUMNS', 'SEND_KEY_EMAIL'].map(n => [n, constant(n)]))
 
-function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}} = {}) {
+function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, stripe = {}, authStatus = 401, secretKeys} = {}) {
   const sent = []
   const quotaCalls = []
   const stripeCalls = []
+  const authProbes = []
   const supabase = fakeSupabase({macwall_licenses: licenses})
   supabase.rpc = async (name, params) => {
     quotaCalls.push({name, ...params})
@@ -182,13 +183,19 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
       const body = typeof stripe === 'function' ? stripe(path) : stripe[path]
       return body ? Response.json(body) : new Response('{}', {status: 404})
     }
+    if (String(url).startsWith('https://project.test/auth/v1/admin/users')) {
+      authProbes.push(options.headers.apikey)
+      return new Response(null, {status: authStatus})
+    }
     sent.push({url: String(url), headers: options.headers, body: JSON.parse(options.body)})
     return Response.json({ok: true, sent: true})
   }
   const pending = []
-  const fns = loadFunctions(FILE, ['json', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'isTrustedCaller', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
+  const env = {STRIPE_SECRET_KEY: 'sk_test_offline', SUPABASE_SECRET_KEYS: secretKeys}
+  const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'safeEqual', 'runtimeServerKeys', 'looksLikeLegacyServiceRole', 'authVerifiesServiceRole', 'isTrustedCaller', 'sendKeyIpSubject', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
     ...consts,
-    Deno: {env: {get: name => (name === 'STRIPE_SECRET_KEY' ? 'sk_test_offline' : undefined)}},
+    legacyVerdicts: new Map(),
+    Deno: {env: {get: name => env[name]}},
     console: {error() {}, log() {}},
     fetch,
     AbortSignal,
@@ -200,7 +207,7 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
     await Promise.all(pending.splice(0))
     return {status: res.status, body: await res.json()}
   }
-  return {fns, call, sent, quotaCalls, stripeCalls}
+  return {fns, call, sent, quotaCalls, stripeCalls, authProbes}
 }
 
 test('send_key reads emails, receipt numbers, payment ids and keys; nothing else', () => {
@@ -309,6 +316,41 @@ test('send_key is rate limited per IP and per address, hashing both', async () =
   const down = sendKeyHarness({quotaDown: true, licenses: [license({id: '11111111-1111-1111-1111-111111111111'})]})
   assert.equal((await down.call('buyer@example.test')).status, 503, 'no quota, no email')
   assert.equal(down.sent.length, 0)
+})
+
+// The site holds the legacy service_role JWT, which is never byte-identical to
+// the function's injected key: an exact compare made every /contact request
+// share the Worker's one 20-an-hour IP bucket.
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url')
+const legacyJwt = `${b64({alg: 'HS256', typ: 'JWT'})}.${b64({iss: 'supabase', role: 'service_role'})}.site-signature`
+
+test('send_key trusts the website\'s legacy service_role JWT once Supabase Auth verifies it', async () => {
+  const site = sendKeyHarness({authStatus: 200})
+  const hash = subject => site.fns.quotaSubjectHash('service-offline', subject)
+  await site.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.9'}})
+  await site.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.10'}})
+  assert.equal(site.authProbes.length, 1, 'the verdict is cached')
+  const ipCalls = site.quotaCalls.filter(c => c.p_operation === 'send_key_ip')
+  assert.deepEqual(ipCalls.map(c => c.p_subject_hash), [await hash('ip:203.0.113.9'), await hash('ip:203.0.113.10')],
+    'each visitor gets their own per-IP bucket, not the Worker\'s address')
+
+  const sbSecret = ['sb', 'secret', 'test'].join('_') + '_' + 'x'.repeat(24)
+  const secret = sendKeyHarness({secretKeys: JSON.stringify({default: sbSecret})})
+  await secret.call('buyer@example.test', {headers: {authorization: `Bearer ${sbSecret}`}})
+  assert.deepEqual(secret.quotaCalls.map(c => c.p_operation), ['send_key_subject'], 'an injected sb_secret_ key is trusted without a probe')
+  assert.equal(secret.authProbes.length, 0)
+})
+
+test('send_key ignores a forged JWT and the visitor header from an untrusted caller', async () => {
+  const forged = sendKeyHarness({authStatus: 401})
+  await forged.call('buyer@example.test', {headers: {authorization: `Bearer ${legacyJwt}`, 'x-macwall-client-ip': '203.0.113.9'}})
+  const ipCalls = forged.quotaCalls.filter(c => c.p_operation === 'send_key_ip')
+  assert.deepEqual(ipCalls.map(c => c.p_subject_hash), [await forged.fns.quotaSubjectHash('service-offline', 'ip:198.51.100.7')],
+    'an untrusted caller is limited on its own address, whatever it claims')
+  const wrong = sendKeyHarness({authStatus: 200})
+  await wrong.call('buyer@example.test', {headers: {authorization: 'Bearer not-a-key'}})
+  assert.equal(wrong.authProbes.length, 0, 'only a service_role-shaped JWT is sent to Auth')
+  assert.equal(wrong.quotaCalls[0].p_operation, 'send_key_ip')
 })
 
 test('send_key with nothing usable is a 400 that reveals nothing', async () => {

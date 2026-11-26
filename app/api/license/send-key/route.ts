@@ -22,7 +22,8 @@ const checkIpLimit = createInMemoryRateLimiter({ max: 10, windowMs: 60 * 60_000 
  * find out who bought.
  */
 export async function POST(request: Request) {
-  if (checkIpLimit(clientIpFromRequest(request)).limited) {
+  const visitorIp = clientIpFromRequest(request)
+  if (checkIpLimit(visitorIp).limited) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 })
   }
 
@@ -54,10 +55,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "temporarily_unavailable" }, { status: 503 })
   }
 
-  // The service key tells the function this visitor was already limited here.
+  // The service key makes this a trusted call (the function verifies it, the
+  // site's key being the legacy JWT). The visitor's IP goes along: the
+  // function would otherwise see the Worker's address and put every visitor
+  // in one per-IP bucket.
   const res = await fetch(`${origin}/functions/v1/macwall-license-verify`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${serviceKey}`,
+      "x-macwall-client-ip": visitorIp,
+    },
     signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({ action: "send_key", query }),
   }).catch(() => null)
