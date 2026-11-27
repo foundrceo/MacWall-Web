@@ -6,6 +6,136 @@ import type { ChangelogRelease } from "@/lib/changelog/types"
 
 export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
   {
+    id: "web-2026-11-27",
+    version: "2026.11.27",
+    date: "2026-11-27T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Approving a community upload sets wallpapers.has_audio.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-26",
+    version: "2026.11.26",
+    date: "2026-11-26T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Lost your key?: the website's requests are trusted, and each visitor is limited on their own IP.",
+          "Upload review: an earlier approved copy no longer blocks Approve in the Pending view.",
+          "License server: Send My Key matches only the exact purchase email, and unlinks are limited per key.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-25",
+    version: "2026.11.25",
+    date: "2026-11-25T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Wallpaper page: Report wallpaper opens a short form with a required reason, sent to the support inbox.",
+          "Upload review: every rejection gives the uploader a reason, approving flags doubtful rights, wrong categories and duplicates.",
+          "License server: 'nothing paid yet' while the app polls after Buy is a 200, not a 404.",
+          "Checkout: card-testing brakes (shared rate limit, Turnstile, close a session after repeated failed cards), all off until configured.",
+          "Lost key: buyers can have their key emailed again, from the app or the contact page.",
+          "License server: Unlink frees the Mac's slot; Settings can ask how many Macs use a key.",
+          "License server: this copy matches the live v39 again (claim_checkout).",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-15",
+    version: "2026.11.15",
+    date: "2026-11-15T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Affiliate partner entry points in navigation and footer.",
+        ],
+      },
+      {
+        kind: "improvements",
+        items: [
+          "Campaign sender: optional parallel sending for a fast campaign.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-14",
+    version: "2026.11.14",
+    date: "2026-11-14T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Reel refunds keep the license; real refunds still revoke it.",
+          "Rebuild the email system on one shared layout.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-12",
+    version: "2026.11.12",
+    date: "2026-11-12T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Pro popup: shorter, tidier, above the banners.",
+          "Bottom CTA: load the aurora ribbons before anyone scrolls there.",
+          "Drop cached prices when the visitor's sale changes.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-07",
+    version: "2026.11.7",
+    date: "2026-11-07T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Public changelog page synced with shipping updates.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-06",
+    version: "2026.11.6",
+    date: "2026-11-06T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Fill in copy for the new collections, trim long titles, say regular price in AI answers.",
+          "SEO, AEO and GEO overhaul: redirects, media, facts, structured data, new hubs.",
+        ],
+      },
+      {
+        kind: "improvements",
+        items: [
+          "Homepage: drop the link rows and What is MacWall block; catalog label 1,000+.",
+          "Black Friday for checkout-only leads, wider Diwali audience, Nov 7 schedule.",
+          "Black Friday email for trial users.",
+        ],
+      },
+    ],
+  },
+  {
     id: "web-2026-11-05",
     version: "2026.11.5",
     date: "2026-11-05T12:00:00.000Z",
@@ -13,6 +143,7 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
+          "Refresh cached prices when a sale starts or ends.",
           "Black Friday sale: 30% off sitewide until Dec 1.",
         ],
       },
