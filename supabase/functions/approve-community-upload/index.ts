@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { AwsClient } from "npm:aws4fetch@1.0.20";
+import { probeHasAudio } from "./has_audio.ts";
 
 const BUCKET = "wallpaper-catalog";
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -97,6 +98,49 @@ async function r2CopyObject(
     throw new Error(
       `R2 copy ${sourceKey} -> ${destKey}: HTTP ${response.status} ${body}`,
     );
+  }
+}
+
+/** `wallpapers.has_audio` from the published video in R2 (see `has_audio.ts`). */
+async function probeVideoHasAudio(videoKey: string): Promise<boolean | null> {
+  if (videoExtension(videoKey) === "webm") return null;
+  const r2 = readR2Config();
+  if (!r2) return null;
+  const client = r2Client(r2);
+  return await probeHasAudio(async (start, endInclusive) => {
+    const response = await client.fetch(r2ObjectURL(r2, videoKey), {
+      headers: { Range: `bytes=${start}-${endInclusive}` },
+    });
+    if (!response.ok) throw new Error(`R2 range ${videoKey}: HTTP ${response.status}`);
+    const total = Number(response.headers.get("content-range")?.split("/")[1]);
+    return {
+      bytes: new Uint8Array(await response.arrayBuffer()),
+      total: Number.isFinite(total) ? total : null,
+    };
+  });
+}
+
+/** Best effort: approval never fails over this (the column may not exist yet). */
+async function recordHasAudio(supabase: SupabaseClient, wallpaperId: string, videoKey: string) {
+  try {
+    const hasAudio = await probeVideoHasAudio(videoKey);
+    if (hasAudio !== null) {
+      const { error } = await supabase
+        .from("wallpapers")
+        .update({ has_audio: hasAudio })
+        .eq("id", wallpaperId);
+      if (error) throw new Error(error.message);
+    }
+    return hasAudio;
+  } catch (err) {
+    console.log(
+      JSON.stringify({
+        event: "approve_community_upload_has_audio_error",
+        wallpaper_id: wallpaperId,
+        error: err instanceof Error ? err.message : String(err),
+      }),
+    );
+    return null;
   }
 }
 
@@ -224,6 +268,8 @@ async function publishUpload(
     throw new Error(`approve_and_publish_community_upload: ${approveError.message}`);
   }
 
+  const hasAudio = await recordHasAudio(supabase, wallpaperId, videoKey);
+
   console.log(
     JSON.stringify({
       event: "approve_community_upload",
@@ -231,12 +277,13 @@ async function publishUpload(
       wallpaper_id: wallpaperId,
       video_key: videoKey,
       thumb_key: thumbKey,
+      has_audio: hasAudio,
       r2_copy: "ok",
       latency_ms: Math.round(performance.now() - started),
     }),
   );
 
-  return { wallpaperId, videoKey, thumbKey };
+  return { wallpaperId, videoKey, thumbKey, hasAudio };
 }
 
 Deno.serve(async (req: Request) => {

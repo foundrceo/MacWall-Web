@@ -3,6 +3,7 @@ import "server-only"
 import { revalidateTag } from "next/cache"
 import { after } from "next/server"
 
+import { probeHasAudio } from "@/lib/catalog/has-audio"
 import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
 import { notifyCommunityUploadReviewed } from "@/lib/push/notify-visitor"
 import { r2CopyObject, r2PresignGetUrl } from "@/lib/storage/r2"
@@ -317,6 +318,10 @@ export async function approveCommunityUpload(
     throw new Error(approveError.message)
   }
 
+  // Sound badge (wallpapers.has_audio): after the response, never blocks or
+  // fails the approval.
+  after(() => recordHasAudio(wallpaperID, videoKey))
+
   after(() =>
     notifyCommunityUploadReviewed({
       visitorId: upload.submitterId,
@@ -334,6 +339,40 @@ export async function approveCommunityUpload(
     wallpaperId: wallpaperID,
     videoKey,
     thumbKey,
+  }
+}
+
+/**
+ * Sets `wallpapers.has_audio` from the published video's sample tables (a few
+ * small range reads of R2, see lib/catalog/has-audio.ts): false for no audio
+ * track or a silent one. Anything else stays NULL for the owner's backfill
+ * (MacWall-App scripts/catalog/has-audio-backfill.py --only-unknown), which
+ * decodes the sound with ffmpeg. Best effort: logs and gives up on errors.
+ */
+async function recordHasAudio(wallpaperId: string, videoKey: string) {
+  try {
+    if (videoExtensionFromKey(videoKey) === "webm") return
+    const url = await r2PresignGetUrl(videoKey, 600)
+    const hasAudio = await probeHasAudio(async (start, endInclusive) => {
+      const response = await fetch(url, {
+        headers: { Range: `bytes=${start}-${endInclusive}` },
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (!response.ok) throw new Error(`R2 range: HTTP ${response.status}`)
+      const total = Number(response.headers.get("content-range")?.split("/")[1])
+      return {
+        bytes: new Uint8Array(await response.arrayBuffer()),
+        total: Number.isFinite(total) ? total : null,
+      }
+    })
+    if (hasAudio === null) return
+    const { error } = await getSupabaseAdmin()
+      .from("wallpapers")
+      .update({ has_audio: hasAudio })
+      .eq("id", wallpaperId)
+    if (error) throw new Error(error.message)
+  } catch (error) {
+    console.error("[uploads] has_audio probe failed:", wallpaperId, error)
   }
 }
 
