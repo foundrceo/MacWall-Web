@@ -134,7 +134,7 @@ export const config = {
     "/:prefix+/videos/:path*",
     // Markdown negotiation, only for requests that ask for Markdown.
     {
-      source: "/((?!api/|_next/|admin|md/).*)",
+      source: "/((?!api/|_next/|admin|md/|ne57in/).*)",
       has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
     },
   ],

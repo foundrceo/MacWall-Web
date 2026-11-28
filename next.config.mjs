@@ -327,16 +327,6 @@ const nextConfig = {
         destination: "https://cdn.affonso.io/js/psl.min.js",
       },
       /**
-       * CrispStats script, first-party so ad blockers don't hide visitors.
-       * Events go to `/mw/e` (app/mw/e/route.ts), which forwards the
-       * visitor's IP. See lib/analytics/crispstats.ts.
-       * @see https://docs.crispstats.com/tracking/proxy
-       */
-      {
-        source: "/mw/s.js",
-        destination: "https://in.crispstats.com/js/script.js",
-      },
-      /**
        * Markdown twin of every content page: `/blog/example.md` is served by
        * `app/md/[...path]/route.ts`. A dynamic App Router segment cannot carry
        * a file extension, so the public `.md` URL is a rewrite.

@@ -54,8 +54,9 @@ function RouteChangeNudge() {
 export function CrispStatsAnalytics() {
   return (
     <>
+      {/* No id="crispstats": browsers expose ids as globals, so
+          window.crispstats would be this element. */}
       <Script
-        id="crispstats"
         src={CRISPSTATS_SCRIPT_PATH}
         strategy="afterInteractive"
         data-site={CRISPSTATS_SITE_KEY}

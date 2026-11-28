@@ -4,11 +4,10 @@ import { redactAnalyticsProperties } from "@/lib/analytics/privacy"
 /**
  * CrispStats: cookieless web analytics (https://docs.crispstats.com).
  *
- * The script and the event endpoint are served from this origin so ad
- * blockers don't hide visitors:
- *   /mw/s.js -> https://in.crispstats.com/js/script.js  (next.config.mjs rewrite)
- *   /mw/e    -> https://in.crispstats.com/api/event     (app/mw/e/route.ts)
- * `/mw`, not `/stats`: generic blocklists match paths like `/stats/`.
+ * Everything is served from this origin so ad blockers don't hide visitors:
+ * app/ne57in/[...path]/route.ts forwards /ne57in/* (d.js, e, id, check) to
+ * https://in.crispstats.com/p/*, with the visitor's address and no cookies.
+ * Setup check: https://macwall.app/ne57in/check?k=<site key>
  */
 
 /** Public site key. Safe to publish: it can only send events to this site. */
@@ -17,8 +16,8 @@ export const CRISPSTATS_SITE_KEY =
   "cs_pk_771d49693125483aaa48527e"
 
 export const CRISPSTATS_COLLECTOR_ORIGIN = "https://in.crispstats.com"
-export const CRISPSTATS_PROXY_BASE = "/mw"
-export const CRISPSTATS_SCRIPT_PATH = `${CRISPSTATS_PROXY_BASE}/s.js`
+export const CRISPSTATS_PROXY_BASE = "/ne57in"
+export const CRISPSTATS_SCRIPT_PATH = `${CRISPSTATS_PROXY_BASE}/d.js`
 
 /** Only the production host is counted (no workers.dev, previews or scrapers). */
 export const CRISPSTATS_DOMAINS = "macwall.app"
@@ -79,10 +78,9 @@ const VISITOR_ID_TIMEOUT_MS = 700
 let visitorIdPromise: Promise<string | null> | null = null
 
 async function fetchVisitorId(): Promise<string | null> {
-  // Through the first-party proxy `crispstats.id()` resolves to undefined
-  // (the collector only trusts X-Forwarded-For on /api/event), so ask the
-  // collector directly from the browser. Ad-blocked or offline: no id, and
-  // the payment is still recorded, just as Direct.
+  // `crispstats.id()` asks /ne57in/id. If that fails, ask the collector
+  // directly from the browser. Ad-blocked or offline: no id, and the
+  // payment is still recorded, just as Direct.
   try {
     const fromScript = await window.crispstats?.id?.()
     if (fromScript && VISITOR_ID_PATTERN.test(fromScript)) return fromScript
