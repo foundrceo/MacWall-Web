@@ -13,6 +13,7 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
+          "Public changelog page synced with shipping updates.",
           "Approving a community upload sets wallpapers.has_audio.",
         ],
       },
