@@ -28,6 +28,7 @@ export function indexableMarketingPaths(): string[] {
     "/bend",
     "/screen-saver-mac",
     "/wallpapers",
+    "/upload",
     "/wallpapers/macbook",
     "/wallpapers/display",
     "/best-live-wallpaper-mac",

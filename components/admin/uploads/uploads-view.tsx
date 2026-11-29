@@ -17,8 +17,9 @@ import { CatalogBulkUploadPanel } from "./catalog-bulk-upload-panel"
 import { useReviewQueue } from "./review-data"
 import { ReviewWorkspace } from "./review-workspace"
 import { StaticWallpaperUploadPanel } from "./static-wallpaper-upload-panel"
+import { WebsiteReviewPanel } from "./website-review-panel"
 
-type UploadsTab = "review" | "bulk" | "static"
+type UploadsTab = "review" | "website" | "bulk" | "static"
 
 /** Short label on phones, full label from `sm` up. */
 function TabLabel({ short, full }: Readonly<{ short: string; full: string }>) {
@@ -34,7 +35,11 @@ export function UploadsView() {
   const [tab, setTab] = useState<UploadsTab>("review")
   // A publishing tool mounts on its first visit and then stays mounted, so
   // switching tabs never interrupts an upload that is in progress.
-  const [opened, setOpened] = useState({ bulk: false, static: false })
+  const [opened, setOpened] = useState({
+    website: false,
+    bulk: false,
+    static: false,
+  })
   const queue = useReviewQueue()
   const { pendingCount, refresh, refreshing } = queue
 
@@ -82,6 +87,11 @@ export function UploadsView() {
                     : `Review queue, ${pendingCount} pending`,
               },
               {
+                value: "website",
+                label: <TabLabel short="Web" full="Website uploads" />,
+                ariaLabel: "Website uploads",
+              },
+              {
                 value: "bulk",
                 label: <TabLabel short="Bulk" full="Bulk upload" />,
                 ariaLabel: "Bulk upload",
@@ -97,6 +107,12 @@ export function UploadsView() {
       }
     >
       {tab === "review" ? <ReviewWorkspace queue={queue} /> : null}
+
+      {opened.website ? (
+        <ToolPane label="Website uploads" hidden={tab !== "website"}>
+          <WebsiteReviewPanel />
+        </ToolPane>
+      ) : null}
 
       {opened.bulk ? (
         <ToolPane label="Bulk upload" hidden={tab !== "bulk"}>

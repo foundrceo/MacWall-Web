@@ -28,6 +28,7 @@ export function getMarketingNavItems(): readonly MarketingNavItem[] {
 
   return [
     { href: "/wallpapers", label: h.navGallery },
+    { href: "/upload", label: "Upload" },
     { href: WALLPAPER_COLLECTIONS_HUB_PATH, label: "Collections" },
     { href: MARKETING_COMPARE_HREF, label: "Compare" },
     { href: "/pricing", label: h.navPricing },

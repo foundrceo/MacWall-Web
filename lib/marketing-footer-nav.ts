@@ -159,6 +159,7 @@ export function getSiteFooterColumns(): readonly SiteFooterColumn[] {
         { href: "/download", label: "Download" },
         { href: "/pricing", label: "Pricing" },
         { href: "/wallpapers", label: "Wallpapers" },
+        { href: "/upload", label: "Upload a wallpaper" },
         { href: "/wallpapers/collections", label: "Collections" },
         { href: "/bend", label: "Bend" },
         ...(AFFILIATE_UI_VISIBLE
