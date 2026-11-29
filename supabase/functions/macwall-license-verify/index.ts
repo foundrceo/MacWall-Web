@@ -1,9 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
 
-// No generated schema types for this project; keep the client untyped.
-// deno-lint-ignore no-explicit-any
-type Db = SupabaseClient<any, "public", any>
+// No generated schema types for this project; the client's defaults stay untyped.
+type Db = SupabaseClient
 
 type VerifyBody = {
   action?: string
