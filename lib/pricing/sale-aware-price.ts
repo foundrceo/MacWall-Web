@@ -126,8 +126,7 @@ export function offerPackLabel(price: SaleAwarePrice): string {
 
 /**
  * Last calendar day a sale runs anywhere on Earth (UTC-12), as YYYY-MM-DD.
- * Matches the banner's `endsLabel`: BLACKFRIDAY ends 2026-12-02T08:00Z,
- * which is still Dec 1 in the Americas.
+ * BLACKFRIDAY ends 2026-12-01T08:00Z, 12:00am US Pacific as Dec 1 starts.
  */
 export function saleLastDay(endsAt: string): string {
   const lastMoment = Date.parse(endsAt) - 1

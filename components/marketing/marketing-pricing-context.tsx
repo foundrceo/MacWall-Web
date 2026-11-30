@@ -11,7 +11,7 @@ import {
 
 import { isIndiaCountry } from "@/lib/geo/country"
 import { getVisitorCountry } from "@/lib/geo/country-client"
-import { activeSiteSale, isSaleLive } from "@/lib/sale.shared"
+import { activeSiteSale, localDecemberFirstStartMs } from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
   type MarketingPricing,
@@ -168,17 +168,26 @@ export function MarketingPricingProvider({
   }, [initialPricing])
 
   // Prices are cached (CDN, localStorage, prerendered HTML), so the sale can
-  // outlive its window there. Drop to full price on the visitor's clock the
-  // moment it ends; the first render trusts the data so hydration matches.
+  // outlive its window there. It ends at 12:00am on Dec 1 on this device's
+  // clock, the same moment the banner goes away. The first render trusts
+  // the server data so hydration matches; this swaps to full price before paint.
   const [saleEnded, setSaleEnded] = useState(false)
   const sale = pricing.sale
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!sale) return
-    // 0 when already over; setTimeout caps at ~24.8 days, and a longer wait
-    // just re-checks on the next load.
-    const ms = isSaleLive(sale) ? Date.parse(sale.endsAt) - Date.now() : 0
-    if (ms > 2 ** 31 - 1) return
-    const timer = window.setTimeout(() => setSaleEnded(!isSaleLive(sale)), ms)
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    try {
+      document.cookie = `mw_tz=${encodeURIComponent(zone)}; path=/; max-age=86400; samesite=lax`
+    } catch {
+      // Storage blocked: checkout still has the India country fallback.
+    }
+    const remaining = localDecemberFirstStartMs(zone) - Date.now()
+    if (remaining <= 0) {
+      setSaleEnded(true)
+      return
+    }
+    if (remaining > 2 ** 31 - 1) return
+    const timer = window.setTimeout(() => setSaleEnded(true), remaining)
     return () => window.clearTimeout(timer)
   }, [sale])
   const value = sale && saleEnded ? sale.regular : pricing

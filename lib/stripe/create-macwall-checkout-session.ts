@@ -1,8 +1,14 @@
 import "server-only"
 
 import { after } from "next/server"
+import type Stripe from "stripe"
 
 import { isIndiaCountry } from "@/lib/geo/country"
+import {
+  catalogOfferForMacSeats,
+  parseMacSeatOffer,
+  quoteMacSeats,
+} from "@/lib/pricing/mac-seats"
 import { generateMacWallLicenseKey } from "@/lib/license/generate-license-key"
 import {
   isIndiaDiscountEligible,
@@ -25,7 +31,7 @@ import {
   normalizeConversionPromo,
   parseOfferUntil,
 } from "@/lib/stripe/conversion-promos"
-import { activeSiteSale } from "@/lib/sale.shared"
+import { activeSiteSale, checkoutSaleTimeZone } from "@/lib/sale.shared"
 import { getStripe } from "@/lib/stripe/server"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
 
@@ -40,6 +46,12 @@ export type CreateMacWallCheckoutInput = {
   siteOrigin: string
   /** Optional Stripe Promotion Code (e.g. MAC10): allowlisted only. */
   promoCode?: string | null
+  /**
+   * IANA timezone from the buyer's browser. The sitewide sale ends at
+   * 12:00am on Dec 1 on that clock. Missing it, India still ends at
+   * Asia/Kolkata midnight.
+   */
+  timeZone?: string | null
   /** Unix seconds / ms / ISO. Timed 20/30 codes fall back to MAC10 after this. */
   offerUntil?: string | null
   /**
@@ -130,6 +142,31 @@ export type CreateMacWallCheckoutResult = CreateCheckoutResult
 
 const CHECKOUT_SESSION_TTL_SECONDS = 60 * 60
 
+function seatLineItems(
+  quote: ReturnType<typeof quoteMacSeats> | null,
+  catalog: Awaited<ReturnType<typeof checkoutPricesForOffer>> | null
+): Stripe.Checkout.SessionCreateParams.LineItem[] {
+  if (!quote) {
+    return (catalog?.lineItems ?? []).map((price) => ({ price, quantity: 1 }))
+  }
+  if (catalogOfferForMacSeats(quote) && catalog) {
+    return catalog.lineItems.map((price) => ({ price, quantity: 1 }))
+  }
+  return [
+    {
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: quote.chargeCents,
+        product_data: {
+          name: `MacWall Pro (${quote.macs} Macs)`,
+          metadata: { max_devices: String(quote.macs) },
+        },
+      },
+    },
+  ]
+}
+
 /**
  * One-time Stripe Checkout Session for paid MacWall licenses.
  *
@@ -145,15 +182,37 @@ export async function createMacWallCheckoutSession(
   try {
     const stripe = getStripe()
     const siteOrigin = input.siteOrigin.replace(/\/+$/, "")
-    const offer = licenseOfferFromSlug(input.offerSlug ?? input.planSlug)
+    const rawOffer = input.offerSlug ?? input.planSlug
+    const seatSelection = (rawOffer ?? "").startsWith("mac_seats")
+      ? parseMacSeatOffer(rawOffer)
+      : null
+    if ((rawOffer ?? "").startsWith("mac_seats") && !seatSelection) {
+      return {
+        ok: false,
+        error: "This pricing option is unavailable right now.",
+        status: 400,
+      }
+    }
+    const offer = seatSelection ? null : licenseOfferFromSlug(rawOffer)
     const region =
-      isIndiaCountry(input.country) && isIndiaDiscountEligible(offer.slug)
+      isIndiaCountry(input.country) &&
+      (seatSelection || (offer && isIndiaDiscountEligible(offer.slug)))
         ? "india"
         : "default"
-    const unitAmount = licenseOfferPriceCents(offer, region)
-    const planSlug = offer.maxDevices >= 5 ? "pro_plus" : "pro"
+    const quote = seatSelection
+      ? quoteMacSeats(seatSelection.keys, seatSelection.extra, region)
+      : null
+    const unitAmount = quote
+      ? quote.chargeCents
+      : licenseOfferPriceCents(offer!, region)
+    const maxDevices = quote ? quote.macs : offer!.maxDevices
+    const planSlug = maxDevices >= 5 ? "pro_plus" : "pro"
+    const billingModel = quote ? "permanent" : offer!.billingModel
+    const offerSlug = quote
+      ? `mac_seats_${quote.keys}_${quote.extra}`
+      : offer!.slug
     const licenseKey = generateMacWallLicenseKey()
-    const promoCode = normalizeConversionPromo(
+    const allowedPromo = normalizeConversionPromo(
       input.promoCode,
       parseOfferUntil(input.offerUntil)
     )
@@ -161,10 +220,24 @@ export async function createMacWallCheckoutSession(
     // Function waits on the slowest, not the sum, before creating the session.
     // A running sitewide sale applies its code to every checkout; a code the
     // buyer brought (app / email ladder) wins only when it is bigger.
-    const sale = activeSiteSale(region)
+    // Once Dec 1 has started on this visitor's clock, the sale code is
+    // dropped, including a BLACKFRIDAY link they opened after it ended.
+    const sale = activeSiteSale(
+      region,
+      Date.now(),
+      checkoutSaleTimeZone({
+        timeZone: input.timeZone,
+        country: input.country,
+      })
+    )
+    const promoCode =
+      allowedPromo === "BLACKFRIDAY" && !sale ? null : allowedPromo
+    const catalogOffer = quote ? catalogOfferForMacSeats(quote) : offer!.slug
     const [checkoutPrices, requestedPromo, salePromo, customerEmail] =
       await Promise.all([
-        checkoutPricesForOffer(stripe, offer.slug, region),
+        !quote || catalogOffer
+          ? checkoutPricesForOffer(stripe, catalogOffer ?? offer!.slug, region)
+          : Promise.resolve(null),
         promoCode ? resolvePromotionCode(stripe, promoCode) : null,
         sale && sale.code !== promoCode
           ? resolvePromotionCode(stripe, sale.code)
@@ -187,12 +260,12 @@ export async function createMacWallCheckoutSession(
       license_key: licenseKey,
       source: "macwall",
       affonso_referral: input.affonsoReferral?.trim() || "",
-      offer_slug: offer.slug,
-      billing_model: offer.billingModel,
+      offer_slug: offerSlug,
+      billing_model: billingModel,
       plan_slug: planSlug,
       // Base license only: the webhook adds any cross-sell Macs it finds
       // in the paid line items.
-      max_devices: String(offer.maxDevices),
+      max_devices: String(maxDevices),
       pricing_region: region,
       // Base license price in USD cents (all Prices are USD).
       unit_amount: String(unitAmount),
@@ -248,11 +321,8 @@ export async function createMacWallCheckoutSession(
         // Expire after 1 hour so abandonment (and recovery) is known quickly.
         expires_at:
           Math.floor(Date.now() / 1000) + CHECKOUT_SESSION_TTL_SECONDS,
-        line_items: checkoutPrices.lineItems.map((price) => ({
-          price,
-          quantity: 1,
-        })),
-        ...(checkoutPrices.optionalItems.length > 0
+        line_items: seatLineItems(quote, checkoutPrices),
+        ...(!quote && checkoutPrices && checkoutPrices.optionalItems.length > 0
           ? {
               optional_items: checkoutPrices.optionalItems.map((price) => ({
                 price,
@@ -286,7 +356,7 @@ export async function createMacWallCheckoutSession(
         payment_intent_data: { metadata },
       },
       {
-        idempotencyKey: `mw_checkout_${offer.slug}_${region}_${licenseKey}${
+        idempotencyKey: `mw_checkout_${offerSlug}_${region}_${licenseKey}${
           promotionCodeId ? `_promo_${promotionCodeId}` : ""
         }`,
       }
@@ -308,8 +378,8 @@ export async function createMacWallCheckoutSession(
         source: "stripe",
         status: "pending",
         plan_slug: planSlug,
-        max_devices: offer.maxDevices,
-        billing_model: offer.billingModel,
+        max_devices: maxDevices,
+        billing_model: billingModel,
         stripe_checkout_session_id: session.id,
         ...(customerEmail ? { customer_email: customerEmail } : {}),
         ...(visitorCountry && /^[A-Z]{2}$/.test(visitorCountry)

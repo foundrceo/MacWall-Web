@@ -1,10 +1,7 @@
 import { JsonLd } from "@/components/seo/json-ld"
 import MacWallMarketingPricingPage from "@/components/macwall-marketing/marketing-pricing"
 import { webPageWithBreadcrumbsJsonLd } from "@/lib/legal-page-json-ld"
-import {
-  macwallPricingCopy,
-  pricingHeroPriceLine,
-} from "@/lib/macwall-pricing-copy"
+import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
 import { macwall, macwallCatalog } from "@/lib/macwall-site"
 import { canonicalSiteOrigin } from "@/lib/site-url"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
@@ -43,7 +40,7 @@ export default function PricingPage() {
       <link rel="dns-prefetch" href="https://js.stripe.com" />
       <JsonLd payload={jsonLd} />
       <JsonLd payload={faqJsonLd} />
-      <MacWallMarketingPricingPage priceLine={pricingHeroPriceLine()} />
+      <MacWallMarketingPricingPage />
     </>
   )
 }

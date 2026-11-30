@@ -1,15 +1,52 @@
 "use client"
 
 import { macwallAffiliateCopy } from "@/lib/macwall-affiliate-copy"
-import { ArrowUpRight, ChevronRight } from "lucide-react"
+import { AFFILIATE_UI_VISIBLE } from "@/lib/macwall-affiliate"
+import {
+  ArrowUpRight,
+  BookOpen,
+  CircleHelp,
+  FileText,
+  GitCompare,
+  Handshake,
+  History,
+  Images,
+  Laptop,
+  Layers,
+  LifeBuoy,
+  Mail,
+  Newspaper,
+  RotateCcw,
+  Shield,
+  Upload,
+  type LucideIcon,
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useId, useState } from "react"
+import {
+  createContext,
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { TrackedDownloadButton } from "@/components/analytics/tracked-marketing-buttons"
 import { MacWallBrandLink } from "@/components/macwall-marketing/MacWallBrandLink"
 import { NavSearchButton } from "@/components/macwall-marketing/nav-search-button"
 import { SendToMacButton } from "@/components/macwall-marketing/send-to-mac-dialog"
 import { FOOTER_FRAME } from "@/components/macwall-marketing/marketing-section"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu"
 import {
   macwall,
   macwallInstallerLatestPath,
@@ -17,11 +54,103 @@ import {
 } from "@/lib/macwall-site"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import {
-  getMarketingNavItems,
-  getMarketingSecondaryNavItems,
   isMarketingNavActive,
+  MARKETING_COMPARE_HREF,
 } from "@/lib/marketing-nav"
 import { cn } from "@/lib/utils"
+
+type NavLink = {
+  title: string
+  href: string
+  icon: LucideIcon
+  description?: string
+  earnBadge?: boolean
+}
+
+const wallpaperLink: NavLink = {
+  title: "Wallpapers",
+  href: "/wallpapers",
+  description: "Browse the live catalog.",
+  icon: Images,
+}
+
+const affiliateLink: NavLink | null = AFFILIATE_UI_VISIBLE
+  ? {
+      title: macwallMarketingCopy.header.navAffiliate,
+      href: "/affiliate",
+      description: "Earn on licenses you refer.",
+      icon: Handshake,
+      earnBadge: true,
+    }
+  : null
+
+const productLinks: readonly NavLink[] = [
+  {
+    title: "Collections",
+    href: "/wallpapers/collections",
+    description: "Themes, colours, and moods.",
+    icon: Layers,
+  },
+  {
+    title: "Bend",
+    href: "/bend",
+    description: "The desktop folds with the lid.",
+    icon: Laptop,
+  },
+  {
+    title: "Compare",
+    href: MARKETING_COMPARE_HREF,
+    description: "Other Mac wallpaper apps.",
+    icon: GitCompare,
+  },
+  {
+    title: "Upload",
+    href: "/upload",
+    description: "Add a wallpaper to the catalog.",
+    icon: Upload,
+  },
+]
+
+const changelogLink: NavLink = {
+  title: "Changelog",
+  href: "/changelog",
+  description: "Every release, newest first.",
+  icon: History,
+}
+
+const companyLinks: readonly NavLink[] = [
+  {
+    title: "Help center",
+    href: "/docs",
+    description: "Install, Lock Screen, and fixes.",
+    icon: LifeBuoy,
+  },
+  {
+    title: "FAQ",
+    href: "/faq",
+    description: "Trial, license, and setup.",
+    icon: CircleHelp,
+  },
+  {
+    title: "Learn",
+    href: "/learn",
+    description: "How live wallpapers actually work.",
+    icon: BookOpen,
+  },
+  {
+    title: "Blog",
+    href: "/blog",
+    description: "Notes, comparisons, and news.",
+    icon: Newspaper,
+  },
+]
+
+const companyLinks2: readonly NavLink[] = [
+  { title: "Contact", href: "/contact", icon: Mail },
+  { title: "Terms of Service", href: "/legal/terms", icon: FileText },
+  { title: "Privacy Policy", href: "/legal/privacy", icon: Shield },
+  { title: "Refund Policy", href: "/legal/refund", icon: RotateCcw },
+]
 
 function DiscordIcon({ className }: Readonly<{ className?: string }>) {
   return (
@@ -52,6 +181,15 @@ function AppleIcon({ className }: Readonly<{ className?: string }>) {
 const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
+function navTextLinkClass(current: boolean) {
+  return cn(
+    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium no-underline hover:bg-accent",
+    current
+      ? "text-foreground"
+      : "text-muted-foreground hover:text-foreground"
+  )
+}
+
 const navDownloadClass = cn(
   "inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-black no-underline transition-colors hover:bg-white/90",
   focusRing
@@ -62,7 +200,6 @@ const iconButtonClass = cn(
   focusRing
 )
 
-/** Large full-width CTA used inside the mobile sheet. */
 const sheetCtaClass = cn(
   "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-black no-underline transition-colors hover:bg-white/90",
   focusRing
@@ -76,22 +213,266 @@ function EarnBadge() {
   )
 }
 
+function useScroll(threshold: number) {
+  const [scrolled, setScrolled] = useState(false)
+  const onScroll = useCallback(() => {
+    setScrolled(window.scrollY > threshold)
+  }, [threshold])
+
+  useEffect(() => {
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [onScroll])
+
+  return scrolled
+}
+
+const EASE = [0.16, 1, 0.3, 1] as const
+const TRAVEL = { type: "tween" as const, duration: 0.13, ease: EASE }
+
+const menuRowClass =
+  "group/row relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-[18px] px-3 py-2.5 no-underline outline-none focus-visible:ring-2 focus-visible:ring-white/40 data-[active=true]:bg-accent"
+
+type MenuHoverValue = {
+  current: string | null
+  setCurrent: (id: string | null) => void
+  layoutId: string
+  reduce: boolean
+}
+
+const MenuHoverContext = createContext<MenuHoverValue | null>(null)
+
+const BarHoverContext = createContext<{
+  current: string | null
+  setCurrent: (id: string | null) => void
+} | null>(null)
+
+function RowWash({ id }: { id: string }) {
+  const hover = useContext(MenuHoverContext)
+  const show = Boolean(hover && !hover.reduce && hover.current === id)
+  return (
+    <AnimatePresence>
+      {show && hover ? (
+        <motion.span
+          layoutId={hover.layoutId}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[18px] bg-accent"
+          transition={TRAVEL}
+        />
+      ) : null}
+    </AnimatePresence>
+  )
+}
+
+function MenuSurface({
+  layoutId,
+  className,
+  children,
+}: Readonly<{ layoutId: string; className?: string; children: ReactNode }>) {
+  const [current, setCurrent] = useState<string | null>(null)
+  const reduce = useReducedMotion()
+  return (
+    <MenuHoverContext.Provider
+      value={{ current, setCurrent, layoutId, reduce: Boolean(reduce) }}
+    >
+      <motion.div
+        layoutRoot
+        className={className}
+        onPointerLeave={() => setCurrent(null)}
+        onBlur={(event) => {
+          const next = event.relatedTarget
+          if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+            setCurrent(null)
+          }
+        }}
+      >
+        {children}
+      </motion.div>
+    </MenuHoverContext.Provider>
+  )
+}
+
+function DropdownPanel({ children }: Readonly<{ children: ReactNode }>) {
+  const reduce = useReducedMotion()
+  return (
+    <NavigationMenuContent asChild>
+      <motion.div
+        initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : 0.14, ease: EASE }}
+        style={{
+          transformOrigin:
+            "var(--radix-navigation-menu-content-transform-origin, top center)",
+        }}
+      >
+        {children}
+      </motion.div>
+    </NavigationMenuContent>
+  )
+}
+
+function NavHighlight({
+  id,
+  children,
+}: Readonly<{ id: string; children: ReactNode }>) {
+  const bar = useContext(BarHoverContext)
+  const reduce = useReducedMotion()
+  const on = Boolean(bar && bar.current === id && !reduce)
+  return (
+    <span
+      className="relative inline-flex"
+      onPointerEnter={() => bar?.setCurrent(id)}
+      onFocus={() => bar?.setCurrent(id)}
+    >
+      <AnimatePresence>
+        {on ? (
+          <motion.span
+            layoutId="desktop-nav-pill"
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-full bg-accent"
+            transition={TRAVEL}
+          />
+        ) : null}
+      </AnimatePresence>
+      {children}
+    </span>
+  )
+}
+
+const MenuTile = forwardRef<
+  HTMLAnchorElement,
+  Readonly<{
+    item: NavLink
+    active: boolean
+    onNavigate?: () => void
+    className?: string
+  }>
+>(function MenuTile({ item, active, onNavigate, className, ...props }, ref) {
+  const Icon = item.icon
+  const hover = useContext(MenuHoverContext)
+  return (
+    <Link
+      ref={ref}
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      data-active={active ? "true" : undefined}
+      className={cn(menuRowClass, hover?.reduce && "hover:bg-accent", className)}
+      {...props}
+      onPointerEnter={(event) => {
+        props.onPointerEnter?.(event)
+        hover?.setCurrent(item.href)
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event)
+        hover?.setCurrent(item.href)
+      }}
+    >
+      <RowWash id={item.href} />
+      <span className="relative z-10 flex h-5 items-center text-muted-foreground transition-colors group-hover/row:text-foreground group-data-[active=true]/row:text-foreground">
+        <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+      </span>
+      <span className="relative z-10 inline-flex items-center gap-1.5 text-sm leading-5 font-medium text-foreground">
+        {item.title}
+        {item.earnBadge ? <EarnBadge /> : null}
+      </span>
+      {item.description ? (
+        <span className="relative z-10 col-start-2 mt-0.5 text-xs leading-[1.125rem] text-pretty text-muted-foreground">
+          {item.description}
+        </span>
+      ) : null}
+    </Link>
+  )
+})
+
+const CompactLink = forwardRef<
+  HTMLAnchorElement,
+  Readonly<{
+    item: NavLink
+    active: boolean
+    onNavigate?: () => void
+    className?: string
+  }>
+>(function CompactLink({ item, active, onNavigate, className, ...props }, ref) {
+  const hover = useContext(MenuHoverContext)
+  return (
+    <Link
+      ref={ref}
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative flex h-9 items-center rounded-[18px] px-3 text-sm font-medium no-underline text-foreground outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+        hover?.reduce && "hover:bg-accent",
+        active && "bg-accent",
+        className
+      )}
+      {...props}
+      onPointerEnter={(event) => {
+        props.onPointerEnter?.(event)
+        hover?.setCurrent(item.href)
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event)
+        hover?.setCurrent(item.href)
+      }}
+    >
+      <RowWash id={item.href} />
+      <span className="relative z-10">{item.title}</span>
+    </Link>
+  )
+})
+
+function SheetLink({
+  item,
+  active,
+  onNavigate,
+}: Readonly<{
+  item: NavLink
+  active: boolean
+  onNavigate: () => void
+}>) {
+  const Icon = item.icon
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 items-center gap-2.5 rounded-[18px] px-3 text-base text-foreground/80 no-underline transition-colors hover:bg-accent hover:text-foreground",
+        active && "bg-accent text-foreground"
+      )}
+    >
+      <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+      <span className="inline-flex items-center gap-2">
+        {item.title}
+        {item.earnBadge ? <EarnBadge /> : null}
+      </span>
+    </Link>
+  )
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const menuId = useId()
+  const scrolled = useScroll(10)
   const ho = macwallMarketingCopy.hover
-  /** The path the menu was opened on; navigating anywhere closes it. */
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const menuOpen = menuPath === pathname
   const closeMenu = () => setMenuPath(null)
-
-  const withActive = (items: ReturnType<typeof getMarketingNavItems>) =>
-    items.map((item) => ({
-      ...item,
-      active: isMarketingNavActive(pathname, item.href),
-    }))
-  const navItems = withActive(getMarketingNavItems())
-  const secondaryItems = withActive(getMarketingSecondaryNavItems())
+  const active = (href: string) => isMarketingNavActive(pathname, href)
+  const reduce = useReducedMotion()
+  const [barHover, setBarHover] = useState<string | null>(null)
+  const [menuValue, setMenuValue] = useState("")
+  const productOpen =
+    productLinks.some((item) => active(item.href)) || active(changelogLink.href)
+  const companyOpen =
+    companyLinks.some((item) => active(item.href)) ||
+    companyLinks2.some((item) => active(item.href))
+  const openMenu =
+    menuValue === "product" || menuValue === "company" ? menuValue : null
+  const barCurrent = barHover || openMenu
 
   useEffect(() => {
     if (!menuOpen) return
@@ -101,7 +482,6 @@ export default function Navbar() {
     const onResize = () => {
       if (window.matchMedia("(min-width: 1024px)").matches) setMenuPath(null)
     }
-    // The sheet covers the page, so the page underneath must not scroll.
     const root = document.documentElement
     const previousOverflow = root.style.overflow
     root.style.overflow = "hidden"
@@ -115,34 +495,162 @@ export default function Navbar() {
   }, [menuOpen])
 
   return (
-    <header className="navbar-header fixed inset-x-0 top-[var(--marketing-banner-height)] z-50 w-full lg:sticky lg:top-0">
+    <header
+      className={cn(
+        "navbar-header fixed inset-x-0 top-[var(--marketing-banner-height)] z-50 w-full border-b border-transparent lg:sticky lg:top-0",
+        scrolled && "border-white/10"
+      )}
+    >
       <div className={FOOTER_FRAME}>
         <nav
           className="flex h-14 items-center justify-between gap-4 lg:h-16"
           aria-label="Main"
         >
-          <div className="flex min-w-0 items-center gap-6">
+          <div className="flex min-w-0 items-center gap-5">
             <MacWallBrandLink variant="nav" />
-            <ul className="hidden items-center gap-0.5 lg:flex">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={item.active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors",
-                      focusRing,
-                      item.active
-                        ? "bg-white/[0.08] text-foreground"
-                        : "text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
-                    )}
-                  >
-                    {item.label}
-                    {item.earnBadge ? <EarnBadge /> : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <NavigationMenu
+              className="hidden lg:flex"
+              delayDuration={40}
+              skipDelayDuration={400}
+              value={menuValue}
+              onValueChange={setMenuValue}
+            >
+              <BarHoverContext.Provider
+                value={{ current: barCurrent, setCurrent: setBarHover }}
+              >
+              <NavigationMenuList onPointerLeave={() => setBarHover(null)}>
+                <NavigationMenuItem value="product">
+                  <NavHighlight id="product">
+                    <NavigationMenuTrigger
+                      className={cn(
+                        "relative z-10",
+                        productOpen && "text-foreground",
+                        !reduce &&
+                          "hover:bg-transparent data-[state=open]:bg-transparent"
+                      )}
+                    >
+                      Product
+                    </NavigationMenuTrigger>
+                  </NavHighlight>
+                  <DropdownPanel>
+                    <MenuSurface layoutId="product-menu" className="flex w-[36rem] flex-col gap-1">
+                      <ul className="grid grid-cols-2 gap-0.5">
+                        {productLinks.map((item) => (
+                          <li key={item.href}>
+                            <NavigationMenuLink asChild active={active(item.href)}>
+                              <MenuTile item={item} active={active(item.href)} />
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="border-t border-white/10 pt-1">
+                        <ul>
+                          <li>
+                            <NavigationMenuLink asChild active={active(changelogLink.href)}>
+                              <MenuTile item={changelogLink} active={active(changelogLink.href)} />
+                            </NavigationMenuLink>
+                          </li>
+                        </ul>
+                      </div>
+                    </MenuSurface>
+                  </DropdownPanel>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavHighlight id="wallpapers">
+                    <NavigationMenuLink asChild active={active(wallpaperLink.href)}>
+                      <Link
+                        href={wallpaperLink.href}
+                        aria-current={active(wallpaperLink.href) ? "page" : undefined}
+                        className={cn(
+                          navTextLinkClass(active(wallpaperLink.href)),
+                          "relative z-10",
+                          !reduce && "hover:bg-transparent"
+                        )}
+                      >
+                        {wallpaperLink.title}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavHighlight>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavHighlight id="pricing">
+                    <NavigationMenuLink asChild active={active("/pricing")}>
+                      <Link
+                        href="/pricing"
+                        aria-current={active("/pricing") ? "page" : undefined}
+                        className={cn(
+                          navTextLinkClass(active("/pricing")),
+                          "relative z-10",
+                          !reduce && "hover:bg-transparent"
+                        )}
+                      >
+                        {macwallMarketingCopy.header.navPricing}
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavHighlight>
+                </NavigationMenuItem>
+                <NavigationMenuItem value="company">
+                  <NavHighlight id="company">
+                    <NavigationMenuTrigger
+                      className={cn(
+                        "relative z-10",
+                        companyOpen && "text-foreground",
+                        !reduce &&
+                          "hover:bg-transparent data-[state=open]:bg-transparent"
+                      )}
+                    >
+                      Company
+                    </NavigationMenuTrigger>
+                  </NavHighlight>
+                  <DropdownPanel>
+                    <MenuSurface layoutId="company-menu" className="flex w-[30rem] gap-1.5">
+                      <ul className="grid flex-1 content-start gap-0.5 self-stretch rounded-[18px] border border-white/10 bg-white/[0.03] p-1">
+                        {companyLinks.map((item) => (
+                          <li key={item.href}>
+                            <NavigationMenuLink asChild active={active(item.href)}>
+                              <MenuTile item={item} active={active(item.href)} />
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                      <ul className="flex w-40 flex-col gap-0.5 py-1">
+                        {companyLinks2.map((item) => (
+                          <li key={item.href}>
+                            <NavigationMenuLink asChild active={active(item.href)}>
+                              <CompactLink
+                                item={item}
+                                active={active(item.href)}
+                              />
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </MenuSurface>
+                  </DropdownPanel>
+                </NavigationMenuItem>
+                {affiliateLink ? (
+                  <NavigationMenuItem>
+                    <NavHighlight id="affiliate">
+                      <NavigationMenuLink asChild active={active(affiliateLink.href)}>
+                        <Link
+                          href={affiliateLink.href}
+                          aria-current={active(affiliateLink.href) ? "page" : undefined}
+                          className={cn(
+                            navTextLinkClass(active(affiliateLink.href)),
+                            "relative z-10",
+                            !reduce && "hover:bg-transparent"
+                          )}
+                        >
+                          {affiliateLink.title}
+                          <EarnBadge />
+                        </Link>
+                      </NavigationMenuLink>
+                    </NavHighlight>
+                  </NavigationMenuItem>
+                ) : null}
+              </NavigationMenuList>
+              </BarHoverContext.Provider>
+            </NavigationMenu>
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
@@ -156,8 +664,6 @@ export default function Navbar() {
               <DiscordIcon className="size-[15px]" />
             </a>
             <NavSearchButton className={iconButtonClass} />
-            {/* Macs get the .dmg; phones, Windows and Linux get "Send to my
-                Mac" (data-platform, set before paint). Only one shows. */}
             <div className="mw-when-mac ms-1">
               <TrackedDownloadButton
                 href={macwallInstallerLatestPath}
@@ -186,13 +692,13 @@ export default function Navbar() {
               <span className="relative block h-3 w-4" aria-hidden>
                 <span
                   className={cn(
-                    "absolute inset-x-0 top-0.5 h-[1.5px] rounded-full bg-current transition-transform duration-200",
+                    "absolute inset-x-0 top-0.5 h-[1.5px] rounded-full bg-current transition-transform duration-150 ease-out",
                     menuOpen && "translate-y-[4px] rotate-45"
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute inset-x-0 bottom-0.5 h-[1.5px] rounded-full bg-current transition-transform duration-200",
+                    "absolute inset-x-0 bottom-0.5 h-[1.5px] rounded-full bg-current transition-transform duration-150 ease-out",
                     menuOpen && "-translate-y-[4px] -rotate-45"
                   )}
                 />
@@ -202,86 +708,101 @@ export default function Navbar() {
         </nav>
       </div>
 
-      {/* Always in the HTML (hidden until opened) so the secondary links
-          are crawlable server-rendered links, not JS-only ones. */}
-      <div
+      <AnimatePresence>
+      {menuOpen ? (
+      <motion.div
         id={menuId}
-        hidden={!menuOpen}
-        className="absolute inset-x-0 top-full h-[calc(100dvh-var(--marketing-chrome-height))] animate-in overflow-y-auto overscroll-contain bg-background duration-200 fade-in-0 slide-in-from-top-2 lg:hidden"
+        key="mobile-nav"
+        initial={{ opacity: 0, y: reduce ? 0 : -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: reduce ? 0 : -4 }}
+        transition={{ duration: reduce ? 0 : 0.16, ease: EASE }}
+        className="absolute inset-x-0 top-full z-50 h-[calc(100dvh-var(--marketing-chrome-height))] overflow-y-auto overscroll-contain bg-background lg:hidden"
       >
         <div className={cn(FOOTER_FRAME, "flex min-h-full flex-col")}>
-          <div className="flex flex-1 flex-col pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <ul className="flex flex-col">
-              {navItems.map((item) => (
-                <li key={item.href} className="">
-                  <Link
-                    href={item.href}
-                    onClick={closeMenu}
-                    aria-current={item.active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center justify-between gap-3 py-4 text-lg tracking-tight transition-colors",
-                      item.active
-                        ? "text-foreground"
-                        : "text-foreground/80 hover:text-foreground"
-                    )}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      {item.label}
-                      {item.earnBadge ? <EarnBadge /> : null}
-                    </span>
-                    <ChevronRight
-                      className="size-4 text-muted-foreground"
-                      aria-hidden
-                    />
-                  </Link>
+          <div className="flex flex-1 flex-col gap-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <ul className="flex flex-col gap-0.5 rounded-3xl border border-border bg-card p-1.5">
+              <li className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
+                Product
+              </li>
+              {productLinks.map((item) => (
+                <li key={item.href}>
+                  <SheetLink
+                    item={item}
+                    active={active(item.href)}
+                    onNavigate={closeMenu}
+                  />
                 </li>
               ))}
-            </ul>
-
-            <div className="mt-6 grid grid-cols-2 gap-6 text-[15px] text-muted-foreground">
-              <div className="flex flex-col">
-                <p className="pb-1 text-xs text-muted-foreground/70">Read</p>
-                {secondaryItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    aria-current={item.active ? "page" : undefined}
-                    className={cn(
-                      "py-2 transition-colors hover:text-foreground",
-                      item.active && "text-foreground"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-              <div className="flex min-w-0 flex-col">
-                <p className="pb-1 text-xs text-muted-foreground/70">
-                  Talk to us
-                </p>
+              <li>
+                <SheetLink
+                  item={changelogLink}
+                  active={active(changelogLink.href)}
+                  onNavigate={closeMenu}
+                />
+              </li>
+              <li>
+                <SheetLink
+                  item={wallpaperLink}
+                  active={active(wallpaperLink.href)}
+                  onNavigate={closeMenu}
+                />
+              </li>
+              <li>
+                <Link
+                  href="/pricing"
+                  onClick={closeMenu}
+                  aria-current={active("/pricing") ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-[18px] px-3 text-base font-medium no-underline hover:bg-accent"
+                >
+                  {macwallMarketingCopy.header.navPricing}
+                </Link>
+              </li>
+              <li className="px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+                Company
+              </li>
+              {[...companyLinks, ...companyLinks2].map((item) => (
+                <li key={item.href}>
+                  <SheetLink
+                    item={item}
+                    active={active(item.href)}
+                    onNavigate={closeMenu}
+                  />
+                </li>
+              ))}
+              {affiliateLink ? (
+                <li>
+                  <SheetLink
+                    item={affiliateLink}
+                    active={active(affiliateLink.href)}
+                    onNavigate={closeMenu}
+                  />
+                </li>
+              ) : null}
+              <li>
                 <a
                   href={macwall.discordInvite}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={closeMenu}
-                  className="inline-flex items-center gap-2 py-2 transition-colors hover:text-foreground"
+                  className="flex min-h-11 items-center gap-2.5 rounded-[18px] px-3 text-base text-foreground/80 no-underline hover:bg-accent hover:text-foreground"
                 >
-                  <DiscordIcon className="size-4" />
+                  <DiscordIcon className="size-4 text-muted-foreground" />
                   Discord
                   <ArrowUpRight className="size-3.5" aria-hidden />
                 </a>
+              </li>
+              <li>
                 <a
                   href={mailtoSupport}
                   onClick={closeMenu}
-                  className="truncate py-2 transition-colors hover:text-foreground"
+                  className="flex min-h-11 items-center truncate rounded-[18px] px-3 text-base text-foreground/80 no-underline hover:bg-accent hover:text-foreground"
                 >
                   {ho.links.supportMail.label}
                 </a>
-              </div>
-            </div>
-
-            <div className="mt-auto pt-8">
+              </li>
+            </ul>
+            <div className="mt-auto pt-4">
               <div className="mw-when-mac">
                 <TrackedDownloadButton
                   href={macwallInstallerLatestPath}
@@ -309,7 +830,9 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
+      ) : null}
+      </AnimatePresence>
     </header>
   )
 }

@@ -133,27 +133,10 @@ export function ProModal({
 
           {/* The offer: price and what it buys, as one block. */}
           <div className="mt-5 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.07]">
-            {pricing.sale ? (
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                <span className="inline-flex items-center rounded-full bg-[#67EDEC]/[0.12] px-2.5 py-1 text-[11px] leading-none font-semibold tracking-wide text-[#67EDEC]">
-                  {pricing.sale.name} · {pricing.sale.percentOff}% off
-                </span>
-                <span className="text-[12px] leading-4 text-marketing-muted">
-                  Auto-applied · ends {pricing.sale.endsLabel}
-                </span>
-              </div>
-            ) : null}
-
             <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
               <span className="font-display text-[38px] leading-[42px] font-normal tracking-tight text-foreground tabular-nums">
                 {pricing.permanentPrice}
               </span>
-              {pricing.sale ? (
-                <s className="text-[17px] leading-6 text-marketing-muted tabular-nums decoration-white/40">
-                  <span className="sr-only">Was </span>
-                  {pricing.sale.regular.permanentPrice}
-                </s>
-              ) : null}
             </p>
             <p className="mt-1 text-[12px] leading-[18px] text-marketing-muted">
               One-time payment · No subscription

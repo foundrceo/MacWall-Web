@@ -11,12 +11,6 @@ import {
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
-import {
-  formatPriceCents,
-  proPriceFor,
-  type SaleAwarePrice,
-} from "@/lib/pricing/sale-aware-price"
-
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
 const battery = macwallBatteryPolicy
@@ -96,7 +90,7 @@ export const macwallPricingCopy = {
   faq: [
     {
       q: "What's the difference between Pro and Pro+?",
-      a: "Only the number of Macs. Pro works on up to 3 Macs. Pro+ works on 5 or 10. Every feature is the same on both.",
+      a: "Only the number of Macs. Pro is 3 Macs. Pro+ starts at 5, and you can set it to 6, 7, or more. Every feature is the same.",
     },
     {
       q: "Is it really a one-time payment?",
@@ -112,7 +106,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "I have 4 or 5 Macs. Which plan do I need?",
-      a: "Pro+ with 5 Macs. If you're buying Pro, you can also add 2 more Macs right on the checkout page, which costs the same as Pro+.",
+      a: "Use the Pro+ card. It starts at 5 Macs, and you can raise it to 6, 7, or more.",
     },
     {
       q: "How do I move my license to a new Mac?",
@@ -264,25 +258,6 @@ export const macwallPricingCopy = {
     ] as readonly PricingReview[],
   },
 } as const
-
-/** "$9.09 (Black Friday, regular $12.99)", or "$12.99" outside a sale. */
-function compactSalePrice(price: SaleAwarePrice): string {
-  const current = formatPriceCents(price.currentCents)
-  if (price.saleCents === null || !price.label) return current
-  return `${current} (${price.label}, regular ${formatPriceCents(price.regularCents)})`
-}
-
-/**
- * The /pricing hero's price line, rendered on the server so crawlers and AI
- * tools read the price and the India price without running the client:
- * "Pro for 3 Macs: $12.99 once, or $4.99 in India. Prices in US dollars."
- * Sale-aware at render time (the sale-boundary cron revalidates /pricing).
- */
-export function pricingHeroPriceLine(now: number = Date.now()): string {
-  const pro = proPriceFor("default", now)
-  const india = proPriceFor("india", now)
-  return `Pro for ${pro.macs} Macs: ${compactSalePrice(pro)} once, or ${compactSalePrice(india)} in India. Prices in US dollars; nothing renews.`
-}
 
 const pricingFaqByQuestion = new Map<string, { q: string; a: string }>(
   macwallPricingCopy.faq.map((item) => [item.q, item])

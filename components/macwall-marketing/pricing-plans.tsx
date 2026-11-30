@@ -17,16 +17,20 @@ import {
   Video01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
-import { useId, useMemo, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 
 import { TrackedPricingButton } from "@/components/analytics/tracked-marketing-buttons"
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
-import { BuyReassurance } from "@/components/macwall-marketing/buy-reassurance"
 import { PricingPriceDisplay } from "@/components/macwall-marketing/pricing-price-display"
+import { useMacSeatSummary } from "@/components/macwall-marketing/mac-seat-picker"
 import { macwallPricingCopy as p } from "@/lib/macwall-pricing-copy"
 import { macwall } from "@/lib/macwall-site"
-import type { MarketingMultiMacOffer } from "@/lib/pricing/marketing-pricing"
+import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 import { cn } from "@/lib/utils"
+
+/** Pro+ starts at 5 Macs, the pack sold before. 3 Macs stays on the Pro card. */
+const MIN_MORE_MACS = 5
+const MAX_MORE_MACS = MACS_PER_KEY + maxExtraSeats(1)
 
 type Tone = "featured" | "default"
 
@@ -115,8 +119,7 @@ function PlanCard({
   currency,
   locale,
   localPriceHint,
-  regularPrice,
-  saleLabel,
+  control,
   action,
   featuresLabel,
   features,
@@ -132,10 +135,8 @@ function PlanCard({
   currency: string
   locale: string
   localPriceHint: string | null
-  /** Full price, struck through, while a sale runs. */
-  regularPrice?: string | null
-  /** e.g. "Black Friday · 30% off" while a sale runs. */
-  saleLabel?: string | null
+  /** Thin slider under the title. Stepper sits in the title row, so this stays one line tall. */
+  control?: ReactNode
   action: ReactNode
   featuresLabel: string
   features: readonly string[]
@@ -147,6 +148,7 @@ function PlanCard({
       aria-labelledby={id}
       className={cn(
         "relative flex h-full flex-col rounded-2xl border p-1.5 backdrop-blur-xl",
+        "md:row-span-6 md:grid md:h-auto md:grid-rows-subgrid",
         featured
           ? "border-blue-500/25 bg-blue-950/[0.08] shadow-[0_40px_120px_-50px_rgba(37,99,235,0.7)]"
           : "border-white/[0.08] bg-white/[0.012] shadow-xl"
@@ -155,6 +157,7 @@ function PlanCard({
       <div
         className={cn(
           "relative overflow-hidden rounded-2xl border p-5 sm:p-6",
+          "md:row-span-5 md:grid md:grid-rows-subgrid",
           featured
             ? "border-blue-400/20 bg-[linear-gradient(180deg,rgba(37,99,235,0.16)_0%,rgba(37,99,235,0.04)_100%)]"
             : "border-white/[0.07] bg-white/[0.03]"
@@ -175,36 +178,30 @@ function PlanCard({
           />
         ) : null}
 
-        <div className="relative">
-          <div className="flex min-h-7 items-center justify-between gap-3">
-            <h2
-              id={id}
-              className="flex items-center gap-2 text-[15px] leading-none font-medium text-zinc-200"
-            >
-              <HugeiconsIcon
-                icon={icon}
-                size={17}
-                strokeWidth={1.75}
-                className={featured ? "text-blue-300" : "text-zinc-400"}
-                aria-hidden
-              />
-              {title}
-            </h2>
-            {headerAside}
+        <div className="relative md:contents">
+          <div className="relative">
+            <div className="flex min-h-7 items-center justify-between gap-3">
+              <h2
+                id={id}
+                className="flex items-center gap-2 text-[15px] leading-none font-medium text-zinc-200"
+              >
+                <HugeiconsIcon
+                  icon={icon}
+                  size={17}
+                  strokeWidth={1.75}
+                  className={featured ? "text-blue-300" : "text-zinc-400"}
+                  aria-hidden
+                />
+                {title}
+              </h2>
+              {headerAside}
+            </div>
+            {control ? (
+              <div className="absolute inset-x-0 top-full z-10 mt-2.5">{control}</div>
+            ) : null}
           </div>
 
-          {saleLabel ? (
-            <p className="mt-6 -mb-4 flex items-center gap-1.5 text-[12px] leading-4 font-medium text-[#67EDEC]">
-              {saleLabel}
-            </p>
-          ) : null}
-          <div className="mt-8 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            {regularPrice ? (
-              <s className="text-[22px] leading-none text-zinc-500 tabular-nums">
-                <span className="sr-only">Was </span>
-                {regularPrice}
-              </s>
-            ) : null}
+          <div className="mt-8">
             <PricingPriceDisplay
               price={price}
               priceMajor={priceMajor}
@@ -212,11 +209,9 @@ function PlanCard({
               locale={locale}
               className="font-display text-[52px] leading-[0.9] font-normal tracking-tight text-white"
             />
-            {localPriceHint ? (
-              <span className="text-[13px] leading-4 whitespace-nowrap text-zinc-400 tabular-nums">
-                {localPriceHint}
-              </span>
-            ) : null}
+            <p className="mt-2 min-h-4 text-[13px] leading-4 text-zinc-400 tabular-nums">
+              {localPriceHint}
+            </p>
           </div>
           {/* Every plan is paid once; say so at the price so nobody reads it as monthly. */}
           <p className="mt-3 text-[13px] leading-5 font-medium text-zinc-200">
@@ -224,8 +219,7 @@ function PlanCard({
           </p>
           <p className="mt-1 text-[13px] leading-5 text-zinc-400">{subtitle}</p>
 
-          <div className="mt-5">{action}</div>
-          <BuyReassurance className="mt-4" />
+          <div className="mt-4">{action}</div>
         </div>
       </div>
 
@@ -256,66 +250,63 @@ function PlanCard({
   )
 }
 
-/** Segmented 5 / 10 Macs radio group; thumb slides without measuring the DOM. */
-function MacCountSwitch({
-  offers,
-  selectedMacs,
-  onSelect,
-}: Readonly<{
-  offers: readonly MarketingMultiMacOffer[]
-  selectedMacs: number
-  onSelect: (macs: number) => void
-}>) {
-  const name = useId()
-  const index = Math.max(
-    0,
-    offers.findIndex((offer) => offer.macs === selectedMacs)
-  )
+type MacCountProps = Readonly<{
+  macs: number
+  min: number
+  max: number
+  onChange: (macs: number) => void
+}>
+
+/** Sits on the title row, in the same spot as the "3 Macs" pill. */
+function MacStepper({ macs, min, max, onChange }: MacCountProps) {
+  const atMin = macs <= min
+  const atMax = macs >= max
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="Number of Macs"
-      className="relative grid shrink-0 rounded-full border border-white/[0.08] bg-black/30 p-0.5"
-      style={{
-        gridTemplateColumns: `repeat(${offers.length}, minmax(0, 1fr))`,
-      }}
-    >
-      <span
-        aria-hidden
-        className="absolute inset-y-0.5 left-0.5 rounded-full bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
-        style={{
-          width: `calc((100% - 4px) / ${offers.length})`,
-          transform: `translateX(${index * 100}%)`,
-        }}
-      />
-      {offers.map((offer) => {
-        const active = offer.macs === selectedMacs
-        return (
-          <label
-            key={offer.slug}
-            className="relative z-10 cursor-pointer rounded-full px-2.5 py-1 text-center text-[12px] leading-4 whitespace-nowrap has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-400/60"
-          >
-            <input
-              type="radio"
-              name={name}
-              value={offer.macs}
-              checked={active}
-              onChange={() => onSelect(offer.macs)}
-              className="sr-only"
-            />
-            <span
-              className={cn(
-                "transition-colors",
-                active ? "text-white" : "text-zinc-400 hover:text-zinc-300"
-              )}
-            >
-              {offer.macs} Macs
-            </span>
-          </label>
-        )
-      })}
+    <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] bg-black/30 p-0.5">
+      <button
+        type="button"
+        aria-label="Fewer Macs"
+        disabled={atMin}
+        onClick={() => onChange(macs - 1)}
+        className="flex size-7 items-center justify-center rounded-full text-[16px] leading-none text-zinc-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600 disabled:hover:bg-transparent"
+      >
+        −
+      </button>
+      <span className="min-w-[4.75rem] text-center text-[12px] leading-4 font-medium text-white tabular-nums">
+        {macs} Macs
+      </span>
+      <button
+        type="button"
+        aria-label="More Macs"
+        disabled={atMax}
+        onClick={() => onChange(macs + 1)}
+        className="flex size-7 items-center justify-center rounded-full text-[16px] leading-none text-zinc-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600 disabled:hover:bg-transparent"
+      >
+        +
+      </button>
     </div>
+  )
+}
+
+/** One thin line under the title. Keeps the price row level with the other card. */
+function MacSlider({ macs, min, max, onChange }: MacCountProps) {
+  return (
+    <label className="flex items-center gap-3">
+      <span className="shrink-0 text-[13px] leading-none text-zinc-400">
+        How many Macs
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={macs}
+        aria-label="Number of Macs"
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
+      />
+    </label>
   )
 }
 
@@ -323,34 +314,20 @@ const ctaBase =
   "inline-flex h-11 w-full items-center justify-center rounded-xl px-5 text-[15px] font-semibold no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
 
 /**
- * Pro / Pro+ cards. Same offers, checkout URLs, and analytics locations as
- * the live cards, so funnel numbers stay comparable between designs.
+ * Two cards. The left one is Pro for 3 Macs. The right one is the same
+ * card, starting at 5 Macs, so a buyer can cover 5, 6, 7, and up.
  */
 export function PricingPlans({
   checkoutUrl,
 }: Readonly<{ checkoutUrl: string }>) {
   const pricing = useMarketingPricing()
   const plans = p.plans
-
-  const offers = useMemo(
-    () => [...pricing.multiMacOffers].sort((a, b) => a.macs - b.macs),
-    [pricing.multiMacOffers]
-  )
-  const [macs, setMacs] = useState(offers[0]?.macs ?? 5)
-  const selected = offers.find((offer) => offer.macs === macs) ?? offers[0]
-  const sale = pricing.sale
-  const saleLabel = sale ? `${sale.name} · ${sale.percentOff}% off` : null
-  const regularSelected = sale?.regular.multiMacOffers.find(
-    (offer) => offer.slug === selected?.slug
-  )
+  const [macs, setMacs] = useState(MIN_MORE_MACS)
+  const count = Math.min(MAX_MORE_MACS, Math.max(MIN_MORE_MACS, macs))
+  const seat = useMacSeatSummary(1, count - MACS_PER_KEY, checkoutUrl)
 
   return (
-    <div
-      className={cn(
-        "mx-auto grid max-w-[46rem] grid-cols-1 items-stretch gap-4 sm:gap-5",
-        selected && "md:grid-cols-2"
-      )}
-    >
+    <div className="mx-auto grid max-w-[46rem] grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-2 md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-5 md:gap-y-0">
       <PlanCard
         id="tier-pro"
         tone="featured"
@@ -358,8 +335,13 @@ export function PricingPlans({
         title={plans.pro.title}
         subtitle={plans.pro.subtitle}
         headerAside={
-          <span className="rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-[11px] leading-none text-blue-200">
-            {plans.pro.badge}
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className="rounded-full border border-white/[0.08] bg-white/[0.12] px-2.5 py-1 text-[12px] leading-none text-white">
+              3 Macs
+            </span>
+            <span className="rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-[11px] leading-none text-blue-200">
+              {plans.pro.badge}
+            </span>
           </span>
         }
         price={pricing.permanentPrice}
@@ -367,8 +349,6 @@ export function PricingPlans({
         currency={pricing.currency}
         locale={pricing.locale}
         localPriceHint={pricing.permanentLocalHint}
-        regularPrice={sale?.regular.permanentPrice}
-        saleLabel={saleLabel}
         featuresLabel={stripColon(plans.pro.featuresPrefix)}
         features={cardFeatures(p.pro.features)}
         action={
@@ -387,47 +367,50 @@ export function PricingPlans({
         }
       />
 
-      {selected ? (
-        <PlanCard
-          id="tier-pro-plus"
-          tone="default"
-          icon={Layers01Icon}
-          title={plans.proPlus.title}
-          subtitle={plans.proPlus.subtitle}
-          headerAside={
-            <MacCountSwitch
-              offers={offers}
-              selectedMacs={selected.macs}
-              onSelect={setMacs}
-            />
-          }
-          price={selected.price}
-          priceMajor={selected.priceMajor}
-          currency={selected.currency}
-          locale={pricing.locale}
-          localPriceHint={selected.localPriceHint}
-          regularPrice={regularSelected?.price}
-          saleLabel={saleLabel}
-          featuresLabel={stripColon(plans.proPlus.featuresPrefix)}
-          features={cardFeatures(
-            withMacCount(p.proPlus.features, selected.macs)
-          )}
-          action={
-            <TrackedPricingButton
-              href={selected.checkoutUrl}
-              location={`pricing_multi_mac_${selected.macs}`}
-              ariaLabel={`Get ${macwall.name} Pro+ for ${selected.macs} Macs at ${selected.price}, one-time purchase`}
-              size="pill"
-              className={cn(
-                ctaBase,
-                "bg-gradient-to-b from-white/[0.14] to-white/[0.06] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-white/10 ring-inset hover:from-white/[0.2] hover:to-white/[0.08] focus-visible:ring-white/60"
-              )}
-            >
-              {pricing.getProPlusCta}
-            </TrackedPricingButton>
-          }
-        />
-      ) : null}
+      <PlanCard
+        id="tier-pro-plus"
+        tone="default"
+        icon={Layers01Icon}
+        title={plans.proPlus.title}
+        subtitle={plans.proPlus.subtitle}
+        headerAside={
+          <MacStepper
+            macs={count}
+            min={MIN_MORE_MACS}
+            max={MAX_MORE_MACS}
+            onChange={setMacs}
+          />
+        }
+        control={
+          <MacSlider
+            macs={count}
+            min={MIN_MORE_MACS}
+            max={MAX_MORE_MACS}
+            onChange={setMacs}
+          />
+        }
+        price={seat.charge}
+        priceMajor={seat.chargeMajor}
+        currency={seat.currency}
+        locale={seat.locale}
+        localPriceHint={seat.usdHint}
+        featuresLabel={stripColon(plans.proPlus.featuresPrefix)}
+        features={cardFeatures(withMacCount(p.proPlus.features, seat.macs))}
+        action={
+          <TrackedPricingButton
+            href={seat.href}
+            location={`pricing_multi_mac_${seat.macs}`}
+            ariaLabel={`Get ${macwall.name} Pro+ for ${seat.macs} Macs at ${seat.charge}, one-time purchase`}
+            size="pill"
+            className={cn(
+              ctaBase,
+              "bg-gradient-to-b from-white/[0.14] to-white/[0.06] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-white/10 ring-inset hover:from-white/[0.2] hover:to-white/[0.08] focus-visible:ring-white/60"
+            )}
+          >
+            {pricing.getProPlusCta}
+          </TrackedPricingButton>
+        }
+      />
     </div>
   )
 }

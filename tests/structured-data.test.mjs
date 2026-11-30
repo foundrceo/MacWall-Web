@@ -123,7 +123,7 @@ test("Black Friday: the default Pro offer is the visible sale price until Dec 1"
   const offers = paidOffers(appOffers("2026-11-20T00:00:00Z"), "default")
   assert.deepEqual(prices(offers), ["9.09", "13.99", "24.49"])
   const [pro] = offers
-  assert.equal(pro.priceValidUntil, "2026-12-01")
+  assert.equal(pro.priceValidUntil, "2026-11-30")
   assert.equal(pro.priceSpecification.price, "12.99")
 })
 
@@ -131,12 +131,12 @@ test("India: Black Friday prices until Dec 1", () => {
   for (const iso of ["2026-11-06T00:00:00Z", "2026-11-12T00:00:00Z", "2026-11-27T00:00:00Z"]) {
     const india = paidOffers(appOffers(iso), "india")
     assert.deepEqual(prices(india), ["3.49", "5.59", "9.09"], iso)
-    assert.equal(india[0].priceValidUntil, "2026-12-01", iso)
+    assert.equal(india[0].priceValidUntil, "2026-11-30", iso)
   }
 })
 
-test("after 2026-12-02T08:00Z every offer is back at its regular price", () => {
-  const offers = appOffers("2026-12-02T08:00:00Z")
+test("after 2026-12-01T08:00Z every offer is back at its regular price", () => {
+  const offers = appOffers("2026-12-01T08:00:00Z")
   assert.deepEqual(prices(paidOffers(offers, "default")), [
     "12.99",
     "19.99",

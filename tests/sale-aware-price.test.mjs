@@ -38,7 +38,7 @@ test("Black Friday prices in every region until Dec 1", () => {
     ["permanent_10", 1299, 909],
   ])
   assert.equal(india[0].code, "BLACKFRIDAY")
-  assert.equal(india[0].endsAt, "2026-12-02T08:00:00Z")
+  assert.equal(india[0].endsAt, "2026-12-01T08:00:00Z")
 
   const global = offersFor("default", now)
   assert.deepEqual(cents(global), [
@@ -57,7 +57,7 @@ test("Black Friday prices in every region until Dec 1", () => {
   assert.deepEqual(schemaOfferPricing(global[0]), {
     price: "9.09",
     priceCurrency: "USD",
-    priceValidUntil: "2026-12-01",
+    priceValidUntil: "2026-11-30",
     priceSpecification: {
       "@type": "UnitPriceSpecification",
       priceType: "https://schema.org/StrikethroughPrice",
@@ -67,8 +67,8 @@ test("Black Friday prices in every region until Dec 1", () => {
   })
 })
 
-test("2026-12-02T08:00Z: Black Friday ends everywhere", () => {
-  const boundary = at("2026-12-02T08:00:00Z")
+test("2026-12-01T08:00Z: Black Friday ends everywhere", () => {
+  const boundary = at("2026-12-01T08:00:00Z")
   assert.deepEqual(crossedAt(boundary + MINUTE), ["black-friday-2026:end"])
 
   assert.equal(proPriceFor("default", boundary - 1).currentCents, 909)
@@ -86,7 +86,7 @@ test("2026-12-02T08:00Z: Black Friday ends everywhere", () => {
 })
 
 test("a run acts on each boundary once", () => {
-  const boundary = at("2026-12-02T08:00:00Z")
+  const boundary = at("2026-12-01T08:00:00Z")
   // The run at the boundary instant already sees new prices, so it acts.
   assert.equal(crossedAt(boundary).length, 1)
   assert.equal(crossedAt(boundary - 1).length, 0)
@@ -125,7 +125,8 @@ test("priceValidUntil matches the date the banner shows", () => {
       day: "numeric",
       timeZone: "UTC",
     })
-    assert.equal(label, sale.endsLabel, sale.id)
+    assert.equal(saleLastDay(sale.endsAt), "2026-11-30", sale.id)
+    assert.equal(label, "Nov 30", sale.id)
   }
 })
 

@@ -42,8 +42,7 @@ export const macwallMarketingCopy = {
   },
   interact: {
     chipTag: "New",
-    chip: "Music Sync is here",
-    chipHref: "#music-sync",
+    chip: "Coming soon to Windows",
     /** The H1 names the product ("app") and keeps 4K; the caption under the CTAs is fixed. */
     title: "The live wallpaper app for Mac,",
     titleMuted: "in cinematic 4K.",

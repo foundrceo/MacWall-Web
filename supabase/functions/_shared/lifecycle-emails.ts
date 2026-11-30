@@ -54,7 +54,7 @@ export const TRIAL_OFFER_HOURS = 24
 export const BLACK_FRIDAY_SALE = {
   code: "BLACKFRIDAY",
   percent: "30%",
-  deadline: "Dec 1, 11:59 PM PT",
+  deadline: "Dec 1, 12:00 AM PT",
   pro: { was: "$12.99", now: "$9.09" },
   proPlus: { was: "$19.99", now: "$13.99" },
 } as const

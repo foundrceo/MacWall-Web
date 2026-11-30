@@ -33,7 +33,7 @@ const VARIANTS: readonly { variant: CtaVariant; name: string; note: string }[] =
   {
     variant: "beams",
     name: "4 · Light beams — after 21st.dev “Download Section with Column Lines”",
-    note: "A fine column grid with lights falling down it; the hero’s Music Sync badge on top.",
+    note: "A fine column grid with lights falling down it; the hero’s Windows badge on top.",
   },
   {
     variant: "icon",

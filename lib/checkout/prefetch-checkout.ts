@@ -224,6 +224,8 @@ export function prefetchCheckoutSession(
       if (promo) body.promo = promo
       const until = options.until?.trim()
       if (until) body.until = until
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      if (timeZone) body.tz = timeZone
       // Lets CrispStats attribute the Stripe payment to this visit.
       const crispstatsVisitorId = await getCrispstatsVisitorId()
       if (crispstatsVisitorId) body.crispstats_visitor_id = crispstatsVisitorId

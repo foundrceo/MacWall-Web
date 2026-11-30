@@ -55,9 +55,7 @@ function PricingUrlParams({
   return null
 }
 
-export default function MacWallMarketingPricingPage({
-  priceLine,
-}: Readonly<{ priceLine?: string }> = {}) {
+export default function MacWallMarketingPricingPage() {
   const pricing = useMarketingPricing()
   const [urlState, setUrlState] = useState(EMPTY_URL_STATE)
   const checkoutUrl = withCheckoutPromo(
@@ -74,7 +72,6 @@ export default function MacWallMarketingPricingPage({
       <PricingPagePlans
         checkoutUrl={checkoutUrl}
         checkoutError={urlState.checkoutError}
-        priceLine={priceLine}
       />
     </>
   )

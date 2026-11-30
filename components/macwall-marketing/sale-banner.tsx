@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, X } from "lucide-react"
 import Link from "next/link"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
 import {
@@ -12,6 +12,10 @@ import {
   SITE_BANNER_AWAY_ATTRIBUTE,
   SITE_BANNER_DISMISSED,
 } from "@/lib/marketing/site-banner"
+import {
+  formatSaleRemaining,
+  localDecemberFirstStartMs,
+} from "@/lib/sale.shared"
 
 /** Scroll distance after which the strip slides away below 1024px. */
 const SCROLL_AWAY_PX = 16
@@ -46,6 +50,41 @@ function useSiteBannerState() {
 }
 
 /**
+ * Hours left until 12:00am on 1 Dec on this device's clock. Returns null
+ * once that local midnight has passed, so the strip can unmount.
+ */
+function useLocalSaleCountdown(): string | null | undefined {
+  const [label, setLabel] = useState<string | null | undefined>(undefined)
+
+  useEffect(() => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const end = localDecemberFirstStartMs(zone)
+    const tick = () => {
+      const remaining = formatSaleRemaining(new Date(end).toISOString())
+      if (!remaining) {
+        document.documentElement.setAttribute(
+          SITE_BANNER_ATTRIBUTE,
+          SITE_BANNER_DISMISSED
+        )
+        setLabel(null)
+        return
+      }
+      const clock = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+      }).format(new Date(end))
+      setLabel(`⏳ ${remaining} left · ends ${clock}`)
+    }
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  return label
+}
+
+/**
  * Full-bleed sale strip above the navbar while any `SITE_SALES` entry runs.
  * Same slot and height (`--marketing-banner-height`) as `AnnouncementBanner`.
  * Content follows the visitor's regional sale and drops back to the plain
@@ -56,7 +95,10 @@ function useSiteBannerState() {
 export default function SaleBanner() {
   const pricing = useMarketingPricing()
   const sale = pricing.sale
+  const countdown = useLocalSaleCountdown()
   useSiteBannerState()
+
+  if (countdown === null) return null
 
   return (
     <div
@@ -78,11 +120,17 @@ export default function SaleBanner() {
               <strong className="font-semibold">
                 {pricing.permanentPrice}
               </strong>
-              , paid once. Ends {sale.endsLabel}.
+              , paid once.
             </>
           ) : (
             pricing.priceLine
           )}
+        </span>
+        <span className="shrink-0 text-[12px] font-semibold tabular-nums sm:text-[13px]">
+          <span className="sr-only">
+            Ends at 12:00 AM in your local time, when December 1 starts.{" "}
+          </span>
+          <span aria-hidden>{countdown ?? "⏳ Ends 12:00 AM"}</span>
         </span>
         <ArrowUpRight
           className="size-3.5 shrink-0 sm:size-4"

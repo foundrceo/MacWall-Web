@@ -1,6 +1,5 @@
 "use client"
 
-import { SaleWasPrice } from "@/components/macwall-marketing/sale-was-price"
 import {
   BatteryCharging01Icon,
   Download04Icon,
@@ -12,6 +11,7 @@ import {
   Mail01Icon,
   MusicNote01Icon,
   SecurityLockIcon,
+  Shield01Icon,
   SquareLock02Icon,
   Video01Icon,
 } from "@hugeicons/core-free-icons"
@@ -26,6 +26,7 @@ import { useMarketingPricing } from "@/components/marketing/marketing-pricing-co
 import MarketingFaqSection from "@/components/macwall-marketing/MarketingFaqSection"
 import { MarketingSection } from "@/components/macwall-marketing/marketing-section"
 import { PricingPlans } from "@/components/macwall-marketing/pricing-plans"
+import { SaleWasPrice } from "@/components/macwall-marketing/sale-was-price"
 import { AFFILIATE_UI_VISIBLE } from "@/lib/macwall-affiliate"
 import { macwallPricingCopy as p } from "@/lib/macwall-pricing-copy"
 import {
@@ -111,8 +112,7 @@ function SocialProof() {
 
 function PricingHero({
   checkoutError,
-  priceLine,
-}: Readonly<{ checkoutError: string | null; priceLine?: string }>) {
+}: Readonly<{ checkoutError: string | null }>) {
   return (
     <div className="mx-auto max-w-3xl text-center">
       <SocialProof />
@@ -126,11 +126,6 @@ function PricingHero({
         fast. Pay once, keep every future update, and try the catalog and Lock
         Screen free for {macwallTrial.hours} hours first.
       </p>
-      {priceLine ? (
-        <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-6 text-balance text-landing-muted">
-          {priceLine}
-        </p>
-      ) : null}
 
       {checkoutError ? (
         <p
@@ -200,10 +195,20 @@ const TRUST_TILES: readonly Tile[] = [
     title: "Try it first",
     body: `${macwallTrial.short}.`,
   },
+  {
+    icon: Shield01Icon,
+    title: "7-day guarantee",
+    body: "Money back, no reason needed.",
+  },
+  {
+    icon: Mail01Icon,
+    title: "Key by email",
+    body: "Install on your Mac anytime.",
+  },
 ]
 
 /**
- * Ten identical tiles on one hairline grid (two rows of five on desktop):
+ * Twelve tiles on one hairline grid (two rows of six on desktop):
  * what Pro unlocks, then why it's safe to buy.
  */
 function BenefitsGrid() {
@@ -211,7 +216,7 @@ function BenefitsGrid() {
     <div className="mx-auto mt-10 max-w-6xl rounded-2xl border border-white/[0.08] bg-white/[0.012] p-1.5">
       <ul
         role="list"
-        className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-5"
+        className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-6"
       >
         {[...FEATURE_TILES, ...TRUST_TILES].map((tile) => (
           <li
@@ -333,23 +338,19 @@ function StickyMobileCta({ checkoutUrl }: Readonly<{ checkoutUrl: string }>) {
 }
 
 /**
- * Pricing page preview. Checkout URLs and card analytics match the live page.
- * `priceLine` is computed on the server (pricingHeroPriceLine) so the price
- * text never depends on the visitor's clock or a hydration pass.
+ * Pricing page. Checkout URLs and card analytics match the live page.
  */
 export function PricingPagePlans({
   checkoutUrl,
   checkoutError,
-  priceLine,
 }: Readonly<{
   checkoutUrl: string
   checkoutError: string | null
-  priceLine?: string
 }>) {
   return (
     <>
       <MarketingSection className="px-4 py-16 sm:py-20 lg:px-6">
-        <PricingHero checkoutError={checkoutError} priceLine={priceLine} />
+        <PricingHero checkoutError={checkoutError} />
         <div id={PLANS_ANCHOR_ID} className="mt-12 scroll-mt-24">
           <PricingPlans checkoutUrl={checkoutUrl} />
         </div>
@@ -361,7 +362,7 @@ export function PricingPagePlans({
             className="shrink-0"
             aria-hidden
           />
-          Pro and Pro+ have the same features. Pro+ just covers more Macs.
+          Pro and Pro+ have the same features. Pro is 3 Macs. Pro+ starts at 5.
         </p>
         <PurchaseTermsNote className="mx-auto mt-3 max-w-xl" />
       </MarketingSection>

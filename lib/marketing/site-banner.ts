@@ -17,7 +17,11 @@ export const SITE_BANNER_STORAGE_KEY = "mw:site-banner-dismissed"
  * Inline script for the top of <body>: restores a dismissal before first
  * paint, so a closed banner never flashes in and pushes the page down.
  */
-export const SITE_BANNER_RESTORE_SCRIPT = `(function(){try{if(sessionStorage.getItem(${JSON.stringify(SITE_BANNER_STORAGE_KEY)}))document.documentElement.setAttribute(${JSON.stringify(SITE_BANNER_ATTRIBUTE)},${JSON.stringify(SITE_BANNER_DISMISSED)})}catch(e){}})()`
+/**
+ * Before first paint: keep a closed banner closed, and hide it once
+ * 12:00am on 1 Dec has passed on this device's clock.
+ */
+export const SITE_BANNER_RESTORE_SCRIPT = `(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z)document.cookie="mw_tz="+encodeURIComponent(z)+";path=/;max-age=86400;samesite=lax"}catch(e){}try{if(sessionStorage.getItem(${JSON.stringify(SITE_BANNER_STORAGE_KEY)})){document.documentElement.setAttribute(${JSON.stringify(SITE_BANNER_ATTRIBUTE)},${JSON.stringify(SITE_BANNER_DISMISSED)});return}}catch(e){}try{var fmt=new Intl.DateTimeFormat("en-US",{timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});function parts(ms){var o={};fmt.formatToParts(new Date(ms)).forEach(function(p){if(p.type!=="literal")o[p.type]=p.value});return o}var desired=Date.UTC(2026,11,1,0,0,0),utc=desired;for(var i=0;i<3;i++){var p=parts(utc),h=+p.hour;if(h===24)h=0;var asUtc=Date.UTC(+p.year,+p.month-1,+p.day,h,+p.minute,+p.second);var next=desired-(asUtc-utc);if(next===utc)break;utc=next}if(Date.now()>=utc)document.documentElement.setAttribute(${JSON.stringify(SITE_BANNER_ATTRIBUTE)},${JSON.stringify(SITE_BANNER_DISMISSED)})}catch(e){}})()`
 
 export function isSiteBannerDismissed(): boolean {
   try {

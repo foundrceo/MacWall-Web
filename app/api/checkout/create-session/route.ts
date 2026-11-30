@@ -36,6 +36,7 @@ import {
   createMacWallCheckoutSession,
 } from "@/lib/stripe/create-macwall-checkout-session"
 import { normalizeCrispstatsVisitorId } from "@/lib/analytics/crispstats"
+import { SALE_TIME_ZONE_COOKIE } from "@/lib/sale.shared"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -128,7 +129,8 @@ async function startCheckout(
   lead: CheckoutLeadInput,
   intent: "click" | "prefetch" = "click",
   turnstileToken: string | null = null,
-  binding: string | null = null
+  binding: string | null = null,
+  timeZone: string | null = null
 ) {
   const rate = checkCheckoutRateLimit(clientIpFromRequest(request))
   if (rate.limited) {
@@ -208,6 +210,8 @@ async function startCheckout(
     planSlug,
     promoCode,
     offerUntil,
+    timeZone:
+      timeZone || cookieStore.get(SALE_TIME_ZONE_COOKIE)?.value || null,
     affonsoReferral,
     siteOrigin: resolveCheckoutSiteOrigin(request.url),
     customerEmail: email,
@@ -253,6 +257,7 @@ export async function GET(request: Request) {
   const planSlug = url.searchParams.get("plan")
   const promoCode = url.searchParams.get("promo")
   const offerUntil = url.searchParams.get("until")
+  const timeZone = url.searchParams.get("tz")
   const lead = readLeadFromSearchParams(url)
   const binding = await browserBinding()
 
@@ -265,7 +270,8 @@ export async function GET(request: Request) {
     lead,
     "click",
     null,
-    binding.value
+    binding.value,
+    timeZone
   )
 
   if (!result.ok) {
@@ -307,6 +313,7 @@ export async function POST(request: Request) {
   let planSlug: string | null = null
   let promoCode: string | null = null
   let offerUntil: string | null = null
+  let timeZone: string | null = null
   let email: string | null = null
   let visitorId: string | null = null
   let crispstatsVisitorId: string | null = null
@@ -320,6 +327,7 @@ export async function POST(request: Request) {
       plan?: string
       promo?: string
       until?: string
+      tz?: string
       email?: string
       visitor_id?: string
       visitorId?: string
@@ -331,6 +339,7 @@ export async function POST(request: Request) {
     planSlug = body.plan?.trim() || null
     promoCode = body.promo?.trim() || null
     offerUntil = body.until?.trim() || null
+    timeZone = body.tz?.trim() || null
     email = body.email?.trim() || null
     visitorId = body.visitor_id?.trim() || body.visitorId?.trim() || null
     crispstatsVisitorId = body.crispstats_visitor_id?.trim() || null
@@ -344,6 +353,7 @@ export async function POST(request: Request) {
     planSlug = null
     promoCode = null
     offerUntil = null
+    timeZone = null
     email = null
     visitorId = null
   }
@@ -357,6 +367,7 @@ export async function POST(request: Request) {
   if (!planSlug) planSlug = url.searchParams.get("plan")
   if (!promoCode) promoCode = url.searchParams.get("promo")
   if (!offerUntil) offerUntil = url.searchParams.get("until")
+  if (!timeZone) timeZone = url.searchParams.get("tz")
 
   const binding = await browserBinding()
   const result = await startCheckout(
@@ -368,7 +379,8 @@ export async function POST(request: Request) {
     { email, visitorId, crispstatsVisitorId },
     intent,
     turnstileToken,
-    binding.value
+    binding.value,
+    timeZone
   )
 
   if (!result.ok) {
