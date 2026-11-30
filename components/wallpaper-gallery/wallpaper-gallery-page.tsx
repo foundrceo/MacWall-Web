@@ -108,6 +108,16 @@ export function WallpaperGalleryPageShell({
               {renderInlineMarkdown(intro)}
             </p>
           ) : null}
+          {!activeCategory ? (
+            <p className={cn("mt-3 text-[14px]", GALLERY_TEXT_SECONDARY_CLASS)}>
+              <Link
+                href="/upload"
+                className="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+              >
+                Upload a wallpaper
+              </Link>
+            </p>
+          ) : null}
         </header>
 
         <WallpaperGallery

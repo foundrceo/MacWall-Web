@@ -352,7 +352,8 @@ export default function LegalTermsPage() {
         <LegalSection id="submissions" title="Community Submissions">
           <p>
             You can submit wallpapers for the public {macwall.name} catalog from
-            the App. You may submit a wallpaper only if:
+            the App or from the website at <Link href="/upload">/upload</Link>.
+            You may submit a wallpaper only if:
           </p>
           <ul className={legalBulletList}>
             <li>

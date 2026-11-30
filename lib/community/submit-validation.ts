@@ -1,9 +1,10 @@
 /**
  * Server-side validation rules for community wallpaper uploads.
  *
- * The MacWall macOS app is the only upload client. It calls
+ * The MacWall macOS app calls
  * `app/api/community/upload` (presign) and `app/api/community/upload/multipart`,
  * then registers the file through the `submit_community_upload` Supabase RPC.
+ * Website submissions use `wallpaper_submissions` and do not call these routes.
  * These constants keep the presign path honest about what R2 will accept.
  */
 
@@ -39,8 +40,7 @@ export function isAllowedVideoExtension(
 }
 
 export type ExtensionValidation =
-  | { ok: true; ext: CommunityVideoExtension }
-  | { ok: false }
+  { ok: true; ext: CommunityVideoExtension } | { ok: false }
 
 export function validateVideoExtension(input: string): ExtensionValidation {
   const ext = normalizeExtension(input)

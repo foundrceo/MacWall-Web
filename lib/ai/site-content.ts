@@ -259,7 +259,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
       { type: "h2", text: "Catalog" },
       {
         type: "p",
-        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Pro users can add their own ${macwallImportFormatsLabel} videos, or share a loop with the community: a person reviews each upload before it appears in Explore ([how uploads work](/blog/upload-wallpaper-macwall-community)).`,
+        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Pro users can add their own ${macwallImportFormatsLabel} videos, or share a loop from the Mac app or [the website](/upload). A person reviews each upload before it appears in the catalog ([how uploads work](/blog/upload-wallpaper-macwall-community)).`,
       },
       { type: "h2", text: "Where to start" },
       {

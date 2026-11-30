@@ -4,12 +4,25 @@
  * Values come from env only (no baked-in project IDs for open-source safety).
  */
 
-/** Validated HTTPS project origin for catalog + Storage URLs. */
+/** Validated project origin for catalog + Storage URLs. */
 export function getCatalogSupabaseOrigin(): string | null {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
-  if (!raw?.startsWith("https://")) return null
+  if (!raw) return null
+  const https = raw.startsWith("https://")
+  // Local PostgREST (development only). Production stays HTTPS.
+  const localHttp =
+    process.env.NODE_ENV !== "production" && raw.startsWith("http://")
+  if (!https && !localHttp) return null
   try {
-    return new URL(raw).origin
+    const url = new URL(raw)
+    if (
+      url.protocol === "http:" &&
+      url.hostname !== "localhost" &&
+      url.hostname !== "127.0.0.1"
+    ) {
+      return null
+    }
+    return url.origin
   } catch {
     return null
   }

@@ -20,3 +20,8 @@ regexes = [
   '''^ABCDEFGHJKLMNPQRSTUVWXYZ23456789$''',
   '''^MW-PRO3-K7X2-9M4Q-B1NW$''',
 ]
+
+[[allowlists]]
+description = "Old IndexNow unit-test fixture. The current test uses a dummy key; this commit is the only remaining history hit."
+commits = ["f0d78c735d8ad0602fb19d9cdaf07f00c25856eb"]
+paths = ['''tests/indexnow\.test\.mjs''']

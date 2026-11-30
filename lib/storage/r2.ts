@@ -190,7 +190,10 @@ export async function r2ListMultipartParts(
       url.searchParams.set("part-number-marker", String(partNumberMarker))
     }
 
-    const response = await client.fetch(url.toString(), { method: "GET", signal: AbortSignal.timeout(15000) })
+    const response = await client.fetch(url.toString(), {
+      method: "GET",
+      signal: AbortSignal.timeout(15000),
+    })
     if (!response.ok) {
       const body = await response.text().catch(() => "")
       throw new Error(
@@ -273,11 +276,43 @@ export async function r2AbortMultipartUpload(
   const { client, config } = requireR2()
   const url = new URL(objectEndpoint(config, key))
   url.searchParams.set("uploadId", uploadId)
-  const response = await client.fetch(url.toString(), { method: "DELETE", signal: AbortSignal.timeout(15000) })
+  const response = await client.fetch(url.toString(), {
+    method: "DELETE",
+    signal: AbortSignal.timeout(15000),
+  })
   if (!response.ok && response.status !== 404) {
     const text = await response.text().catch(() => "")
     throw new Error(
       `R2 multipart abort failed for ${key}: HTTP ${response.status} ${text}`
+    )
+  }
+}
+
+/**
+ * PUT an object through a presigned URL. The body is streamed; callers pass
+ * `contentLength` so S3 accepts the request without buffering the file.
+ */
+export async function r2PutObject(
+  key: string,
+  body: Uint8Array | ReadableStream<Uint8Array>,
+  options: { contentType: string; contentLength: number }
+): Promise<void> {
+  const url = await r2PresignPutUrl(key, 3600, {
+    contentType: options.contentType,
+  })
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": options.contentType,
+      "Content-Length": String(options.contentLength),
+    },
+    body,
+    duplex: "half",
+  } as RequestInit)
+  if (!response.ok) {
+    const text = await response.text().catch(() => "")
+    throw new Error(
+      `R2 put failed for ${key}: HTTP ${response.status} ${text.slice(0, 200)}`
     )
   }
 }
@@ -356,7 +391,10 @@ export async function r2ListObjects(
   url.searchParams.set("prefix", normalizedPrefix)
   url.searchParams.set("max-keys", String(limit))
 
-  const response = await client.fetch(url.toString(), { method: "GET", signal: AbortSignal.timeout(15000) })
+  const response = await client.fetch(url.toString(), {
+    method: "GET",
+    signal: AbortSignal.timeout(15000),
+  })
   if (!response.ok) {
     const body = await response.text().catch(() => "")
     throw new Error(
@@ -389,7 +427,11 @@ export async function r2HeadPublicObject(key: string): Promise<R2ObjectInfo> {
   const base = getR2PublicBaseUrl()
   const url = `${base}/${encodeObjectKey(key)}`
   try {
-    const response = await fetch(url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) })
+    const response = await fetch(url, {
+      method: "HEAD",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    })
     if (!response.ok) return { exists: false, sizeBytes: null }
     const size = Number(response.headers.get("content-length"))
     return {

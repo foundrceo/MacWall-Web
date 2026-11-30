@@ -49,6 +49,10 @@ service-account*.json
 .secrets/
 .mcp.json
 
+# local website-upload files (dev storage and catalog copies)
+/.data/
+/public/local-catalog/
+
 # local databases and dumps
 *.sql
 !supabase/migrations/*.sql

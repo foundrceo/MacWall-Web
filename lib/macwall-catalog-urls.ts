@@ -50,6 +50,16 @@ function publicObjectUrlFromPath(path: string): string {
   return `${getR2PublicBaseUrl()}/${encodeObjectPath(path)}`
 }
 
+/** Local catalog files are served by the dev server, not the Cloudflare CDN. */
+function isLocalMediaOrigin(base: string): boolean {
+  try {
+    const host = new URL(base).hostname
+    return host === "localhost" || host === "127.0.0.1"
+  } catch {
+    return false
+  }
+}
+
 /** Bucket-relative object key for a catalog video (used for presigned GET). */
 export function catalogVideoObjectKey(videoKey: string): string {
   return normalizeVideosPath(videoKey)
@@ -76,6 +86,7 @@ export function catalogPreviewVideoUrlFromKey(
   if (!videoKey.trim()) return ""
   try {
     const url = new URL(catalogPublicVideoUrlFromKey(videoKey))
+    if (isLocalMediaOrigin(url.origin)) return url.toString()
     url.pathname = `/cdn-cgi/media/mode=video,width=${width},fit=scale-down,audio=false${url.pathname}`
     return url.toString()
   } catch {
@@ -99,7 +110,12 @@ export function catalogImageUrlAtWidth(
   quality = 75
 ): string {
   const base = getR2PublicBaseUrl()
-  if (!url.startsWith(`${base}/`) || url.includes("/cdn-cgi/")) return url
+  if (
+    !url.startsWith(`${base}/`) ||
+    url.includes("/cdn-cgi/") ||
+    isLocalMediaOrigin(base)
+  )
+    return url
   const path = url.slice(base.length)
   const w = Math.max(16, Math.round(width))
   const q = Math.min(100, Math.max(1, Math.round(quality)))
@@ -119,7 +135,12 @@ export const catalogOpenGraphImageSize = { width: 1200, height: 630 } as const
  */
 export function catalogOpenGraphImageUrl(url: string): string | null {
   const base = getR2PublicBaseUrl()
-  if (!url.startsWith(`${base}/`) || url.includes("/cdn-cgi/")) return null
+  if (
+    !url.startsWith(`${base}/`) ||
+    url.includes("/cdn-cgi/") ||
+    isLocalMediaOrigin(base)
+  )
+    return null
   const path = url.slice(base.length)
   const { width, height } = catalogOpenGraphImageSize
   return `${base}/cdn-cgi/image/width=${width},height=${height},fit=cover,quality=82,format=jpeg,onerror=redirect${path}`
