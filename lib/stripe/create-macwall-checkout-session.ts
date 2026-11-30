@@ -68,6 +68,16 @@ export type CreateMacWallCheckoutInput = {
     userAgent: string
   } | null
   /**
+   * Meta match signals from the buyer's browser (ad consent only). The
+   * Stripe webhook adds them to its Conversions API Purchase.
+   */
+  meta?: {
+    fbc: string
+    fbp: string
+    ip: string
+    userAgent: string
+  } | null
+  /**
    * UTM values from the link that opened checkout (email buttons carry
    * them). Saved in Stripe metadata so each sale records which email or
    * campaign it came from.
@@ -210,6 +220,15 @@ export async function createMacWallCheckoutSession(
                 ? ""
                 : metadataValue(input.tiktok.ip),
             tt_ua: metadataValue(input.tiktok.userAgent),
+          }
+        : {}),
+      ...(input.meta
+        ? {
+            meta_fbc: metadataValue(input.meta.fbc),
+            meta_fbp: metadataValue(input.meta.fbp),
+            meta_ip:
+              input.meta.ip === "unknown" ? "" : metadataValue(input.meta.ip),
+            meta_ua: metadataValue(input.meta.userAgent),
           }
         : {}),
     }

@@ -1,7 +1,10 @@
 "use client"
 
+import { adPixelState } from "@/lib/consent/consent-client"
 import {
   macwallMetaPurchaseParams,
+  META_CLICK_ID_COOKIE,
+  META_CLICK_ID_MAX_AGE_SEC,
   type MetaTrackEvent,
 } from "@/lib/analytics/meta-shared"
 
@@ -11,8 +14,42 @@ declare global {
   }
 }
 
+const FBCLID_STORAGE_KEY = "macwall_fbclid"
+const FBC_STORAGE_KEY = "macwall_fbc"
+
 function isMetaAvailable(): boolean {
   return typeof window !== "undefined" && typeof window.fbq === "function"
+}
+
+function metaAllowed(): boolean {
+  return adPixelState() === "allowed"
+}
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=([^;]*)`)
+  )
+  return match?.[1] ? decodeURIComponent(match[1]) : undefined
+}
+
+function readStoredFbc(): string | undefined {
+  try {
+    return window.sessionStorage.getItem(FBC_STORAGE_KEY)?.trim() || undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** First-party cookie so checkout can copy the click id into Stripe metadata. */
+export function syncMetaClickIdCookie(): void {
+  if (!metaAllowed()) return
+  const fbc = readStoredFbc()
+  if (!fbc || readCookie("_fbc") || readCookie(META_CLICK_ID_COOKIE) === fbc) {
+    return
+  }
+  const secure = window.location.protocol === "https:" ? "; Secure" : ""
+  document.cookie = `${META_CLICK_ID_COOKIE}=${encodeURIComponent(fbc)}; Path=/; Max-Age=${META_CLICK_ID_MAX_AGE_SEC}; SameSite=Lax${secure}`
 }
 
 function createEventId(): string {
@@ -64,8 +101,10 @@ export function trackMetaInitiateCheckout(): void {
 export function trackMetaPurchase(options?: {
   value?: number
   currency?: string
+  /** Shared with the Stripe webhook so Meta keeps one Purchase. */
+  eventId?: string
 }): void {
-  const eventId = createEventId()
+  const eventId = options?.eventId?.trim() || createEventId()
   trackWhenReady(
     "Purchase",
     macwallMetaPurchaseParams({
@@ -83,11 +122,18 @@ export function captureMetaClickIdFromUrl(): void {
   const fbclid = new URLSearchParams(window.location.search)
     .get("fbclid")
     ?.trim()
-  if (!fbclid) return
-
-  try {
-    window.sessionStorage.setItem("macwall_fbclid", fbclid)
-  } catch {
-    // ignore storage failures
+  if (fbclid) {
+    try {
+      window.sessionStorage.setItem(FBCLID_STORAGE_KEY, fbclid)
+      if (!window.sessionStorage.getItem(FBC_STORAGE_KEY)) {
+        window.sessionStorage.setItem(
+          FBC_STORAGE_KEY,
+          `fb.1.${Date.now()}.${fbclid}`
+        )
+      }
+    } catch {
+      // ignore storage failures
+    }
   }
+  syncMetaClickIdCookie()
 }

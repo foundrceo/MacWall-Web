@@ -99,6 +99,11 @@ export default function LegalCookiesPage() {
               checkout so TikTok can match the purchase to the ad.
             </li>
             <li>
+              <code>mw_fbc</code> (advertising, 90 days, only with ad
+              consent): the Meta click ID from an ad link, copied into your
+              checkout so Meta can match the purchase to the ad.
+            </li>
+            <li>
               <code>affonso_referral</code> (affiliate, 30 days, only with
               consent): records which affiliate referred you, so the right
               partner is credited.

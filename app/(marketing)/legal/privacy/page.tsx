@@ -179,6 +179,12 @@ export default function LegalPrivacyPage() {
                   your email;
                 </li>
                 <li>
+                  to <strong>Meta</strong> (Conversions API): a SHA-256 hash of
+                  your email, the order value and currency, and, only if you
+                  had accepted ad cookies when you started checkout, the Meta
+                  click ID, browser ID, your IP address and browser user agent;
+                </li>
+                <li>
                   to <strong>PostHog</strong>: your email, the amount,
                   currency, plan, discount code and country, linked to your App
                   install ID when there is one.
@@ -187,8 +193,8 @@ export default function LegalPrivacyPage() {
               These server-side messages are sent for every purchase,
               wherever you are, whatever you chose in the cookie banner and
               whether or not your browser sends Global Privacy Control. A
-              hashed email can be matched by TikTok or X to an account you
-              have with them.
+              hashed email can be matched by TikTok, X or Meta to an account
+              you have with them.
             </li>
             <li>
               <strong>Affiliate referrals.</strong> If an affiliate referred

@@ -15,6 +15,19 @@ export function isMetaTrackEvent(value: string): value is MetaTrackEvent {
   return (META_TRACK_EVENTS as readonly string[]).includes(value)
 }
 
+/** First-party copy of Meta's `_fbc`, read by checkout into Stripe metadata. */
+export const META_CLICK_ID_COOKIE = "mw_fbc"
+/** Meta click ids stay matchable for 90 days. */
+export const META_CLICK_ID_MAX_AGE_SEC = 60 * 60 * 24 * 90
+
+/**
+ * Shared by the browser pixel on `/activate` and the Stripe webhook so Meta
+ * keeps one Purchase. Keep both in sync.
+ */
+export function metaPurchaseEventId(checkoutSessionId: string): string {
+  return `${checkoutSessionId}_Purchase`
+}
+
 export function macwallProValue(): number {
   return LICENSE_OFFERS.permanent.usdCents / 100
 }

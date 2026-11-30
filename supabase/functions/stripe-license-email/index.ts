@@ -32,6 +32,8 @@ const TIKTOK_PIXEL_ID_FALLBACK = "D8LBEKRC77UAI2I7M6N0"
 const TIKTOK_EVENTS_API_URL =
   "https://business-api.tiktok.com/open_api/v1.3/event/track/"
 const X_PIXEL_ID_FALLBACK = "qwcc0"
+const META_PIXEL_ID_FALLBACK = "1688865359614608"
+const META_GRAPH_VERSION = "v21.0"
 const X_CONVERSIONS_API_BASE_URL =
   "https://ads-api.x.com/12/measurement/conversions/"
 
@@ -194,6 +196,101 @@ async function sendXPurchase(args: {
     })
   } catch {
     /* non-fatal */
+  }
+}
+
+/**
+ * One Conversions API Purchase per paid checkout. `event_id` is
+ * `<checkout session id>_Purchase`, the same id the browser pixel uses on
+ * /activate (lib/analytics/meta-shared.ts), so Meta keeps one copy.
+ */
+async function sendMetaPurchase(args: {
+  email: string
+  checkoutSessionId: string
+  amount?: number | null
+  currency?: string | null
+  metadata?: Record<string, string> | null
+}): Promise<void> {
+  const accessToken = Deno.env.get("META_CAPI_ACCESS_TOKEN")?.trim()
+  const pixelId =
+    Deno.env.get("META_PIXEL_ID")?.trim() ||
+    Deno.env.get("NEXT_PUBLIC_META_PIXEL_ID")?.trim() ||
+    META_PIXEL_ID_FALLBACK
+  if (!accessToken || !pixelId) {
+    console.warn(
+      "[stripe-license-email] meta skipped: META_CAPI_ACCESS_TOKEN not set"
+    )
+    return
+  }
+
+  const hasAmount =
+    typeof args.amount === "number" && Number.isFinite(args.amount)
+  const value = hasAmount ? (args.amount as number) : 12.99
+  const currency =
+    (hasAmount && args.currency?.trim().toUpperCase()) || "USD"
+  const testCode = Deno.env.get("META_CAPI_TEST_EVENT_CODE")?.trim()
+  const siteUrl = (
+    Deno.env.get("LICENSE_EMAIL_SITE_URL")?.trim() || "https://macwall.app"
+  ).replace(/\/+$/, "")
+  const meta = args.metadata ?? {}
+  const userData: Record<string, unknown> = {
+    em: [await sha256Hex(args.email.trim().toLowerCase())],
+  }
+  const fbc = meta.meta_fbc?.trim()
+  const fbp = meta.meta_fbp?.trim()
+  const ip = meta.meta_ip?.trim()
+  const ua = meta.meta_ua?.trim()
+  if (fbc) userData.fbc = fbc
+  if (fbp) userData.fbp = fbp
+  if (ip) userData.client_ip_address = ip
+  if (ua) userData.client_user_agent = ua
+
+  const body: Record<string, unknown> = {
+    data: [
+      {
+        event_name: "Purchase",
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: `${args.checkoutSessionId}_Purchase`,
+        action_source: "website",
+        event_source_url: `${siteUrl}/activate`,
+        user_data: userData,
+        custom_data: {
+          currency,
+          value,
+          content_ids: ["macwall-pro"],
+          content_type: "product",
+          content_name: "MacWall Pro",
+          contents: [
+            { id: "macwall-pro", quantity: 1, item_price: value },
+          ],
+        },
+      },
+    ],
+  }
+  if (testCode) body.test_event_code = testCode
+
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_VERSION}/${pixelId}/events?access_token=${encodeURIComponent(accessToken)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }
+    )
+    if (!res.ok) {
+      const payload = await res.text().catch(() => "")
+      console.error(
+        "[stripe-license-email] meta purchase failed",
+        res.status,
+        payload.slice(0, 300)
+      )
+    }
+  } catch (e) {
+    console.error(
+      "[stripe-license-email] meta exception",
+      e instanceof Error ? e.message : "error"
+    )
   }
 }
 
@@ -920,6 +1017,14 @@ async function handleCheckoutCompleted(args: {
     typeof session.amount_total === "number" ? session.amount_total / 100 : null
 
   await sendTikTokPurchase({
+    email: customerEmail,
+    checkoutSessionId: session.id,
+    amount,
+    currency: session.currency,
+    metadata: session.metadata,
+  })
+
+  await sendMetaPurchase({
     email: customerEmail,
     checkoutSessionId: session.id,
     amount,

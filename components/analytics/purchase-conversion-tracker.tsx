@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import { trackMetaPurchase } from "@/lib/analytics/meta-client"
+import { metaPurchaseEventId } from "@/lib/analytics/meta-shared"
 import { markPurchaseCompleteInSession } from "@/lib/analytics/retargeting"
 import { trackTikTokPurchase } from "@/lib/analytics/tiktok-client"
 import { LICENSE_OFFERS } from "@/lib/license/offers.shared"
@@ -108,9 +109,15 @@ export function PurchaseConversionTracker({
       })
     }
 
-    // Meta Purchase fires here (browser pixel) for Stripe checkout.
+    // Meta Purchase fires here (browser pixel). A verified Stripe session
+    // uses the same event id as the webhook, so Meta keeps one sale.
     const run = () => {
-      trackMetaPurchase({ value, currency: curr })
+      trackMetaPurchase({
+        value,
+        currency: curr,
+        eventId:
+          sessionId && verified ? metaPurchaseEventId(sessionId) : undefined,
+      })
       fireGoogleAdsConversion(value, curr)
       fireGa4Purchase(value, curr)
     }

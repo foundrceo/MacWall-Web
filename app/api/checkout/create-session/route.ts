@@ -13,6 +13,7 @@ import {
   isAutomationUserAgent,
   isLikelyBotUserAgent,
 } from "@/lib/http/bot-user-agent"
+import { META_CLICK_ID_COOKIE } from "@/lib/analytics/meta-shared"
 import { TIKTOK_CLICK_ID_COOKIE } from "@/lib/analytics/tiktok-shared"
 import { guardCheckoutRequest } from "@/lib/checkout/abuse-guard"
 import {
@@ -184,6 +185,23 @@ async function startCheckout(
         }
       : null
 
+  // Present only when the pixel or the ad click wrote them, so a
+  // non-consenting visitor sends no Meta match data.
+  const fbc =
+    cookieStore.get("_fbc")?.value?.trim() ||
+    cookieStore.get(META_CLICK_ID_COOKIE)?.value?.trim() ||
+    ""
+  const fbp = cookieStore.get("_fbp")?.value?.trim() || ""
+  const meta =
+    fbc || fbp
+      ? {
+          fbc,
+          fbp,
+          ip: clientIpFromRequest(request),
+          userAgent: request.headers.get("user-agent") || "",
+        }
+      : null
+
   return createMacWallCheckoutSession({
     country,
     offerSlug,
@@ -196,6 +214,7 @@ async function startCheckout(
     visitorId,
     intent,
     tiktok,
+    meta,
     // Email buttons carry utm_*; keep them on the sale.
     utm: checkoutUtmFromParams(new URL(request.url).searchParams),
     browserBindingHash: binding ? checkoutBindingHash(binding) : null,
