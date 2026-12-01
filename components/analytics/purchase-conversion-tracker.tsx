@@ -77,8 +77,9 @@ export function PurchaseConversionTracker({
       params.get("key")?.trim() || params.get("license")?.trim() || undefined
     const hasKey = Boolean(licenseKey)
 
-    // Refuse to fire ads conversions for unverified session_id visits.
-    if (sessionId && !verified) return
+    // Fire only for a Stripe-verified session. A visit with just a license
+    // key (email link, bookmark, refresh) is not a new sale.
+    if (!sessionId || !verified) return
 
     const value =
       typeof amount === "number" && Number.isFinite(amount)

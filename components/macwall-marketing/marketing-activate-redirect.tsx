@@ -129,8 +129,10 @@ function ActivateRedirectBody() {
     ? macwallLicenseActivationDeepLink(licenseKey)
     : macwallLicenseActivationDeepLink()
 
-  const shouldTrackPurchase =
-    verify.status === "paid" || (!sessionId && Boolean(urlKey))
+  // Only a Stripe-verified paid session counts as a Purchase. The license
+  // email links here with ?key= and no session, and every click on it would
+  // otherwise add a second Purchase that Meta cannot deduplicate.
+  const shouldTrackPurchase = verify.status === "paid"
 
   const conversionAmount =
     verify.status === "paid" && verify.amountMajor != null

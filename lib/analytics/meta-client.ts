@@ -104,7 +104,10 @@ export function trackMetaPurchase(options?: {
   /** Shared with the Stripe webhook so Meta keeps one Purchase. */
   eventId?: string
 }): void {
-  const eventId = options?.eventId?.trim() || createEventId()
+  // Without the Stripe-shared id Meta cannot match this to the server
+  // Purchase and would count the sale twice, so skip it.
+  const eventId = options?.eventId?.trim()
+  if (!eventId) return
   trackWhenReady(
     "Purchase",
     macwallMetaPurchaseParams({

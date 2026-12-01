@@ -5,7 +5,6 @@ import { Suspense, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import { Mail } from "lucide-react"
 
-import { PurchaseConversionTracker } from "@/components/analytics/purchase-conversion-tracker"
 import { ThankYouDeepLinkRedirect } from "@/components/analytics/thank-you-deep-link-redirect"
 import { TrackedDownloadButton } from "@/components/analytics/tracked-marketing-buttons"
 import { ThankYouSuccessMark } from "@/components/macwall-marketing/thank-you-success-mark"
@@ -87,7 +86,6 @@ export default function MacWallMarketingThankYouPage() {
   return (
     <>
       <Suspense fallback={null}>
-        <PurchaseConversionTracker />
         <ThankYouDeepLinkRedirect />
       </Suspense>
       <MarketingRail>
