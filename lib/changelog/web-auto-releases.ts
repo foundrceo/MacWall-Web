@@ -6,6 +6,51 @@ import type { ChangelogRelease } from "@/lib/changelog/types"
 
 export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
   {
+    id: "web-2026-12-01",
+    version: "2026.12.1",
+    date: "2026-12-01T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Sell Pro+ from 5 Macs and end Black Friday at the visitor's local midnight.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-30",
+    version: "2026.11.30",
+    date: "2026-11-30T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Add a reviewed website wallpaper upload (#15).",
+        ],
+      },
+      {
+        kind: "improvements",
+        items: [
+          "Send each paid checkout to Meta as one server Purchase.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-11-28",
+    version: "2026.11.28",
+    date: "2026-11-28T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Public changelog page synced with shipping updates.",
+        ],
+      },
+    ],
+  },
+  {
     id: "web-2026-11-27",
     version: "2026.11.27",
     date: "2026-11-27T12:00:00.000Z",
