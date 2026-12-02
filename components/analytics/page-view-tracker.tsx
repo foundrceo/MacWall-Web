@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import {
   captureMetaClickIdFromUrl,
+  trackMetaPageView,
   trackMetaViewContent,
 } from "@/lib/analytics/meta-client"
 import {
@@ -18,9 +19,14 @@ const VIEW_CONTENT_PATHS = new Set(["/", "/pricing", "/tiktok"])
 
 export function PageViewTracker() {
   const pathname = usePathname()
+  // The pixel fires its own PageView for the page it loads on, so only later
+  // in-app navigations need one from here.
+  const isFirstPage = useRef(true)
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return
+    if (!isFirstPage.current) trackMetaPageView()
+    isFirstPage.current = false
     captureMetaClickIdFromUrl()
     captureTikTokClickIdFromUrl()
     captureMarketingAttributionFromUrl()

@@ -1,5 +1,6 @@
 "use client"
 
+import { isPrivateAdPixelUrl } from "@/lib/analytics/ad-pixel-privacy"
 import { adPixelState } from "@/lib/consent/consent-client"
 import {
   macwallMetaPurchaseParams,
@@ -11,6 +12,8 @@ import {
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void
+    /** URL the pixel base code sent its own PageView for (meta-pixel.tsx). */
+    __mwMetaPageViewHref?: string
   }
 }
 
@@ -65,7 +68,18 @@ function trackMetaPixel(
   eventId: string
 ): void {
   if (!isMetaAvailable()) return
+  // fbq sends the page URL with every event; skip pages whose URL is private.
+  if (isPrivateAdPixelUrl(window.location.pathname, window.location.search)) {
+    return
+  }
   window.fbq!("track", event, params, { eventID: eventId })
+}
+
+/** SPA route change: the pixel's own history PageView is off (see MetaPixel). */
+export function trackMetaPageView(): void {
+  // The pixel just loaded on this URL and already sent its PageView.
+  if (window.__mwMetaPageViewHref === window.location.href) return
+  trackMetaPixel("PageView", {}, createEventId())
 }
 
 function trackWhenReady(

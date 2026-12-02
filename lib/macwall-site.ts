@@ -326,9 +326,9 @@ export const macwall = {
   legalTerms: "https://macwall.app/legal/terms",
   legalPrivacy: "https://macwall.app/legal/privacy",
   /** Shown at top of Terms / Privacy (update when policies change). */
-  legalEffectiveDate: "October 30, 2026",
+  legalEffectiveDate: "December 2, 2026",
   /** ISO form for JSON-LD `dateModified` (keep in sync with `legalEffectiveDate`). */
-  legalEffectiveDateIso: "2026-10-30",
+  legalEffectiveDateIso: "2026-12-02",
   /** Same buckets as Home → Categories in the Mac app */
   categories: [
     "Anime",

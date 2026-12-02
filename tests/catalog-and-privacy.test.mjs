@@ -17,3 +17,11 @@ test('analytics redacts synthetic credentials and private routes',()=>{
  for(const path of ['/admin','/admin/feedback','/activate','/support/ticket'])assert.equal(isPrivateAnalyticsPath(path),true)
  assert.equal(isPrivateAnalyticsPath('/wallpapers'),false)
 })
+const {isPrivateAdPixelUrl}=loadFunctions('lib/analytics/ad-pixel-privacy.ts',['isPrivateAdPixelUrl'],{
+ PRIVATE_AD_PIXEL_PATHS:/^\/(admin|thank-you|unsubscribe|auth|open|support|checkout\/continue)(\/|$)/,
+ PRIVATE_AD_PIXEL_PARAMS:['key','license','license_key','email','t','token','code'],
+})
+test('ad pixels stay off URLs that carry a key, email or token',()=>{
+ for(const [path,search] of [['/activate','?key=SYNTHETIC'],['/activate',''],['/checkout/continue','?s=1'],['/unsubscribe/trial','?t=x'],['/','?email=a%40b.test'],['/thank-you',''],['/auth/callback','?code=x'],['/pricing','?license=SYNTHETIC']])assert.equal(isPrivateAdPixelUrl(path,search),true,path+search)
+ for(const [path,search] of [['/activate','?session_id=cs_test_1'],['/',''],['/pricing','?utm_source=meta&fbclid=x'],['/wallpapers','']])assert.equal(isPrivateAdPixelUrl(path,search),false,path+search)
+})

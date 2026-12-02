@@ -151,6 +151,8 @@ export default function LegalCookiesPage() {
               required, marketing pages only): they set their own cookies, for
               example <code>_ga</code> (Google), <code>_fbp</code> (Meta) and{" "}
               <code>_ttp</code> (TikTok), with lifetimes set by each company.
+              The Meta Pixel may also send Meta a SHA-256 hash of an email you
+              type into a form on the Site, to match the visit to an ad.
             </li>
             <li>
               <strong>Ahrefs Web Analytics</strong> (always on, marketing pages

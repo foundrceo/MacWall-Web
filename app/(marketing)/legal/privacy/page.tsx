@@ -118,7 +118,11 @@ export default function LegalPrivacyPage() {
                   <strong>Google Analytics, Meta Pixel, TikTok Pixel and X
                   Pixel</strong> on marketing pages (not on legal, docs or
                   learn pages): visits and which ads lead to downloads and
-                  purchases. They set their own cookies.
+                  purchases. They set their own cookies. If you type your
+                  email into a form on the Site (for example &ldquo;Email me
+                  the link&rdquo;), the Meta Pixel may send Meta a SHA-256 hash
+                  of it to match the visit to an ad. These pixels do not load
+                  on pages whose address carries a license key, email or token.
                 </li>
                 <li>
                   <strong>Affonso</strong>: if you arrive through an affiliate

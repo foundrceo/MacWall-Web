@@ -1,6 +1,9 @@
 import { AffonsoPixel } from "@/components/analytics/affonso-pixel"
 import { AhrefsWebAnalytics } from "@/components/analytics/ahrefs-web-analytics"
-import { MarketingOnlyScripts } from "@/components/analytics/marketing-only-scripts"
+import {
+  MarketingOnlyScripts,
+  PublicUrlOnly,
+} from "@/components/analytics/marketing-only-scripts"
 import { PageViewTracker } from "@/components/analytics/page-view-tracker"
 import { CheckoutRetargetingTracker } from "@/components/analytics/checkout-retargeting-tracker"
 import {
@@ -225,11 +228,15 @@ export default function RootLayout({
             {/* Ad and analytics pixels wait for consent in the EEA/UK/CH
                 and stay off for Global Privacy Control browsers. */}
             <AdPixelsGate>
-              <AffonsoPixel />
-              {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
-              {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
-              {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
-              {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+              {/* Pixels send the full URL, so they skip pages that carry a
+                  license key, email or token in it. */}
+              <PublicUrlOnly>
+                <AffonsoPixel />
+                {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
+                {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
+                {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
+                {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+              </PublicUrlOnly>
             </AdPixelsGate>
             <CookieConsentBanner />
             <PageViewTracker />
