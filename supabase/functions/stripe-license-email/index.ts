@@ -1338,7 +1338,9 @@ async function handleInvoicePaid(args: {
     return Response.json({ ok: true, skipped: "not_paid" })
   }
   const metadataDevices = parseDeviceCount(metadata.max_devices)
-  if (!metadataDevices && amountPaid > MAX_LICENSE_INVOICE_CENTS) {
+  // Compare the license price, not VAT/GST on top of it (Stripe Tax).
+  const amountBeforeTax = invoice.total_excluding_tax ?? amountPaid
+  if (!metadataDevices && amountBeforeTax > MAX_LICENSE_INVOICE_CENTS) {
     console.error("[stripe-license-email] invoice_needs_review", invoice.id)
     return Response.json({ ok: true, skipped: "needs_owner_review" })
   }
