@@ -952,6 +952,40 @@ async function handleCheckoutCompleted(args: {
     }
   }
 
+  // Checkout writes the pending row after it hands out the Checkout URL. If
+  // that write failed, the paid session would never find its license, so
+  // write it now from this signed session. An existing row is left as is.
+  const { error: pendingRowError } = await supabase
+    .from("macwall_licenses")
+    .upsert(
+      {
+        license_key: licenseKey,
+        source: "stripe",
+        status: "pending",
+        stripe_checkout_session_id: session.id,
+        plan_slug: planSlug,
+        max_devices: maxDevices,
+        billing_model: billingModel,
+        customer_email: customerEmail,
+        // Checkout normalized this; it lets the Mac that opened checkout
+        // claim the license if the macwall://activate hand-off misses.
+        ...(session.metadata?.visitor_id
+          ? { checkout_visitor_id: session.metadata.visitor_id }
+          : {}),
+      },
+      { onConflict: "license_key", ignoreDuplicates: true }
+    )
+  if (pendingRowError) {
+    console.error(
+      "[stripe-license-email] pending_license_write_failed",
+      pendingRowError.message
+    )
+    return Response.json(
+      { ok: false, error: "license_row_failed" },
+      { status: 500 }
+    )
+  }
+
   const { data: activation, error: activationError } = await supabase.rpc(
     "activate_macwall_stripe_checkout",
     {
@@ -1016,26 +1050,30 @@ async function handleCheckoutCompleted(args: {
   const amount =
     typeof session.amount_total === "number" ? session.amount_total / 100 : null
 
-  await sendTikTokPurchase({
-    email: customerEmail,
-    checkoutSessionId: session.id,
-    amount,
-    currency: session.currency,
-    metadata: session.metadata,
-  })
+  // A 100%-off code (creator or test key) still gets its key, but it is not
+  // a sale: keep it out of ad-network conversions so it doesn't train the ads.
+  if (session.amount_total !== 0) {
+    await sendTikTokPurchase({
+      email: customerEmail,
+      checkoutSessionId: session.id,
+      amount,
+      currency: session.currency,
+      metadata: session.metadata,
+    })
 
-  await sendMetaPurchase({
-    email: customerEmail,
-    checkoutSessionId: session.id,
-    amount,
-    currency: session.currency,
-    metadata: session.metadata,
-  })
+    await sendMetaPurchase({
+      email: customerEmail,
+      checkoutSessionId: session.id,
+      amount,
+      currency: session.currency,
+      metadata: session.metadata,
+    })
 
-  await sendXPurchase({
-    email: customerEmail,
-    eventIdSeed: `stripe_${args.event.id}`,
-  })
+    await sendXPurchase({
+      email: customerEmail,
+      eventIdSeed: `stripe_${args.event.id}`,
+    })
+  }
   // On the app install that opened checkout, so checkout → paid → activated
   // is one PostHog person (falls back to the email for website-only buyers).
   await sendPostHogPurchase({

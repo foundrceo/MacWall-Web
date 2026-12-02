@@ -29,14 +29,16 @@ function fixture(options = {}) {
         return q
       },
       then(resolve, reject) {
+        const failed =
+          (table === "macwall_stripe_license_emails" &&
+            operation === "select" &&
+            options.lookupFailure) ||
+          (table === "macwall_licenses" &&
+            operation === "upsert" &&
+            options.pendingRowFailure)
         return Promise.resolve({
           data: options.delivered ? [{ id: 1 }] : [],
-          error:
-            table === "macwall_stripe_license_emails" &&
-            operation === "select" &&
-            options.lookupFailure
-              ? { message: "offline" }
-              : null,
+          error: failed ? { message: "offline" } : null,
         }).then(resolve, reject)
       },
     }
@@ -63,8 +65,15 @@ function fixture(options = {}) {
     parseDeviceCount: () => 3,
     purchasedDeviceCount: async () => 3,
     inferDeviceCountFromAmounts: () => 3,
-    sendTikTokPurchase: noop,
-    sendXPurchase: noop,
+    sendTikTokPurchase: async () => {
+      options.ads?.push("tiktok")
+    },
+    sendMetaPurchase: async () => {
+      options.ads?.push("meta")
+    },
+    sendXPurchase: async () => {
+      options.ads?.push("x")
+    },
     sendPostHogPurchase: async (a) => {
       options.posthog?.push(a)
     },
@@ -113,6 +122,7 @@ function fixture(options = {}) {
       subscription: options.annual ? "sub_test" : null,
       payment_status: options.unpaid ? "unpaid" : "paid",
       metadata: { license_key: "synthetic", ...(options.metadata ?? {}) },
+      amount_total: options.amountTotal ?? 1299,
       customer_email: "test@example.test",
       payment_intent: options.annual ? null : "pi_test",
     },
@@ -122,15 +132,55 @@ function fixture(options = {}) {
   }
   return { run: () => handleCheckoutCompleted(args), calls }
 }
+const steps = (calls) => calls.map((c) => (c[1] ? `${c[0]}.${c[1]}` : c[0]))
+const PENDING_ROW = "macwall_licenses.upsert"
+
 test("activation failures are retryable and never send or ledger an email", async () => {
   const f = fixture({ activationFailure: true })
   assert.equal((await f.run()).status, 500)
-  assert.deepEqual(f.calls, [["activation"]])
+  assert.deepEqual(steps(f.calls), [PENDING_ROW, "activation"])
 })
 test("revoked/expired licenses never reactivate or receive fulfillment", async () => {
   const f = fixture({ ineligible: true })
   assert.equal((await f.run()).status, 200)
-  assert.deepEqual(f.calls, [["activation"]])
+  assert.deepEqual(steps(f.calls), [PENDING_ROW, "activation"])
+})
+test("a paid checkout whose pending row is missing writes it before activating", async () => {
+  const f = fixture()
+  assert.equal((await f.run()).status, 200)
+  const [table, operation, row] = f.calls[0]
+  assert.equal(`${table}.${operation}`, PENDING_ROW)
+  assert.deepEqual(row, {
+    license_key: "synthetic",
+    source: "stripe",
+    status: "pending",
+    stripe_checkout_session_id: "cs_test",
+    plan_slug: "pro",
+    max_devices: 3,
+    billing_model: "permanent",
+    customer_email: "test@example.test",
+  })
+  assert.equal(f.calls[1][0], "activation")
+  const claimable = fixture({ metadata: { visitor_id: "A".repeat(36) } })
+  assert.equal((await claimable.run()).status, 200)
+  assert.equal(claimable.calls[0][2].checkout_visitor_id, "A".repeat(36))
+})
+test("a failed pending row write is retryable and never activates or emails", async () => {
+  const f = fixture({ pendingRowFailure: true })
+  assert.equal((await f.run()).status, 500)
+  assert.deepEqual(steps(f.calls), [PENDING_ROW])
+})
+test("a 100%-off checkout gets its key but is not an ad conversion", async () => {
+  const ads = []
+  const posthog = []
+  const f = fixture({ amountTotal: 0, ads, posthog })
+  assert.equal((await f.run()).status, 200)
+  assert.ok(steps(f.calls).includes("email"))
+  assert.deepEqual(ads, [])
+  assert.equal(posthog.length, 1)
+  const paidAds = []
+  assert.equal((await fixture({ ads: paidAds }).run()).status, 200)
+  assert.deepEqual(paidAds, ["tiktok", "meta", "x"])
 })
 test("authoritative refund before completion revokes and never fulfills", async () => {
   const f = fixture({ refunded: true })
@@ -146,12 +196,15 @@ test("unpaid checkout never activates", async () => {
 test("successful activation records pending then acknowledges delivery as sent", async () => {
   const f = fixture()
   assert.equal((await f.run()).status, 200)
-  assert.deepEqual(
-    f.calls.map((c) => c[1] ?? c[0]),
-    ["activation", "upsert", "email", "update"]
-  )
-  assert.equal(f.calls[1][2].sent_at, null)
-  assert.equal(f.calls[3][2].delivery_status, "sent")
+  assert.deepEqual(steps(f.calls), [
+    PENDING_ROW,
+    "activation",
+    "macwall_stripe_license_emails.upsert",
+    "email",
+    "macwall_stripe_license_emails.update",
+  ])
+  assert.equal(f.calls[2][2].sent_at, null)
+  assert.equal(f.calls[4][2].delivery_status, "sent")
 })
 test("provider failure records failed and returns retryable status", async () => {
   const f = fixture({ emailFailure: true })
@@ -163,7 +216,7 @@ test("delivered email is not sent again and lookup failures do not guess", async
   for (const options of [{ delivered: true }, { lookupFailure: true }]) {
     const f = fixture(options)
     assert.equal((await f.run()).status, options.delivered ? 200 : 500)
-    assert.equal(f.calls.length, 1)
+    assert.deepEqual(steps(f.calls), [PENDING_ROW, "activation"])
   }
 })
 
@@ -181,7 +234,7 @@ test("canceled annual subscription cannot be activated by an old checkout", asyn
 test("paid active annual checkout still fulfills", async () => {
   const f = fixture({ annual: true })
   assert.equal((await f.run()).status, 200)
-  assert.equal(f.calls[0][0], "activation")
+  assert.deepEqual(steps(f.calls).slice(0, 2), [PENDING_ROW, "activation"])
 })
 test("the purchase goes to PostHog on the app install that opened checkout", async () => {
   const posthog = []
