@@ -80,6 +80,8 @@ function macwallProContent(amount: number, currency: string): OaiqContent {
 }
 
 export function trackOpenAiPageView(): void {
+  // The base snippet has not run yet: it sends page_viewed for this URL itself.
+  if (!window.__mwOaiPageViewHref) return
   // The pixel just loaded on this URL and already sent its page_viewed.
   if (window.__mwOaiPageViewHref === window.location.href) return
   window.__mwOaiPageViewHref = window.location.href
