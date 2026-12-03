@@ -33,7 +33,7 @@ import {
 } from "@/lib/stripe/conversion-promos"
 import { activeSiteSale, checkoutSaleTimeZone } from "@/lib/sale.shared"
 import { getStripe } from "@/lib/stripe/server"
-import { checkoutTaxParams } from "@/lib/stripe/tax"
+import { checkoutTaxParams, inlineProductTaxCode } from "@/lib/stripe/tax"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
 
 export type CreateMacWallCheckoutInput = {
@@ -173,6 +173,10 @@ function seatLineItems(
         product_data: {
           name: `MacWall Pro (${quote.macs} Macs)`,
           metadata: { max_devices: String(quote.macs) },
+          // Needed for Stripe Tax / Managed Payments; omitted while tax is off.
+          ...(inlineProductTaxCode()
+            ? { tax_code: inlineProductTaxCode() }
+            : {}),
         },
       },
     },
@@ -363,8 +367,8 @@ export async function createMacWallCheckoutSession(
         ...(promotionCodeId
           ? { discounts: [{ promotion_code: promotionCodeId }] }
           : { allow_promotion_codes: true }),
-        adaptive_pricing: { enabled: true },
-        // Stripe Tax, gated by STRIPE_AUTOMATIC_TAX (see lib/stripe/tax.ts).
+        // Adaptive Pricing plus tax: off, Stripe Tax, or Managed Payments
+        // (Stripe as merchant of record). See lib/stripe/tax.ts.
         ...checkoutTaxParams(),
         integration_identifier: CHECKOUT_INTEGRATION_ID,
         // CrispStats fields go on the session only: `payment_intent.succeeded`
