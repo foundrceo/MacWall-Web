@@ -26,11 +26,12 @@ import { usePathname } from "next/navigation"
 import {
   createContext,
   forwardRef,
-  useCallback,
   useContext,
   useEffect,
   useId,
   useState,
+  useSyncExternalStore,
+  type AnchorHTMLAttributes,
   type ReactNode,
 } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
@@ -213,19 +214,18 @@ function EarnBadge() {
   )
 }
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true })
+  return () => window.removeEventListener("scroll", onChange)
+}
+
+/** Whether the page is scrolled past `threshold`; false on the server. */
 function useScroll(threshold: number) {
-  const [scrolled, setScrolled] = useState(false)
-  const onScroll = useCallback(() => {
-    setScrolled(window.scrollY > threshold)
-  }, [threshold])
-
-  useEffect(() => {
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [onScroll])
-
-  return scrolled
+  return useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > threshold,
+    () => false
+  )
 }
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -347,7 +347,8 @@ const MenuTile = forwardRef<
     active: boolean
     onNavigate?: () => void
     className?: string
-  }>
+  }> &
+    Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 >(function MenuTile({ item, active, onNavigate, className, ...props }, ref) {
   const Icon = item.icon
   const hover = useContext(MenuHoverContext)
@@ -393,7 +394,8 @@ const CompactLink = forwardRef<
     active: boolean
     onNavigate?: () => void
     className?: string
-  }>
+  }> &
+    Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 >(function CompactLink({ item, active, onNavigate, className, ...props }, ref) {
   const hover = useContext(MenuHoverContext)
   return (
