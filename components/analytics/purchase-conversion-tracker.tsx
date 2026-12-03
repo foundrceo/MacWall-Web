@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react"
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import { trackMetaPurchase } from "@/lib/analytics/meta-client"
 import { metaPurchaseEventId } from "@/lib/analytics/meta-shared"
+import { trackOpenAiPurchase } from "@/lib/analytics/openai-client"
 import { claimPurchaseTracking } from "@/lib/analytics/purchase-dedupe"
 import { markPurchaseCompleteInSession } from "@/lib/analytics/retargeting"
 import { trackTikTokPurchase } from "@/lib/analytics/tiktok-client"
@@ -66,7 +67,7 @@ function fireGa4Purchase(
 }
 
 /**
- * Fires GA4 / Google Ads / Meta / TikTok purchase events once per verified
+ * Fires GA4 / Google Ads / Meta / TikTok / ChatGPT Ads purchase events once per verified
  * checkout: only within 48 hours of payment and only the first time this
  * browser opens it (lib/analytics/purchase-dedupe.ts); GA4 and Google Ads
  * also drop repeats by transaction_id. Mounted on `/activate`.
@@ -126,6 +127,12 @@ export function PurchaseConversionTracker({
     // event_id, so TikTok keeps one. Only verified Stripe sessions qualify.
     if (sessionId && verified) {
       trackTikTokPurchase({
+        checkoutSessionId: sessionId,
+        value,
+        currency: curr,
+      })
+      // ChatGPT Ads: order_created, keyed by the Checkout Session id.
+      trackOpenAiPurchase({
         checkoutSessionId: sessionId,
         value,
         currency: curr,

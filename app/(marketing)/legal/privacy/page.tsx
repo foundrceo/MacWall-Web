@@ -115,8 +115,8 @@ export default function LegalPrivacyPage() {
                   profile.
                 </li>
                 <li>
-                  <strong>Google Analytics, Meta Pixel, TikTok Pixel and X
-                  Pixel</strong> on marketing pages (not on legal, docs or
+                  <strong>Google Analytics, Meta Pixel, TikTok Pixel, X Pixel
+                  and the ChatGPT Ads pixel (OpenAI)</strong> on marketing pages (not on legal, docs or
                   learn pages): visits and which ads lead to downloads and
                   purchases. They set their own cookies. If you type your
                   email into a form on the Site (for example &ldquo;Email me
@@ -399,7 +399,7 @@ export default function LegalPrivacyPage() {
             licensing and storage), Cloudflare (hosting and media), Resend
             (email), PostHog (analytics), OpenAI (title suggestions) and
             Apple (push notifications). Other parties that receive data as
-            described above: Google, Meta, TikTok and X (ad measurement),
+            described above: Google, Meta, TikTok, X and OpenAI (ad measurement),
             Ahrefs (site analytics), Affonso (affiliate referrals), ipwho.is
             (country lookup), LRCLIB, Apple&apos;s iTunes Search API and
             Spotify (Music Sync). The full list with what each one does is on

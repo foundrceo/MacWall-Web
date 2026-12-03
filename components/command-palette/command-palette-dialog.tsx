@@ -34,6 +34,7 @@ import { useCommandPalette } from "@/components/command-palette/command-palette-
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import { markCheckoutStartedInSession } from "@/lib/analytics/retargeting"
 import { trackMetaInitiateCheckout } from "@/lib/analytics/meta-client"
+import { trackOpenAiCheckoutStarted } from "@/lib/analytics/openai-client"
 import { trackTikTokInitiateCheckoutWithIdentify } from "@/lib/analytics/tiktok-client"
 import {
   parseCheckoutHrefParams,
@@ -469,6 +470,7 @@ function CommandPaletteDialogContent({
         if (checkoutParams) {
           markCheckoutStartedInSession()
           trackMetaInitiateCheckout()
+          trackOpenAiCheckoutStarted()
           void trackTikTokInitiateCheckoutWithIdentify()
           void waitForPrefetchedCheckoutUrl(checkoutParams.offer, {
             email: checkoutParams.email,

@@ -1,4 +1,8 @@
 import { AffonsoPixel } from "@/components/analytics/affonso-pixel"
+import {
+  OpenAiPixel,
+  resolveOpenAiPixelId,
+} from "@/components/analytics/openai-pixel"
 import { AhrefsWebAnalytics } from "@/components/analytics/ahrefs-web-analytics"
 import {
   MarketingOnlyScripts,
@@ -72,6 +76,7 @@ const ahrefsWebAnalyticsKey =
 const metaPixelId = resolveMetaPixelId()
 const tiktokPixelId = resolveTikTokPixelId()
 const xAdsPixelId = resolveXAdsPixelId()
+const openAiPixelId = resolveOpenAiPixelId()
 
 export const metadata: Metadata = {
   title: {
@@ -235,6 +240,7 @@ export default function RootLayout({
                 {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
                 {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
                 {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
+                {openAiPixelId ? <OpenAiPixel pixelId={openAiPixelId} /> : null}
                 {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
               </PublicUrlOnly>
             </AdPixelsGate>

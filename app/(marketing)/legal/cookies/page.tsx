@@ -146,11 +146,13 @@ export default function LegalCookiesPage() {
               except activation, support and admin.
             </li>
             <li>
-              <strong>Google Analytics, Meta Pixel, TikTok Pixel and X
-              Pixel</strong> (advertising and analytics, with consent where
-              required, marketing pages only): they set their own cookies, for
-              example <code>_ga</code> (Google), <code>_fbp</code> (Meta) and{" "}
-              <code>_ttp</code> (TikTok), with lifetimes set by each company.
+              <strong>Google Analytics, Meta Pixel, TikTok Pixel, X Pixel and
+              the ChatGPT Ads pixel</strong> (advertising and analytics, with
+              consent where required, marketing pages only): they set their own
+              cookies, for example <code>_ga</code> (Google), <code>_fbp</code>{" "}
+              (Meta), <code>_ttp</code> (TikTok) and <code>__oppref</code> /{" "}
+              <code>__obref</code> (OpenAI, 30 days and 1 year), with lifetimes
+              set by each company.
               The Meta Pixel may also send Meta a SHA-256 hash of an email you
               type into a form on the Site, to match the visit to an ad.
             </li>

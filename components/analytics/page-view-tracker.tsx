@@ -14,6 +14,7 @@ import {
   trackTikTokViewContent,
 } from "@/lib/analytics/tiktok-client"
 import { captureMarketingAttributionFromUrl } from "@/lib/analytics/marketing-attribution"
+import { trackOpenAiPageView } from "@/lib/analytics/openai-client"
 
 const VIEW_CONTENT_PATHS = new Set(["/", "/pricing", "/tiktok"])
 
@@ -25,7 +26,10 @@ export function PageViewTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return
-    if (!isFirstPage.current) trackMetaPageView()
+    if (!isFirstPage.current) {
+      trackMetaPageView()
+      trackOpenAiPageView()
+    }
     isFirstPage.current = false
     captureMetaClickIdFromUrl()
     captureTikTokClickIdFromUrl()

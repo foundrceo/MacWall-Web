@@ -97,6 +97,12 @@ export default function LegalSubprocessorsPage() {
               accepted ad cookies.
             </li>
             <li>
+              <strong>OpenAI (ChatGPT Ads)</strong>: website ad measurement on
+              marketing pages (with consent where required): page views,
+              checkout starts and purchases, to see which ChatGPT ads lead to
+              sales.
+            </li>
+            <li>
               <strong>Ahrefs</strong>: cookieless website analytics on
               marketing pages.
             </li>

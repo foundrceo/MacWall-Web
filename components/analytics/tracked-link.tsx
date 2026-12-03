@@ -20,6 +20,7 @@ import { withMarketingAttribution } from "@/lib/analytics/marketing-attribution"
 import { announceDownloadStarted } from "@/lib/install-guide-event"
 import { trackMetaInitiateCheckout } from "@/lib/analytics/meta-client"
 import { markCheckoutStartedInSession } from "@/lib/analytics/retargeting"
+import { trackOpenAiCheckoutStarted } from "@/lib/analytics/openai-client"
 import { trackTikTokInitiateCheckoutWithIdentify } from "@/lib/analytics/tiktok-client"
 import {
   parseCheckoutHrefParams,
@@ -77,6 +78,7 @@ export function TrackedLink({
       markCheckoutStartedInSession()
       trackSiteEventClient("checkout_started", metadata)
       trackMetaInitiateCheckout()
+      trackOpenAiCheckoutStarted()
       void trackTikTokInitiateCheckoutWithIdentify()
     }
   }
