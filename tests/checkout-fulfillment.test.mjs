@@ -71,6 +71,9 @@ function fixture(options = {}) {
     sendMetaPurchase: async () => {
       options.ads?.push("meta")
     },
+    sendOpenAiPurchase: async () => {
+      options.ads?.push("openai")
+    },
     sendXPurchase: async () => {
       options.ads?.push("x")
     },
@@ -180,7 +183,7 @@ test("a 100%-off checkout gets its key but is not an ad conversion", async () =>
   assert.equal(posthog.length, 1)
   const paidAds = []
   assert.equal((await fixture({ ads: paidAds }).run()).status, 200)
-  assert.deepEqual(paidAds, ["tiktok", "meta", "x"])
+  assert.deepEqual(paidAds, ["tiktok", "meta", "openai", "x"])
 })
 test("authoritative refund before completion revokes and never fulfills", async () => {
   const f = fixture({ refunded: true })

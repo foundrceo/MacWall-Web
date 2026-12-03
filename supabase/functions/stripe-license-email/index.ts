@@ -294,6 +294,141 @@ async function sendMetaPurchase(args: {
   }
 }
 
+const OPENAI_CONVERSIONS_API_URL = "https://bzr.openai.com/v1/events"
+/** The Conversions API rejects events older than 7 days. */
+const OPENAI_MAX_EVENT_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * The ChatGPT Ads Conversions API `order_created` for a paid checkout, as
+ * sent to OpenAI. The `id` is `<checkout session id>_order_created`, the
+ * same `event_id` the browser pixel sends on /activate
+ * (lib/analytics/openai-client.ts), so OpenAI keeps one copy. `oai_*`
+ * metadata (the `__oppref` click id and `__obref` browser id cookies, IP,
+ * user agent) is what ties the sale to the ad click. `amountMinor` is
+ * Stripe's `amount_total`, already in the currency's minor unit.
+ */
+async function openAiPurchaseEvent(args: {
+  email: string
+  checkoutSessionId: string
+  amountMinor: number
+  currency: string
+  occurredAtMs: number
+  country?: string | null
+  metadata?: Record<string, string> | null
+  siteUrl: string
+}): Promise<Record<string, unknown>> {
+  const meta = args.metadata ?? {}
+  const user: Record<string, unknown> = {
+    emails_sha256: [await sha256Hex(args.email.trim().toLowerCase())],
+  }
+  const obref = meta.oai_obref?.trim()
+  const ip = meta.oai_ip?.trim()
+  const ua = meta.oai_ua?.trim()
+  const country = args.country?.trim().toUpperCase()
+  if (obref) user.obref = obref
+  if (ip) user.ip_address = ip
+  if (ua) user.user_agent = ua
+  if (country && /^[A-Z]{2}$/.test(country)) user.countries = [country]
+
+  const currency = args.currency.trim().toUpperCase()
+  const event: Record<string, unknown> = {
+    id: `${args.checkoutSessionId}_order_created`,
+    type: "order_created",
+    timestamp_ms: args.occurredAtMs,
+    action_source: "web",
+    source_url: `${args.siteUrl}/activate`,
+    user,
+    data: {
+      type: "contents",
+      amount: args.amountMinor,
+      currency,
+      contents: [
+        {
+          id: "macwall-pro",
+          name: "MacWall Pro",
+          content_type: "product",
+          quantity: 1,
+          amount: args.amountMinor,
+          currency,
+        },
+      ],
+    },
+  }
+  const oppref = meta.oai_oppref?.trim()
+  if (oppref) event.oppref = oppref
+  return event
+}
+
+async function sendOpenAiPurchase(args: {
+  email: string
+  checkoutSessionId: string
+  amountMinor: number | null
+  currency?: string | null
+  occurredAtMs: number
+  country?: string | null
+  metadata?: Record<string, string> | null
+}): Promise<void> {
+  const apiKey = Deno.env.get("OPENAI_CONVERSIONS_API_KEY")?.trim()
+  const pixelId =
+    Deno.env.get("OPENAI_PIXEL_ID")?.trim() ||
+    Deno.env.get("NEXT_PUBLIC_OPENAI_PIXEL_ID")?.trim()
+  if (!apiKey || !pixelId) {
+    console.warn(
+      "[stripe-license-email] openai skipped: OPENAI_CONVERSIONS_API_KEY or OPENAI_PIXEL_ID not set"
+    )
+    return
+  }
+  const amountMinor = args.amountMinor
+  const currency = args.currency?.trim()
+  if (
+    typeof amountMinor !== "number" ||
+    !Number.isInteger(amountMinor) ||
+    amountMinor <= 0 ||
+    !currency
+  ) {
+    return
+  }
+  if (Date.now() - args.occurredAtMs > OPENAI_MAX_EVENT_AGE_MS) return
+
+  const event = await openAiPurchaseEvent({
+    email: args.email,
+    checkoutSessionId: args.checkoutSessionId,
+    amountMinor,
+    currency,
+    occurredAtMs: args.occurredAtMs,
+    country: args.country,
+    metadata: args.metadata,
+    siteUrl: siteBaseUrl(),
+  })
+
+  try {
+    const res = await fetch(
+      `${OPENAI_CONVERSIONS_API_URL}?pid=${encodeURIComponent(pixelId)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({ events: [event] }),
+      }
+    )
+    if (!res.ok) {
+      const payload = await res.text().catch(() => "")
+      console.error(
+        "[stripe-license-email] openai purchase failed",
+        res.status,
+        payload.slice(0, 300)
+      )
+    }
+  } catch (e) {
+    console.error(
+      "[stripe-license-email] openai exception",
+      e instanceof Error ? e.message : "error"
+    )
+  }
+}
+
 function siteBaseUrl(): string {
   const raw =
     Deno.env.get("LICENSE_EMAIL_SITE_URL")?.trim() || "https://macwall.app"
@@ -1066,6 +1201,17 @@ async function handleCheckoutCompleted(args: {
       checkoutSessionId: session.id,
       amount,
       currency: session.currency,
+      metadata: session.metadata,
+    })
+
+    await sendOpenAiPurchase({
+      email: customerEmail,
+      checkoutSessionId: session.id,
+      amountMinor:
+        typeof session.amount_total === "number" ? session.amount_total : null,
+      currency: session.currency,
+      occurredAtMs: args.event.created * 1000,
+      country: visitorCountry,
       metadata: session.metadata,
     })
 

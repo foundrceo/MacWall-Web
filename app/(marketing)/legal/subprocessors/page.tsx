@@ -100,7 +100,9 @@ export default function LegalSubprocessorsPage() {
               <strong>OpenAI (ChatGPT Ads)</strong>: website ad measurement on
               marketing pages (with consent where required): page views,
               checkout starts and purchases, to see which ChatGPT ads lead to
-              sales.
+              sales. When you buy, our server also sends a SHA-256 hash of your
+              email, the order value and your country, plus click and browser
+              details if you had accepted ad cookies.
             </li>
             <li>
               <strong>Ahrefs</strong>: cookieless website analytics on

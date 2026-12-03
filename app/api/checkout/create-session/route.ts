@@ -14,6 +14,10 @@ import {
   isLikelyBotUserAgent,
 } from "@/lib/http/bot-user-agent"
 import { META_CLICK_ID_COOKIE } from "@/lib/analytics/meta-shared"
+import {
+  OPENAI_BROWSER_ID_COOKIE,
+  OPENAI_CLICK_ID_COOKIE,
+} from "@/lib/analytics/openai-config"
 import { TIKTOK_CLICK_ID_COOKIE } from "@/lib/analytics/tiktok-shared"
 import { guardCheckoutRequest } from "@/lib/checkout/abuse-guard"
 import {
@@ -204,6 +208,19 @@ async function startCheckout(
         }
       : null
 
+  // Written by the ChatGPT Ads pixel, which only loads with ad consent.
+  const oppref = cookieStore.get(OPENAI_CLICK_ID_COOKIE)?.value?.trim() || ""
+  const obref = cookieStore.get(OPENAI_BROWSER_ID_COOKIE)?.value?.trim() || ""
+  const openai =
+    oppref || obref
+      ? {
+          oppref,
+          obref,
+          ip: clientIpFromRequest(request),
+          userAgent: request.headers.get("user-agent") || "",
+        }
+      : null
+
   return createMacWallCheckoutSession({
     country,
     offerSlug,
@@ -219,6 +236,7 @@ async function startCheckout(
     intent,
     tiktok,
     meta,
+    openai,
     // Email buttons carry utm_*; keep them on the sale.
     utm: checkoutUtmFromParams(new URL(request.url).searchParams),
     browserBindingHash: binding ? checkoutBindingHash(binding) : null,

@@ -189,6 +189,13 @@ export default function LegalPrivacyPage() {
                   click ID, browser ID, your IP address and browser user agent;
                 </li>
                 <li>
+                  to <strong>OpenAI</strong> (ChatGPT Ads Conversions API): a
+                  SHA-256 hash of your email, the order value and currency,
+                  your country, and, only if you had accepted ad cookies when
+                  you started checkout, the ChatGPT ad click ID, browser ID,
+                  your IP address and browser user agent;
+                </li>
+                <li>
                   to <strong>PostHog</strong>: your email, the amount,
                   currency, plan, discount code and country, linked to your App
                   install ID when there is one.
@@ -197,7 +204,7 @@ export default function LegalPrivacyPage() {
               These server-side messages are sent for every purchase,
               wherever you are, whatever you chose in the cookie banner and
               whether or not your browser sends Global Privacy Control. A
-              hashed email can be matched by TikTok, X or Meta to an account
+              hashed email can be matched by TikTok, X, Meta or OpenAI to an account
               you have with them.
             </li>
             <li>

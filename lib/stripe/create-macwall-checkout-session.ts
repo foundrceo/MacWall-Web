@@ -91,6 +91,17 @@ export type CreateMacWallCheckoutInput = {
     userAgent: string
   } | null
   /**
+   * ChatGPT Ads match signals (ad consent only): the `__oppref` click id and
+   * `__obref` browser id cookies. The Stripe webhook adds them to its
+   * Conversions API `order_created`.
+   */
+  openai?: {
+    oppref: string
+    obref: string
+    ip: string
+    userAgent: string
+  } | null
+  /**
    * UTM values from the link that opened checkout (email buttons carry
    * them). Saved in Stripe metadata so each sale records which email or
    * campaign it came from.
@@ -303,6 +314,17 @@ export async function createMacWallCheckoutSession(
             meta_ip:
               input.meta.ip === "unknown" ? "" : metadataValue(input.meta.ip),
             meta_ua: metadataValue(input.meta.userAgent),
+          }
+        : {}),
+      ...(input.openai
+        ? {
+            oai_oppref: metadataValue(input.openai.oppref),
+            oai_obref: metadataValue(input.openai.obref),
+            oai_ip:
+              input.openai.ip === "unknown"
+                ? ""
+                : metadataValue(input.openai.ip),
+            oai_ua: metadataValue(input.openai.userAgent),
           }
         : {}),
     }
