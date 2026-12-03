@@ -29,6 +29,8 @@ type VerifyState =
       licenseKey: string | null
       amountMajor: number | null
       currency: string | null
+      /** False when this sale was paid over 48 hours ago (verify-session). */
+      recentPurchase: boolean
     }
   | { status: "unpaid" }
   /** Checkout finished, the money hasn't settled yet (crypto, bank debit). */
@@ -85,6 +87,7 @@ function ActivateRedirectBody() {
           amountMajor?: number | null
           amountTotal?: number | null
           currency?: string | null
+          recentPurchase?: boolean
         }
         if (!data.paid && data.processing) {
           setVerify({ status: "processing" })
@@ -110,6 +113,7 @@ function ActivateRedirectBody() {
           licenseKey: data.licenseKey?.trim() || urlKey,
           amountMajor,
           currency: data.currency ?? null,
+          recentPurchase: data.recentPurchase !== false,
         })
       } catch {
         if (!cancelled) setVerify({ status: "error" })
@@ -133,8 +137,11 @@ function ActivateRedirectBody() {
   // email links here with ?key= and no session, and every click on it would
   // otherwise add a second Purchase that Meta cannot deduplicate.
   // A 100%-off code (creator or test key) is not a sale for the ads.
+  // A sale paid over 48 hours ago is a buyer reopening the page, not a new sale.
   const shouldTrackPurchase =
-    verify.status === "paid" && verify.amountMajor !== 0
+    verify.status === "paid" &&
+    verify.amountMajor !== 0 &&
+    verify.recentPurchase
 
   const conversionAmount =
     verify.status === "paid" && verify.amountMajor != null

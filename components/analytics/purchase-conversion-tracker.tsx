@@ -5,8 +5,10 @@ import { useEffect, useRef } from "react"
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import { trackMetaPurchase } from "@/lib/analytics/meta-client"
 import { metaPurchaseEventId } from "@/lib/analytics/meta-shared"
+import { claimPurchaseTracking } from "@/lib/analytics/purchase-dedupe"
 import { markPurchaseCompleteInSession } from "@/lib/analytics/retargeting"
 import { trackTikTokPurchase } from "@/lib/analytics/tiktok-client"
+import { adPixelState } from "@/lib/consent/consent-client"
 import { LICENSE_OFFERS } from "@/lib/license/offers.shared"
 import { macwall } from "@/lib/macwall-site"
 
@@ -18,7 +20,11 @@ declare global {
 
 const fallbackPurchaseValue = LICENSE_OFFERS.permanent.usdCents / 100
 
-function fireGoogleAdsConversion(value: number, currency: string) {
+function fireGoogleAdsConversion(
+  value: number,
+  currency: string,
+  transactionId: string
+) {
   const conversionId = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID?.trim()
   const conversionLabel =
     process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL?.trim()
@@ -31,13 +37,21 @@ function fireGoogleAdsConversion(value: number, currency: string) {
     send_to: `${conversionId}/${conversionLabel}`,
     value: Number.isFinite(value) ? value : undefined,
     currency,
+    // Google drops a repeat conversion with the same id from any browser.
+    transaction_id: transactionId,
   })
 }
 
-function fireGa4Purchase(value: number, currency: string) {
+function fireGa4Purchase(
+  value: number,
+  currency: string,
+  transactionId: string
+) {
   if (typeof window.gtag !== "function") return
 
   window.gtag("event", "purchase", {
+    // GA4 keeps one purchase per transaction_id.
+    transaction_id: transactionId,
     currency,
     value: Number.isFinite(value) ? value : 12.99,
     items: [
@@ -53,7 +67,9 @@ function fireGa4Purchase(value: number, currency: string) {
 
 /**
  * Fires GA4 / Google Ads / Meta / TikTok purchase events once per verified
- * success visit. Mounted on `/activate` and `/thank-you`.
+ * checkout: only within 48 hours of payment and only the first time this
+ * browser opens it (lib/analytics/purchase-dedupe.ts); GA4 and Google Ads
+ * also drop repeats by transaction_id. Mounted on `/activate`.
  */
 export function PurchaseConversionTracker({
   amount,
@@ -80,6 +96,12 @@ export function PurchaseConversionTracker({
     // Fire only for a Stripe-verified session. A visit with just a license
     // key (email link, bookmark, refresh) is not a new sale.
     if (!sessionId || !verified) return
+    // A reopened /activate (history, tab restore) is not a new sale: count
+    // each checkout once per browser. (/activate mounts this only for a sale
+    // paid in the last 48 hours.) While the cookie banner is unanswered the
+    // ad pixels are not loaded, so leave it unclaimed: a reload after
+    // "Accept" still sends the sale to them.
+    if (adPixelState() !== "ask" && !claimPurchaseTracking(sessionId)) return
 
     const value =
       typeof amount === "number" && Number.isFinite(amount)
@@ -119,8 +141,8 @@ export function PurchaseConversionTracker({
         eventId:
           sessionId && verified ? metaPurchaseEventId(sessionId) : undefined,
       })
-      fireGoogleAdsConversion(value, curr)
-      fireGa4Purchase(value, curr)
+      fireGoogleAdsConversion(value, curr, sessionId)
+      fireGa4Purchase(value, curr, sessionId)
     }
 
     if (typeof window.gtag === "function") {
