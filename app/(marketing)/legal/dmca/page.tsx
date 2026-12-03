@@ -48,8 +48,7 @@ export default function LegalDmcaPage() {
             Copyright Act (DMCA) and similar laws elsewhere. This covers every
             wallpaper in the App and on the Site: community submissions and
             wallpapers {macwall.name} added itself from free and community
-            sources, many of which have no recorded creator or license. We
-            don&apos;t claim to own catalog wallpapers. If you hold the rights
+            sources. We don&apos;t claim to own catalog wallpapers. If you hold the rights
             to one, tell us and we will remove it.
           </p>
           <p>

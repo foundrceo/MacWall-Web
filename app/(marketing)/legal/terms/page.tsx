@@ -321,8 +321,7 @@ export default function LegalTermsPage() {
             wallpapers submitted by community creators, each with a rights
             declaration and reviewed by a person before publication, and
             wallpapers {macwall.name} added itself from free and community
-            sources. For many wallpapers we added, especially older ones, we
-            have no record of the original creator or of a license. We do not
+            sources. We credit a creator wherever one is recorded. We do not
             claim to own catalog wallpapers, and we don&apos;t claim any license
             to a wallpaper beyond what its submitter gave us.
           </p>
