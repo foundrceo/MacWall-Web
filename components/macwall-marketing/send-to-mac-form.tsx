@@ -7,6 +7,8 @@ import {
   trackSiteEventAfterPaint,
   trackSiteEventClient,
 } from "@/lib/analytics/client"
+import { readMarketingAttribution } from "@/lib/analytics/marketing-attribution"
+import { createMetaLeadEventId, trackMetaLead } from "@/lib/analytics/meta-client"
 import { macwall } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
@@ -41,6 +43,8 @@ export function SendToMacForm({
     if (status === "sending") return
     setStatus("sending")
     trackSiteEventClient("cta_click", { location, action: "email_link" })
+    const metaEventId = createMetaLeadEventId()
+    const attribution = readMarketingAttribution()
     try {
       const res = await fetch("/api/send-to-mac", {
         method: "POST",
@@ -50,9 +54,16 @@ export function SendToMacForm({
           wallpaperName,
           wallpaperPath,
           sessionId: getAnalyticsSessionId(),
+          metaEventId,
+          utm_source: attribution.utm_source,
+          utm_medium: attribution.utm_medium,
+          utm_campaign: attribution.utm_campaign,
+          utm_content: attribution.utm_content,
         }),
       })
       if (res.ok) {
+        // Only after the email really sent, like the server copy.
+        trackMetaLead(metaEventId)
         setStatus("sent")
       } else {
         const body = (await res.json().catch(() => null)) as {

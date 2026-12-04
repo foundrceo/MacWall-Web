@@ -112,6 +112,22 @@ export function trackMetaInitiateCheckout(): void {
   trackWhenReady("InitiateCheckout", macwallMetaPurchaseParams(), eventId)
 }
 
+/** Id for a Send to my Mac Lead, shared with `/api/send-to-mac`'s server copy. */
+export function createMetaLeadEventId(): string {
+  const uuid =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : "00000000-0000-4000-8000-000000000000".replace(/0/g, () =>
+          Math.floor(Math.random() * 16).toString(16)
+        )
+  return `send_to_mac_${uuid}`
+}
+
+/** Browser copy of the server Lead; Meta keeps one by the shared event id. */
+export function trackMetaLead(eventId: string): void {
+  trackWhenReady("Lead", { content_name: "Send to my Mac" }, eventId)
+}
+
 export function trackMetaPurchase(options?: {
   value?: number
   currency?: string

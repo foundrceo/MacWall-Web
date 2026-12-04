@@ -1,6 +1,8 @@
 import { cookies } from "next/headers"
 import { after, NextResponse } from "next/server"
 
+import { sendMetaServerEvent } from "@/lib/analytics/meta-server"
+import { META_CLICK_ID_COOKIE } from "@/lib/analytics/meta-shared"
 import { sendTikTokServerEvent } from "@/lib/analytics/tiktok-server"
 import { TIKTOK_CLICK_ID_COOKIE } from "@/lib/analytics/tiktok-shared"
 import { trackSiteEvent } from "@/lib/analytics/track-server"
@@ -20,6 +22,21 @@ const checkIpLimit = createInMemoryRateLimiter({ max: 5, windowMs: 60 * 60_000 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i
 
+/** The form makes this id so the browser Lead and this server Lead dedupe. */
+const META_LEAD_EVENT_ID = /^send_to_mac_[0-9a-f-]{36}$/
+
+/** Ad campaign tags from the landing URL, for the site's own funnel numbers. */
+function campaignTags(body: Record<string, unknown>): Record<string, string> {
+  const tags: Record<string, string> = {}
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    const value = body[key]
+    if (typeof value === "string" && value.trim()) {
+      tags[key] = value.trim().slice(0, 128)
+    }
+  }
+  return tags
+}
+
 /**
  * "Email me the link" for phones and Windows, which can't open the DMG. The
  * Supabase `send-to-mac` function sends it (it holds the Resend key and the
@@ -30,7 +47,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 })
   }
 
-  let body: { email?: unknown; wallpaperName?: unknown; wallpaperPath?: unknown; sessionId?: unknown }
+  let body: {
+    email?: unknown
+    wallpaperName?: unknown
+    wallpaperPath?: unknown
+    sessionId?: unknown
+    metaEventId?: unknown
+    [key: string]: unknown
+  }
   try {
     body = await readBoundedJson(request, 4096)
   } catch (error) {
@@ -87,18 +111,49 @@ export async function POST(request: Request) {
 
   const sessionId =
     typeof body.sessionId === "string" && body.sessionId.length <= 64 ? body.sessionId : null
-  // Both cookies exist only when ad consent allowed the pixel, same as checkout.
+  // Ad cookies exist only when ad consent allowed the pixels, same as checkout.
   const cookieStore = await cookies()
   const ttclid = cookieStore.get(TIKTOK_CLICK_ID_COOKIE)?.value?.trim() || ""
   const ttp = cookieStore.get("_ttp")?.value?.trim() || ""
+  const fbc =
+    cookieStore.get("_fbc")?.value?.trim() ||
+    cookieStore.get(META_CLICK_ID_COOKIE)?.value?.trim() ||
+    ""
+  const fbp = cookieStore.get("_fbp")?.value?.trim() || ""
+  const metaEventId =
+    typeof body.metaEventId === "string" && META_LEAD_EVENT_ID.test(body.metaEventId)
+      ? body.metaEventId
+      : `send_to_mac_${crypto.randomUUID()}`
   after(async () => {
     await trackSiteEvent({
       eventName: "send_to_mac_email",
       path: "/api/send-to-mac",
       userAgent: request.headers.get("user-agent"),
       sessionId,
-      metadata: { has_wallpaper: typeof body.wallpaperPath === "string" },
+      metadata: {
+        has_wallpaper: typeof body.wallpaperPath === "string",
+        ...campaignTags(body),
+      },
     })
+    // Meta ads run on phones, where nobody can install a Mac app: the sale
+    // comes days later on the Mac, often inside the app. This Lead carries the
+    // hashed email next to the ad click, so Meta can tie that later Purchase
+    // (sent with the same hashed email) back to the ad, and has a phone-side
+    // conversion to learn from.
+    if (fbc || fbp) {
+      const result = await sendMetaServerEvent({
+        event: "Lead",
+        eventId: metaEventId,
+        eventSourceUrl:
+          request.headers.get("referer")?.slice(0, 2048) || "https://macwall.app/",
+        email,
+        fbc: fbc || null,
+        fbp: fbp || null,
+        ip: clientIpFromRequest(request),
+        userAgent: request.headers.get("user-agent")?.slice(0, 512) ?? null,
+      })
+      if (!result.ok) console.error("[send-to-mac] meta lead failed", result.error)
+    }
     // The phone-side conversion TikTok ads optimise for: the buyer can't pay
     // until they're on their Mac, often days later on another device.
     if (ttclid || ttp) {

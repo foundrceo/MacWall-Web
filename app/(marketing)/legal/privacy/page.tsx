@@ -135,7 +135,12 @@ export default function LegalPrivacyPage() {
               <strong>&ldquo;Email me the link&rdquo;.</strong> If you ask for
               the download link by email (for example on a phone), we store
               your email and the wallpaper you were viewing, send the link and
-              one reminder a day later.
+              one reminder a day later. Only if you had accepted ad cookies,
+              our server also tells <strong>Meta</strong> and{" "}
+              <strong>TikTok</strong> that the link was sent, with a SHA-256
+              hash of your email, their click ID and browser cookie, your IP
+              address and browser user agent, so they can see which ads lead
+              to downloads.
             </li>
           </ul>
           <p>

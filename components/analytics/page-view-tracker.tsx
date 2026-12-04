@@ -13,7 +13,10 @@ import {
   captureTikTokClickIdFromUrl,
   trackTikTokViewContent,
 } from "@/lib/analytics/tiktok-client"
-import { captureMarketingAttributionFromUrl } from "@/lib/analytics/marketing-attribution"
+import {
+  captureMarketingAttributionFromUrl,
+  readMarketingAttribution,
+} from "@/lib/analytics/marketing-attribution"
 import { trackOpenAiPageView } from "@/lib/analytics/openai-client"
 
 const VIEW_CONTENT_PATHS = new Set(["/", "/pricing", "/tiktok"])
@@ -34,7 +37,21 @@ export function PageViewTracker() {
     captureMetaClickIdFromUrl()
     captureTikTokClickIdFromUrl()
     captureMarketingAttributionFromUrl()
-    trackSiteEventClient("page_view", { page: pathname })
+    // The stored page path drops the query string, so campaign tags from the
+    // landing URL ride along here. Without them paid and organic Instagram
+    // visits look the same in the site's own numbers.
+    const attribution = readMarketingAttribution()
+    trackSiteEventClient("page_view", {
+      page: pathname,
+      ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+      ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+      ...(attribution.utm_campaign
+        ? { utm_campaign: attribution.utm_campaign }
+        : {}),
+      ...(attribution.utm_content
+        ? { utm_content: attribution.utm_content }
+        : {}),
+    })
 
     if (VIEW_CONTENT_PATHS.has(pathname)) {
       trackMetaViewContent()

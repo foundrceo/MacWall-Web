@@ -6,6 +6,7 @@ export const META_TRACK_EVENTS = [
   "ViewContent",
   "AddToCart",
   "InitiateCheckout",
+  "Lead",
   "Purchase",
 ] as const
 

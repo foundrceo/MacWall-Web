@@ -87,14 +87,18 @@ export default function LegalSubprocessorsPage() {
             <li>
               <strong>Google Analytics, Meta and X</strong>: website analytics
               and ad measurement on marketing pages (with consent where
-              required). X also receives a SHA-256 hash of your email when you
-              buy.
+              required). X and Meta also receive a SHA-256 hash of your email
+              when you buy. Meta also gets it, with its click and browser
+              details, when you ask for the download link by email after
+              accepting ad cookies.
             </li>
             <li>
               <strong>TikTok</strong>: website ad measurement (with consent
               where required) and, when you buy, a SHA-256 hash of your email
               and the order value, plus click and browser details if you had
-              accepted ad cookies.
+              accepted ad cookies. With ad cookies, it also gets the hashed
+              email and those details when you ask for the download link by
+              email.
             </li>
             <li>
               <strong>OpenAI (ChatGPT Ads)</strong>: website ad measurement on
