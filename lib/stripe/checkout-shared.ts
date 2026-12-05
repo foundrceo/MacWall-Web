@@ -33,6 +33,8 @@ export type ResolvedPromotionCode = {
   id: string
   /** Percent off of its coupon; 0 for amount-off coupons. */
   percentOff: number
+  /** Fixed discount in the charge currency's minor units. 0 for percent-off. */
+  amountOff: number
 }
 
 export async function resolvePromotionCode(
@@ -51,7 +53,9 @@ export async function resolvePromotionCode(
     const coupon = promo.promotion?.coupon
     const percentOff =
       coupon && typeof coupon === "object" ? (coupon.percent_off ?? 0) : 0
-    return { id: promo.id, percentOff }
+    const amountOff =
+      coupon && typeof coupon === "object" ? (coupon.amount_off ?? 0) : 0
+    return { id: promo.id, percentOff, amountOff }
   } catch (error) {
     console.error(
       "[checkout] promotion code lookup failed",

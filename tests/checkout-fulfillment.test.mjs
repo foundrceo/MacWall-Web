@@ -87,6 +87,9 @@ function fixture(options = {}) {
         ? { ok: false, status: 429, error: "retry", retryable: true }
         : { ok: true }
     },
+    issueFriendCredit: async () => null,
+    scheduleFriendCreditReminder: async () => {},
+    MAX_LICENSE_DEVICES: 100,
   }
   const { handleCheckoutCompleted } = loadFunctions(
     "supabase/functions/stripe-license-email/index.ts",

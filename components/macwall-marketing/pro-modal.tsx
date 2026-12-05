@@ -6,6 +6,7 @@ import { Check, Loader2, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { TrackedPricingButton } from "@/components/analytics/tracked-marketing-buttons"
+import { GiftCreditRow } from "@/components/macwall-marketing/gift-credit-row"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
 import {
@@ -159,6 +160,7 @@ export function ProModal({
 
         {/* Pinned: the action and the point-of-sale terms are always visible. */}
         <div className="shrink-0 px-5 pt-0.5 pb-4 sm:px-6">
+          <GiftCreditRow className="mb-3" />
           <TrackedPricingButton
             href={pricing.checkoutUrl}
             location="hero_pro_modal"

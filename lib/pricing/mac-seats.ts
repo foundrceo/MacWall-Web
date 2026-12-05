@@ -12,6 +12,8 @@ export const MACS_PER_KEY = LICENSE_OFFERS.permanent.maxDevices
 export const KEY_CHOICES = [
   { keys: 1, percentOff: 0, label: "Standard" },
   { keys: 2, percentOff: 15, label: "Save 15%" },
+  { keys: 3, percentOff: 15, label: "Save 15%" },
+  { keys: 4, percentOff: 15, label: "Save 15%" },
   { keys: 5, percentOff: 25, label: "Save 25%" },
 ] as const
 
@@ -65,6 +67,16 @@ function seatRates(region: PricingRegion): SeatRates {
     firstSeatCents: firstPair / 2,
     nextSeatCents: nextFive / 5,
   }
+}
+
+/**
+ * One Mac a buyer can share with a friend, on a license of 10 Macs or more.
+ * Applied once. The charge does not change. Buying extra Pro licenses does
+ * not add this.
+ */
+export function freeKeyBonusMacs(_keys: number, macs: number): number {
+  if (macs < 10) return 0
+  return Math.max(0, Math.min(1, MAX_LICENSE_MACS - macs))
 }
 
 export function isKeyCount(value: number): value is KeyCount {
@@ -160,7 +172,7 @@ export function macSeatOfferSlug(keys: KeyCount, extra: number): string {
 export function parseMacSeatOffer(
   value: string | null | undefined
 ): { keys: KeyCount; extra: number } | null {
-  const match = /^mac_seats_([125])_(\d{1,2})$/.exec(value?.trim() ?? "")
+  const match = /^mac_seats_([1-5])_(\d{1,2})$/.exec(value?.trim() ?? "")
   if (!match) return null
   const keys = Number(match[1])
   const extra = Number(match[2])

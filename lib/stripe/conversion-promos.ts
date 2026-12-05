@@ -1,3 +1,5 @@
+import { isFriendCreditCode } from "@/lib/referral/friend-credit"
+
 /** App + email conversion codes that may auto-apply at Checkout. */
 
 export const CONVERSION_PROMO_CODES = [
@@ -31,6 +33,9 @@ export function normalizeConversionPromo(
   offerUntil?: Date | null
 ): string | null {
   const code = raw?.trim().toUpperCase() || ""
+  // Issued after a purchase. Stripe is the source of truth for expiry and
+  // the one-use limit; a code that isn't live simply doesn't apply.
+  if (isFriendCreditCode(code)) return code
   if (!code || !ALLOWLIST.has(code)) return null
   if (TIMED_PROMOS.has(code) && (!offerUntil || offerUntil.getTime() < Date.now())) {
     return FLOOR_PROMO

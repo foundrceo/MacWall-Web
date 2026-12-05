@@ -22,6 +22,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { TrackedLink } from "@/components/analytics/tracked-link"
 import { TrackedPricingButton } from "@/components/analytics/tracked-marketing-buttons"
 import { PurchaseTermsNote } from "@/components/legal/purchase-terms-note"
+import { PurchaseTrust } from "@/components/macwall-marketing/purchase-trust"
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
 import MarketingFaqSection from "@/components/macwall-marketing/MarketingFaqSection"
 import { MarketingSection } from "@/components/macwall-marketing/marketing-section"
@@ -77,7 +78,7 @@ function AvatarStack({ size = 24 }: Readonly<{ size?: number }>) {
           sizes={`${size}px`}
           priority
           // Faces overlap at rest and spread a little when the pill is hovered.
-          className="-ml-2 rounded-full object-cover ring-2 ring-[#0c0c0d] group-hover:-ml-1 first:ml-0 group-hover:first:ml-0 motion-safe:transition-[margin] motion-safe:duration-300 motion-safe:ease-out"
+          className="-ml-2 rounded-full object-cover ring-2 ring-white group-hover:-ml-1 first:ml-0 group-hover:first:ml-0 motion-safe:transition-[margin] motion-safe:duration-300 motion-safe:ease-out"
           style={{
             width: size,
             height: size,
@@ -89,22 +90,18 @@ function AvatarStack({ size = 24 }: Readonly<{ size?: number }>) {
   )
 }
 
-/** Glass pill: faces, one line of proof, stars (stars hide on small phones). */
+/** Solid proof pill. Same job as a checkout trust badge: faces, then the number. */
 function SocialProof() {
   return (
     <div
       className={cn(
-        "group inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] py-1 pr-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md",
-        // Faces only when a reviewer has shared a photo; otherwise just the line.
-        reviewers.length > 0 ? "pl-1" : "pl-3"
+        "group inline-flex items-center gap-2.5 rounded-full bg-white py-1 pr-4 shadow-[0_10px_40px_-16px_rgba(255,255,255,0.55)]",
+        reviewers.length > 0 ? "pl-1" : "pl-4"
       )}
     >
       {reviewers.length > 0 ? <AvatarStack /> : null}
-      <p className="text-[13px] text-zinc-400">
-        <span className="font-medium text-white">
-          {macwall.pro.socialProofDownloads}
-        </span>{" "}
-        downloads
+      <p className="text-[13px] font-semibold tracking-[-0.01em] text-neutral-950">
+        {macwall.pro.socialProofDownloads} downloads
       </p>
     </div>
   )
@@ -115,9 +112,12 @@ function PricingHero({
 }: Readonly<{ checkoutError: string | null }>) {
   return (
     <div className="mx-auto max-w-3xl text-center">
-      <SocialProof />
+      <div className="flex flex-col items-center gap-3">
+        <SocialProof />
+        <PurchaseTrust />
+      </div>
 
-      <h1 className="mt-6 text-4xl font-normal tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
+      <h1 className="mt-7 text-4xl font-normal tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
         {p.heroH1}
       </h1>
       <p className="mx-auto mt-4 max-w-2xl text-base text-balance text-zinc-400 sm:text-lg">
@@ -362,7 +362,8 @@ export function PricingPagePlans({
             className="shrink-0"
             aria-hidden
           />
-          Pro and Pro+ have the same features. Pro is 3 Macs. Pro+ starts at 5.
+          Pro and Pro+ have the same features. Pro is 3 Macs. Pro+ opens at 10,
+          and 10 or more includes 1 free Mac for a friend.
         </p>
         <PurchaseTermsNote className="mx-auto mt-3 max-w-xl" />
       </MarketingSection>

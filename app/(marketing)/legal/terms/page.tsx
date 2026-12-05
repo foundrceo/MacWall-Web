@@ -160,7 +160,8 @@ export default function LegalTermsPage() {
             </li>
             <li>
               <strong>Pro+</strong>, {tenMacs.maxDevices} Macs:{" "}
-              {usd(tenMacs.usdCents)}
+              {usd(tenMacs.usdCents)}. A license of {tenMacs.maxDevices} Macs
+              or more also includes 1 free Mac a friend can use.
             </li>
             <li>
               <strong>In India</strong>, the same licenses cost{" "}

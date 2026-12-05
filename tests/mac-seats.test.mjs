@@ -5,6 +5,7 @@ import test from "node:test"
 
 const {
   catalogOfferForMacSeats,
+  freeKeyBonusMacs,
   maxExtraSeats,
   parseMacSeatOffer,
   quoteMacSeats,
@@ -57,6 +58,28 @@ test("extra seats past 10 Macs get cheaper, and 5 keys cannot pass 100 Macs", ()
   assert.equal(top.seatChargeCents, 23293)
 })
 
+test("3 and 4 licenses use the 15% key discount", () => {
+  for (const keys of [3, 4]) {
+    const quote = quoteMacSeats(keys, 0, "default")
+    assert.equal(quote.macs, keys * 3)
+    assert.equal(quote.keyPercentOff, 15)
+    assert.equal(
+      quote.chargeCents,
+      keys * 1299 - Math.round((keys * 1299 * 15) / 100)
+    )
+  }
+})
+
+test("a 10-Mac license includes one Mac a friend can use", () => {
+  assert.equal(freeKeyBonusMacs(1, 3), 0)
+  assert.equal(freeKeyBonusMacs(1, 9), 0)
+  assert.equal(freeKeyBonusMacs(1, 10), 1)
+  assert.equal(freeKeyBonusMacs(1, 99), 1)
+  assert.equal(freeKeyBonusMacs(2, 6), 0)
+  assert.equal(freeKeyBonusMacs(5, 15), 1)
+  assert.equal(freeKeyBonusMacs(5, 100), 0)
+})
+
 test("catalog packs stay on their Stripe prices, custom counts do not", () => {
   assert.equal(catalogOfferForMacSeats(quoteMacSeats(1, 0, "default")), "permanent")
   assert.equal(catalogOfferForMacSeats(quoteMacSeats(1, 2, "default")), "permanent_5")
@@ -66,6 +89,8 @@ test("catalog packs stay on their Stripe prices, custom counts do not", () => {
 })
 
 test("checkout slugs reject a key count the license cannot cover", () => {
+  assert.deepEqual(parseMacSeatOffer("mac_seats_3_0"), { keys: 3, extra: 0 })
+  assert.deepEqual(parseMacSeatOffer("mac_seats_4_0"), { keys: 4, extra: 0 })
   assert.deepEqual(parseMacSeatOffer("mac_seats_1_7"), { keys: 1, extra: 7 })
   assert.deepEqual(parseMacSeatOffer("mac_seats_1_96"), { keys: 1, extra: 96 })
   assert.equal(parseMacSeatOffer("mac_seats_1_97"), null)

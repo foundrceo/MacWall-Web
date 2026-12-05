@@ -90,7 +90,7 @@ export const macwallPricingCopy = {
   faq: [
     {
       q: "What's the difference between Pro and Pro+?",
-      a: "Only the number of Macs. Pro is 3 Macs. Pro+ starts at 5, and you can set it to 6, 7, or more. Every feature is the same.",
+      a: "Only the number of Macs. Pro is 3 Macs. Pro+ opens at 10, and you can set it from 5 upward. At 10 or more, one extra Mac is a free license for a friend. Every feature is the same.",
     },
     {
       q: "Is it really a one-time payment?",
@@ -106,7 +106,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "I have 4 or 5 Macs. Which plan do I need?",
-      a: "Use the Pro+ card. It starts at 5 Macs, and you can raise it to 6, 7, or more.",
+      a: "Use the Pro+ card and set it to 5 Macs. It opens at 10, and you can lower it. At 10 or more, one extra Mac is a free license for a friend.",
     },
     {
       q: "How do I move my license to a new Mac?",

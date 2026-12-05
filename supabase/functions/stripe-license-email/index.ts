@@ -3,7 +3,10 @@ import Stripe from "npm:stripe@14.25.0"
 import { createClient } from "npm:@supabase/supabase-js@2.105.4"
 
 import { renderEmailHtml, renderEmailText } from "../_shared/email-layout.ts"
-import { buildLicenseEmail } from "../_shared/license-email-template.ts"
+import {
+  buildFriendCreditReminder,
+  buildLicenseEmail,
+} from "../_shared/license-email-template.ts"
 import { buildLifecycleEmail } from "../_shared/lifecycle-emails.ts"
 import {
   lifecycleCheckoutHref,
@@ -713,14 +716,22 @@ async function deliverLicenseEmail(args: {
   maxAttempts?: number
   /** Resends need their own key: Resend drops a repeat of `license/<key>` for 24 h. */
   idempotencyKey?: string
+  friendCode?: {
+    code: string
+    expiresLabel: string
+    checkoutHref: string
+  } | null
+  friendLicense?: boolean
 }): Promise<ResendSendResult> {
   const mail = buildLicenseEmail({
     appName: args.appName,
     licenseKey: args.licenseKey,
     maxDevices: args.maxDevices,
+    friendLicense: args.friendLicense,
     siteUrl: siteBaseUrl(),
     logoUrl: logoUrl(),
     supportEmail: supportEmail(),
+    friendCode: args.friendCode,
   })
   return sendResendEmail({
     resendKey: args.resendKey,
@@ -868,6 +879,174 @@ function inferDeviceCountFromAmounts(
   return Math.min(base + added, MAX_LICENSE_DEVICES)
 }
 
+const FRIEND_COUPON_ID = "macwall_friend_5"
+const FRIEND_AMOUNT_CENTS = 500
+const FRIEND_MIN_CENTS = 600
+const FRIEND_DAYS = 30
+const FRIEND_REMINDER_DAYS = 3
+const FRIEND_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+/** Same session always mints the same code, so a webhook retry stays idempotent. */
+async function friendCodeForSession(sessionId: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`macwall-friend:${sessionId}`)
+  )
+  const bytes = new Uint8Array(digest)
+  let code = "MWF"
+  for (let i = 0; i < 8; i++) {
+    code += FRIEND_ALPHABET[bytes[i] % FRIEND_ALPHABET.length]
+  }
+  return code
+}
+
+function friendExpiresLabel(unixSeconds: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(unixSeconds * 1000))
+}
+
+function stripeErrorCode(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error) {
+    return String((error as { code: unknown }).code)
+  }
+  return ""
+}
+
+/**
+ * One $5 coupon for a friend, created on the paid session. A repeat of the
+ * same session returns the same code. Failure here must not block the
+ * license email.
+ */
+async function issueFriendCredit(
+  stripe: Stripe,
+  sessionId: string,
+  purchasedAtUnix: number
+): Promise<{
+  code: string
+  expiresLabel: string
+  checkoutHref: string
+  remindAt: string
+} | null> {
+  try {
+    try {
+      await stripe.coupons.retrieve(FRIEND_COUPON_ID)
+    } catch (error) {
+      if (stripeErrorCode(error) !== "resource_missing") throw error
+      try {
+        await stripe.coupons.create({
+          id: FRIEND_COUPON_ID,
+          amount_off: FRIEND_AMOUNT_CENTS,
+          currency: "usd",
+          duration: "once",
+          name: "$5 off MacWall",
+        })
+      } catch (createError) {
+        if (stripeErrorCode(createError) !== "resource_already_exists") {
+          throw createError
+        }
+      }
+    }
+
+    const expiresAt = purchasedAtUnix + FRIEND_DAYS * 24 * 60 * 60
+    const created = await stripe.promotionCodes.create(
+      {
+        coupon: FRIEND_COUPON_ID,
+        code: await friendCodeForSession(sessionId),
+        max_redemptions: 1,
+        expires_at: expiresAt,
+        metadata: {
+          purpose: "friend_credit",
+          checkout_session_id: sessionId,
+        },
+        restrictions: {
+          minimum_amount: FRIEND_MIN_CENTS,
+          minimum_amount_currency: "usd",
+        },
+      },
+      { idempotencyKey: `friend_credit_${sessionId}` }
+    )
+    const code = created.code?.trim().toUpperCase()
+    if (!code) return null
+    const expiresUnix = created.expires_at ?? expiresAt
+    const remindAt = new Date(
+      (expiresUnix - FRIEND_REMINDER_DAYS * 24 * 60 * 60) * 1000
+    ).toISOString()
+    return {
+      code,
+      expiresLabel: friendExpiresLabel(expiresUnix),
+      checkoutHref: `${siteBaseUrl()}/api/checkout/create-session?offer=permanent&promo=${encodeURIComponent(code)}`,
+      remindAt,
+    }
+  } catch (error) {
+    console.error(
+      "[stripe-license-email] friend_credit_failed",
+      error instanceof Error ? error.message : "error"
+    )
+    return null
+  }
+}
+
+async function scheduleFriendCreditReminder(args: {
+  supabase: ReturnType<typeof createClient>
+  resendKey: string
+  from: string
+  appName: string
+  to: string
+  sessionId: string
+  friend: {
+    code: string
+    expiresLabel: string
+    checkoutHref: string
+    remindAt: string
+  }
+}): Promise<void> {
+  try {
+    if (Date.parse(args.friend.remindAt) <= Date.now()) return
+    const email = args.to.trim().toLowerCase()
+    const { data: suppressed } = await args.supabase.rpc(
+      "macwall_email_suppressed",
+      { p_email: email }
+    )
+    if (suppressed === true) return
+    const unsubscribe = await unsubscribeUrlsFor(email)
+    const mail = buildFriendCreditReminder({
+      appName: args.appName,
+      siteUrl: siteBaseUrl(),
+      logoUrl: logoUrl(),
+      supportEmail: supportEmail(),
+      code: args.friend.code,
+      expiresLabel: args.friend.expiresLabel,
+      checkoutHref: args.friend.checkoutHref,
+      unsubscribeHref: unsubscribe?.page ?? null,
+    })
+    const result = await sendMarketingEmail({
+      resendKey: args.resendKey,
+      from: marketingFrom(args.from),
+      to: email,
+      mail,
+      unsubscribeOneClick: unsubscribe?.oneClick ?? null,
+      idempotencyKey: `friend-credit-reminder/${args.sessionId}`,
+      tags: [
+        { name: "category", value: "customer" },
+        { name: "step", value: "friend_credit_reminder" },
+      ],
+      scheduledAt: args.friend.remindAt,
+    })
+    if (!result.ok) {
+      console.error("[stripe-license-email] friend_credit_reminder_failed")
+    }
+  } catch (error) {
+    console.error(
+      "[stripe-license-email] friend_credit_reminder_exception",
+      error instanceof Error ? error.message : "error"
+    )
+  }
+}
+
 async function handleCheckoutCompleted(args: {
   event: Stripe.Event
   stripe: Stripe
@@ -951,6 +1130,16 @@ async function handleCheckoutCompleted(args: {
       maxDevices,
       e instanceof Error ? e.message : "error"
     )
+  }
+  // One Mac a friend can use, on a 10-Mac or larger license. The paid
+  // count stays on the Price; this is only the extra we promised.
+  // Absent metadata means no bonus, including sessions from before this.
+  const rawBonus = session.metadata?.bonus_devices?.trim() ?? ""
+  const bonusDevices = rawBonus
+    ? Math.min(parseDeviceCount(rawBonus) ?? 0, 3)
+    : 0
+  if (bonusDevices > 0) {
+    maxDevices = Math.min(maxDevices + bonusDevices, MAX_LICENSE_DEVICES)
   }
   const planSlug = maxDevices >= 5 ? "pro_plus" : metadataPlanSlug
   const rawBillingModel = session.metadata?.billing_model?.trim()
@@ -1236,6 +1425,10 @@ async function handleCheckoutCompleted(args: {
   })
 
   const appName = Deno.env.get("APP_NAME")?.trim() || "MacWall"
+  const friend =
+    session.amount_total === 0
+      ? null
+      : await issueFriendCredit(stripe, session.id, session.created)
   const sent = await deliverLicenseEmail({
     resendKey,
     from,
@@ -1243,6 +1436,8 @@ async function handleCheckoutCompleted(args: {
     to: customerEmail,
     licenseKey,
     maxDevices,
+    friendLicense: bonusDevices > 0,
+    friendCode: friend,
   })
 
   const { error: deliveryUpdateError } = await supabase
@@ -1271,6 +1466,17 @@ async function handleCheckoutCompleted(args: {
   }
 
   // The license is delivered; nothing below may fail the webhook.
+  if (friend) {
+    await scheduleFriendCreditReminder({
+      supabase,
+      resendKey,
+      from,
+      appName,
+      to: customerEmail,
+      sessionId: session.id,
+      friend,
+    })
+  }
   await scheduleAffiliateInviteEmail({
     supabase,
     resendKey,

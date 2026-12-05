@@ -2,10 +2,12 @@
 
 import {
   ArrowDataTransferHorizontalIcon,
+  ArrowRight01Icon,
   BatteryCharging01Icon,
   ComputerIcon,
   DiscountTag01Icon,
   FileImportIcon,
+  GiftIcon,
   InfinityCircleIcon,
   LaptopCheckIcon,
   LaptopIcon,
@@ -20,16 +22,23 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import { useState, type ReactNode } from "react"
 
 import { TrackedPricingButton } from "@/components/analytics/tracked-marketing-buttons"
+import { GiftCreditRow } from "@/components/macwall-marketing/gift-credit-row"
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
 import { PricingPriceDisplay } from "@/components/macwall-marketing/pricing-price-display"
 import { useMacSeatSummary } from "@/components/macwall-marketing/mac-seat-picker"
 import { macwallPricingCopy as p } from "@/lib/macwall-pricing-copy"
 import { macwall } from "@/lib/macwall-site"
-import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
+import {
+  freeKeyBonusMacs,
+  MACS_PER_KEY,
+  maxExtraSeats,
+} from "@/lib/pricing/mac-seats"
 import { cn } from "@/lib/utils"
 
-/** Pro+ starts at 5 Macs, the pack sold before. 3 Macs stays on the Pro card. */
+/** Lowest Pro+ pack. 3 Macs stays on the Pro card. */
 const MIN_MORE_MACS = 5
+/** Opens here: 10 paid Macs includes the free 1-Mac license. */
+const DEFAULT_MORE_MACS = 10
 const MAX_MORE_MACS = MACS_PER_KEY + maxExtraSeats(1)
 
 type Tone = "featured" | "default"
@@ -121,6 +130,7 @@ function PlanCard({
   localPriceHint,
   control,
   action,
+  offer,
   featuresLabel,
   features,
 }: Readonly<{
@@ -137,6 +147,7 @@ function PlanCard({
   localPriceHint: string | null
   /** Thin slider under the title. Stepper sits in the title row, so this stays one line tall. */
   control?: ReactNode
+  offer?: ReactNode
   action: ReactNode
   featuresLabel: string
   features: readonly string[]
@@ -219,7 +230,10 @@ function PlanCard({
           </p>
           <p className="mt-1 text-[13px] leading-5 text-zinc-400">{subtitle}</p>
 
-          <div className="mt-4">{action}</div>
+          <div className="mt-4">
+            {action}
+            {offer}
+          </div>
         </div>
       </div>
 
@@ -257,35 +271,68 @@ type MacCountProps = Readonly<{
   onChange: (macs: number) => void
 }>
 
-/** Sits on the title row, in the same spot as the "3 Macs" pill. */
-function MacStepper({ macs, min, max, onChange }: MacCountProps) {
-  const atMin = macs <= min
-  const atMax = macs >= max
-
+/** The − / readout / + pill on the Pro+ card. */
+function PillStepper({
+  readout,
+  atMin,
+  atMax,
+  onDecrease,
+  onIncrease,
+  decreaseLabel,
+  increaseLabel,
+  readoutWidth = "4.75rem",
+}: Readonly<{
+  readout: string
+  atMin: boolean
+  atMax: boolean
+  onDecrease: () => void
+  onIncrease: () => void
+  decreaseLabel: string
+  increaseLabel: string
+  readoutWidth?: string
+}>) {
   return (
     <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] bg-black/30 p-0.5">
       <button
         type="button"
-        aria-label="Fewer Macs"
+        aria-label={decreaseLabel}
         disabled={atMin}
-        onClick={() => onChange(macs - 1)}
+        onClick={onDecrease}
         className="flex size-7 items-center justify-center rounded-full text-[16px] leading-none text-zinc-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600 disabled:hover:bg-transparent"
       >
         −
       </button>
-      <span className="min-w-[4.75rem] text-center text-[12px] leading-4 font-medium text-white tabular-nums">
-        {macs} Macs
+      <span
+        className="text-center text-[12px] leading-4 font-medium text-white tabular-nums"
+        style={{ minWidth: readoutWidth }}
+      >
+        {readout}
       </span>
       <button
         type="button"
-        aria-label="More Macs"
+        aria-label={increaseLabel}
         disabled={atMax}
-        onClick={() => onChange(macs + 1)}
+        onClick={onIncrease}
         className="flex size-7 items-center justify-center rounded-full text-[16px] leading-none text-zinc-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600 disabled:hover:bg-transparent"
       >
         +
       </button>
     </div>
+  )
+}
+
+/** Sits on the title row. */
+function MacStepper({ macs, min, max, onChange }: MacCountProps) {
+  return (
+    <PillStepper
+      readout={`${macs} Macs`}
+      atMin={macs <= min}
+      atMax={macs >= max}
+      onDecrease={() => onChange(macs - 1)}
+      onIncrease={() => onChange(macs + 1)}
+      decreaseLabel="Fewer Macs"
+      increaseLabel="More Macs"
+    />
   )
 }
 
@@ -313,21 +360,56 @@ function MacSlider({ macs, min, max, onChange }: MacCountProps) {
 const ctaBase =
   "inline-flex h-11 w-full items-center justify-center rounded-xl px-5 text-[15px] font-semibold no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
 
+const offerShell =
+  "mt-3 flex w-full items-center gap-3 rounded-xl border border-white/[0.14] bg-white/[0.06] px-3 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+
+const offerInteractive =
+  "no-underline transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+
+function OfferMark({ icon }: Readonly<{ icon: IconSvgElement }>) {
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-blue-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+      <HugeiconsIcon icon={icon} size={16} strokeWidth={1.75} aria-hidden />
+    </span>
+  )
+}
+
+function OfferCopy({
+  title,
+  detail,
+}: Readonly<{ title: string; detail: string }>) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block text-[13px] leading-4 font-medium text-white">
+        {title}
+      </span>
+      <span className="mt-0.5 block text-[12px] leading-4 text-zinc-400">
+        {detail}
+      </span>
+    </span>
+  )
+}
+
 /**
- * Two cards. The left one is Pro for 3 Macs. The right one is the same
- * card, starting at 5 Macs, so a buyer can cover 5, 6, 7, and up.
+ * Two cards. The left one is Pro for 3 Macs. The right one opens on 10
+ * Macs, which includes one free Mac for a friend, and can be set from 5 up.
  */
 export function PricingPlans({
   checkoutUrl,
 }: Readonly<{ checkoutUrl: string }>) {
   const pricing = useMarketingPricing()
   const plans = p.plans
-  const [macs, setMacs] = useState(MIN_MORE_MACS)
+  const [macs, setMacs] = useState(DEFAULT_MORE_MACS)
   const count = Math.min(MAX_MORE_MACS, Math.max(MIN_MORE_MACS, macs))
   const seat = useMacSeatSummary(1, count - MACS_PER_KEY, checkoutUrl)
+  const ten = useMacSeatSummary(1, 10 - MACS_PER_KEY, checkoutUrl)
+  const seatBonus = freeKeyBonusMacs(1, count)
+  const licensedMacs = count + seatBonus
 
   return (
-    <div className="mx-auto grid max-w-[46rem] grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-2 md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-5 md:gap-y-0">
+    <div className="mx-auto max-w-[46rem]">
+      <GiftCreditRow />
+      <div className="mt-4 grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-2 md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-5 md:gap-y-0">
       <PlanCard
         id="tier-pro"
         tone="featured"
@@ -395,12 +477,16 @@ export function PricingPlans({
         locale={seat.locale}
         localPriceHint={seat.usdHint}
         featuresLabel={stripColon(plans.proPlus.featuresPrefix)}
-        features={cardFeatures(withMacCount(p.proPlus.features, seat.macs))}
+        features={cardFeatures(withMacCount(p.proPlus.features, licensedMacs))}
         action={
           <TrackedPricingButton
             href={seat.href}
             location={`pricing_multi_mac_${seat.macs}`}
-            ariaLabel={`Get ${macwall.name} Pro+ for ${seat.macs} Macs at ${seat.charge}, one-time purchase`}
+            ariaLabel={`Get ${macwall.name} Pro+ for ${seat.macs} Macs at ${seat.charge}, one-time purchase${
+              seatBonus > 0
+                ? ". Includes 1 free 1-Mac license for a friend"
+                : ""
+            }`}
             size="pill"
             className={cn(
               ctaBase,
@@ -410,7 +496,42 @@ export function PricingPlans({
             {pricing.getProPlusCta}
           </TrackedPricingButton>
         }
+        offer={
+          seatBonus > 0 ? (
+            <p className={offerShell}>
+              <OfferMark icon={Tick02Icon} />
+              <OfferCopy
+                title="1 free license for a friend"
+                detail="1 Mac. They can share it with anyone."
+              />
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMacs(10)}
+              aria-label={`10 or more Macs includes 1 free 1-Mac license for a friend. They can share it with anyone. 10 Macs for ${ten.charge}`}
+              className={cn(offerShell, offerInteractive)}
+            >
+              <OfferMark icon={GiftIcon} />
+              <OfferCopy
+                title="10+ Macs"
+                detail="1 free license for a friend"
+              />
+              <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-white tabular-nums">
+                {ten.charge}
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={14}
+                  strokeWidth={1.75}
+                  className="text-zinc-500"
+                  aria-hidden
+                />
+              </span>
+            </button>
+          )
+        }
       />
+      </div>
     </div>
   )
 }

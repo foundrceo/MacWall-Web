@@ -6,6 +6,7 @@ import type Stripe from "stripe"
 import { isIndiaCountry } from "@/lib/geo/country"
 import {
   catalogOfferForMacSeats,
+  freeKeyBonusMacs,
   parseMacSeatOffer,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
@@ -31,6 +32,8 @@ import {
   normalizeConversionPromo,
   parseOfferUntil,
 } from "@/lib/stripe/conversion-promos"
+import { macwall } from "@/lib/macwall-site"
+import { friendCredit } from "@/lib/referral/friend-credit"
 import { activeSiteSale, checkoutSaleTimeZone } from "@/lib/sale.shared"
 import { getStripe } from "@/lib/stripe/server"
 import { checkoutTaxParams, inlineProductTaxCode } from "@/lib/stripe/tax"
@@ -154,6 +157,30 @@ export type CreateMacWallCheckoutResult = CreateCheckoutResult
 
 const CHECKOUT_SESSION_TTL_SECONDS = 60 * 60
 
+/** Cents this code takes off `unitAmount`. Amount-off wins over percent-off. */
+function discountCents(
+  promo: ResolvedPromotionCode | null,
+  unitAmount: number
+): number {
+  if (!promo || unitAmount <= 0) return 0
+  if (promo.amountOff > 0) return Math.min(promo.amountOff, unitAmount)
+  if (promo.percentOff > 0) {
+    return Math.round((unitAmount * promo.percentOff) / 100)
+  }
+  return 0
+}
+
+/**
+ * Shown beside the Pay button: the guarantee, and the friend code that
+ * arrives by email after a paid license.
+ */
+const CHECKOUT_TRUST_MESSAGE = `${macwall.refundWindowDays}-day money-back guarantee. After you pay, we email a ${friendCredit.amountLabel} coupon. Use it yourself or share it with a friend. It lasts ${friendCredit.expiresDays} days.`
+
+function checkoutTrustMessage(bonusDevices: number): string {
+  if (bonusDevices <= 0) return CHECKOUT_TRUST_MESSAGE
+  return `${CHECKOUT_TRUST_MESSAGE} This order includes 1 free 1-Mac license for a friend. They can share it with anyone.`
+}
+
 function seatLineItems(
   quote: ReturnType<typeof quoteMacSeats> | null,
   catalog: Awaited<ReturnType<typeof checkoutPricesForOffer>> | null
@@ -222,6 +249,8 @@ export async function createMacWallCheckoutSession(
       ? quote.chargeCents
       : licenseOfferPriceCents(offer!, region)
     const maxDevices = quote ? quote.macs : offer!.maxDevices
+    const bonusDevices = freeKeyBonusMacs(quote?.keys ?? 1, maxDevices)
+    const licensedDevices = Math.min(maxDevices + bonusDevices, 100)
     const planSlug = maxDevices >= 5 ? "pro_plus" : "pro"
     const billingModel = quote ? "permanent" : offer!.billingModel
     const offerSlug = quote
@@ -265,7 +294,8 @@ export async function createMacWallCheckoutSession(
       ])
     const appliedPromo: ResolvedPromotionCode | null =
       salePromo &&
-      (!requestedPromo || salePromo.percentOff > requestedPromo.percentOff)
+      discountCents(salePromo, unitAmount) >
+        discountCents(requestedPromo, unitAmount)
         ? salePromo
         : requestedPromo
     const appliedPromoCode =
@@ -282,6 +312,7 @@ export async function createMacWallCheckoutSession(
       // Base license only: the webhook adds any cross-sell Macs it finds
       // in the paid line items.
       max_devices: String(maxDevices),
+      ...(bonusDevices > 0 ? { bonus_devices: String(bonusDevices) } : {}),
       pricing_region: region,
       // Base license price in USD cents (all Prices are USD).
       unit_amount: String(unitAmount),
@@ -363,6 +394,9 @@ export async function createMacWallCheckoutSession(
         cancel_url: `${siteOrigin}/pricing`,
         client_reference_id: licenseKey,
         locale: "auto",
+        custom_text: {
+          submit: { message: checkoutTrustMessage(bonusDevices) },
+        },
         billing_address_collection: "auto",
         ...(promotionCodeId
           ? { discounts: [{ promotion_code: promotionCodeId }] }
@@ -407,7 +441,7 @@ export async function createMacWallCheckoutSession(
         source: "stripe",
         status: "pending",
         plan_slug: planSlug,
-        max_devices: maxDevices,
+        max_devices: licensedDevices,
         billing_model: billingModel,
         stripe_checkout_session_id: session.id,
         ...(customerEmail ? { customer_email: customerEmail } : {}),
