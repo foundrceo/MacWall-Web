@@ -32,8 +32,6 @@ import {
   normalizeConversionPromo,
   parseOfferUntil,
 } from "@/lib/stripe/conversion-promos"
-import { macwall } from "@/lib/macwall-site"
-import { friendCredit } from "@/lib/referral/friend-credit"
 import { activeSiteSale, checkoutSaleTimeZone } from "@/lib/sale.shared"
 import { getStripe } from "@/lib/stripe/server"
 import { checkoutTaxParams, inlineProductTaxCode } from "@/lib/stripe/tax"
@@ -168,17 +166,6 @@ function discountCents(
     return Math.round((unitAmount * promo.percentOff) / 100)
   }
   return 0
-}
-
-/**
- * Shown beside the Pay button: the guarantee, and the friend code that
- * arrives by email after a paid license.
- */
-const CHECKOUT_TRUST_MESSAGE = `${macwall.refundWindowDays}-day money-back guarantee. After you pay, we email a ${friendCredit.amountLabel} coupon. Use it yourself or share it with a friend. It lasts ${friendCredit.expiresDays} days.`
-
-function checkoutTrustMessage(bonusDevices: number): string {
-  if (bonusDevices <= 0) return CHECKOUT_TRUST_MESSAGE
-  return `${CHECKOUT_TRUST_MESSAGE} This order includes 1 free 1-Mac license for a friend. They can share it with anyone.`
 }
 
 function seatLineItems(
@@ -394,9 +381,8 @@ export async function createMacWallCheckoutSession(
         cancel_url: `${siteOrigin}/pricing`,
         client_reference_id: licenseKey,
         locale: "auto",
-        custom_text: {
-          submit: { message: checkoutTrustMessage(bonusDevices) },
-        },
+        // Managed Payments rejects custom_text, including when the Stripe
+        // account turns it on by default. The pricing page carries this copy.
         billing_address_collection: "auto",
         ...(promotionCodeId
           ? { discounts: [{ promotion_code: promotionCodeId }] }
