@@ -9,8 +9,8 @@ import {
   type ReactNode,
 } from "react"
 
-import { isIndiaCountry } from "@/lib/geo/country"
 import { getVisitorCountry } from "@/lib/geo/country-client"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import { activeSiteSale, localDecemberFirstStartMs } from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
@@ -29,7 +29,7 @@ const useIsomorphicLayoutEffect =
 const PRICING_FETCH_TIMEOUT_MS = 3000
 
 /** Last-known regional pricing: instant first paint for return visitors. */
-const PRICING_CACHE_KEY = "macwall-marketing-pricing-v4"
+const PRICING_CACHE_KEY = "macwall-marketing-pricing-v5"
 /** Local cache freshness: fetch again only after expiry or country change. */
 const PRICING_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 /** Same-session refetch guard: provider remounts reuse memory first. */
@@ -50,9 +50,7 @@ let inflightFetch: Promise<MarketingPricing | null> | null = null
  * 24h TTL at the wrong price.
  */
 function expectedSaleId(country: string): string | null {
-  return (
-    activeSiteSale(isIndiaCountry(country) ? "india" : "default")?.id ?? null
-  )
+  return activeSiteSale(pricingRegionForCountry(country))?.id ?? null
 }
 
 function isFresh(entry: CachedPricing | null, ttlMs: number): boolean {

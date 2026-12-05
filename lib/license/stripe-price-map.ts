@@ -60,6 +60,24 @@ const CATALOG: Record<PricingRegion, RegionCatalog> = {
       "price_1UKakeIZgqo0QIlX3NBuNSO7"
     ),
   },
+  tier_2: {
+    pro: envPrice("STRIPE_PRICE_PRO_TIER_2", null),
+    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_2", null),
+    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_2", null),
+    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_2", null),
+  },
+  tier_3: {
+    pro: envPrice("STRIPE_PRICE_PRO_TIER_3", null),
+    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_3", null),
+    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_3", null),
+    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_3", null),
+  },
+  tier_4: {
+    pro: envPrice("STRIPE_PRICE_PRO_TIER_4", null),
+    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_4", null),
+    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_4", null),
+    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_4", null),
+  },
   india: {
     pro: envPrice("STRIPE_PRICE_PRO_INDIA", "price_1UKaSHIZgqo0QIlXNuzrWEh0"),
     proPlus: envPrice(
@@ -121,48 +139,44 @@ async function priceId(
 ): Promise<string | null> {
   const configured = CATALOG[region][item]
   if (configured) return configured
+  // Only default and india use Stripe lookup keys; tier_2/3/4 use inline price_data
+  // unless explicit STRIPE_PRICE_* env vars are configured above.
+  if (region !== "default" && region !== "india") return null
   const suffix = region === "india" ? "india" : "global"
   return lookupPriceId(stripe, `${LOOKUP_KEYS[item]}_${suffix}`)
-}
-
-async function requiredPriceId(
-  stripe: Stripe,
-  region: PricingRegion,
-  item: CatalogItem
-): Promise<string> {
-  const id = await priceId(stripe, region, item)
-  if (!id) throw new Error("This pricing option is unavailable right now.")
-  return id
 }
 
 export async function checkoutPricesForOffer(
   stripe: Stripe,
   offerSlug: LicenseOfferSlug,
   region: PricingRegion = "default"
-): Promise<CheckoutPrices> {
+): Promise<CheckoutPrices | null> {
   switch (offerSlug) {
     case "permanent_5": {
       const [proPlus, addon] = await Promise.all([
-        requiredPriceId(stripe, region, "proPlus"),
+        priceId(stripe, region, "proPlus"),
         priceId(stripe, region, "addon5Macs"),
       ])
+      if (!proPlus) return null
       return { lineItems: [proPlus], optionalItems: addon ? [addon] : [] }
     }
     case "permanent_10":
     case "permanent_15":
     case "permanent_20": {
       const [proPlus, addon] = await Promise.all([
-        requiredPriceId(stripe, region, "proPlus"),
-        requiredPriceId(stripe, region, "addon5Macs"),
+        priceId(stripe, region, "proPlus"),
+        priceId(stripe, region, "addon5Macs"),
       ])
+      if (!proPlus || !addon) return null
       return { lineItems: [proPlus, addon], optionalItems: [] }
     }
     case "permanent":
     case "annual": {
       const [pro, upgrade] = await Promise.all([
-        requiredPriceId(stripe, region, "pro"),
+        priceId(stripe, region, "pro"),
         priceId(stripe, region, "upgradeProPlus"),
       ])
+      if (!pro) return null
       return { lineItems: [pro], optionalItems: upgrade ? [upgrade] : [] }
     }
   }

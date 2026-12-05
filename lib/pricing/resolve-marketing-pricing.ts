@@ -1,13 +1,11 @@
 import { cookies, headers } from "next/headers"
 import { connection } from "next/server"
 
-import { COUNTRY_COOKIE, isIndiaCountry } from "@/lib/geo/country"
+import { COUNTRY_COOKIE } from "@/lib/geo/country"
 import { resolveVisitorCountry } from "@/lib/geo/resolve-visitor-country"
+import { LICENSE_OFFERS, licenseOfferPriceCents } from "@/lib/license/offers.shared"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
-  PRO_INDIA_USD_CENTS,
-  PRO_PLUS_INDIA_USD_CENTS,
-  PRO_PLUS_USD_CENTS,
-  PRO_USD_CENTS,
   buildDefaultMarketingPricing,
   buildMarketingPricingFromLocalized,
   type MarketingPricing,
@@ -68,17 +66,17 @@ export async function resolveMarketingPricing(): Promise<MarketingPricing> {
       })
     }
 
-    const india = isIndiaCountry(country)
+    const region = pricingRegionForCountry(country)
     return buildMarketingPricingFromLocalized({
       country,
       permanentLocal: toLocalMoney(
-        india ? PRO_INDIA_USD_CENTS : PRO_USD_CENTS,
+        licenseOfferPriceCents(LICENSE_OFFERS.permanent, region),
         fx.currency,
         fx.locale,
         fx.usdPerUnit
       ),
       proPlusLocal: toLocalMoney(
-        india ? PRO_PLUS_INDIA_USD_CENTS : PRO_PLUS_USD_CENTS,
+        licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, region),
         fx.currency,
         fx.locale,
         fx.usdPerUnit

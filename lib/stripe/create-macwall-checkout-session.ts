@@ -3,7 +3,7 @@ import "server-only"
 import { after } from "next/server"
 import type Stripe from "stripe"
 
-import { isIndiaCountry } from "@/lib/geo/country"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   catalogOfferForMacSeats,
   freeKeyBonusMacs,
@@ -168,14 +168,18 @@ function discountCents(
   return 0
 }
 
-function seatLineItems(
-  quote: ReturnType<typeof quoteMacSeats> | null,
+function buildLineItems(params: {
+  quote: ReturnType<typeof quoteMacSeats> | null
   catalog: Awaited<ReturnType<typeof checkoutPricesForOffer>> | null
-): Stripe.Checkout.SessionCreateParams.LineItem[] {
-  if (!quote) {
-    return (catalog?.lineItems ?? []).map((price) => ({ price, quantity: 1 }))
+  unitAmount: number
+  maxDevices: number
+  productName: string
+}): Stripe.Checkout.SessionCreateParams.LineItem[] {
+  const { quote, catalog, unitAmount, maxDevices, productName } = params
+  if (!quote && catalog) {
+    return catalog.lineItems.map((price) => ({ price, quantity: 1 }))
   }
-  if (catalogOfferForMacSeats(quote) && catalog) {
+  if (quote && catalogOfferForMacSeats(quote) && catalog) {
     return catalog.lineItems.map((price) => ({ price, quantity: 1 }))
   }
   return [
@@ -183,10 +187,10 @@ function seatLineItems(
       quantity: 1,
       price_data: {
         currency: "usd",
-        unit_amount: quote.chargeCents,
+        unit_amount: unitAmount,
         product_data: {
-          name: `MacWall Pro (${quote.macs} Macs)`,
-          metadata: { max_devices: String(quote.macs) },
+          name: productName,
+          metadata: { max_devices: String(maxDevices) },
           // Needed for Stripe Tax / Managed Payments; omitted while tax is off.
           ...(inlineProductTaxCode()
             ? { tax_code: inlineProductTaxCode() }
@@ -224,10 +228,11 @@ export async function createMacWallCheckoutSession(
       }
     }
     const offer = seatSelection ? null : licenseOfferFromSlug(rawOffer)
+    const detectedRegion = pricingRegionForCountry(input.country)
     const region =
-      isIndiaCountry(input.country) &&
+      detectedRegion !== "default" &&
       (seatSelection || (offer && isIndiaDiscountEligible(offer.slug)))
-        ? "india"
+        ? detectedRegion
         : "default"
     const quote = seatSelection
       ? quoteMacSeats(seatSelection.keys, seatSelection.extra, region)
@@ -366,7 +371,17 @@ export async function createMacWallCheckoutSession(
         // Expire after 1 hour so abandonment (and recovery) is known quickly.
         expires_at:
           Math.floor(Date.now() / 1000) + CHECKOUT_SESSION_TTL_SECONDS,
-        line_items: seatLineItems(quote, checkoutPrices),
+        line_items: buildLineItems({
+          quote,
+          catalog: checkoutPrices,
+          unitAmount,
+          maxDevices,
+          productName: quote
+            ? `MacWall Pro (${quote.macs} Macs)`
+            : maxDevices >= 5
+              ? `MacWall Pro+ (${maxDevices} Macs)`
+              : `MacWall Pro (${maxDevices} Macs)`,
+        }),
         ...(!quote && checkoutPrices && checkoutPrices.optionalItems.length > 0
           ? {
               optional_items: checkoutPrices.optionalItems.map((price) => ({

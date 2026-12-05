@@ -5,15 +5,12 @@ import { NextResponse } from "next/server"
 import {
   applyCountryCookie,
   COUNTRY_COOKIE,
-  isIndiaCountry,
 } from "@/lib/geo/country"
 import { resolveVisitorCountry } from "@/lib/geo/resolve-visitor-country"
+import { LICENSE_OFFERS, licenseOfferPriceCents } from "@/lib/license/offers.shared"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import { activeSiteSale } from "@/lib/sale.shared"
 import {
-  PRO_INDIA_USD_CENTS,
-  PRO_PLUS_INDIA_USD_CENTS,
-  PRO_PLUS_USD_CENTS,
-  PRO_USD_CENTS,
   buildDefaultMarketingPricing,
   buildMarketingPricingFromLocalized,
   type MarketingPricing,
@@ -70,17 +67,17 @@ async function resolvePricingForCountry(
       })
     }
 
-    const india = isIndiaCountry(country)
+    const region = pricingRegionForCountry(country)
     return buildMarketingPricingFromLocalized({
       country,
       permanentLocal: toLocalMoney(
-        india ? PRO_INDIA_USD_CENTS : PRO_USD_CENTS,
+        licenseOfferPriceCents(LICENSE_OFFERS.permanent, region),
         fx.currency,
         fx.locale,
         fx.usdPerUnit
       ),
       proPlusLocal: toLocalMoney(
-        india ? PRO_PLUS_INDIA_USD_CENTS : PRO_PLUS_USD_CENTS,
+        licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, region),
         fx.currency,
         fx.locale,
         fx.usdPerUnit
@@ -102,16 +99,14 @@ const cachedPricingForSale = unstable_cache(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async (countryKey: string, _saleKey: string) =>
     resolvePricingForCountry(countryKey === "_" ? null : countryKey),
-  ["marketing-pricing-by-country-v12"],
+  ["marketing-pricing-by-country-v13"],
   // Display-only local prices (Stripe converts at checkout), so a 6h FX
   // refresh is plenty; each refresh is a KV write per active country.
   { revalidate: 6 * 60 * 60 }
 )
 
 function cachedPricingForCountry(countryKey: string) {
-  const region = isIndiaCountry(countryKey === "_" ? null : countryKey)
-    ? "india"
-    : "default"
+  const region = pricingRegionForCountry(countryKey === "_" ? null : countryKey)
   return cachedPricingForSale(countryKey, activeSiteSale(region)?.id ?? "none")
 }
 

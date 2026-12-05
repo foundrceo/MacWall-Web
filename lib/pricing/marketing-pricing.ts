@@ -7,7 +7,7 @@ import {
   type LicenseOfferSlug,
   type PricingRegion,
 } from "@/lib/license/offers.shared"
-import { isIndiaCountry } from "@/lib/geo/country"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import { macwall } from "@/lib/macwall-site"
 import {
   activeSiteSale,
@@ -40,6 +40,7 @@ export type MarketingPricing = {
   locale: string
   isLocalized: boolean
   isIndia: boolean
+  region: PricingRegion
   /** Macs covered by Pro. */
   permanentMacs: number
   permanentPrice: string
@@ -155,9 +156,7 @@ export function buildMarketingPricingFromLocalized(
   now: number = Date.now()
 ): MarketingPricing {
   const regular = buildPricing(bundle, null)
-  const region: PricingRegion = isIndiaCountry(bundle.country)
-    ? "india"
-    : "default"
+  const region: PricingRegion = pricingRegionForCountry(bundle.country)
   const sale = activeSiteSale(region, now)
   if (!sale) return regular
   return { ...buildPricing(bundle, sale), sale: { ...sale, regular } }
@@ -174,8 +173,8 @@ function buildPricing(
   const proPlusLocal = sale ? null : bundle.proPlusLocal
   const off = (cents: number) =>
     sale ? applySaleCents(cents, sale.percentOff) : cents
-  const india = isIndiaCountry(country)
-  const region: PricingRegion = india ? "india" : "default"
+  const region: PricingRegion = pricingRegionForCountry(country)
+  const india = region === "india"
 
   // Prices are set in USD (India at the India catalog price); Stripe Adaptive
   // Pricing may charge local currency. Show the local currency at the live FX rate when it is known.
@@ -245,6 +244,7 @@ function buildPricing(
     locale: permanent.locale,
     isLocalized: useLocal,
     isIndia: india,
+    region,
     permanentMacs,
     permanentPrice,
     permanentPriceMajor: permanent.major,

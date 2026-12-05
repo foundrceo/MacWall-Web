@@ -164,10 +164,15 @@ export default function LegalTermsPage() {
               or more also includes 1 free Mac a friend can use.
             </li>
             <li>
-              <strong>In India</strong>, the same licenses cost{" "}
-              {usd(pro.indiaUsdCents)}, {usd(proPlus.indiaUsdCents)} and{" "}
-              {usd(tenMacs.indiaUsdCents)}. We apply these prices when our Site
-              detects that you are in India.
+              <strong>Regional pricing</strong>: in India and other eligible
+              purchasing-power regions, the same licenses are offered at lower
+              USD tiers—from {usd(pro.indiaUsdCents)},{" "}
+              {usd(proPlus.indiaUsdCents)} and {usd(tenMacs.indiaUsdCents)} (Tier
+              4 / India), {usd(pro.tier3UsdCents)},{" "}
+              {usd(proPlus.tier3UsdCents)} and {usd(tenMacs.tier3UsdCents)} (Tier
+              3), or {usd(pro.tier2UsdCents)}, {usd(proPlus.tier2UsdCents)} and{" "}
+              {usd(tenMacs.tier2UsdCents)} (Tier 2)—when our Site detects your
+              country.
             </li>
             <li>
               <strong>Checkout add-ons</strong> (optional): with Pro, 2 more

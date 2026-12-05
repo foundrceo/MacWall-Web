@@ -4,6 +4,7 @@ import { useMemo } from "react"
 
 import { useMarketingPricing } from "@/components/marketing/marketing-pricing-context"
 import { licenseOfferPriceCents, LICENSE_OFFERS } from "@/lib/license/offers.shared"
+import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   macSeatOfferSlug,
   quoteMacSeats,
@@ -54,7 +55,7 @@ function usePresentedSeat(
 ): Presented {
   const pricing = useMarketingPricing()
   return useMemo(() => {
-    const region = pricing.isIndia ? "india" : "default"
+    const region = pricing.region ?? pricingRegionForCountry(pricing.country)
     const quote = quoteMacSeats(keys, extra, region)
     const percent = pricing.sale?.percentOff ?? 0
     const chargeCents = applySaleCents(quote.chargeCents, percent)

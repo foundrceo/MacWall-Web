@@ -42,7 +42,7 @@ export const SITE_SALES: readonly SiteSale[] = [
     // 12:00am US Pacific, the moment Dec 1 starts. 1:30pm that day in India.
     endsAt: "2026-12-01T08:00:00Z",
     endsLabel: "Dec 1",
-    regions: ["default", "india"],
+    regions: ["default", "tier_2", "tier_3", "tier_4", "india"],
     theme: "black-friday",
   },
 ]

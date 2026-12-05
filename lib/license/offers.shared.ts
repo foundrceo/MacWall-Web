@@ -9,7 +9,15 @@ export const LICENSE_OFFER_SLUGS = [
 
 export type LicenseOfferSlug = (typeof LICENSE_OFFER_SLUGS)[number]
 export type LicenseBillingModel = "permanent" | "annual"
-export type PricingRegion = "default" | "india"
+export const PRICING_REGIONS = [
+  "default",
+  "tier_2",
+  "tier_3",
+  "tier_4",
+  "india",
+] as const
+
+export type PricingRegion = (typeof PRICING_REGIONS)[number]
 
 export type LicenseOffer = {
   slug: LicenseOfferSlug
@@ -17,7 +25,11 @@ export type LicenseOffer = {
   billingModel: LicenseBillingModel
   maxDevices: number
   usdCents: number
-  /** India price in USD cents. Set in USD; the site shows live INR. */
+  /** Tier 2 PPP price in USD cents (e.g. ES, IT, PL, KR). */
+  tier2UsdCents: number
+  /** Tier 3 PPP price in USD cents (e.g. BR, MX, TH, TR). */
+  tier3UsdCents: number
+  /** Tier 4 / India PPP price in USD cents (e.g. IN, ID, PH, VN). Set in USD; the site shows live local currency. */
   indiaUsdCents: number
 }
 
@@ -33,11 +45,13 @@ export function indiaDiscountPercentOff(
 /**
  * Every pack is Pro; packs only differ by Mac count.
  *
- *   Global (USD): Pro 3 Macs $12.99 · Pro+ 5 Macs $19.99 · 10 Macs $34.99
- *   India  (USD): Pro 3 Macs  $4.99 · Pro+ 5 Macs  $7.99 · 10 Macs $12.99
+ *   Tier 1 / Global (USD): Pro 3 Macs $12.99 · Pro+ 5 Macs $19.99 · 10 Macs $34.99
+ *   Tier 2          (USD): Pro 3 Macs  $8.99 · Pro+ 5 Macs $13.99 · 10 Macs $23.99
+ *   Tier 3          (USD): Pro 3 Macs  $6.99 · Pro+ 5 Macs $10.99 · 10 Macs $18.99
+ *   Tier 4 / India  (USD): Pro 3 Macs  $4.99 · Pro+ 5 Macs  $7.99 · 10 Macs $12.99
  *
  * Prices are set in USD; Stripe Adaptive Pricing may charge local currency.
- * India visitors see prices converted to INR at the live rate on the site. The 10-Mac pack is Pro+ plus the “Add 5 more
+ * Visitors see prices converted to local currency at the live rate on the site. The 10-Mac pack is Pro+ plus the “Add 5 more
  * Macs” add-on. 15/20-Mac packs are retired; old links normalize to 10 Macs.
  */
 export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
@@ -47,6 +61,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "permanent",
     maxDevices: 3,
     usdCents: 1299,
+    tier2UsdCents: 899,
+    tier3UsdCents: 699,
     indiaUsdCents: 499,
   },
   annual: {
@@ -55,6 +71,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "annual",
     maxDevices: 3,
     usdCents: 499,
+    tier2UsdCents: 349,
+    tier3UsdCents: 249,
     indiaUsdCents: 199,
   },
   permanent_5: {
@@ -63,6 +81,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "permanent",
     maxDevices: 5,
     usdCents: 1999,
+    tier2UsdCents: 1399,
+    tier3UsdCents: 1099,
     indiaUsdCents: 799,
   },
   permanent_10: {
@@ -71,6 +91,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "permanent",
     maxDevices: 10,
     usdCents: 3499,
+    tier2UsdCents: 2399,
+    tier3UsdCents: 1899,
     indiaUsdCents: 1299,
   },
   // Retired: kept so old checkout links and analytics still resolve.
@@ -80,6 +102,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "permanent",
     maxDevices: 15,
     usdCents: 3499,
+    tier2UsdCents: 2399,
+    tier3UsdCents: 1899,
     indiaUsdCents: 1299,
   },
   permanent_20: {
@@ -88,6 +112,8 @@ export const LICENSE_OFFERS: Record<LicenseOfferSlug, LicenseOffer> = {
     billingModel: "permanent",
     maxDevices: 20,
     usdCents: 3499,
+    tier2UsdCents: 2399,
+    tier3UsdCents: 1899,
     indiaUsdCents: 1299,
   },
 }
@@ -97,9 +123,9 @@ export const DEFAULT_LICENSE_OFFER_SLUG: LicenseOfferSlug = "permanent"
 /** Checkout cross-sell add-ons in USD cents, per region. */
 export const CHECKOUT_ADDONS = {
   /** Pro → Pro+ (+2 Macs). */
-  upgradeProPlus: { usd: 700, indiaUsd: 300 },
+  upgradeProPlus: { usd: 700, tier2Usd: 500, tier3Usd: 400, indiaUsd: 300 },
   /** Pro+ → 10 Macs (+5 Macs). */
-  addon5Macs: { usd: 1500, indiaUsd: 500 },
+  addon5Macs: { usd: 1500, tier2Usd: 1000, tier3Usd: 800, indiaUsd: 500 },
 } as const
 
 export function checkoutAddonAmount(
@@ -107,7 +133,17 @@ export function checkoutAddonAmount(
   region: PricingRegion
 ): number {
   const amounts = CHECKOUT_ADDONS[addon]
-  return region === "india" ? amounts.indiaUsd : amounts.usd
+  switch (region) {
+    case "tier_2":
+      return amounts.tier2Usd
+    case "tier_3":
+      return amounts.tier3Usd
+    case "tier_4":
+    case "india":
+      return amounts.indiaUsd
+    default:
+      return amounts.usd
+  }
 }
 
 /** Multi-Mac packs on sale (Pro+). */
@@ -171,7 +207,17 @@ export function licenseOfferPriceCents(
   offer: LicenseOffer,
   region: PricingRegion
 ): number {
-  return region === "india" ? offer.indiaUsdCents : offer.usdCents
+  switch (region) {
+    case "tier_2":
+      return offer.tier2UsdCents
+    case "tier_3":
+      return offer.tier3UsdCents
+    case "tier_4":
+    case "india":
+      return offer.indiaUsdCents
+    default:
+      return offer.usdCents
+  }
 }
 
 export function formatUsd(cents: number): string {
