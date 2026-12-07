@@ -154,6 +154,13 @@ async function sendTikTokPurchase(args: {
         payload.code,
         payload.message
       )
+    } else {
+      console.log(
+        "[stripe-license-email] tiktok purchase sent",
+        `${args.checkoutSessionId}_Purchase`,
+        value,
+        currency
+      )
     }
   } catch (e) {
     console.error(
