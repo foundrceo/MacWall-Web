@@ -11,8 +11,10 @@ import {
 } from "@/lib/analytics/meta-client"
 import {
   captureTikTokClickIdFromUrl,
+  syncTikTokClickIdCookie,
   trackTikTokViewContent,
 } from "@/lib/analytics/tiktok-client"
+import { subscribeConsent } from "@/lib/consent/consent-client"
 import {
   captureMarketingAttributionFromUrl,
   readMarketingAttribution,
@@ -37,6 +39,13 @@ export function PageViewTracker() {
     captureMetaClickIdFromUrl()
     captureTikTokClickIdFromUrl()
     captureMarketingAttributionFromUrl()
+    // A TikTok ad click that landed while consent was still undecided
+    // stores ttclid in session storage but can't write the cookie yet.
+    // Re-sync when the visitor accepts, so checkout still sees the
+    // click id in Stripe metadata and the webhook can attribute the sale.
+    const unsubscribeConsent = subscribeConsent(() => {
+      syncTikTokClickIdCookie()
+    })
     // The stored page path drops the query string, so campaign tags from the
     // landing URL ride along here. Without them paid and organic Instagram
     // visits look the same in the site's own numbers.
@@ -57,6 +66,8 @@ export function PageViewTracker() {
       trackMetaViewContent()
       trackTikTokViewContent()
     }
+
+    return unsubscribeConsent
   }, [pathname])
 
   return null
