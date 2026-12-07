@@ -78,6 +78,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false }, { status: 502 })
     }
 
+    // A silent skip hides a missing TikTok token/pixel in production;
+    // log it so the next sale can be traced in Cloudflare logs.
+    if (result.skipped) {
+      console.warn("[tiktok] server event skipped", event, eventId)
+    }
+
     return NextResponse.json({ ok: true, skipped: result.skipped ?? false })
   } catch (error) {
     if (error instanceof HttpRequestError) {
