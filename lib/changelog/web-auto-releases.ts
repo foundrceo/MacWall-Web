@@ -13,6 +13,7 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
+          "Public changelog page synced with shipping updates.",
           "MacWall 4.2 site: rebuilt landing page, 3-99 Mac pricing, licensing copy.",
         ],
       },
