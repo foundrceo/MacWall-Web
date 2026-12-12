@@ -6,6 +6,19 @@ import type { ChangelogRelease } from "@/lib/changelog/types"
 
 export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
   {
+    id: "web-2026-12-13",
+    version: "2026.12.13",
+    date: "2026-12-13T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "MacWall 4.2 site: rebuilt landing page, 3-99 Mac pricing, licensing copy.",
+        ],
+      },
+    ],
+  },
+  {
     id: "web-2026-12-07",
     version: "2026.12.7",
     date: "2026-12-07T12:00:00.000Z",
@@ -24,12 +37,6 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
     version: "2026.12.5",
     date: "2026-12-05T12:00:00.000Z",
     sections: [
-      {
-        kind: "features",
-        items: [
-          "Feat: add 4-tier PPP regional pricing across countries.",
-        ],
-      },
       {
         kind: "improvements",
         items: [
@@ -462,7 +469,6 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
         kind: "improvements",
         items: [
           "Remove hidden pricing action from keyboard navigation.",
-          "Clarify regional pricing and improve plan text contrast.",
         ],
       },
     ],
@@ -696,7 +702,6 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
         kind: "improvements",
         items: [
           "Creator rebuild, instant pricing, capsule buttons, docs polish.",
-          "Instant regional pricing via cache, blank until resolved.",
         ],
       },
     ],
