@@ -48,8 +48,6 @@ const FIRST_PUBLIC_RELEASE_ISO = curatedChangelogReleases
   .find((release) => release.version === CHANGELOG_FIRST_PUBLIC_VERSION)
   ?.date.slice(0, 10)
 
-const INDIA = { "@type": "Country", name: "IN" } as const
-
 /** Smallest and largest Mac counts one license is sold with: 3 and 99. */
 const MIN_LICENSE_MACS = MACS_PER_KEY
 const MAX_SOLD_EXTRA_MACS = maxExtraSeats(1)
@@ -75,11 +73,11 @@ const MACWALL_FEATURE_LIST = [
 ] as const
 
 /**
- * One AggregateOffer per pricing region for the Pro license, which is sold
+ * The AggregateOffer for the Pro license at the standard price, which is sold
  * for any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts): lowPrice is
- * the 3-Mac price, highPrice the 99-Mac price, at what checkout charges at
- * `now` (a running sitewide sale applies to every Mac count). India has its
- * own USD prices; everyone else pays the default ones.
+ * the 3-Mac starting price, at what checkout charges at `now` (a running
+ * sitewide sale applies). No other license size is priced here. Only the
+ * standard price is published; regional prices stay at checkout.
  */
 function licenseAggregateOffer(
   region: PricingRegion,
@@ -94,16 +92,12 @@ function licenseAggregateOffer(
   }
   return {
     "@type": "AggregateOffer",
-    name: `${macwall.name} Pro license, ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs${region === "india" ? " (India)" : ""}`,
+    name: `${macwall.name} Pro license, ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs`,
     description: `One-time payment for a permanent MacWall Pro license on any number of Macs from ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD}. Each extra Mac costs less.`,
     lowPrice: schemaPriceAmount(charge(0)),
-    highPrice: schemaPriceAmount(charge(MAX_SOLD_EXTRA_MACS)),
     offerCount: MAX_SOLD_EXTRA_MACS + 1,
     priceCurrency: "USD",
     ...(sale ? { priceValidUntil: saleLastDay(sale.endsAt) } : {}),
-    ...(region === "india"
-      ? { eligibleRegion: INDIA }
-      : { ineligibleRegion: INDIA }),
     availability: "https://schema.org/OnlineOnly",
     url: `${origin}/pricing`,
     seller: { "@id": sellerId },
@@ -208,7 +202,6 @@ export function macwallSchemaGraph(
             seller: { "@id": ids.organization },
           },
           licenseAggregateOffer("default", origin, ids.organization, now),
-          licenseAggregateOffer("india", origin, ids.organization, now),
         ],
       },
     ],

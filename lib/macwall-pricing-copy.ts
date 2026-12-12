@@ -95,7 +95,6 @@ export const macwallPricingCopy = {
   multiMac: {
     title: "Got more than one Mac?",
     lead: `One license covers any number of Macs from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Same Pro features on every Mac.`,
-    offerLabel: `5 Macs, ${regular(5)}, one payment`,
     cta: "Choose your Macs",
   },
 
@@ -104,7 +103,7 @@ export const macwallPricingCopy = {
   faq: [
     {
       q: "How many Macs does one license cover?",
-      a: `As many as you choose, from ${minMacs} to ${maxMacs}. At the regular price ${minMacs} Macs are ${regular(minMacs)}, 5 Macs ${regular(5)}, 10 Macs ${regular(10)} and ${maxMacs} Macs ${regular(maxMacs)}: each extra Mac costs less. Every license has the same features.`,
+      a: `As many as you choose, from ${minMacs} to ${maxMacs}. Pro starts at ${regular(minMacs)} for ${minMacs} Macs at the regular price, and each extra Mac costs less. Every license has the same features.`,
     },
     {
       q: "Is it really a one-time payment?",
@@ -120,7 +119,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "I have 4 or 5 Macs. What do I buy?",
-      a: `One Pro license for that many Macs: choose 4 or 5 when you buy (5 Macs are ${regular(5)} at the regular price). Every Mac gets the same features, and you pay once.`,
+      a: `One Pro license for that many Macs: choose 4 or 5 when you buy, and the price updates as you pick. Every Mac gets the same features, and you pay once.`,
     },
     {
       q: "How do I move my license to a new Mac?",

@@ -27,7 +27,8 @@ export type SiteSale = {
   endsAt: string
   /** Human end date for copy, e.g. "Dec 1". */
   endsLabel: string
-  regions: readonly PricingRegion[]
+  /** The steps of the price ladder it runs on, or "all" of them. */
+  regions: readonly PricingRegion[] | "all"
   /** Look of the banner and sale accents. */
   theme: SiteSaleTheme
 }
@@ -42,7 +43,7 @@ export const SITE_SALES: readonly SiteSale[] = [
     // 12:00am US Pacific, the moment Dec 1 starts. 1:30pm that day in India.
     endsAt: "2026-12-01T08:00:00Z",
     endsLabel: "Dec 1",
-    regions: ["default", "tier_2", "tier_3", "tier_4", "india"],
+    regions: "all",
     theme: "black-friday",
   },
 ]
@@ -98,7 +99,8 @@ export function activeSiteSale(
 ): SiteSale | null {
   return (
     SITE_SALES.find(
-      (sale) => sale.regions.includes(region) && isSaleLive(sale, now, timeZone)
+      (sale) =>
+        (sale.regions === "all" || sale.regions.includes(region)) && isSaleLive(sale, now, timeZone)
     ) ?? null
   )
 }

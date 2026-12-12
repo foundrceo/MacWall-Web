@@ -142,7 +142,6 @@ export const COMPARE_HUB = { name: "Compare", pathname: "/compare" } as const
  */
 export function macwallPriceFacts(now: number = Date.now()) {
   const pro = proPriceFor("default", now)
-  const india = proPriceFor("india", now)
   const plus = offerPriceFor("permanent_5", "default", now)
   const proText = priceWithSaleText(pro)
   // One license covers any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts).
@@ -158,7 +157,6 @@ export function macwallPriceFacts(now: number = Date.now()) {
     proRegular: formatPriceCents(pro.regularCents),
     proRegularCents: pro.regularCents,
     proCurrentCents: pro.currentCents,
-    india: formatPriceCents(india.currentCents),
     plus: formatPriceCents(plus.currentCents),
     proMacs: pro.macs,
     plusMacs: plus.macs,
@@ -168,7 +166,7 @@ export function macwallPriceFacts(now: number = Date.now()) {
     max: formatPriceCents(sale ? applySaleCents(maxCents, sale.percentOff) : maxCents),
     onSale: pro.saleCents !== null,
     /** One summary for every comparison table. */
-    summary: `${proText} one-time for ${pro.macs} Macs (India ${formatPriceCents(india.currentCents)}); one license covers up to ${maxMacs} Macs, ${plus.macs} Macs ${formatPriceCents(plus.currentCents)}; 24-hour free trial`,
+    summary: `${proText} one-time for ${pro.macs} Macs; one license covers up to ${maxMacs} Macs; 24-hour free trial`,
   }
 }
 

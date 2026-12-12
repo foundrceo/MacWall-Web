@@ -219,7 +219,7 @@ export function collectionSections(entry: WallpaperCollection): ContentBlock[] {
         "**Real video, not a GIF**: loops play at full frame rate and up to 4K, decoded on Apple's media engine instead of the CPU.",
         `**Battery-aware**: ${pauseBehindFullScreen.label} is on by default, and playback stops while the display sleeps. Turn on ${pauseOnBattery.label} and it ${pauseOnBattery.detail}. See [live wallpaper CPU and battery use](/blog/live-wallpaper-cpu-usage-mac).`,
         "**Every display**: sync one loop across monitors or give each screen its own wallpaper.",
-        `**One payment**: every Mac gets a ${macwallTrial.name}; the full catalog then stays unlocked with a one-time Pro license, no subscription. See [pricing](/pricing) for your region.`,
+        `**One payment**: every Mac gets a ${macwallTrial.name}; the full catalog then stays unlocked with a one-time Pro license, no subscription. See [pricing](/pricing) for today's price.`,
       ],
     },
     {

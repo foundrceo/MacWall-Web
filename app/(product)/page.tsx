@@ -168,7 +168,7 @@ export default function Page() {
   return (
     <>
       <JsonLd payload={homeJsonLd()} />
-      <Ribbon />
+      <Ribbon tone="dark" />
       <ProductNav />
       <Hero />
       <Highlights />

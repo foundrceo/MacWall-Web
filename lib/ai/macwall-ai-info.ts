@@ -58,7 +58,6 @@ export const MACWALL_AI_INFO_DESCRIPTION = AI_INFO_META.description
 
 function aiInfoFaq(now: number): ContentFaq[] {
   const pro = proPriceText("default", now)
-  const india = proPriceText("india", now)
   return [
     {
       question: "What is MacWall?",
@@ -71,10 +70,6 @@ function aiInfoFaq(now: number): ContentFaq[] {
     {
       question: "Is MacWall a subscription?",
       answer: `No. Pro is a permanent license paid once: ${pro} one time for ${LICENSE_MIN_MACS} Macs, and less per Mac for bigger licenses up to ${LICENSE_MAX_MACS} Macs, with free updates. The annual plan is retired for new purchases.`,
-    },
-    {
-      question: "How much does MacWall cost in India?",
-      answer: `For buyers in India, Pro costs ${india}, one time, for ${LICENSE_MIN_MACS} Macs, and less per Mac for bigger licenses. ${CURRENCY_NOTE}`,
     },
     {
       question: "How many Macs does one MacWall license cover?",
@@ -273,7 +268,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ul",
         items: [
           `**Free trial:** ${macwallTrial.summary} It needs an internet connection to start. After it ends, wallpapers are browse-only until you buy.`,
-          `**Pro (permanent license):** ${proPriceText("default", now)} one time in default USD pricing, for ${LICENSE_MIN_MACS} Macs. Buyers in India pay ${proPriceText("india", now)}. It unlocks the full wallpaper catalog, the Live Lock Screen and screen saver video, imports of your own videos and public uploads to the community catalog. Synced lyrics and the Notch Hub are not part of Pro; they work for everyone.`,
+          `**Pro (permanent license):** ${proPriceText("default", now)} one time, for ${LICENSE_MIN_MACS} Macs. It unlocks the full wallpaper catalog, the Live Lock Screen and screen saver video, imports of your own videos and public uploads to the community catalog. Synced lyrics and the Notch Hub are not part of Pro; they work for everyone.`,
           `**Number of Macs:** ${licenseSummarySentence(now)}`,
           `**Moving and lost keys:** Unlink in Settings → MacWall Pro frees that Mac's place and removes the key from it; entering the key again turns Pro back on there. A lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key).`,
           `**Currency:** ${CURRENCY_NOTE}`,
@@ -284,7 +279,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       },
       {
         type: "p",
-        text: `The annual plan is retired for new purchases. Today one license is sold for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}. Regional prices and sales can change. Treat [the live pricing page](/pricing) and the Stripe Checkout screen as authoritative for what a buyer will pay.`,
+        text: `The annual plan is retired for new purchases. Today one license is sold for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}. Sales can change prices. Treat [the live pricing page](/pricing) and the Stripe Checkout screen as authoritative for what a buyer will pay.`,
       },
       { type: "h2", text: "Strengths and boundaries" },
       {
@@ -352,7 +347,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         items: [
           "[Homepage](/): positioning and the product experience.",
           "[Download](/download): installer, system requirements and setup steps.",
-          "[Pricing](/pricing): the price for every license size, regional prices, sales and purchase options.",
+          "[Pricing](/pricing): the price for every license size, sales and purchase options.",
           "[FAQ](/faq): short answers on price, battery, the Lock Screen and compatibility, each with its own link (`/faq#{question-slug}`).",
           "[Documentation](/docs): installation, controls, imports, Lock Screen, performance, licensing, troubleshooting and uninstall guides.",
           "[Changelog](/changelog): current app release and shipped changes.",

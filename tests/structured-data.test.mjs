@@ -53,12 +53,8 @@ function graphAt(iso) {
 const nodeOfType = (graph, type) => graph.find((node) => node["@type"] === type)
 const appOffers = (iso) =>
   nodeOfType(graphAt(iso), "SoftwareApplication").offers
-const paidOffers = (offers, region) =>
-  offers.filter(
-    (offer) =>
-      offer["@type"] === "AggregateOffer" &&
-      (region === "india" ? offer.eligibleRegion : offer.ineligibleRegion)
-  )
+const paidOffers = (offers) =>
+  offers.filter((offer) => offer["@type"] === "AggregateOffer")
 
 /** Every Organization anywhere in a payload, at any depth. */
 function organizations(value, found = []) {
@@ -104,35 +100,33 @@ test("app node: category, dates, no rating, download page not the DMG", () => {
 
 const range = (offer) => [offer.lowPrice, offer.highPrice]
 
-test("offers: a free trial, then one 3-to-99-Mac AggregateOffer per region", () => {
+test("offers: a free trial, then one 3-to-99-Mac AggregateOffer at the standard price", () => {
   const offers = appOffers("2026-12-12T00:00:00Z")
   assert.ok(offers.every((offer) => offer.seller?.["@id"] === ORG_ID))
   const trial = offers.filter((offer) => offer.price === "0")
   assert.equal(trial.length, 1)
   assert.equal(trial[0]["@type"], "Offer")
   const paid = offers.filter((offer) => offer["@type"] === "AggregateOffer")
-  assert.equal(paid.length, 2)
+  assert.equal(paid.length, 1)
   for (const offer of paid) {
     assert.equal(offer.offerCount, 97)
     assert.equal(offer.priceCurrency, "USD")
     assert.equal(offer.url, `${ORIGIN}/pricing`)
   }
-  const india = paidOffers(offers, "india")
-  assert.equal(india.length, 1)
-  assert.deepEqual(india[0].eligibleRegion, { "@type": "Country", name: "IN" })
+  assert.equal(paid[0].eligibleRegion, undefined)
+  assert.equal(paid[0].ineligibleRegion, undefined)
 })
 
-test("regular prices: lowPrice is 3 Macs, highPrice is 99 Macs", () => {
+test("regular prices: lowPrice is the 3-Mac starting price, no highPrice", () => {
   const offers = appOffers("2026-12-01T08:00:00Z")
-  assert.deepEqual(range(paidOffers(offers, "default")[0]), ["12.99", "245.92"])
-  assert.deepEqual(range(paidOffers(offers, "india")[0]), ["4.99", "83.30"])
+  assert.deepEqual(range(paidOffers(offers)[0]), ["12.99", undefined])
   assert.ok(offers.every((offer) => offer.priceValidUntil === undefined))
 })
 
 test("a running sitewide sale lowers both ends until its last day", () => {
-  const [offer] = paidOffers(appOffers("2026-11-20T00:00:00Z"), "default")
+  const [offer] = paidOffers(appOffers("2026-11-20T00:00:00Z"))
   assert.equal(offer.lowPrice, "9.09")
-  assert.ok(Number(offer.highPrice) < 245.92)
+  assert.equal(offer.highPrice, undefined)
   assert.equal(offer.priceValidUntil, "2026-11-30")
 })
 

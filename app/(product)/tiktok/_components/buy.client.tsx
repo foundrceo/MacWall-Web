@@ -32,7 +32,7 @@ export function TikTokBuy() {
   return (
     <div className="flex flex-col items-center font-system">
       <p className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
-        <span className="text-[40px] leading-[1.1] font-semibold tracking-[0em] tabular-nums md:text-stat">
+        <span className="text-[40px] leading-[1.1] font-semibold tracking-[0em] tabular-nums price-pending:invisible md:text-stat">
           {onSale ? (
             <>
               <s className="text-[21px] font-normal tracking-[0.011em] text-ink-faint">

@@ -65,7 +65,7 @@ export function TempPageIndex() {
               <Link
                 href={href}
                 prefetch={false}
-                className="inline-block rounded-sm py-[3px] text-ink-soft hover:text-ink-strong hover:underline"
+                className="inline-block max-w-full rounded-sm py-[3px] wrap-anywhere text-ink-soft hover:text-ink-strong hover:underline"
               >
                 {entry}
               </Link>

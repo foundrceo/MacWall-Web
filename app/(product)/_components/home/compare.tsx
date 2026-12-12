@@ -24,23 +24,20 @@ import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { cn } from "@/lib/utils"
 
-import { ComparePicker, type ComparePlanId } from "./compare-picker.client"
 import { ComparePrice } from "./compare-price.client"
 import { HomePicture } from "./family"
 
 /**
  * "Which MacWall is right for you?": Apple's "Keep exploring" compare tile.
- * The free trial and one Pro license shown at two Mac counts (3 and 10);
- * the pricing page's slider sells any
- * count from 3 to 99. Three columns side by side. Each column is a subgrid of the tile, so every
- * row (picture, name, price, buttons, each spec) lines up across columns
- * while the DOM still reads one whole plan at a time. Below 768px two plans
- * show side by side, each under a menu that picks it (`ComparePicker`), as
- * on Apple's phone compare: no column is ever cut by the card's edge.
+ * The free trial and Pro for 3 Macs, side by side at every width; the
+ * pricing page's slider sells any count from 3 to 99. Only the starting
+ * price is shown here (owner, 2026-12-13: the 10-Mac column was removed).
+ * Each column is a subgrid of the tile, so every row (picture, name, price,
+ * buttons, each spec) lines up across columns while the DOM still reads one
+ * whole plan at a time.
  */
 
 const pro = LICENSE_OFFERS.permanent
-const tenMacs = LICENSE_OFFERS.permanent_10
 const maxMacs = MACS_PER_KEY + maxExtraSeats(1)
 
 /** The live Lock Screen's floor without the release name: "macOS 26". */
@@ -69,12 +66,12 @@ type Device = {
 }
 
 type Plan = {
-  id: ComparePlanId
+  id: "trial" | "pro"
   name: string
   tagline: string
   /** What the picture shows, read out in place of the drawing. */
   pictureLabel: string
-  /** One Mac for the trial, two for Pro on 3 Macs, three for 10 Macs. */
+  /** One Mac for the trial, two for Pro. */
   devices: readonly Device[]
   price: ReactNode
   primary: ReactNode
@@ -165,7 +162,7 @@ const PLANS: readonly Plan[] = [
       { kind: "display", screen: "nebula", place: "left-0 top-[12%] w-[74%]" },
       { kind: "laptop", screen: "ocean", place: "right-0 bottom-[14%] w-[66%]" },
     ],
-    price: <ComparePrice plan="pro" />,
+    price: <ComparePrice />,
     primary: (
       <PricingAction
         href={licenseOfferCheckoutPath("permanent")}
@@ -180,49 +177,6 @@ const PLANS: readonly Plan[] = [
     specs: paidSpecs({
       title: `Up to ${pro.maxDevices} Macs`,
       detail: "on one license key",
-    }),
-  },
-  {
-    id: "pro-plus",
-    name: `Pro · ${tenMacs.maxDevices} Macs`,
-    tagline: `For a household or studio. One license, any count from ${MACS_PER_KEY} to ${maxMacs}.`,
-    pictureLabel:
-      "Three Macs, a display and two laptops, each playing a different live wallpaper: a sunlit forest meadow, a cottage on a lake at dawn and ocean surf",
-    devices: [
-      {
-        kind: "display",
-        screen: "forest-meadow",
-        place: "left-[19%] top-[10%] w-[62%]",
-      },
-      {
-        kind: "laptop",
-        screen: "island-cottage",
-        place: "left-0 bottom-[16%] w-[48%]",
-      },
-      {
-        kind: "laptop",
-        screen: "ocean",
-        place: "right-0 bottom-[16%] w-[48%]",
-      },
-    ],
-    price: <ComparePrice plan="pro-plus" />,
-    primary: (
-      <PricingAction
-        href={licenseOfferCheckoutPath("permanent_10")}
-        location="home_compare_pro_plus"
-        variant="primary"
-        size="md"
-      >
-        {MARKETING_GET_PRO_CTA}
-      </PricingAction>
-    ),
-    learnMore: {
-      href: "/pricing",
-      label: "Learn more about Pro for more Macs",
-    },
-    specs: paidSpecs({
-      title: `Up to ${tenMacs.maxDevices} Macs`,
-      detail: "One license, paid once",
     }),
   },
 ]
@@ -311,18 +265,6 @@ function NotIncluded() {
 }
 
 /**
- * Below md only the two plans picked in `ComparePicker` show, the second one
- * last. Whole class strings, so Tailwind sees each one.
- */
-const PHONE_VISIBILITY: Record<ComparePlanId, string> = {
-  trial:
-    "max-md:hidden max-md:group-data-[a=trial]/compare:grid max-md:group-data-[b=trial]/compare:grid max-md:group-data-[b=trial]/compare:order-last",
-  pro: "max-md:hidden max-md:group-data-[a=pro]/compare:grid max-md:group-data-[b=pro]/compare:grid max-md:group-data-[b=pro]/compare:order-last",
-  "pro-plus":
-    "max-md:hidden max-md:group-data-[a=pro-plus]/compare:grid max-md:group-data-[b=pro-plus]/compare:grid max-md:group-data-[b=pro-plus]/compare:order-last",
-}
-
-/**
  * A plan's picture: our own drawn Macs (never a product photo), each
  * playing a real MacWall wallpaper. More Macs as the plan covers more.
  */
@@ -363,10 +305,7 @@ function PlanColumn({ plan }: { plan: Plan }) {
     <div
       role="group"
       aria-labelledby={titleId}
-      className={cn(
-        "row-span-11 grid grid-rows-subgrid px-2 text-center md:px-5",
-        PHONE_VISIBILITY[plan.id]
-      )}
+      className="row-span-11 grid grid-rows-subgrid px-2 text-center md:px-5"
     >
       <PlanPicture plan={plan} />
       <div className="pt-8">
@@ -456,16 +395,11 @@ export function Compare() {
           aria-label="Plan comparison"
           className="rounded-tile bg-paper squircle"
         >
-          <ComparePicker
-            plans={PLANS.map(({ id, name }) => ({ id, name }))}
-            initial={["trial", "pro"]}
-          >
-            <div className="grid grid-cols-2 px-1 pt-10 pb-12 font-system md:grid-cols-3 md:px-5 md:pt-16 md:pb-20">
-              {PLANS.map((plan) => (
-                <PlanColumn key={plan.id} plan={plan} />
-              ))}
-            </div>
-          </ComparePicker>
+          <div className="mx-auto grid grid-cols-2 px-1 pt-10 pb-12 font-system md:px-5 md:pt-16 md:pb-20 lg:max-w-[50rem]">
+            {PLANS.map((plan) => (
+              <PlanColumn key={plan.id} plan={plan} />
+            ))}
+          </div>
         </div>
 
         <p className="mx-auto mt-6 max-w-[40rem] text-center font-system text-fine text-balance text-ink-soft">

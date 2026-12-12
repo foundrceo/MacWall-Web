@@ -85,22 +85,26 @@ export function Price({
 
   if (format === "per-mac") {
     return p.perMac ? (
-      <span className={cn("tabular-nums", className)}>{p.perMac}</span>
+      <span className={cn("tabular-nums price-pending:invisible", className)}>
+        {p.perMac}
+      </span>
     ) : null
   }
   if (format === "regular") {
     return (
-      <span className={cn("tabular-nums", className)}>
+      <span className={cn("tabular-nums price-pending:invisible", className)}>
         {p.regular ?? p.price}
       </span>
     )
   }
   if (format === "usd-hint") {
-    return p.usdHint ? <span className={className}>{p.usdHint}</span> : null
+    return p.usdHint ? (
+      <span className={cn("price-pending:invisible", className)}>{p.usdHint}</span>
+    ) : null
   }
 
   return (
-    <span className={cn("tabular-nums", className)}>
+    <span className={cn("tabular-nums price-pending:invisible", className)}>
       {strike && p.regular ? (
         <>
           <s className="font-normal text-ink-faint on-dark:text-night-faint">

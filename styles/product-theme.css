@@ -144,6 +144,13 @@
 @custom-variant platform-mobile (&:where([data-platform="mobile"] *));
 @custom-variant platform-not-mobile (&:where(:root:not([data-platform="mobile"]) *));
 
+/* Prices wait for the visitor's own: components/pricing/pricing-state-script.tsx
+   sets <html data-pricing="pending"> before first paint for anyone not known
+   to be in the US, and MarketingPricingProvider sets "ready" once the
+   visitor's price and currency are in. Use `price-pending:invisible` on every
+   element that prints a price, so nothing shifts and no USD flashes. */
+@custom-variant price-pending (&:where([data-pricing="pending"] *));
+
 /* Install guide scenes (components/site/install-guide.client.tsx): short
    looping demos of what a new Mac user sees. Step 1, the pointer
    double-clicks MacWall.dmg (the name turns Finder-blue, the icon pulses);

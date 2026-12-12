@@ -27,6 +27,7 @@ import {
   CookieConsentBanner,
 } from "@/components/consent/ad-consent"
 import { VisitorPlatformScript } from "@/components/platform/visitor-platform-script"
+import { PricingStateScript } from "@/components/pricing/pricing-state-script"
 import { JsonLd } from "@/components/seo/json-ld"
 import { macwallSchemaGraph } from "@/lib/macwall-json-ld"
 import { macwall, macwallFavicons, macwallCatalog } from "@/lib/macwall-site"
@@ -209,6 +210,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <VisitorPlatformScript />
+        <PricingStateScript />
         <script
           dangerouslySetInnerHTML={{ __html: SALE_TIME_ZONE_SCRIPT }}
         />

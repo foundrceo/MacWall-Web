@@ -219,7 +219,7 @@ function StickyMobileCta({
     >
       <div className="flex items-center justify-between gap-3 rounded-[18px] bg-paper/85 py-2 pr-2 pl-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_28px_-8px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-[1.8] squircle">
         <span className="min-w-0">
-          <span className="block text-[15px] leading-[1.3] font-semibold tracking-[-0.016em] text-ink-strong tabular-nums">
+          <span className="block text-[15px] leading-[1.3] font-semibold tracking-[-0.016em] text-ink-strong tabular-nums price-pending:invisible">
             {regular && regular !== price ? (
               <>
                 <s className="font-normal text-ink-faint">
@@ -327,12 +327,12 @@ export function PricingPlans() {
                 <span className="block text-[24px] leading-[1.167] font-semibold tracking-[0.009em] tabular-nums sm:text-[28px] sm:leading-[1.143] sm:tracking-[0.007em]">
                   {macsLabel(seat.macs)}
                 </span>
-                <span className="mt-1 block text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft tabular-nums">
+                <span className="mt-1 block text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft tabular-nums price-pending:invisible">
                   {seat.perMac} per Mac
                 </span>
               </p>
               <div className="ml-auto min-w-0 text-right">
-                <p className="flex flex-wrap items-baseline justify-end gap-x-3 text-[28px] leading-[1.1] font-semibold tracking-[0em] sm:text-[40px] md:text-stat">
+                <p className="flex flex-wrap items-baseline justify-end gap-x-3 text-[28px] leading-[1.1] font-semibold tracking-[0em] price-pending:invisible sm:text-[40px] md:text-stat">
                   {regular ? (
                     <>
                       <s className="text-[19px] leading-none font-normal tracking-[0.011em] text-ink-faint sm:text-[21px]">
@@ -378,7 +378,7 @@ export function PricingPlans() {
               <p className="mt-3 text-center text-[14px] leading-[1.43] font-semibold tracking-[-0.016em]">
                 One-time payment · No subscription
               </p>
-              <p className="mt-1 min-h-[1.34em] text-center text-fine text-ink-soft tabular-nums">
+              <p className="mt-1 min-h-[1.34em] text-center text-fine text-ink-soft tabular-nums price-pending:invisible">
                 {seat.usdHint}
               </p>
             </div>

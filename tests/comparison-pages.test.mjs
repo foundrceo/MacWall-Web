@@ -23,7 +23,7 @@ function macwallPriceStrings() {
     Date.parse("2026-12-03T00:00:00Z"),
   ]) {
     const p = facts.macwallPriceFacts(at)
-    for (const value of [p.pro, p.proRegular, p.india, p.plus])
+    for (const value of [p.pro, p.proRegular, p.plus])
       prices.add(value)
   }
   return [...prices]

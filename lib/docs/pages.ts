@@ -68,8 +68,6 @@ const minMacs = LICENSE_MIN_MACS
 const maxMacs = LICENSE_MAX_MACS
 /** Regular prices: they don't move with sales. Today's price is on /pricing. */
 const proRegularPrice = macsRegularPriceText(minMacs, "default")
-const proIndiaRegularPrice = macsRegularPriceText(minMacs, "india")
-const maxMacsRegularPrice = macsRegularPriceText(maxMacs, "default")
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -534,7 +532,7 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: `MacWall Pro is a one-time purchase, not a subscription. One license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, and each extra Mac costs less: ${minMacs} Macs are ${proRegularPrice} at the regular price (${proIndiaRegularPrice} in India) and ${maxMacs} Macs are ${maxMacsRegularPrice}. [Pricing](/pricing) shows today's price for your region. You get one license key and free updates, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
+        text: `MacWall Pro is a one-time purchase, not a subscription. One license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Pro starts at ${proRegularPrice} for ${minMacs} Macs at the regular price. [Pricing](/pricing) shows today's price. You get one license key and free updates, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
       },
       { type: "h2", text: "Activate after purchase" },
       {
@@ -585,7 +583,7 @@ export const docsPages: DocsPage[] = [
     faq: [
       {
         question: "Is MacWall Pro a subscription?",
-        answer: `No. Pro is a single payment with free updates: ${proRegularPrice} at the regular price for ${minMacs} Macs (${proIndiaRegularPrice} in India), and less per Mac on bigger licenses, up to ${maxMacs} Macs. The annual plan is retired for new purchases.`,
+        answer: `No. Pro is a single payment with free updates: ${proRegularPrice} at the regular price for ${minMacs} Macs, and less per Mac on bigger licenses, up to ${maxMacs} Macs. The annual plan is retired for new purchases.`,
       },
       {
         question: "Does the license work offline?",

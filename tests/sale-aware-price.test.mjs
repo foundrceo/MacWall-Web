@@ -52,7 +52,7 @@ test("Black Friday prices in every region until Dec 1", () => {
   )
   assert.equal(
     currentPromotionLine("default", now),
-    "Black Friday: 30% off Pro and Pro+ until Dec 1, 2026 (code BLACKFRIDAY, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99; Pro+ (5 Macs) $13.99 instead of $19.99; Pro+ (10 Macs) $24.49 instead of $34.99."
+    "Black Friday: 30% off every Pro license until Dec 1, 2026 (code BLACKFRIDAY, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99."
   )
   assert.deepEqual(schemaOfferPricing(global[0]), {
     price: "9.09",

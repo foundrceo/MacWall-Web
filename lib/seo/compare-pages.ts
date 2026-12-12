@@ -139,7 +139,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
       items: [
         "You want motion: every wallpaper is a looping video.",
         `You want a live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
-        `You want the whole catalog for one price: ${price.proText} once for up to ${price.proMacs} Macs (${price.india} in India), against $29.99 or $69.99 for 24 Hour Wallpaper's lifetime options.`,
+        `You want the whole catalog for one price: ${price.proText} once for up to ${price.proMacs} Macs, against $29.99 or $69.99 for 24 Hour Wallpaper's lifetime options.`,
         "You want to import your own MP4, MOV and M4V clips (with Pro).",
         "You want Music Sync visuals from Apple Music and Spotify, or Bend on an Apple silicon MacBook.",
       ],
@@ -1023,7 +1023,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
     {
       type: "ul",
       items: [
-        `**Price**: ${price.proText} once covers ${price.proMacs} personal Macs, and buyers in India pay ${price.india}. No subscription.`,
+        `**Price**: ${price.proText} once covers ${price.proMacs} personal Macs. No subscription.`,
         "**Bend**: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close it.",
         "**Music Sync**: visuals from the album cover in Apple Music and Spotify.",
         "**Per-display wallpapers**: a different loop on each screen, or the same loop on all of them.",

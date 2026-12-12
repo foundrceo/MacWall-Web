@@ -6,76 +6,88 @@ import test from "node:test"
 const { pricingRegionForCountry } = await import("../lib/pricing/ppp-regions.ts")
 const {
   LICENSE_OFFERS,
+  PRICE_POINTS,
+  PRICING_REGIONS,
   checkoutAddonAmount,
   licenseOfferPriceCents,
 } = await import("../lib/license/offers.shared.ts")
-const { quoteMacSeats } = await import("../lib/pricing/mac-seats.ts")
+const { MAX_EXTRA_SEATS, quoteMacSeats } = await import(
+  "../lib/pricing/mac-seats.ts"
+)
 const { buildMarketingPricingFromLocalized } = await import(
   "../lib/pricing/marketing-pricing.ts"
 )
 
-test("pricingRegionForCountry maps countries into the 4 PPP tiers", () => {
-  for (const code of ["US", "GB", "DE", "JP", "AU", "CA", "CH", null, "", "XX"]) {
-    assert.equal(pricingRegionForCountry(code), "default")
+const pro = (code) =>
+  licenseOfferPriceCents(LICENSE_OFFERS.permanent, pricingRegionForCountry(code))
+
+test("rich, high-price countries and unknown ones pay the US price", () => {
+  for (const code of ["US", "GB", "DE", "FR", "CA", "AU", "CH", "SG", "AE", null, "", "XX", "us"]) {
+    assert.equal(pricingRegionForCountry(code), "default", String(code))
   }
-  for (const code of ["ES", "IT", "PL", "KR", "TW", "CL", "es"]) {
-    assert.equal(pricingRegionForCountry(code), "tier_2")
+})
+
+test("every country lands on its step of the ladder", () => {
+  const expected = {
+    IN: 499, in: 499,
+    JP: 1099,
+    ES: 999, IT: 999, KR: 999, TW: 999, PT: 999, CZ: 999,
+    PL: 899, GR: 899, HU: 899, SA: 899,
+    MX: 799, CN: 799, TR: 799, CL: 799, RO: 799, BG: 799,
+    BR: 699, CO: 699, MY: 699, br: 699,
+    ID: 599, PH: 599, VN: 599, TH: 599, ZA: 599, UA: 599,
+    BD: 499, KE: 499, EG: 499,
+    PK: 399, NG: 399, NP: 399, ET: 399,
   }
-  for (const code of ["BR", "MX", "TH", "TR", "ZA", "CO", "br"]) {
-    assert.equal(pricingRegionForCountry(code), "tier_3")
-  }
-  for (const code of ["ID", "PH", "VN", "PK", "NG", "EG", "UA"]) {
-    assert.equal(pricingRegionForCountry(code), "tier_4")
+  for (const [code, cents] of Object.entries(expected)) {
+    assert.equal(pro(code), cents, code)
   }
   assert.equal(pricingRegionForCountry("IN"), "india")
-  assert.equal(pricingRegionForCountry("in"), "india")
 })
 
-test("offer and addon prices match the 4 PPP tiers", () => {
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent, "default"), 1299)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, "default"), 1999)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_10, "default"), 3499)
-
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent, "tier_2"), 899)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, "tier_2"), 1399)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_10, "tier_2"), 2399)
-  assert.equal(checkoutAddonAmount("upgradeProPlus", "tier_2"), 500)
-  assert.equal(checkoutAddonAmount("addon5Macs", "tier_2"), 1000)
-
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent, "tier_3"), 699)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, "tier_3"), 1099)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_10, "tier_3"), 1899)
-  assert.equal(checkoutAddonAmount("upgradeProPlus", "tier_3"), 400)
-  assert.equal(checkoutAddonAmount("addon5Macs", "tier_3"), 800)
-
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent, "tier_4"), 499)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_5, "tier_4"), 799)
-  assert.equal(licenseOfferPriceCents(LICENSE_OFFERS.permanent_10, "tier_4"), 1299)
-  assert.equal(checkoutAddonAmount("upgradeProPlus", "tier_4"), 300)
-  assert.equal(checkoutAddonAmount("addon5Macs", "tier_4"), 500)
+test("the live US and India prices match their Stripe catalog Prices", () => {
+  assert.deepEqual(PRICE_POINTS.default, { pro: 1299, proPlus: 1999, tenMacs: 3499, annual: 499 })
+  assert.deepEqual(PRICE_POINTS.india, { pro: 499, proPlus: 799, tenMacs: 1299, annual: 199 })
+  assert.equal(checkoutAddonAmount("upgradeProPlus", "default"), 700)
+  assert.equal(checkoutAddonAmount("addon5Macs", "default"), 1500)
+  assert.equal(checkoutAddonAmount("upgradeProPlus", "india"), 300)
+  assert.equal(checkoutAddonAmount("addon5Macs", "india"), 500)
 })
 
-test("quoteMacSeats 1-key quotes match PPP catalog prices", () => {
-  assert.equal(quoteMacSeats(1, 0, "tier_2").chargeCents, 899)
-  assert.equal(quoteMacSeats(1, 2, "tier_2").chargeCents, 1399)
-  assert.equal(quoteMacSeats(1, 7, "tier_2").chargeCents, 2399)
+test("every step: .99 prices, whole-cent seats, cheaper per Mac as you add Macs", () => {
+  let previous = Infinity
+  for (const region of PRICING_REGIONS) {
+    const point = PRICE_POINTS[region]
+    for (const cents of [point.pro, point.proPlus, point.tenMacs]) {
+      assert.equal(cents % 100, 99, `${region} ${cents}`)
+    }
+    // Ladder runs from the US price down; india shares $4.99 with usd_499.
+    assert.ok(point.pro <= previous, region)
+    previous = point.pro
 
-  assert.equal(quoteMacSeats(1, 0, "tier_3").chargeCents, 699)
-  assert.equal(quoteMacSeats(1, 2, "tier_3").chargeCents, 1099)
-  assert.equal(quoteMacSeats(1, 7, "tier_3").chargeCents, 1899)
+    // The slider's 3, 5 and 10 Macs equal the packs.
+    assert.equal(quoteMacSeats(1, 0, region).chargeCents, point.pro, region)
+    assert.equal(quoteMacSeats(1, 2, region).chargeCents, point.proPlus, region)
+    assert.equal(quoteMacSeats(1, 7, region).chargeCents, point.tenMacs, region)
 
-  assert.equal(quoteMacSeats(1, 0, "tier_4").chargeCents, 499)
-  assert.equal(quoteMacSeats(1, 2, "tier_4").chargeCents, 799)
-  assert.equal(quoteMacSeats(1, 7, "tier_4").chargeCents, 1299)
+    let lastPerMac = Infinity
+    for (let extra = 0; extra <= MAX_EXTRA_SEATS; extra += 1) {
+      const quote = quoteMacSeats(1, extra, region)
+      assert.ok(Number.isInteger(quote.chargeCents), `${region} +${extra}`)
+      const perMac = quote.chargeCents / quote.macs
+      assert.ok(perMac <= lastPerMac + 0.5, `${region} +${extra}`)
+      lastPerMac = perMac
+    }
+  }
 })
 
-test("buildMarketingPricingFromLocalized applies PPP tier for non-US countries", () => {
+test("buildMarketingPricingFromLocalized prices each country on its step", () => {
   const brazil = buildMarketingPricingFromLocalized({
     country: "BR",
     permanentLocal: null,
     proPlusLocal: null,
   })
-  assert.equal(brazil.region, "tier_3")
+  assert.equal(brazil.region, "usd_699")
   assert.equal(brazil.isIndia, false)
   assert.equal(brazil.permanentPrice, "$6.99")
   assert.equal(brazil.multiMacOffers[0].price, "$10.99")
@@ -86,14 +98,15 @@ test("buildMarketingPricingFromLocalized applies PPP tier for non-US countries",
     permanentLocal: null,
     proPlusLocal: null,
   })
-  assert.equal(poland.region, "tier_2")
+  assert.equal(poland.region, "usd_899")
   assert.equal(poland.permanentPrice, "$8.99")
 
-  const indonesia = buildMarketingPricingFromLocalized({
-    country: "ID",
+  const india = buildMarketingPricingFromLocalized({
+    country: "IN",
     permanentLocal: null,
     proPlusLocal: null,
   })
-  assert.equal(indonesia.region, "tier_4")
-  assert.equal(indonesia.permanentPrice, "$4.99")
+  assert.equal(india.region, "india")
+  assert.equal(india.isIndia, true)
+  assert.equal(india.permanentPrice, "$4.99")
 })

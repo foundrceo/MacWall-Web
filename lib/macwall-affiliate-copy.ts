@@ -109,7 +109,7 @@ export const macwallAffiliateCopy = {
     "Drag to pick how many people buy through your link each month.",
   estimateSalesLabel: "sales a month",
   estimateResultLabel: "a month",
-  estimateNote: `An estimate, not a promise. Based on Pro at $${AFFILIATE_EXAMPLE_PRICE_USD}. You earn ${AFFILIATE_COMMISSION_PERCENT}% of what each buyer actually pays, so sale and regional prices earn less.`,
+  estimateNote: `An estimate, not a promise. Based on Pro at $${AFFILIATE_EXAMPLE_PRICE_USD}. You earn ${AFFILIATE_COMMISSION_PERCENT}% of what each buyer actually pays, so discounted sales earn less.`,
 
   faqTitle: "Affiliate questions",
   faq: [

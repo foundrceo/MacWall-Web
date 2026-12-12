@@ -26,14 +26,13 @@ export const CURRENCY_NOTE =
 /**
  * The running sales, one line per region, each only while it is live:
  * "Current promotion: Black Friday: 30% off Pro and Pro+ until Dec 1, 2026
- * (code BLACKFRIDAY, …)" and "In India: Black Friday: …". Empty outside a sale.
+ * (code BLACKFRIDAY, …)". Empty outside a sale. Only the standard (US dollar)
+ * price is ever published; regional prices stay at checkout.
  */
 export function currentPromotionLines(now: number = Date.now()): string[] {
   const lines: string[] = []
   const global = currentPromotionLine("default", now)
   if (global) lines.push(`Current promotion: ${global}`)
-  const india = currentPromotionLine("india", now)
-  if (india) lines.push(`In India: ${india}`)
   return lines
 }
 
@@ -48,7 +47,7 @@ export function proPriceText(
   return priceWithSaleText(proPriceFor(region, now))
 }
 
-/** The regular (non-sale) Pro price for a region: "$12.99", "$4.99". */
+/** The regular (non-sale) Pro price for a region: "$12.99". */
 export function proRegularPriceText(region: PricingRegion = "default"): string {
   return formatPriceCents(proPriceFor(region, 0).regularCents)
 }
@@ -57,14 +56,6 @@ export function proRegularPriceText(region: PricingRegion = "default"): string {
 export const LICENSE_MIN_MACS = MACS_PER_KEY
 /** Most Macs one license can be bought with (the app's slider goes this far). */
 export const LICENSE_MAX_MACS = MACS_PER_KEY + maxExtraSeats(1)
-/** Mac counts the summaries quote, from the cheapest to the largest license. */
-export const QUOTED_MAC_COUNTS = [
-  LICENSE_MIN_MACS,
-  5,
-  10,
-  LICENSE_MAX_MACS,
-] as const
-
 export type MacsPrice = {
   macs: number
   region: PricingRegion
@@ -110,76 +101,13 @@ export function macsRegularPriceText(
   return formatPriceCents(macsPriceFor(macs, region, 0).regularCents)
 }
 
-/** Percent less per Mac than the smallest license, e.g. 43 at 99 Macs. */
-export function perMacSavingPercent(
-  macs: number,
-  region: PricingRegion = "default"
-): number {
-  const base = macsPriceFor(LICENSE_MIN_MACS, region, 0).perMacCents
-  const per = macsPriceFor(macs, region, 0).perMacCents
-  return Math.max(0, Math.round((1 - per / base) * 100))
-}
-
 /**
- * "3 Macs $12.99, 5 Macs $19.99, 10 Macs $34.99, 99 Macs $245.92" at the
- * regular price, or the sale prices while one runs.
- */
-export function macPriceList(
-  region: PricingRegion = "default",
-  now: number = Date.now()
-): string {
-  return QUOTED_MAC_COUNTS.map((macs) => {
-    const price = macsPriceFor(macs, region, now)
-    return `${macs} Macs ${formatPriceCents(price.currentCents)}`
-  }).join(", ")
-}
-
-/**
- * One sentence on the license for summaries:
- * "One Pro license covers any number of Macs from 3 to 99, paid once:
- * 3 Macs $12.99, 5 Macs $19.99, 10 Macs $34.99, 99 Macs $245.92 (India: 3
- * Macs $4.99, …), and each extra Mac costs less."
- * During a sale every figure is the sale price, and the sentence says so.
+ * One sentence on the license for summaries, with only the starting price:
+ * "One Pro license, paid once, starts at $12.99 for 3 Macs and covers up to
+ * 99 Macs; each extra Mac costs less. Every license has the same features."
+ * During a sale the starting price carries its sale context. Other license
+ * sizes are never priced on SEO and AI surfaces (owner, 2026-12-13).
  */
 export function licenseSummarySentence(now: number = Date.now()): string {
-  const base = `One Pro license covers any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, paid once: ${macPriceList("default", now)} (India: ${macPriceList("india", now)}), and each extra Mac costs less. Every license has the same features.`
-  const onSale =
-    activeSiteSale("default", now) !== null ||
-    activeSiteSale("india", now) !== null
-  return onSale
-    ? `${base} These are current sale prices; the regular prices and the end date are under Current promotion.`
-    : base
+  return `One Pro license, paid once, starts at ${proPriceText("default", now)} for ${LICENSE_MIN_MACS} Macs and covers up to ${LICENSE_MAX_MACS} Macs; each extra Mac costs less. Every license has the same features.`
 }
-
-/**
- * Markdown rows for a range of license sizes, with the price now and the
- * regular price for both regions, so the regular figures are always present.
- */
-export function licenseTableRows(now: number = Date.now()): string[][] {
-  const sizes = [LICENSE_MIN_MACS, 5, 10, 25, 50, LICENSE_MAX_MACS]
-  const shown = (price: MacsPrice) =>
-    price.saleCents === null
-      ? formatPriceCents(price.currentCents)
-      : `${formatPriceCents(price.currentCents)} (sale price)`
-  return sizes.map((macs) => {
-    const global = macsPriceFor(macs, "default", now)
-    const india = macsPriceFor(macs, "india", now)
-    return [
-      `${macs} Macs`,
-      formatPriceCents(global.perMacCents),
-      shown(global),
-      formatPriceCents(global.regularCents),
-      shown(india),
-      formatPriceCents(india.regularCents),
-    ]
-  })
-}
-
-export const LICENSE_TABLE_COLUMNS = [
-  "Macs",
-  "Per Mac",
-  "Price now",
-  "Regular price",
-  "India, now",
-  "India, regular",
-] as const

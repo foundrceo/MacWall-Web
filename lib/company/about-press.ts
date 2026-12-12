@@ -116,7 +116,6 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
             "Price",
             `Free 24-hour trial; Pro ${proPriceText("default", now)} one time for ${MACS_PER_KEY} Macs; one license covers ${MACS_PER_KEY} to ${MAX_LICENSE_MACS} Macs`,
           ],
-          ["India price", `Pro ${proPriceText("india", now)} one time`],
           ["Subscription", "None"],
           [
             "Catalog",

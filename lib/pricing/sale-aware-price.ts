@@ -2,6 +2,7 @@ import {
   LICENSE_OFFERS,
   formatUsd,
   licenseOfferPriceCents,
+  PRICING_REGIONS,
   type LicenseOfferSlug,
   type PricingRegion,
 } from "@/lib/license/offers.shared"
@@ -155,9 +156,8 @@ export function priceWithSaleText(price: SaleAwarePrice): string {
  * One line on the running sale for llms.txt, /ai-info and pricing.md, or
  * null when no sale runs for the region:
  * "Black Friday: 30% off Pro and Pro+ until Dec 1, 2026 (code BLACKFRIDAY,
- * applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99;
- * Pro+ (5 Macs) $13.99 instead of $19.99; Pro+ (10 Macs) $24.49 instead of
- * $34.99."
+ * applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99."
+ * Only the starting price is quoted; bigger licenses are never priced here.
  */
 export function currentPromotionLine(
   region: PricingRegion = "default",
@@ -167,13 +167,8 @@ export function currentPromotionLine(
   const [pro] = offers
   const ends = pro ? saleEndsText(pro) : null
   if (!pro || pro.saleCents === null || !ends) return null
-  const packs = offers
-    .map(
-      (price) =>
-        `${offerPackLabel(price)} ${formatPriceCents(price.currentCents)} instead of ${formatPriceCents(price.regularCents)}`
-    )
-    .join("; ")
-  return `${pro.label}: ${pro.percentOff}% off Pro and Pro+ until ${ends} (code ${pro.code}, applied automatically at checkout). ${packs}.`
+  const start = `${offerPackLabel(pro)} ${formatPriceCents(pro.currentCents)} instead of ${formatPriceCents(pro.regularCents)}`
+  return `${pro.label}: ${pro.percentOff}% off every Pro license until ${ends} (code ${pro.code}, applied automatically at checkout). ${start}.`
 }
 
 /**
@@ -248,7 +243,7 @@ export function saleBoundariesBetween(
           name: sale.name,
           kind,
           at,
-          regions: sale.regions,
+          regions: sale.regions === "all" ? PRICING_REGIONS : sale.regions,
         })
       }
     }

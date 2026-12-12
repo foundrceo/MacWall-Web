@@ -33,8 +33,12 @@ export function AnimatedPrice({
     const digits = moneyFractionDigits(priceMajor, currency)
     return (
       <NumberFlow
-        className={cn("tabular-nums", className)}
+        // A new currency is a new number, not a roll from $ to ₹.
+        key={currency}
+        className={cn("tabular-nums price-pending:invisible", className)}
         value={priceMajor}
+        // The country's own way of writing it: "￥1,791", not "JP¥1,791".
+        locales={locale}
         format={{
           style: "currency",
           currency: currency.toUpperCase(),
@@ -45,5 +49,9 @@ export function AnimatedPrice({
     )
   }
 
-  return <span className={cn("tabular-nums", className)}>{price}</span>
+  return (
+    <span className={cn("tabular-nums price-pending:invisible", className)}>
+      {price}
+    </span>
+  )
 }

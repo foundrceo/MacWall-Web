@@ -467,7 +467,7 @@ export const galleryIndexSeo: GalleryIndexSeo = {
     {
       question: "Are these live wallpapers free?",
       answer:
-        "Previewing them here is free. Setting them on your Mac needs MacWall, which starts with a free 24-hour trial of the full catalog and then needs a one-time Pro license. The pricing page shows today's price for your region.",
+        `Previewing them here is free. Setting them on your Mac needs MacWall, which starts with a free 24-hour trial of the full catalog and then needs a one-time Pro license. The pricing page shows today's price.`,
     },
     {
       question: "Can I download these wallpapers as video files?",

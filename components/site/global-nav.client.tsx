@@ -39,8 +39,17 @@ const isMouse = (event: ReactPointerEvent<HTMLElement>) =>
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
 
+/**
+ * Pages whose first band is dark: the nav takes the night colours there
+ * (`data-tone="dark"`, the same `on-dark:` system the page bands use), so it
+ * reads as one piece with the hero under it. The bar scrolls away with the
+ * page, so it is only ever seen above that band.
+ */
+const DARK_TOP_PATHS = new Set(["/"])
+
 export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
   const pathname = usePathname()
+  const darkTop = DARK_TOP_PATHS.has(pathname)
 
   const [openId, setOpenId] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -103,7 +112,10 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
   const solidBar = flyoutOpen || sheetOpen
 
   return (
-    <header className="relative z-50 h-11 font-system">
+    <header
+      data-tone={darkTop ? "dark" : undefined}
+      className="relative z-50 h-11 font-system"
+    >
       {/* Dims and blurs the page behind an open flyout; pointing at it closes. */}
       <div
         aria-hidden
@@ -112,7 +124,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
         }}
         onClick={() => closeFlyout()}
         className={cn(
-          "fixed inset-0 hidden bg-paper-sunk/40 backdrop-blur-[20px] duration-300 ease-apple motion-reduce:transition-none md:block",
+          "fixed inset-0 hidden bg-paper-sunk/40 backdrop-blur-[20px] duration-300 on-dark:bg-night/40 ease-apple motion-reduce:transition-none md:block",
           flyoutOpen
             ? "visible opacity-100 transition-opacity"
             : "invisible opacity-0 transition-[opacity,visibility]"
@@ -144,7 +156,8 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
           aria-hidden
           className={cn(
             "absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-[1.8] transition-colors duration-300 ease-apple motion-reduce:transition-none",
-            solidBar ? "bg-paper" : "bg-paper/80"
+            // Over the page's white, so the dark bar is solid at rest too.
+            solidBar ? "bg-paper on-dark:bg-night" : "bg-paper/80 on-dark:bg-night"
           )}
         />
 
@@ -193,8 +206,8 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                         if (openId && openId !== item.id) closeFlyout()
                       }}
                       className={cn(
-                        "flex h-11 items-center px-2 text-nav text-ink-strong/80 transition-colors duration-200 hover:text-ink-strong aria-[current=page]:text-ink-strong",
-                        isOpen && "text-ink-strong",
+                        "flex h-11 items-center px-2 text-nav text-ink-strong/80 transition-colors duration-200 hover:text-ink-strong aria-[current=page]:text-ink-strong on-dark:text-night-ink/80 on-dark:hover:text-night-ink on-dark:aria-[current=page]:text-night-ink",
+                        isOpen && "text-ink-strong on-dark:text-night-ink",
                         focusRing
                       )}
                     >
@@ -211,7 +224,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                           setOpenId(isOpen ? null : item.id)
                         }}
                         className={cn(
-                          "absolute top-[29px] left-1/2 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full text-ink-strong/80 opacity-0 focus-visible:opacity-100",
+                          "absolute top-[29px] left-1/2 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full text-ink-strong/80 opacity-0 focus-visible:opacity-100 on-dark:text-night-ink/80",
                           focusRing
                         )}
                       >
@@ -245,7 +258,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                 location="global_nav"
                 variant="link"
                 size="sm"
-                className="h-11 px-2 text-nav text-ink-strong/80 hover:text-ink-strong hover:no-underline"
+                className="h-11 px-2 text-nav text-ink-strong/80 hover:text-ink-strong hover:no-underline on-dark:text-night-ink/80 on-dark:hover:text-night-ink"
               >
                 {/* A word, not an icon (owner, 2026-12-09). */}
                 Download
@@ -281,7 +294,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                 aria-controls="globalnav-sheet"
                 onClick={() => setSheetOpen((open) => !open)}
                 className={cn(
-                  "-mr-2 flex h-11 w-11 items-center justify-center text-ink-strong/80 hover:text-ink-strong",
+                  "-mr-2 flex h-11 w-11 items-center justify-center text-ink-strong/80 hover:text-ink-strong on-dark:text-night-ink/80 on-dark:hover:text-night-ink",
                   focusRing
                 )}
               >
@@ -349,7 +362,7 @@ function FlyoutPanel({
         if ((event.target as Element).closest("a")) onLinkClick()
       }}
       className={cn(
-        "absolute inset-x-0 top-11 bg-paper duration-300 ease-apple motion-reduce:transition-none",
+        "absolute inset-x-0 top-11 bg-paper duration-300 ease-apple motion-reduce:transition-none on-dark:bg-night",
         // Visibility flips at once on open (so focus can land) and waits out the fade on close.
         open
           ? "visible opacity-100 transition-opacity"
@@ -367,7 +380,7 @@ function FlyoutPanel({
           const big = index === 0
           return (
             <div key={group.title} className={cn(big && "min-w-[220px]")}>
-              <p id={headingId} className="mb-3.5 text-fine text-ink-soft">
+              <p id={headingId} className="mb-3.5 text-fine text-ink-soft on-dark:text-night-soft">
                 {group.title}
               </p>
               <ul aria-labelledby={headingId}>
@@ -387,7 +400,7 @@ function FlyoutPanel({
 
 function FlyoutLink({ link, big }: { link: GlobalNavLink; big: boolean }) {
   const className = cn(
-    "inline-block rounded-sm text-ink-strong hover:underline",
+    "inline-block rounded-sm text-ink-strong hover:underline on-dark:text-night-ink",
     big
       ? "py-1.5 text-[24px] leading-[1.17] font-semibold tracking-[0.009em]"
       : "py-[5px] text-fine font-semibold",

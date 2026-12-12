@@ -15,9 +15,20 @@ export type LocalizedMoney = {
   isLocalized: boolean
 }
 
+/**
+ * Currencies Stripe bills in two decimals but nobody prices in cents:
+ * "Rp 92.749", never "Rp 92.748,86". Display rounding only; checkout's total
+ * is what Stripe shows.
+ */
+const NO_CENTS_IN_PRACTICE = new Set(["idr", "huf", "cop"])
+
 /** Whole amounts drop the decimals (₹499, not ₹499.00); others keep 2. */
 export function moneyFractionDigits(major: number, currency: string): number {
-  return isZeroDecimalCurrency(currency) || Number.isInteger(major) ? 0 : 2
+  return isZeroDecimalCurrency(currency) ||
+    NO_CENTS_IN_PRACTICE.has(currency.toLowerCase()) ||
+    Number.isInteger(major)
+    ? 0
+    : 2
 }
 
 /** Signs locals use where the English default is only the ISO code. */

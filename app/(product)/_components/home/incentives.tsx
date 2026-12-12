@@ -3,23 +3,15 @@ import type { ReactNode } from "react"
 
 import { FootnoteRef } from "@/components/product/footnote-ref"
 import { Container, Section } from "@/components/product/layout"
+import { Price } from "@/components/product/price.client"
 import { PricingAction } from "@/components/product/tracked-action"
-import {
-  formatUsd,
-  LICENSE_OFFERS,
-  type PricingRegion,
-} from "@/lib/license/offers.shared"
 import {
   macwall,
   macwallCatalog,
   macwallLockScreenMacOSVersion,
   macwallTrial,
 } from "@/lib/macwall-site"
-import {
-  MAX_EXTRA_SEATS,
-  MACS_PER_KEY,
-  quoteMacSeats,
-} from "@/lib/pricing/mac-seats"
+import { MAX_EXTRA_SEATS, MACS_PER_KEY } from "@/lib/pricing/mac-seats"
 
 import { FamilyRow } from "./family-row.client"
 import { IncentiveDetails } from "./incentives.client"
@@ -27,23 +19,11 @@ import { IncentiveDetails } from "./incentives.client"
 /**
  * "Easy to try. Easy to keep.": Apple's "best place to shop" row, holding
  * MacWall's real buying policies. Each card opens a dialog with the details;
- * every number comes from the license and pricing modules.
+ * every number comes from the license and pricing modules, and every price
+ * is the visitor's own (`<Price>`), never a fixed USD figure.
  */
 
-const tenMacs = LICENSE_OFFERS.permanent_10
 const maxMacsOnOneLicense = MACS_PER_KEY + MAX_EXTRA_SEATS
-/** Example countries checked against lib/pricing/ppp-regions. */
-const PRICE_TIERS: readonly (readonly [string, PricingRegion])[] = [
-  ["US, UK, Germany and more", "default"],
-  ["Spain, Poland, South Korea and more", "tier_2"],
-  ["Brazil, Mexico, Thailand and more", "tier_3"],
-  ["India, Indonesia, Vietnam and more", "india"],
-]
-
-/** What checkout charges for `macs` Macs in `region`, in US dollars. */
-function macsPrice(macs: number, region: PricingRegion = "default"): string {
-  return formatUsd(quoteMacSeats(1, macs - MACS_PER_KEY, region).chargeCents)
-}
 
 type Incentive = {
   id: string
@@ -63,7 +43,7 @@ function Strong({ children }: { children: ReactNode }) {
 
 /**
  * A card's line drawing: one 64-unit grid, one stroke and one optical size
- * for all six, so none looks lighter or smaller than its neighbours.
+ * for all five, so none looks lighter or smaller than its neighbours.
  */
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -138,8 +118,10 @@ const INCENTIVES: readonly Incentive[] = [
       <>
         <p>
           {macwall.name} Pro starts at{" "}
-          <Strong>{macsPrice(MACS_PER_KEY)}, paid once</Strong> for{" "}
-          {MACS_PER_KEY} Macs (less in many countries). There is no monthly or
+          <Strong>
+            <Price offer="permanent" strike={false} />, paid once
+          </Strong> for{" "}
+          {MACS_PER_KEY} Macs. There is no monthly or
           yearly plan, so there is nothing to renew and nothing to forget to
           cancel.
         </p>
@@ -197,11 +179,9 @@ const INCENTIVES: readonly Incentive[] = [
       <>
         <p>
           <Strong>Pick how many Macs your license covers</Strong>, from{" "}
-          {MACS_PER_KEY} to {maxMacsOnOneLicense}. {MACS_PER_KEY} Macs are{" "}
-          {macsPrice(MACS_PER_KEY)}, {tenMacs.maxDevices} Macs are{" "}
-          {macsPrice(tenMacs.maxDevices)}, and each extra Mac costs less. Every
-          count has the same features. These are the global prices; many
-          countries pay less.
+          {MACS_PER_KEY} to {maxMacsOnOneLicense}. It starts at{" "}
+          <Price offer="permanent" strike={false} /> for {MACS_PER_KEY} Macs, and each extra Mac
+          costs less. Every count has the same features.
         </p>
         <p>
           Got a new Mac? On the old one, open Settings → {macwall.name} Pro and
@@ -223,69 +203,6 @@ const INCENTIVES: readonly Incentive[] = [
     ),
   },
   {
-    id: "regional",
-    eyebrow: "Regional pricing",
-    title: "A fair price, wherever you live.",
-    body: `Prices follow local buying power. In many countries Pro is as little as ${macsPrice(MACS_PER_KEY, "india")}.`,
-    glyph: (
-      <Glyph>
-        <circle cx="32" cy="32" r="23" />
-        <path d="M9 32h46M32 9c-7 7-10 15-10 23s3 16 10 23M32 9c7 7 10 15 10 23s-3 16-10 23" />
-      </Glyph>
-    ),
-    detailTitle: "Priced for where you are.",
-    detail: (
-      <>
-        <p>
-          {macwall.name} has four price tiers based on purchasing power. The
-          site shows your country’s price, and{" "}
-          <Strong>checkout applies it for you</Strong>. There are no codes to
-          find.
-        </p>
-        <table className="w-full border-t border-line text-[15px] tabular-nums">
-          <caption className="sr-only">
-            One-time Pro prices by region and Mac count, in US dollars
-          </caption>
-          <thead>
-            <tr className="text-ink-soft">
-              <th scope="col" className="pt-5 pb-2 text-left font-normal">
-                Where you live
-              </th>
-              <th scope="col" className="pt-5 pb-2 text-right font-normal">
-                {MACS_PER_KEY} Macs
-              </th>
-              <th scope="col" className="pt-5 pb-2 pl-6 text-right font-normal">
-                {tenMacs.maxDevices} Macs
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {PRICE_TIERS.map(([label, region]) => (
-              <tr key={region}>
-                <th
-                  scope="row"
-                  className="py-1.5 text-left font-normal text-ink-strong"
-                >
-                  {label}
-                </th>
-                <td className="py-1.5 text-right font-semibold text-ink-strong">
-                  {macsPrice(MACS_PER_KEY, region)}
-                </td>
-                <td className="py-1.5 pl-6 text-right font-semibold text-ink-strong">
-                  {macsPrice(tenMacs.maxDevices, region)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="text-[14px]">
-          Prices are set in US dollars. Where we can, the site shows them in
-          your currency at today’s rate.
-        </p>
-      </>
-    ),
-  },
-  {
     id: "volume",
     eyebrow: "Volume pricing",
     title: "More Macs, less per Mac.",
@@ -302,9 +219,8 @@ const INCENTIVES: readonly Incentive[] = [
       <>
         <p>
           On the pricing page, one Pro license can be set anywhere from{" "}
-          {MACS_PER_KEY} to <Strong>{maxMacsOnOneLicense} Macs</Strong>. Each
-          extra Mac costs less: {maxMacsOnOneLicense} Macs are{" "}
-          {macsPrice(maxMacsOnOneLicense)}.
+          {MACS_PER_KEY} to <Strong>{maxMacsOnOneLicense} Macs</Strong>, and
+          each extra Mac costs less. The price updates as you pick.
         </p>
       </>
     ),

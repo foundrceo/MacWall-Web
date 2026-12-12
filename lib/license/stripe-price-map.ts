@@ -44,7 +44,11 @@ function envPrice(name: string, fallback: string | null): string | null {
   return process.env[name]?.trim() || fallback
 }
 
-const CATALOG: Record<PricingRegion, RegionCatalog> = {
+/**
+ * Catalog Prices exist for the US step and India only. Every other step of
+ * the ladder is charged as inline `price_data` (create-macwall-checkout-session).
+ */
+const CATALOG: Partial<Record<PricingRegion, RegionCatalog>> = {
   default: {
     pro: envPrice("STRIPE_PRICE_PRO_GLOBAL", "price_1UKa1iIZgqo0QIlXRhrViZYR"),
     proPlus: envPrice(
@@ -59,24 +63,6 @@ const CATALOG: Record<PricingRegion, RegionCatalog> = {
       "STRIPE_PRICE_ADDON_5_MACS_GLOBAL",
       "price_1UKakeIZgqo0QIlX3NBuNSO7"
     ),
-  },
-  tier_2: {
-    pro: envPrice("STRIPE_PRICE_PRO_TIER_2", null),
-    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_2", null),
-    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_2", null),
-    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_2", null),
-  },
-  tier_3: {
-    pro: envPrice("STRIPE_PRICE_PRO_TIER_3", null),
-    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_3", null),
-    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_3", null),
-    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_3", null),
-  },
-  tier_4: {
-    pro: envPrice("STRIPE_PRICE_PRO_TIER_4", null),
-    proPlus: envPrice("STRIPE_PRICE_PRO_PLUS_TIER_4", null),
-    upgradeProPlus: envPrice("STRIPE_PRICE_UPGRADE_PRO_PLUS_TIER_4", null),
-    addon5Macs: envPrice("STRIPE_PRICE_ADDON_5_MACS_TIER_4", null),
   },
   india: {
     pro: envPrice("STRIPE_PRICE_PRO_INDIA", "price_1UKaSHIZgqo0QIlXNuzrWEh0"),
@@ -137,10 +123,10 @@ async function priceId(
   region: PricingRegion,
   item: CatalogItem
 ): Promise<string | null> {
-  const configured = CATALOG[region][item]
+  const configured = CATALOG[region]?.[item]
   if (configured) return configured
-  // Only default and india use Stripe lookup keys; tier_2/3/4 use inline price_data
-  // unless explicit STRIPE_PRICE_* env vars are configured above.
+  // Only default and india use Stripe lookup keys; every other step uses
+  // inline price_data.
   if (region !== "default" && region !== "india") return null
   const suffix = region === "india" ? "india" : "global"
   return lookupPriceId(stripe, `${LOOKUP_KEYS[item]}_${suffix}`)

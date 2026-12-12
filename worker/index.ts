@@ -6,6 +6,7 @@
 import type {
   ExecutionContext,
   ExportedHandler,
+  HTMLRewriter as WorkersHTMLRewriter,
   Request as WorkerRequest,
   ScheduledController,
 } from "@cloudflare/workers-types"
@@ -92,6 +93,31 @@ function workersCache(): EdgeCache | null {
   return storage?.default ?? null
 }
 
+/**
+ * `<html data-country="IN">` on page HTML, per request, after vinext's cache:
+ * the head script (components/pricing/pricing-state-script.tsx) reads it
+ * before first paint, so a US visitor sees $12.99 at once and everyone else
+ * sees no price until their own, in their currency, is in. The cached HTML
+ * itself stays the same for every visitor.
+ */
+function withVisitorCountry(response: Response, country: string | null): Response {
+  // A Workers global; absent under `next start` and in tests.
+  const Rewriter = (
+    globalThis as unknown as { HTMLRewriter?: typeof WorkersHTMLRewriter }
+  ).HTMLRewriter
+  if (!country || !Rewriter) return response
+  if (!/^text\/html\b/i.test(response.headers.get("content-type") ?? "")) {
+    return response
+  }
+  return new Rewriter()
+    .on("html", {
+      element(element) {
+        element.setAttribute("data-country", country)
+      },
+    })
+    .transform(response as never) as unknown as Response
+}
+
 export default {
   ...vinext,
   /**
@@ -149,8 +175,12 @@ export default {
     }
 
     const headers = new Headers(request.headers as unknown as HeadersInit)
-    const country = request.cf?.country
-    if (typeof country === "string" && /^[A-Z]{2}$/.test(country)) {
+    const cfCountry = request.cf?.country
+    const country =
+      typeof cfCountry === "string" && /^[A-Z]{2}$/.test(cfCountry)
+        ? cfCountry
+        : null
+    if (country) {
       headers.set(MW_RESOLVED_COUNTRY_HEADER, country)
     } else {
       headers.delete(MW_RESOLVED_COUNTRY_HEADER)
@@ -203,7 +233,10 @@ export default {
       response as unknown as Response
     )
     applyResponseRules(result.headers, result.status, rules)
-    return result as unknown as VinextResponse
+    return withVisitorCountry(
+      result,
+      isPage ? country : null
+    ) as unknown as VinextResponse
   },
   async scheduled(
     controller: ScheduledController,

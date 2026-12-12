@@ -13,8 +13,6 @@ import {
 import {
   LICENSE_MAX_MACS,
   LICENSE_MIN_MACS,
-  macsPriceFor,
-  QUOTED_MAC_COUNTS,
 } from "@/lib/ai/price-facts"
 import {
   formatPriceCents,
@@ -114,19 +112,6 @@ function saleEndsText(price: SaleAwarePrice): string | null {
   return `${price.endsLabel}, ${saleLastDay(price.endsAt).slice(0, 4)}`
 }
 
-/**
- * What checkout charges right now, with the sale's name and end date while
- * one runs: "$9.09 during the Black Friday sale (30% off until Dec 1, 2026)",
- * or "$12.99". The regular price is left out during a sale, so an answer never
- * quotes a price nobody pays that day.
- */
-function priceNowText(price: SaleAwarePrice): string {
-  const current = formatPriceCents(price.currentCents)
-  const ends = saleEndsText(price)
-  if (price.saleCents === null || !price.label || !ends) return current
-  return `${current} during ${saleName(price.label)} (${price.percentOff}% off until ${ends})`
-}
-
 /** The answer's closing sentence on what Pro costs today. */
 function proCostSentence(price: SaleAwarePrice): string {
   const current = formatPriceCents(price.currentCents)
@@ -150,14 +135,9 @@ const LICENSE_FACTS_UPDATED = "2026-12-12"
 
 function buildFaqAnswers(now: number): FaqAnswer[] {
   const pro = proPriceFor("default", now)
-  const indiaPro = proPriceFor("india", now)
-  // One license, priced by how many Macs it covers (lib/pricing/mac-seats.ts).
-  const packLines = QUOTED_MAC_COUNTS.map((macs) => {
-    const price = macsPriceFor(macs, "default", now)
-    return `**${macs} Macs**: ${formatPriceCents(price.currentCents)}, about ${formatPriceCents(Math.round(price.currentCents / macs))} a Mac`
-  })
+  // Only the starting price is quoted; bigger licenses are priced on /pricing.
+  const startLine = `Pro starts at **${formatPriceCents(pro.currentCents)} for ${minMacs} Macs**, and one license goes up to ${maxMacs} Macs.`
   const saleNote = salePricesNote(pro)
-  const indiaLine = `In India, Pro for ${indiaPro.macs} Macs is ${priceNowText(indiaPro)}.`
 
   const entries: Omit<FaqAnswer, "pathname">[] = [
     {
@@ -181,16 +161,15 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "What Pro costs" },
         {
           type: "p",
-          text: `One license covers any number of Macs from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Some sizes:`,
+          text: `${startLine} Each extra Mac costs less.`,
         },
-        { type: "ul", items: packLines },
         {
           type: "p",
           text: `${saleNote}Every license is one payment with free updates, and every size has the same features: only the number of Macs changes.`,
         },
         {
           type: "p",
-          text: `${indiaLine} Prices are set in US dollars, and [pricing](/pricing) shows today's price in your currency.`,
+          text: `Prices are set in US dollars, and [pricing](/pricing) shows today's price in your currency.`,
         },
         { type: "h2", text: "Getting your money back" },
         {
@@ -203,7 +182,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/pricing",
           label: `${name} pricing`,
           description:
-            "Today's price for Pro in your region and currency, for any number of Macs.",
+            "Today's price for Pro, for any number of Macs.",
         },
         {
           href: "/docs/license-and-activation",
@@ -231,11 +210,10 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       description: `One ${name} Pro license covers any number of your Macs from ${minMacs} to ${maxMacs}, paid once. Each extra Mac costs less, and every size has the same features.`,
       answer: `One ${name} Pro license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, with every Pro feature on each. You pay once, and the more Macs you add, the less each one costs. There is no account to sign in to.`,
       details: [
-        { type: "h2", text: "Prices by number of Macs" },
-        { type: "ul", items: packLines },
+        { type: "h2", text: "What it costs" },
         {
           type: "p",
-          text: `${saleNote}Each is a one-time payment for one license key. [Pricing](/pricing) shows the price for every size from ${minMacs} to ${maxMacs} Macs in your region and currency.`,
+          text: `${saleNote}${startLine} Each extra Mac costs less, and it is a one-time payment for one license key. [Pricing](/pricing) shows the price for every size from ${minMacs} to ${maxMacs} Macs.`,
         },
         { type: "h2", text: "Adding or moving a Mac" },
         {

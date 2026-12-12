@@ -1,10 +1,16 @@
+import { AppleLogo } from "@/components/brand/apple-logo"
 import { Film } from "@/components/product/film.client"
 import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
-import { Container, Section } from "@/components/product/layout"
+import { FootnoteRef } from "@/components/product/footnote-ref"
 import { GetMacWall } from "@/components/product/get-macwall"
+import { Container, Section } from "@/components/product/layout"
 import { MacFrame } from "@/components/product/mac-frame"
 import { Price } from "@/components/product/price.client"
-import { macwall, macwallMinimumMacOSVersion, macwallTrial } from "@/lib/macwall-site"
+import { PricingAction } from "@/components/product/tracked-action"
+import { WaveText } from "@/components/product/wave-text.client"
+import { licenseOfferCheckoutPath } from "@/lib/license/offers.shared"
+import { macwallCatalog, macwallTrial } from "@/lib/macwall-site"
+import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
 
 /**
  * The hero film: the catalog's own 4K Nature wallpaper “Autumn Train At
@@ -27,56 +33,96 @@ const HERO_FILM = {
 } as const
 
 /**
- * The width cap that keeps the whole hero (headline, Mac and price strip)
- * on the first screen of a laptop: the drawing is 1.608 times as wide as
- * it is tall, and about 24.75rem of nav, ribbon, headline and strip sit
- * above and below it. The Mac and the row under it share it, so the play
- * button lines up with the Mac's right edge.
- */
-const HERO_WIDTH =
-  "max-w-[64rem] lg:max-w-[min(64rem,max(40rem,calc((100svh-24.75rem)*1.608)))]"
-
-/**
- * The media hero: product name, the page's only h1, a drawn Mac playing a
- * live wallpaper, then the price strip with the Download pill (Send to my
- * Mac on phones and Windows, via GetMacWall). `#film` is the Mac's anchor.
+ * The dark hero, after the owner's reference (2026-12-13): a black band with
+ * the page's only h1 on two lines (the first in MacWall's cyan), a one-line
+ * lede, two pills (Try it free, Buy at the visitor's own price), a fine-print
+ * row, then a dark Mac playing the hero film over a soft glow, cut by the
+ * band's foot on a laptop screen so the page reads on. `#film` is the Mac's
+ * anchor. The film's one play/pause button sits in the screen's corner.
  *
- * The film's one play/pause button never covers the price: from 768px it
- * sits under the Mac at its right edge, on the strip's row; on phones,
- * where that row is the stacked price and button, it sits in the screen's
- * bottom-right corner. The button shows what the film is about to do from
- * the first paint (FilmGroupButton), so it never flips from Play to Pause.
- *
- * On phones the Mac runs past the text column on both sides (the base is
- * cut by the window edge, the screen about 90% of the width), so the
+ * On phones the Mac runs past the text column on both sides, so the
  * wallpaper reads at phone size; the section clips the overflow.
  */
 export function Hero() {
   return (
     <Section
-      tone="light"
+      tone="dark"
       space="none"
       aria-labelledby="home-hero-title"
-      className="overflow-x-clip pt-10 pb-14 md:pt-16 md:pb-24 lg:pt-10 lg:pb-16"
+      className="overflow-x-clip pt-14 pb-14 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24"
     >
       <Container width="wide">
-        <header className="text-center font-system">
-          <p className="text-[17px] leading-[1.18] font-semibold tracking-[-0.022em] md:text-[21px] md:leading-[1.1] md:tracking-[0.011em]">
-            {macwall.name}
-          </p>
+        <header className="mx-auto max-w-[56rem] text-center font-system">
           <h1
             id="home-hero-title"
-            className="mx-auto mt-2 max-w-[14ch] text-[48px] leading-[1.08] font-semibold tracking-[-0.003em] text-balance md:mt-3 md:max-w-none md:text-[64px] md:leading-[1.0625] md:tracking-[-0.009em] lg:text-[80px] lg:leading-[1.05] lg:tracking-[-0.015em]"
+            className="text-[40px] leading-[1.1] font-semibold tracking-[0em] text-balance sm:text-[48px] sm:leading-[1.08] sm:tracking-[-0.003em] md:text-[64px] md:leading-[1.0625] md:tracking-[-0.009em] lg:text-[80px] lg:leading-[1.05] lg:tracking-[-0.015em]"
           >
-            Live wallpaper. Made for Mac.
+            {/* A blue wave with a white glint runs through it once, then it
+                rests in MacWall's cyan to blue (owner, 2026-12-13). */}
+            <WaveText
+              className="block"
+              rest="linear-gradient(to right, var(--color-brand), var(--color-link-night))"
+            >
+              Live wallpaper.
+            </WaveText>{" "}
+            <span className="block">
+              Made for{" "}
+              <span className="whitespace-nowrap">
+                <AppleLogo className="mr-[0.14em]" />
+                Mac.
+              </span>
+            </span>
           </h1>
+          <p className="mx-auto mt-6 max-w-[40rem] text-[19px] md:max-w-[50rem] leading-[1.42] tracking-[0.012em] text-balance text-night-soft md:mt-8 md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
+            {macwallCatalog.liveCountLabel} live wallpapers, most in 4K, on your
+            desktop and Lock Screen
+            <FootnoteRef n={1} />.{" "}
+            <span className="md:block">
+              One price, paid once, for every Mac you own.
+            </span>
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+            <GetMacWall
+              location="home_hero"
+              size="lg"
+              sendLabel="Send to my Mac"
+              className="min-w-[11rem] max-sm:w-64 md:h-12 md:px-8"
+            >
+              Try it free
+            </GetMacWall>
+            <PricingAction
+              href={licenseOfferCheckoutPath("permanent")}
+              location="home_hero_buy"
+              size="lg"
+              className="min-w-[11rem] bg-night-ink text-action hover:bg-paper active:bg-night-ink max-sm:w-64 md:h-12 md:px-8"
+            >
+              {/* One text run: the pill's flex gap would split it at the price. */}
+              <span>
+                Buy · <Price offer="permanent" strike={false} />, once
+              </span>
+            </PricingAction>
+          </div>
+          <p className="mt-5 text-[14px] leading-[1.43] tracking-[-0.016em] text-balance text-night-faint">
+            Free {macwallTrial.hours}-hour trial · {MACS_PER_KEY} Macs on one
+            license · No subscription
+          </p>
         </header>
 
         <FilmGroup>
-          <div id="film" className={`relative mx-auto mt-8 scroll-mt-24 md:mt-12 lg:mt-8 ${HERO_WIDTH}`}>
+          <div
+            id="film"
+            className="relative mx-auto mt-12 max-w-[64rem] scroll-mt-24 md:mt-16 lg:mt-20"
+          >
+            {/* A soft light behind the Mac, so the dark frame lifts off black. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-[-12%] -top-[18%] bottom-[-8%] bg-radial from-night-ink/12 to-transparent to-70%"
+            />
             <MacFrame
+              finish="dark"
               glare
-              className="-ml-[9.25vw] w-[106vw] md:ml-0 md:w-full"
+              className="relative -ml-[9.25vw] w-[106vw] md:ml-0 md:w-full"
             >
               <Film
                 fill
@@ -88,35 +134,13 @@ export function Hero() {
                 endFrame={HERO_FILM.endFrame}
                 label={HERO_FILM.label}
               />
-              {/* Phones: the button in the screen's corner (the frame
-                  stretches this layer over the screen). */}
-              <div className="pointer-events-none md:hidden">
+              <div className="pointer-events-none">
                 <FilmGroupButton
                   label="the film"
-                  className="pointer-events-auto absolute right-3 bottom-3 size-11 bg-paper/75 text-ink-strong backdrop-blur-xl backdrop-saturate-[1.8] hover:bg-paper/90"
+                  className="pointer-events-auto absolute right-3 bottom-3 size-11 bg-paper/75 text-ink-strong backdrop-blur-xl backdrop-saturate-[1.8] hover:bg-paper/90 md:right-4 md:bottom-4"
                 />
               </div>
             </MacFrame>
-          </div>
-
-          <div className={`relative mx-auto mt-6 md:mt-8 lg:mt-6 ${HERO_WIDTH}`}>
-            <div className="mx-auto flex w-fit max-w-full flex-col items-center gap-4 text-center font-system md:flex-row md:gap-10 md:rounded-full md:bg-paper/90 md:py-3 md:pr-3 md:pl-8 md:text-left md:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_28px_-8px_rgb(0_0_0/0.18)] md:backdrop-blur-xl md:backdrop-saturate-[1.8]">
-              <div>
-                <p className="text-lede leading-[1.24] font-semibold text-ink-strong">
-                  Free for {macwallTrial.hours} hours. Then <Price offer="permanent" /> once.
-                </p>
-                <p className="mt-1 text-fine text-ink-soft">
-                  Requires {macwallMinimumMacOSVersion} or later.
-                </p>
-              </div>
-              <GetMacWall location="home_hero" size="md" className="shrink-0">
-                Download
-              </GetMacWall>
-            </div>
-            <FilmGroupButton
-              label="the film"
-              className="absolute top-1/2 right-0 hidden size-11 -translate-y-1/2 md:flex"
-            />
           </div>
         </FilmGroup>
       </Container>

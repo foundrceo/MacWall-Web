@@ -22,10 +22,10 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
 
 const bigLink =
-  "flex w-full items-center justify-between rounded-sm py-1.5 text-left text-title text-ink-strong"
+  "flex w-full items-center justify-between rounded-sm py-1.5 text-left text-title text-ink-strong on-dark:text-night-ink"
 const smallLink =
-  "inline-block rounded-sm py-1.5 text-lede leading-[1.24] font-semibold text-ink-strong"
-const groupLabel = "mb-2 text-lede leading-[1.24] text-ink-soft"
+  "inline-block rounded-sm py-1.5 text-lede leading-[1.24] font-semibold text-ink-strong on-dark:text-night-ink"
+const groupLabel = "mb-2 text-lede leading-[1.24] text-ink-soft on-dark:text-night-soft"
 
 /**
  * The menu sheet under 768px: fills the window below the bar with big 28px
@@ -143,7 +143,7 @@ export function GlobalNavSheet({
         if ((event.target as Element).closest("a")) onClose()
       }}
       className={cn(
-        "fixed inset-x-0 top-11 bottom-0 overflow-y-auto overscroll-contain bg-paper duration-300 ease-apple motion-reduce:transition-none md:hidden",
+        "fixed inset-x-0 top-11 bottom-0 overflow-y-auto overscroll-contain bg-paper duration-300 ease-apple motion-reduce:transition-none md:hidden on-dark:bg-night",
         // Visibility flips at once on open (so focus can land) and waits out the fade on close.
         open
           ? "visible opacity-100 transition-opacity"
@@ -159,7 +159,7 @@ export function GlobalNavSheet({
               setSubmenu(null)
             }}
             className={cn(
-              "mb-3 -ml-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:text-ink-strong",
+              "mb-3 -ml-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:text-ink-strong on-dark:text-night-soft on-dark:hover:text-night-ink",
               focusRing
             )}
           >
@@ -213,7 +213,7 @@ export function GlobalNavSheet({
                     className={cn(bigLink, "group", focusRing)}
                   >
                     {item.label}
-                    <ChevronRightIcon className="size-5 stroke-[1.75] text-ink-faint group-hover:text-ink-strong" />
+                    <ChevronRightIcon className="size-5 stroke-[1.75] text-ink-faint group-hover:text-ink-strong on-dark:text-night-faint on-dark:group-hover:text-night-ink" />
                   </button>
                 ) : (
                   <SheetLink link={item} className={bigLink} />

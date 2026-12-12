@@ -127,10 +127,9 @@ test("prices follow the sale calendar", () => {
 
   const after = getFaqAnswer("is-macwall-free", at("2026-12-03T00:00:00Z"))
   assert.match(after.answer, /It costs \$12\.99\.$/)
-  // India's price is listed, at its Black Friday price.
-  const india = getFaqAnswer("is-macwall-free", at("2026-11-15T00:00:00Z"))
-  assert.ok(pageText(india).includes("$3.49"))
-  assert.ok(!pageText(india).includes("$4.99"))
+  // Only the standard price is published; regional prices stay at checkout.
+  const mid = getFaqAnswer("is-macwall-free", at("2026-11-15T00:00:00Z"))
+  assert.ok(!/India|\$3\.49|\$4\.99/.test(pageText(mid)))
 
   // The priced answers live on the hub, so the hub is what gets revalidated.
   assert.deepEqual(faqPricePaths(), [FAQ_HUB_PATH])

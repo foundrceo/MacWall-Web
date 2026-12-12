@@ -7,7 +7,11 @@ import {
   COUNTRY_COOKIE,
 } from "@/lib/geo/country"
 import { resolveVisitorCountry } from "@/lib/geo/resolve-visitor-country"
-import { LICENSE_OFFERS, licenseOfferPriceCents } from "@/lib/license/offers.shared"
+import {
+  LICENSE_OFFERS,
+  licenseOfferPriceCents,
+  PRICE_POINTS,
+} from "@/lib/license/offers.shared"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   MACS_PER_KEY,
@@ -158,12 +162,13 @@ async function resolveMarketingPricing(
 }
 
 const cachedPricingForSale = unstable_cache(
-  // `saleKey` only splits the cache: a sale starting or ending (or a new
-  // SITE_SALES entry) gets fresh prices at once instead of after 6h.
+  // `saleKey` and `stepKey` only split the cache: a sale starting or ending,
+  // or a country moving to another step of the price ladder (or a step's
+  // price changing), gets fresh prices at once instead of after 6h.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async (countryKey: string, _saleKey: string) =>
+  async (countryKey: string, _saleKey: string, _stepKey: string) =>
     resolvePricingForCountry(countryKey === "_" ? null : countryKey),
-  ["marketing-pricing-by-country-v14"],
+  ["marketing-pricing-by-country-v15"],
   // Display-only local prices (Stripe converts at checkout), so a 6h FX
   // refresh is plenty; each refresh is a KV write per active country.
   { revalidate: 6 * 60 * 60 }
@@ -171,7 +176,12 @@ const cachedPricingForSale = unstable_cache(
 
 function cachedPricingForCountry(countryKey: string) {
   const region = pricingRegionForCountry(countryKey === "_" ? null : countryKey)
-  return cachedPricingForSale(countryKey, activeSiteSale(region)?.id ?? "none")
+  const point = PRICE_POINTS[region]
+  return cachedPricingForSale(
+    countryKey,
+    activeSiteSale(region)?.id ?? "none",
+    `${region}:${point.pro}:${point.proPlus}:${point.tenMacs}`
+  )
 }
 
 /**

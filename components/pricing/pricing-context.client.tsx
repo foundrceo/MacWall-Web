@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react"
 
+import { PRICING_CACHE_KEY } from "@/lib/pricing/pricing-cache"
 import { getVisitorCountry } from "@/lib/geo/country-client"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import { activeSiteSale, localDecemberFirstStartMs } from "@/lib/sale.shared"
@@ -28,8 +29,6 @@ const useIsomorphicLayoutEffect =
 /** How long to wait for `/api/pricing` before keeping default USD. */
 const PRICING_FETCH_TIMEOUT_MS = 3000
 
-/** Last-known regional pricing: instant first paint for return visitors. */
-const PRICING_CACHE_KEY = "macwall-marketing-pricing-v5"
 /** Local cache freshness: fetch again only after expiry or country change. */
 const PRICING_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 /** Same-session refetch guard: provider remounts reuse memory first. */
@@ -97,11 +96,31 @@ function writeCachedPricing(pricing: MarketingPricing) {
   }
 }
 
+/** The request PricingStateScript started before React loaded, if any. */
+function takeEarlyFetch(): Promise<MarketingPricing | null> | null {
+  if (typeof window === "undefined") return null
+  const slot = window as { __mwPricingFetch?: Promise<MarketingPricing | null> }
+  const early = slot.__mwPricingFetch
+  if (!early) return null
+  delete slot.__mwPricingFetch
+  return early
+}
+
+/** Shows every price: PricingStateScript hid them until the visitor's own was in. */
+function revealPrices() {
+  if (typeof document === "undefined") return
+  document.documentElement.setAttribute("data-pricing", "ready")
+}
+
 async function fetchPricing(): Promise<MarketingPricing | null> {
   // Dedupe concurrent mounts (StrictMode, fast remounts) into one request.
   if (!inflightFetch) {
+    const early = takeEarlyFetch()
     inflightFetch = (async () => {
       try {
+        // The head script's request, started before React loaded.
+        const head = early ? await early : null
+        if (head?.permanentPrice) return head
         // Pass the cookie country when present; otherwise the API resolves geo
         // itself (headers / IP / localhost egress).
         const country = getVisitorCountry()
@@ -139,14 +158,20 @@ export function MarketingPricingProvider({
     () => initialPricing ?? buildDefaultMarketingPricing()
   )
 
+  // True once the price in state is the visitor's own (or the fetch gave up).
+  const [resolved, setResolved] = useState(Boolean(initialPricing))
+
   // Apply the cached price before paint so return visitors don't see a flash.
   useIsomorphicLayoutEffect(() => {
     if (initialPricing) return
     const cached = readCachedPricing()
-    if (cached) setPricing(cached)
+    if (cached) {
+      setPricing(cached)
+      setResolved(true)
+    }
   }, [initialPricing])
 
-  // Revalidate in the background without blocking paint.
+  // No fresh cache: fetch (or pick up the head script's request).
   useEffect(() => {
     if (initialPricing) return
     let cancelled = false
@@ -158,12 +183,19 @@ export function MarketingPricingProvider({
         setPricing(data)
         writeCachedPricing(data)
       }
+      // A failed request keeps the US price; showing it beats hiding it.
+      setResolved(true)
     }
     void load()
     return () => {
       cancelled = true
     }
   }, [initialPricing])
+
+  // Reveal in the same commit the visitor's price lands in, before paint.
+  useIsomorphicLayoutEffect(() => {
+    if (resolved) revealPrices()
+  }, [resolved, pricing])
 
   // Prices are cached (CDN, localStorage, prerendered HTML), so the sale can
   // outlive its window there. It ends at 12:00am on Dec 1 on this device's

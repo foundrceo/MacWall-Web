@@ -4,6 +4,7 @@ import {
   checkoutAddonAmount,
   licenseOfferCheckoutPath,
   licenseOfferPriceCents,
+  PRICE_POINTS,
   type LicenseOfferSlug,
   type PricingRegion,
 } from "@/lib/license/offers.shared"
@@ -89,8 +90,8 @@ const PRO_PLUS_USD_CENTS = LICENSE_OFFERS.permanent_5.usdCents
 const ANNUAL_USD_CENTS = LICENSE_OFFERS.annual.usdCents
 
 /** India catalog (USD, shown in INR at the live rate). */
-const PRO_INDIA_USD_CENTS = LICENSE_OFFERS.permanent.indiaUsdCents
-const PRO_PLUS_INDIA_USD_CENTS = LICENSE_OFFERS.permanent_5.indiaUsdCents
+const PRO_INDIA_USD_CENTS = PRICE_POINTS.india.pro
+const PRO_PLUS_INDIA_USD_CENTS = PRICE_POINTS.india.proPlus
 
 /** Shared buy-button labels: same on home, pricing, modal, and gallery. */
 export const MARKETING_GET_PRO_CTA = "Get Pro"

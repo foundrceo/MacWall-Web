@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 const { llmsTxtHeader, llmsTxtSummary } = await import("../lib/ai/llms-txt.ts")
-const { currentPromotionLines, licenseTableRows } =
+const { currentPromotionLines, licenseSummarySentence } =
   await import("../lib/ai/price-facts.ts")
 const { getMacwallAiInfoPage } = await import("../lib/ai/macwall-ai-info.ts")
 const { marketingAiSummaryLinks } =
@@ -15,17 +15,15 @@ const { getAboutPage } =
 const at = (iso) => Date.parse(iso)
 const ORIGIN = "https://macwall.app"
 
-test("llms.txt promotion lines follow the sale calendar per region", () => {
-  // Black Friday everywhere, with India's own prices on its line.
+test("llms.txt promotion lines follow the sale calendar, standard price only", () => {
+  // Black Friday, at the standard price; regional prices are never published.
   const both = llmsTxtHeader(ORIGIN, at("2026-11-06T12:00:00Z"))
   assert.match(both, /\nCurrent promotion: Black Friday: 30% off .*BLACKFRIDAY/)
-  assert.match(both, /\nIn India: Black Friday: 30% off .*BLACKFRIDAY/)
+  assert.doesNotMatch(both, /India|\$4\.99|\$3\.49/)
   for (const iso of ["2026-11-15T00:00:00Z", "2026-11-27T00:00:00Z"]) {
     const lines = currentPromotionLines(at(iso))
-    assert.equal(lines.length, 2, iso)
+    assert.equal(lines.length, 1, iso)
     assert.match(lines[0], /^Current promotion: Black Friday/)
-    assert.match(lines[1], /^In India: Black Friday: .*BLACKFRIDAY/)
-    assert.match(lines[1], /\$3\.49 instead of \$4\.99/)
   }
 
   // After every sale: no promotion line at all.
@@ -47,16 +45,19 @@ test("llms.txt summary states the shipped behavior, not the old copy", () => {
     assert.match(summary, /local currency/)
     assert.match(summary, /paid app with a free 24-hour trial/)
   }
-  assert.match(llmsTxtSummary(at("2026-12-03T00:00:00Z")), /\$12\.99.*\$4\.99/)
+  assert.match(llmsTxtSummary(at("2026-12-03T00:00:00Z")), /\$12\.99/)
+  assert.doesNotMatch(llmsTxtSummary(at("2026-12-03T00:00:00Z")), /India|\$4\.99/)
 })
 
-test("the license table always carries the regular prices", () => {
+test("SEO quotes only the starting price, up to 99 Macs", () => {
   for (const iso of ["2026-11-06T12:00:00Z", "2026-12-03T00:00:00Z"]) {
-    const text = JSON.stringify(licenseTableRows(at(iso)))
-    for (const price of ["$12.99", "$19.99", "$34.99", "$4.99", "$7.99"]) {
-      assert.ok(text.includes(price), `${iso}: ${price}`)
+    const text = licenseSummarySentence(at(iso)) + llmsTxtSummary(at(iso))
+    assert.match(text, /up to 99 Macs/)
+    for (const price of ["$19.99", "$34.99", "$245.92", "$4.99"]) {
+      assert.ok(!text.includes(price), `${iso}: ${price}`)
     }
   }
+  assert.match(licenseSummarySentence(at("2026-12-03T00:00:00Z")), /starts at \$12\.99 for 3 Macs/)
 })
 
 test("/ai-info answers 'Is MacWall free?' with No and quotes no stale facts", () => {

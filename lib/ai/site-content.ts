@@ -25,10 +25,8 @@ import {
   CURRENCY_NOTE,
   LICENSE_MAX_MACS,
   LICENSE_MIN_MACS,
-  LICENSE_TABLE_COLUMNS,
   currentPromotionLines,
   licenseSummarySentence,
-  licenseTableRows,
   proPriceText,
 } from "@/lib/ai/price-facts"
 import {
@@ -244,7 +242,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
           `**Pro**: ${licenseSummarySentence(now)} No subscription.`,
           ...promotions,
           CURRENCY_NOTE,
-          "Every license size and the full terms: [pricing](/pricing).",
+          "The price for any number of Macs and the full terms: [pricing](/pricing).",
         ],
       },
       { type: "h2", text: "Catalog" },
@@ -277,12 +275,12 @@ function homeMarkdownPage(now: number): SeoContentPage {
 }
 
 const PRICING_TITLE = `${macwall.name} Pricing`
-const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with India pricing, the current sale and refund terms. No subscription.`
+const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the current sale and refund terms. No subscription.`
 
 /**
  * The /pricing twin, built from the copy the HTML page uses
  * (lib/macwall-pricing-copy.ts) and priced at render time, so it carries the
- * same packs, India prices, sale and FAQ as the page.
+ * same packs, sale and FAQ as the page.
  */
 function pricingMarkdownPage(now: number): SeoContentPage {
   const copy = macwallPricingCopy
@@ -302,7 +300,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
     sections: [
       {
         type: "p",
-        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, wallpapers are browse-only until you buy, while synced lyrics and the Notch Hub keep working. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs (in India, ${proPriceText("india", now)}), and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
+        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, wallpapers are browse-only until you buy, while synced lyrics and the Notch Hub keep working. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs, and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
       },
       ...(promotions.length > 0
         ? ([
@@ -310,16 +308,9 @@ function pricingMarkdownPage(now: number): SeoContentPage {
             { type: "ul", items: promotions },
           ] satisfies ContentBlock[])
         : []),
-      { type: "h2", text: "Prices by number of Macs" },
-      {
-        type: "table",
-        columns: [...LICENSE_TABLE_COLUMNS],
-        rows: licenseTableRows(now),
-        caption: `All prices in USD, one time, for one license. Any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS} can be bought; these are examples. ${CURRENCY_NOTE}`,
-      },
       {
         type: "p",
-        text: `${licenseSummarySentence(now)} The annual plan is retired for new purchases.`,
+        text: `${licenseSummarySentence(now)} [Pricing](/pricing) shows the price for any number of Macs. The annual plan is retired for new purchases.`,
       },
       { type: "h2", text: "What Pro includes" },
       { type: "ul", items: [...copy.pro.features] },

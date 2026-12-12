@@ -43,7 +43,7 @@ export const downloadPage: SeoContentPage = {
   pathname: "/download",
   title: "Download MacWall for Mac, Free 24-Hour Trial",
   headline: "Download MacWall for Mac",
-  description: `Live wallpapers for macOS 15 or later. Free 24-hour trial with no card, then a one-time Pro license; see pricing for your region. ${macwallSocialProof.downloadsLine}.`,
+  description: `Live wallpapers for macOS 15 or later. Free 24-hour trial with no card, then a one-time Pro license; see pricing for today's price. ${macwallSocialProof.downloadsLine}.`,
   keywords: [
     "macwall download",
     "download live wallpaper mac",
@@ -57,7 +57,7 @@ export const downloadPage: SeoContentPage = {
     },
     {
       type: "p",
-      text: `The download is free and starts with a 24-hour trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K. The trial asks for an email address, never a card, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for your region. ${macwallSocialProof.downloadsLine}.`,
+      text: `The download is free and starts with a 24-hour trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K. The trial asks for an email address, never a card, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for today's price. ${macwallSocialProof.downloadsLine}.`,
     },
     { type: "h2", text: "Install in under a minute" },
     {
@@ -107,7 +107,7 @@ export const downloadPage: SeoContentPage = {
   faq: [
     {
       question: "How much does MacWall cost?",
-      answer: `The download and the 24-hour trial are free. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with free updates and no subscription; each extra Mac costs less. Prices depend on your region and any running sale, and the pricing page shows today's price for yours. Every license has a ${macwall.refundWindowDays}-day money-back guarantee.`,
+      answer: `The download and the 24-hour trial are free. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with free updates and no subscription; each extra Mac costs less. The pricing page shows today's price, including any running sale. Every license has a ${macwall.refundWindowDays}-day money-back guarantee.`,
     },
     {
       question: "What happens when the trial ends?",
@@ -456,7 +456,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     },
     {
       question: "How much does Wallpaper Engine cost compared with MacWall?",
-      answer: `Wallpaper Engine is $4.99 one-time on Steam in the US, for Windows. MacWall Pro, for Mac, is a one-time license for ${PRO_MACS} to ${MAX_MACS} Macs after a free 24-hour trial; its price depends on your region and any running sale, and the pricing page shows today's price.`,
+      answer: `Wallpaper Engine is $4.99 one-time on Steam in the US, for Windows. MacWall Pro, for Mac, is a one-time license for ${PRO_MACS} to ${MAX_MACS} Macs after a free 24-hour trial; the pricing page shows today's price, including any running sale.`,
     },
     {
       question: "Is MacWall made by the Wallpaper Engine team?",
@@ -551,8 +551,8 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
       type: "ul",
       items: [
         price.proCurrentCents < 2999
-          ? `You want a one-time price below Backdrop's $29.99 lifetime plan: ${price.proText} for ${price.proMacs} Macs, or ${price.india} in India.`
-          : `You want one license for ${price.proMacs} to ${price.maxMacs} Macs, or you buy from India at ${price.india}.`,
+          ? `You want a one-time price below Backdrop's $29.99 lifetime plan: ${price.proText} for ${price.proMacs} Macs.`
+          : `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
         "You like the categories in the [catalog](/wallpapers): anime, cars, nature, space, dark and more.",
         "You want Bend on an Apple silicon MacBook, Music Sync, or a live Screen Saver as well as the Lock Screen.",
       ],
@@ -683,7 +683,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
     {
       type: "ul",
       items: [
-        `You want one license for ${price.proMacs} to ${price.maxMacs} Macs, or you buy from India at ${price.india}.`,
+        `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
         "You want Bend, Music Sync, or a live Screen Saver as well as the Lock Screen.",
         "You want rotation by time of day with Day Schedule.",
         "You like what is in the [MacWall catalog](/wallpapers).",
@@ -719,7 +719,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
           : PRO_REGULAR_CENTS < WALLSPACE_PRO_CENTS
             ? "lower"
             : "higher"
-      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}), and costs less in India and during sales; the pricing page shows today's price. Wallspace has a free version; MacWall has a 24-hour trial.`,
+      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}), and costs less during sales; the pricing page shows today's price. Wallspace has a free version; MacWall has a 24-hour trial.`,
     },
     {
       question: "Does MacWall require an account?",
@@ -854,7 +854,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     },
     {
       question: "How much does MacWall cost?",
-      answer: `MacWall is free to try for 24 hours. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with no subscription. The pricing page shows today's price for your region.`,
+      answer: `MacWall is free to try for 24 hours. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with no subscription. The pricing page shows today's price.`,
     },
   ],
 }))

@@ -174,13 +174,14 @@ export default function LegalTermsPage() {
               and in the App before you pay.
             </li>
             <li>
-              <strong>Regional pricing</strong>: in India and other eligible
-              purchasing-power regions, the same licenses are offered at lower
-              USD prices when our Site detects your country. For{" "}
-              {LICENSE_MIN_MACS} Macs: {price(LICENSE_MIN_MACS, "india")} (Tier
-              4 / India), {price(LICENSE_MIN_MACS, "tier_3")} (Tier 3) or{" "}
-              {price(LICENSE_MIN_MACS, "tier_2")} (Tier 2), with larger
-              licenses priced the same way.
+              <strong>Regional pricing</strong>: in many countries the same
+              licenses are offered at lower USD prices, set by local
+              purchasing power, when our Site detects your country. For{" "}
+              {LICENSE_MIN_MACS} Macs these range from{" "}
+              {price(LICENSE_MIN_MACS, "usd_399")} to{" "}
+              {price(LICENSE_MIN_MACS, "usd_1199")}, with larger licenses
+              priced the same way. The price for your country is shown on our
+              Site and at checkout before you pay.
             </li>
           </ul>
           <p>
