@@ -71,7 +71,7 @@ export function CreatorDetail({
 >) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full! gap-0 border-border bg-background p-0 sm:max-w-[440px]!">
+      <SheetContent className="w-full! gap-0 p-0 sm:max-w-[440px]!">
         {deal ? (
           <DetailBody deal={deal} {...props} />
         ) : (
@@ -107,10 +107,10 @@ function DetailBody({
 
   return (
     <>
-      <header className="flex items-start gap-3 border-b border-border py-4 pr-14 pl-5">
+      <header className="flex items-start gap-3 border-b border-line-soft py-5 pr-14 pl-5">
         <Avatar name={deal.creatorName} size="lg" />
         <div className="min-w-0 flex-1">
-          <SheetTitle className="truncate text-[15px] leading-tight font-semibold tracking-[-0.01em]">
+          <SheetTitle className="truncate leading-tight">
             {deal.creatorName}
           </SheetTitle>
           <SheetDescription className="mt-0.5 truncate text-[13px]">
@@ -118,12 +118,12 @@ function DetailBody({
               href={profileUrl(deal.instagramHandle)}
               target="_blank"
               rel="noreferrer"
-              className="rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-[4px] text-link underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               @{deal.instagramHandle}
             </a>
           </SheetDescription>
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <Badge tone={content.tone} dot>
               {content.label}
             </Badge>
@@ -140,8 +140,8 @@ function DetailBody({
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-        <section aria-label="Progress" className="space-y-4 px-5 py-4">
+      <div className="min-h-0 flex-1 divide-y divide-line-soft overflow-y-auto">
+        <section aria-label="Progress" className="space-y-5 px-5 py-5">
           <Progress
             label="Reels"
             summary={`${deal.reelsDelivered} of ${deal.reelsPromised} delivered`}
@@ -180,9 +180,9 @@ function DetailBody({
           />
         </section>
 
-        <section aria-labelledby="creator-detail-deal" className="px-5 py-4">
+        <section aria-labelledby="creator-detail-deal" className="px-5 py-5">
           <SectionTitle id="creator-detail-deal">Deal</SectionTitle>
-          <dl className="mt-2">
+          <dl className="mt-2 divide-y divide-line-soft">
             <Fact label="Content status">
               <Select
                 value={deal.contentStatus}
@@ -210,7 +210,10 @@ function DetailBody({
             </Fact>
             <Fact label="Balance left">
               <span
-                className={cn("tabular-nums", owed ? "text-amber" : undefined)}
+                className={cn(
+                  "tabular-nums",
+                  owed ? "text-tone-amber" : undefined
+                )}
               >
                 {deal.balanceAmount > 0
                   ? formatMoney(deal.balanceAmount, deal.currency)
@@ -228,7 +231,7 @@ function DetailBody({
                     {due.label}
                   </span>
                   {due.label !== due.date ? (
-                    <span className="font-normal text-muted-foreground">
+                    <span className="font-normal text-ink-soft">
                       {" · "}
                       {due.date}
                     </span>
@@ -247,10 +250,10 @@ function DetailBody({
                   href={deal.contentLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-blue inline-flex items-center gap-1.5 rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1 rounded-[4px] text-link underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 >
                   Open link
-                  <ExternalLink aria-hidden className="size-3.5" />
+                  <ExternalLink aria-hidden className="size-3" />
                 </a>
               ) : (
                 <Unset>Not added</Unset>
@@ -259,12 +262,12 @@ function DetailBody({
           </dl>
         </section>
 
-        <section aria-labelledby="creator-detail-contact" className="px-5 py-4">
+        <section aria-labelledby="creator-detail-contact" className="px-5 py-5">
           <SectionTitle id="creator-detail-contact">Contact</SectionTitle>
           <CreatorContact deal={deal} onAdd={() => onEdit(deal)} />
         </section>
 
-        <section aria-labelledby="creator-detail-notes" className="px-5 py-4">
+        <section aria-labelledby="creator-detail-notes" className="px-5 py-5">
           <div className="flex items-center justify-between gap-3">
             <SectionTitle id="creator-detail-notes">Notes</SectionTitle>
             <Button variant="ghost" size="xs" onClick={() => onEdit(deal)}>
@@ -272,16 +275,14 @@ function DetailBody({
             </Button>
           </div>
           {deal.notes ? (
-            <p className="text-soft mt-2 text-[13px] leading-relaxed break-words whitespace-pre-wrap">
+            <p className="mt-2 rounded-[10px] bg-paper-alt/70 px-3 py-2.5 text-[13px] leading-relaxed break-words whitespace-pre-wrap text-ink-strong">
               {deal.notes}
             </p>
           ) : (
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              No notes yet.
-            </p>
+            <p className="mt-2 text-[13px] text-ink-soft">No notes yet.</p>
           )}
           {added ? (
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-4 text-[12px] text-ink-soft">
               Added {added.toLowerCase()}
               {updated && deal.updatedAt !== deal.createdAt
                 ? ` · updated ${updated.toLowerCase()}`
@@ -291,7 +292,7 @@ function DetailBody({
         </section>
       </div>
 
-      <footer className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
+      <footer className="flex items-center justify-between gap-2 border-t border-line-soft p-4">
         <Button
           variant="destructive"
           size="sm"
@@ -315,14 +316,17 @@ function SectionTitle({
   children,
 }: Readonly<{ id: string; children: ReactNode }>) {
   return (
-    <h3 id={id} className="text-[13px] font-medium text-foreground">
+    <h3
+      id={id}
+      className="text-[14px] font-semibold tracking-[-0.01em] text-ink-strong"
+    >
       {children}
     </h3>
   )
 }
 
 function Unset({ children }: Readonly<{ children: ReactNode }>) {
-  return <span className="font-normal text-muted-foreground">{children}</span>
+  return <span className="font-normal text-ink-soft">{children}</span>
 }
 
 /** A count against its target: summary, quick action, meter. */
@@ -345,8 +349,8 @@ function Progress({
     <div>
       <div className="flex min-h-9 items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-foreground tabular-nums">
+          <p className="text-[12px] text-ink-soft">{label}</p>
+          <p className="mt-0.5 truncate text-[13px] font-medium text-ink-strong tabular-nums">
             {summary}
           </p>
         </div>
@@ -368,9 +372,9 @@ function Fact({
   children,
 }: Readonly<{ label: string; children: ReactNode }>) {
   return (
-    <div className="flex min-h-8 items-center justify-between gap-4">
-      <dt className="shrink-0 text-[13px] text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right text-[13px] font-medium text-foreground">
+    <div className="flex min-h-10 items-center justify-between gap-4 py-1.5">
+      <dt className="shrink-0 text-[13px] text-ink-soft">{label}</dt>
+      <dd className="min-w-0 text-right text-[13px] font-medium text-ink-strong">
         {children}
       </dd>
     </div>

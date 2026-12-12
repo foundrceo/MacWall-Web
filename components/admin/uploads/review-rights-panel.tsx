@@ -27,10 +27,10 @@ export function ReviewRightsPanel({
           <Fact label="Install ID">
             <span className="flex items-start gap-1">
               <span className="min-w-0 flex-1">
-                <span className="block font-mono text-xs leading-5 break-all">
+                <span className="block font-mono text-[12px] leading-5 break-all text-ink-strong">
                   {upload.submitterId}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-[12px] text-ink-soft">
                   Anonymous install, not an account
                 </span>
               </span>
@@ -71,7 +71,7 @@ export function ReviewRightsPanel({
               <Fact label="Declared">
                 {formatDateTime(upload.rightsAttestedAt)}
                 {upload.rightsAttestationVersion ? (
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-[12px] text-ink-soft">
                     Statement {upload.rightsAttestationVersion}
                   </span>
                 ) : null}
@@ -120,14 +120,14 @@ function Fact({
 }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <div className="grid grid-cols-[7.25rem_minmax(0,1fr)] gap-x-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words text-foreground">{children}</dd>
+      <dt className="text-ink-soft">{label}</dt>
+      <dd className="min-w-0 break-words text-ink-strong">{children}</dd>
     </div>
   )
 }
 
 function Missing({ label = "None given" }: Readonly<{ label?: string }>) {
-  return <span className="text-muted-foreground">{label}</span>
+  return <span className="text-ink-faint">{label}</span>
 }
 
 /** Uploader-supplied, so only http(s) addresses become links. */
@@ -142,13 +142,10 @@ function ExternalValue({ url }: Readonly<{ url: string | null }>) {
       href={value}
       target="_blank"
       rel="noreferrer noopener"
-      className="decoration-line-strong rounded-sm break-all underline underline-offset-2 transition-colors duration-150 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-[4px] break-all text-link outline-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
       {value}
-      <ArrowUpRight
-        aria-hidden
-        className="ml-0.5 inline size-3 align-[-1px] text-muted-foreground"
-      />
+      <ArrowUpRight aria-hidden className="ml-0.5 inline size-3 align-[-1px]" />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )

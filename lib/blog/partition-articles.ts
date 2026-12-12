@@ -1,19 +1,18 @@
 import { blogArticles, getBlogArticle } from "@/lib/blog"
 import type { BlogArticle, SeoContentPage } from "@/lib/content/types"
 import { docsPages } from "@/lib/docs/pages"
-import { learnPages } from "@/lib/learn/pages"
 
 /**
  * Related reading for a blog post, scored by how many search terms it shares
- * with the post (its keywords and title), across the blog, Learn and Docs.
+ * with the post (its keywords and title), across the blog and Docs.
  * Terms most pages share ("wallpaper", "mac") weigh almost nothing; specific
  * ones ("lock", "battery", "resolution") carry the match, and a whole
  * keyword phrase in common counts extra.
  */
 
-/** A Docs or Learn page shown under a post's related articles. */
+/** A Docs page shown under a post's related articles. */
 export type RelatedGuide = {
-  kind: "Docs" | "Learn"
+  kind: "Docs"
   title: string
   description: string
   pathname: string
@@ -113,9 +112,11 @@ let cachedCorpus: Corpus | null = null
 /** Built on first use (the page lists are static), not at import time. */
 function corpus(): Corpus {
   if (cachedCorpus) return cachedCorpus
-  const entries = [...blogArticles, ...docsPages, ...learnPages].map(
-    (page) => ({ page, terms: terms(page), phrases: phrases(page) })
-  )
+  const entries = [...blogArticles, ...docsPages].map((page) => ({
+    page,
+    terms: terms(page),
+    phrases: phrases(page),
+  }))
   const frequency = new Map<string, number>()
   for (const { terms: pageTerms } of entries) {
     for (const term of pageTerms) {
@@ -179,7 +180,7 @@ export function getRelatedBlogArticles(
     .map(({ page }) => page)
 }
 
-/** Docs and Learn pages on the same subject, best match first. */
+/** Docs pages on the same subject, best match first. */
 export function getRelatedGuides(
   currentSlug: string,
   limit = 3
@@ -188,10 +189,7 @@ export function getRelatedGuides(
   const entry = current ? indexedFor(current.pathname) : undefined
   if (!entry) return []
 
-  const pool = [
-    ...docsPages.map((page) => ({ ...page, kind: "Docs" as const })),
-    ...learnPages.map((page) => ({ ...page, kind: "Learn" as const })),
-  ]
+  const pool = docsPages.map((page) => ({ ...page, kind: "Docs" as const }))
   return ranked(entry, pool)
     .filter(({ score }) => score > PHRASE_BONUS / 2)
     .slice(0, limit)

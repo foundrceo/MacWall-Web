@@ -4,10 +4,12 @@ import type { ReactNode } from "react"
 
 import { MARKETING_GALLERY_WALLPAPERS_FALLBACK } from "@/lib/marketing-gallery-wallpapers"
 import { macwall, macwallAppIconPath, macwallCatalog } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
 
 /**
- * Source for the site's share image (`/public/og-share.jpg`). It is drawn with
- * the site's own fonts and captured at 1200 × 630 by headless Chrome:
+ * Source for the site's share image (`/public/og-share.jpg`), drawn in the
+ * product pages' type and colour (the Mac system face, ink on paper) and
+ * captured at 1200 × 630 by headless Chrome on a Mac:
  *
  *   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
  *     --hide-scrollbars --window-size=1200,630 --force-device-scale-factor=2 \
@@ -24,21 +26,32 @@ export const metadata: Metadata = {
 }
 
 const DESKTOP = "/og/bmw-desktop.jpg"
-const HEADLINE_SERIF = "font-display tracking-tight text-white"
+const HEADLINE = "font-system font-semibold tracking-[-0.015em]"
 
-function Frame({ children }: Readonly<{ children: ReactNode }>) {
+function Frame({
+  dark,
+  children,
+}: Readonly<{ dark?: boolean; children: ReactNode }>) {
   return (
-    <div className="flex min-h-screen items-start justify-start bg-black">
-      {/* Keep the dev-mode Next.js badge out of the capture. */}
+    <div className="flex min-h-screen items-start justify-start bg-night">
+      {/* Keeps the dev-mode Next.js indicator out of the capture. */}
       <style>{"nextjs-portal{display:none!important}"}</style>
-      <div className="relative isolate h-[630px] w-[1200px] shrink-0 overflow-hidden bg-[#0a0a0a]">
+      <div
+        className={cn(
+          "relative isolate h-[630px] w-[1200px] shrink-0 overflow-hidden font-system antialiased",
+          dark ? "bg-night text-night-ink" : "bg-paper-alt text-ink-strong"
+        )}
+      >
         {children}
       </div>
     </div>
   )
 }
 
-function Brand({ size = 44 }: Readonly<{ size?: number }>) {
+function Brand({
+  size = 44,
+  dark,
+}: Readonly<{ size?: number; dark?: boolean }>) {
   return (
     <div className="flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- static capture */}
@@ -47,12 +60,17 @@ function Brand({ size = 44 }: Readonly<{ size?: number }>) {
         alt=""
         width={size}
         height={size}
-        className="rounded-[22.37%] shadow-[0_6px_20px_rgb(0_0_0/0.5)]"
+        className={cn(
+          "rounded-[22.37%]",
+          dark
+            ? "shadow-[0_6px_20px_rgb(0_0_0/0.5)]"
+            : "shadow-[0_6px_18px_rgb(0_0_0/0.14)]"
+        )}
         style={{ width: size, height: size }}
       />
       <span
-        className="font-medium tracking-[-0.01em] text-white"
-        style={{ fontSize: Math.round(size * 0.66) }}
+        className="font-semibold tracking-[-0.01em]"
+        style={{ fontSize: Math.round(size * 0.6) }}
       >
         {macwall.name}
       </span>
@@ -60,41 +78,33 @@ function Brand({ size = 44 }: Readonly<{ size?: number }>) {
   )
 }
 
-/* Split: words left, the Mac screen running off the right edge */
+/* Split: words left on paper, the Mac screen running off the right edge */
 
 function Split() {
   return (
     <Frame>
-      {/* eslint-disable-next-line @next/next/no-img-element -- glow source */}
-      <img
-        src={DESKTOP}
-        alt=""
-        className="absolute top-[120px] left-[600px] -z-10 h-[460px] w-[700px] object-cover opacity-55 blur-[80px] saturate-150"
-      />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_0%_0%,rgb(255_255_255/0.07),transparent_70%)]" />
-
-      <div className="absolute top-[64px] left-[72px] w-[480px]">
+      <div className="absolute top-[72px] left-[72px] w-[470px]">
         <Brand />
-        <p className={`${HEADLINE_SERIF} mt-9 text-[64px] leading-[1.02]`}>
+        <p className={`${HEADLINE} mt-10 text-[62px] leading-[1.05]`}>
           Cinematic 4K
           <br />
-          live wallpapers,
+          live wallpapers.
           <br />
-          <span className="text-white/45">built for Mac.</span>
+          <span className="text-ink-faint">Built for Mac.</span>
         </p>
-        <p className="mt-7 text-[21px] leading-snug text-white/60">
+        <p className="mt-7 text-[22px] leading-[1.36] tracking-[0.004em] text-ink-soft">
           {macwallCatalog.liveCountLabel} wallpapers for your desktop,
           <br />
           Lock Screen and screen saver.
         </p>
       </div>
 
-      <div className="absolute top-[86px] left-[590px] w-[820px] rounded-[24px] bg-linear-to-b from-white/[0.2] to-white/[0.05] p-2.5 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15">
+      <div className="absolute top-[92px] left-[590px] w-[820px] rounded-[26px] bg-ink-strong p-[10px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.35)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- static capture */}
         <img
           src={DESKTOP}
           alt=""
-          className="block aspect-[2000/1298] w-full rounded-[16px] object-cover"
+          className="block aspect-[2000/1298] w-full rounded-[17px] object-cover"
         />
       </div>
     </Frame>
@@ -105,7 +115,7 @@ function Split() {
 
 function Poster() {
   return (
-    <Frame>
+    <Frame dark>
       {/* The wallpaper alone: menu bar and Dock cropped away. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- static capture */}
       <img
@@ -115,25 +125,24 @@ function Poster() {
         style={{ width: 1420, top: -92, left: -150 }}
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-transparent via-45% to-black/60" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_50%_60%,transparent_55%,rgb(0_0_0/0.55))]" />
 
-      <div className="flex flex-col items-center pt-[46px] text-center">
-        <Brand size={40} />
+      <div className="flex flex-col items-center pt-[52px] text-center">
+        <Brand size={40} dark />
         <p
-          className={`${HEADLINE_SERIF} mt-5 text-[60px] leading-[1.04] [text-shadow:0_2px_30px_rgb(0_0_0/0.6)]`}
+          className={`${HEADLINE} mt-6 text-[58px] leading-[1.05] [text-shadow:0_2px_30px_rgb(0_0_0/0.6)]`}
         >
-          Cinematic 4K live wallpapers,
+          Cinematic 4K live wallpapers.
           <br />
-          <span className="text-white/55">built for Mac.</span>
+          <span className="text-night-soft">Built for Mac.</span>
         </p>
       </div>
 
-      <div className="absolute inset-x-[56px] bottom-[40px] flex items-end justify-between text-[20px] text-white/80 [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
+      <div className="absolute inset-x-[56px] bottom-[40px] flex items-end justify-between text-[20px] tracking-[0.004em] text-night-ink/85 [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
         <span>
-          {macwallCatalog.liveCountLabel} live wallpapers · Desktop & Lock
+          {macwallCatalog.liveCountLabel} live wallpapers · Desktop and Lock
           Screen
         </span>
-        <span className="font-medium text-white">macwall.app</span>
+        <span className="font-semibold text-night-ink">macwall.app</span>
       </div>
     </Frame>
   )
@@ -161,20 +170,20 @@ function Wall() {
                 key={`${w.id}-${i}`}
                 src={w.posterUrl}
                 alt=""
-                className="aspect-[16/10] w-[240px] shrink-0 rounded-[14px] object-cover ring-1 ring-white/10"
+                className="aspect-[16/10] w-[240px] shrink-0 rounded-[16px] object-cover"
               />
             ))}
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(48%_58%_at_50%_50%,rgb(10_10_10/0.94)_30%,rgb(10_10_10/0.55)_65%,rgb(10_10_10/0.15))]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(46%_56%_at_50%_50%,rgb(245_245_247/0.97)_32%,rgb(245_245_247/0.6)_66%,rgb(245_245_247/0.1))]" />
 
       <div className="flex h-full flex-col items-center justify-center text-center">
         <Brand size={52} />
-        <p className={`${HEADLINE_SERIF} mt-7 text-[62px] leading-[1.04]`}>
-          Cinematic 4K live wallpapers,
+        <p className={`${HEADLINE} mt-7 text-[60px] leading-[1.05]`}>
+          Cinematic 4K live wallpapers.
           <br />
-          <span className="text-white/50">built for Mac.</span>
+          <span className="text-ink-faint">Built for Mac.</span>
         </p>
       </div>
     </Frame>

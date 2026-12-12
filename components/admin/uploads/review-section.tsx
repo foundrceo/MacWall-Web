@@ -15,9 +15,11 @@ export function DetailSection({
   children: ReactNode
 }>) {
   return (
-    <section className="border-t border-border pt-5 first:border-t-0 first:pt-0">
+    <section className="border-t border-line-soft pt-5 first:border-t-0 first:pt-0">
       <div className="mb-3 flex min-h-5 items-center justify-between gap-3">
-        <h3 className="text-[13px] font-medium text-foreground">{title}</h3>
+        <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
+          {title}
+        </h3>
         {aside}
       </div>
       {children}

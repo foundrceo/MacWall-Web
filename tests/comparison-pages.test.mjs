@@ -29,27 +29,28 @@ function macwallPriceStrings() {
   return [...prices]
 }
 
-test("category hubs: nine entries, answer-first intros of 80-120 words, no prices", () => {
+test("category hubs: nine entries, short keyword-first intros, no prices", () => {
   assert.equal(categorySeo.categorySeoEntries.length, 9)
   assert.deepEqual(
     categorySeo.categorySeoEntries.map((entry) => entry.name),
     [...site.macwall.categories]
   )
   for (const entry of categorySeo.categorySeoEntries) {
+    // Owner, 2026-12-09: one or two short lines, ranking keywords first.
     const count = words(entry.intro)
-    assert.ok(
-      count >= 80 && count <= 120,
-      `${entry.name} intro is ${count} words`
-    )
-    assert.ok(entry.intro.includes(site.macwallCatalog.liveCountLabel))
-    assert.match(entry.intro, /macOS 15/)
-    assert.match(entry.intro, /macOS 26/)
+    assert.ok(count >= 10 && count <= 40, `${entry.name} intro is ${count} words`)
+    assert.match(entry.intro, /^\*\*[^*]+ live wallpapers for Mac/)
+    assert.doesNotMatch(entry.intro, /\$\d|₹/)
+    // The macOS requirements moved below the grid.
+    const body = JSON.stringify(categorySeo.categoryHubSections(entry.name))
+    assert.match(body, /macOS 15/)
+    assert.match(body, /macOS 26/)
     assert.ok(entry.faq.length >= 2 && entry.faq.length <= 3)
     for (const faq of entry.faq) assert.doesNotMatch(faq.answer, /\$\d/)
     assert.ok(entry.description.length <= 160, `${entry.name} description`)
     assert.ok(categorySeo.categoryCollections(entry.name).length > 0)
   }
-  assert.match(categorySeo.categorySeo.Anime.intro, /for Mac, not Windows/)
+  assert.match(categorySeo.categorySeo.Anime.intro, /for Mac and MacBook/)
   assert.equal(categorySeo.categoryDisplayLabel("Others"), "More")
   assert.equal(categorySeo.galleryIndexSeo.title, "4K Live Wallpapers for Mac")
 })
@@ -58,7 +59,7 @@ test("category pages delegate to category-seo and drop the old template", () => 
   const page = landing.wallpaperCategoryPage("Cars", { total: 162 })
   assert.equal(page.title, "Car Live Wallpapers for Mac")
   assert.equal(page.pathname, "/wallpapers/cars")
-  assert.match(page.sections[0].text, /all 162 car loops/)
+  assert.match(page.sections[0].text, /^\*\*Car live wallpapers for Mac/)
   assert.doesNotMatch(JSON.stringify(page), /Browse cars/)
   assert.equal(
     landing.wallpaperCategoryPage("Others").headline,
@@ -82,7 +83,6 @@ test("/download names no MacWall price and links the getting-started docs", () =
 
 test("comparison FAQs never quote a MacWall price; bodies follow the sale calendar", () => {
   const pages = [
-    landing.bestLiveWallpaperMacPage,
     landing.wallpaperEngineAlternativePage,
     landing.macwallVsBackdropPage,
     landing.macwallVsWallspacePage,

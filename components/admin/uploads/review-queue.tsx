@@ -81,11 +81,11 @@ export function ReviewQueue({
     <aside
       aria-label="Review queue"
       className={cn(
-        "min-h-0 min-w-0 flex-1 flex-col border-border lg:w-[340px] lg:flex-none lg:border-r",
+        "min-h-0 min-w-0 flex-1 flex-col border-line-soft bg-paper lg:w-[340px] lg:flex-none lg:border-r",
         className
       )}
     >
-      <div className="shrink-0 border-b border-border p-3">
+      <div className="shrink-0 border-b border-line-soft p-3">
         <Segmented
           label="Filter by status"
           size="sm"
@@ -97,7 +97,7 @@ export function ReviewQueue({
       </div>
 
       {error && rows ? (
-        <div className="shrink-0 border-b border-border p-3">
+        <div className="shrink-0 border-b border-line-soft p-3">
           <Notice title="Couldn't refresh the queue" action={retry}>
             {error}
           </Notice>
@@ -145,7 +145,7 @@ export function ReviewQueue({
       </div>
 
       {rows && rows.length > 0 ? (
-        <footer className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-border px-3 text-xs text-muted-foreground">
+        <footer className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-line-soft px-3 text-[12px] text-ink-soft">
           <p className="truncate tabular-nums">
             {rows.length >= PAGE_LIMIT
               ? `Latest ${PAGE_LIMIT} submissions`
@@ -203,32 +203,27 @@ function QueueRow({
         onClick={() => onSelect(upload.id)}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          active ? "bg-fill-hover" : "hover:bg-fill"
+          "flex w-full items-center gap-3 rounded-[10px] px-2 py-2 text-left transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
+          active ? "bg-ink-strong/[0.07]" : "hover:bg-ink-strong/[0.04]"
         )}
       >
         <Thumbnail media={media} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                "truncate text-[13px] font-medium",
-                active ? "text-foreground" : "text-soft"
-              )}
-            >
+            <span className="truncate text-[13px] font-medium text-ink-strong">
               {upload.title}
             </span>
             {upload.ipFlags.length > 0 ? (
               <TriangleAlert
                 role="img"
                 aria-label="IP-risk keyword in the title"
-                className="text-amber size-3.5 shrink-0"
+                className="size-3.5 shrink-0 text-tone-amber"
               />
             ) : null}
           </span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-soft">
             <span className="truncate">{authorLabel(upload)}</span>
-            <span aria-hidden className="text-faint">
+            <span aria-hidden className="text-ink-faint">
               ·
             </span>
             <time dateTime={upload.createdAt} className="shrink-0">
@@ -254,8 +249,10 @@ function Thumbnail({ media }: Readonly<{ media: UploadMedia | undefined }>) {
     <span
       aria-hidden
       className={cn(
-        "bg-fill text-faint flex h-9 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-border",
-        !showImage && !unavailable && "admin-skeleton"
+        "flex h-9 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-paper-sunk text-ink-faint",
+        !showImage &&
+          !unavailable &&
+          "animate-shimmer bg-paper-sunk/70 bg-linear-to-r from-transparent via-paper/60 to-transparent bg-[length:200%_100%] motion-reduce:animate-none"
       )}
     >
       {showImage ? (

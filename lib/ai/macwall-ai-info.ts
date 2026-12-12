@@ -15,15 +15,17 @@ import {
   macwallTrial,
 } from "@/lib/macwall-site"
 import {
-  offerPackLabel,
-  offersFor,
-  priceWithSaleText,
-} from "@/lib/pricing/sale-aware-price"
-import {
   CURRENCY_NOTE,
   currentPromotionLines,
+  LICENSE_MAX_MACS,
+  LICENSE_MIN_MACS,
+  licenseSummarySentence,
   proPriceText,
 } from "@/lib/ai/price-facts"
+import {
+  crawlerPolicyFaq,
+  crawlerPolicySections,
+} from "@/lib/seo/crawlers-page"
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -37,13 +39,15 @@ const AI_INFO_META = {
   title: "MacWall AI Product Information",
   headline: "MacWall product information for AI assistants",
   description:
-    "The canonical source on what MacWall is, who it is for, its capabilities, compatibility, pricing model and limits, plus citation guidance for AI.",
+    "The canonical source on what MacWall is, its capabilities, compatibility, pricing model and limits, plus citation guidance and the crawler policy for AI.",
   keywords: [
     "macwall ai info",
     "what is macwall",
     "macwall app facts",
     "macwall live wallpaper app",
     "macwall system requirements",
+    "macwall crawler policy",
+    "ai crawler policy",
   ],
   updatedAt: macwall.productInfoLastReviewedIso,
 } as const
@@ -58,27 +62,27 @@ function aiInfoFaq(now: number): ContentFaq[] {
   return [
     {
       question: "What is MacWall?",
-      answer: `MacWall is a native macOS app for live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, imports of your own videos with Pro, and live Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later.`,
+      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, imports of your own videos with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro.`,
     },
     {
       question: "Is MacWall free?",
-      answer: `No. MacWall is a paid app with a free 24-hour trial. ${macwallTrial.summary} After the trial the app is browse-only until you buy Pro, a one-time ${pro} at the regular price (less during sales) for up to ${macwall.maxLicensedMacs} Macs.`,
+      answer: `No. MacWall is a paid app with a free 24-hour trial. ${macwallTrial.summary} The trial needs an internet connection to start. After it, wallpapers are browse-only until you buy Pro, a one-time ${pro} for ${LICENSE_MIN_MACS} Macs; synced lyrics and the Notch Hub keep working without Pro.`,
     },
     {
       question: "Is MacWall a subscription?",
-      answer: `No. Pro is a permanent license, a one-time ${pro} at the regular default USD price (less during sales) for up to ${macwall.maxLicensedMacs} personal Macs, with updates included. The annual plan is retired for new purchases.`,
+      answer: `No. Pro is a permanent license paid once: ${pro} one time for ${LICENSE_MIN_MACS} Macs, and less per Mac for bigger licenses up to ${LICENSE_MAX_MACS} Macs, with free updates. The annual plan is retired for new purchases.`,
     },
     {
       question: "How much does MacWall cost in India?",
-      answer: `Pro costs ${india} at the regular price for buyers in India (less during sales), one time, for up to ${macwall.maxLicensedMacs} Macs. ${CURRENCY_NOTE}`,
+      answer: `For buyers in India, Pro costs ${india}, one time, for ${LICENSE_MIN_MACS} Macs, and less per Mac for bigger licenses. ${CURRENCY_NOTE}`,
     },
     {
       question: "How many Macs does one MacWall license cover?",
-      answer: `Pro activates on up to ${macwall.maxLicensedMacs} Macs you own. Pro+ covers 5 or 10 Macs with the same features. You can unlink a Mac in Settings → MacWall Pro to move the license to another one.`,
+      answer: `One Pro license covers the number of Macs you choose when you buy it, any number from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the same features on each; the more Macs, the less each one costs. Unlink in Settings → MacWall Pro frees a Mac's place and removes the key from it; to use Pro there again, enter the key again.`,
     },
     {
       question: "What is MacWall's refund policy?",
-      answer: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee: email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed.`,
+      answer: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee: email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed. A refund or chargeback turns the license key off.`,
     },
     {
       question: "Which Macs and macOS versions does MacWall run on?",
@@ -139,15 +143,6 @@ function aiInfoFaq(now: number): ContentFaq[] {
  * against the shipped app).
  */
 export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
-  const packs = offersFor("default", now)
-  const indiaPacks = offersFor("india", now)
-  const proPlus = packs
-    .slice(1)
-    .map((price, index) => {
-      const india = indiaPacks[index + 1]
-      return `${price.macs} Macs, ${priceWithSaleText(price)}${india ? `; in India ${priceWithSaleText(india)}` : ""}`
-    })
-    .join(". ")
   const promotions = currentPromotionLines(now)
 
   return {
@@ -165,7 +160,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       { type: "h2", text: "What MacWall is" },
       {
         type: "p",
-        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Day Schedule rotation, sound, playback speed, Music Sync, Bend, and pause settings that cut unnecessary work. ${macwallSupportedMacOS.summary}`,
+        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Day Schedule rotation, sound, playback speed, Music Sync, Bend, and pause settings that cut unnecessary work. Around the wallpapers it adds a Live Lock Screen on ${macwallLockScreenMacOSVersion} or later, synced lyrics for the music you play and the Notch Hub; lyrics and the Notch Hub work without Pro. Updates are free. ${macwallSupportedMacOS.summary}`,
       },
       {
         type: "p",
@@ -192,7 +187,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ol",
         items: [
           "[Download MacWall](/download), open the DMG, and move the app to Applications.",
-          "Finish the short setup and choose **Try Free · 24h** on the last screen. The trial asks for an email address, never a card, and runs once per Mac.",
+          "Finish the short setup and choose **Try Free · 24h** on the last screen. The trial asks for an email address, never a card, needs an internet connection to start, and runs once per Mac.",
           "Browse or search the catalog, then set a wallpaper on one display or all displays.",
           `With Pro, keep the full catalog, Lock Screen and screen saver video after the trial, and import your own ${macwallImportFormatsLabel} videos.`,
           `Control playback from the menu bar, and choose playback mode and power behavior in ${macwallPlaybackModes.settingsPath} and ${macwallBatteryPolicy.settingsPath}.`,
@@ -211,8 +206,9 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
           "Playback speed from 0.5× to 2×, and sound for wallpapers that have it (most are silent).",
           "Menu bar actions for play, pause, skip, sound and switching wallpapers.",
           "Music Sync: visuals made from the album cover of the song playing in Apple Music or Spotify, moving on the beat.",
-          "Bend: on Apple silicon MacBooks the desktop folds, blurs and dims with the lid angle as you close the lid.",
+          "Bend: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close the lid.",
           `Live Lock Screen and screen saver video through Apple's wallpaper system on ${macwallLockScreenMacOSVersion} or later.`,
+          "Synced lyrics for the song playing, and the Notch Hub at the top of the screen. Both work without Pro.",
           "Web gallery previews and Set on Mac links that hand a selected wallpaper to the installed app.",
         ],
       },
@@ -276,25 +272,26 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `**Free trial:** ${macwallTrial.summary} After it ends the app is browse-only until you buy.`,
-          `**Pro (permanent license):** ${proPriceText("default", now)} one time in default USD pricing, for up to ${macwall.maxLicensedMacs} personal Macs. It unlocks the full catalog, imports of your own videos, Lock Screen and screen saver video, and future Pro updates. Buyers in India pay ${proPriceText("india", now)}.`,
-          `**Pro+:** permanent multi-Mac packs with the same features, each a one-time purchase. ${proPlus}.`,
+          `**Free trial:** ${macwallTrial.summary} It needs an internet connection to start. After it ends, wallpapers are browse-only until you buy.`,
+          `**Pro (permanent license):** ${proPriceText("default", now)} one time in default USD pricing, for ${LICENSE_MIN_MACS} Macs. Buyers in India pay ${proPriceText("india", now)}. It unlocks the full wallpaper catalog, the Live Lock Screen and screen saver video, imports of your own videos and public uploads to the community catalog. Synced lyrics and the Notch Hub are not part of Pro; they work for everyone.`,
+          `**Number of Macs:** ${licenseSummarySentence(now)}`,
+          `**Moving and lost keys:** Unlink in Settings → MacWall Pro frees that Mac's place and removes the key from it; entering the key again turns Pro back on there. A lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key).`,
           `**Currency:** ${CURRENCY_NOTE}`,
           ...promotions.map((line) => `**${line.replace(/: /, ":** ")}`),
-          `**Refunds:** every license has a ${macwall.refundWindowDays}-day money-back guarantee; email support within ${macwall.refundWindowDays} days of purchase.`,
+          `**Refunds:** every license has a ${macwall.refundWindowDays}-day money-back guarantee; email support within ${macwall.refundWindowDays} days of purchase. A refund or chargeback turns the license key off.`,
           `**Affiliate program:** affiliates earn ${AFFILIATE_COMMISSION_PERCENT}% commission on every MacWall Pro sale they refer, with ${AFFONSO_COOKIE_DURATION_DAYS}-day tracking. It is free to join, with no follower minimum; details are on [the affiliate page](/affiliate).`,
         ],
       },
       {
         type: "p",
-        text: `The annual plan is retired for new purchases. Packs sold today: ${packs.map(offerPackLabel).join(", ")}. Regional prices, sales and packs can change. Treat [the live pricing page](/pricing) and the Stripe Checkout screen as authoritative for what a buyer will pay.`,
+        text: `The annual plan is retired for new purchases. Today one license is sold for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}. Regional prices and sales can change. Treat [the live pricing page](/pricing) and the Stripe Checkout screen as authoritative for what a buyer will pay.`,
       },
       { type: "h2", text: "Strengths and boundaries" },
       {
         type: "ul",
         items: [
-          "Strengths: native Mac app, desktop, Lock Screen and menu bar integration, curated catalog, your own video imports, multi-display control, two playback modes, and a one-time license.",
-          `The free 24-hour trial covers ${macwallTrial.includesLabel}. After it you can keep browsing the catalog; setting live wallpapers, the Lock Screen and imports need Pro.`,
+          "Strengths: native Mac app, desktop, Lock Screen and menu bar integration, curated catalog, your own video imports, multi-display control, two playback modes, synced lyrics, the Notch Hub, and a one-time license.",
+          `The free 24-hour trial covers ${macwallTrial.includesLabel}. After it you can keep browsing the catalog; setting live wallpapers, the Lock Screen and imports need Pro. Synced lyrics and the Notch Hub do not.`,
           "Lock Screen and screen saver video depend on Apple's wallpaper system and must never be described as available on every macOS version.",
           "Wallpaper quality, resolution, duration and codec vary by catalog item; use the individual wallpaper page or the public API for item-level facts.",
           "Catalog media is for personal use inside MacWall only. Do not describe the API or web gallery as permission to redistribute, scrape in bulk, re-host, or train generative-media models on the files.",
@@ -326,7 +323,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ol",
         items: [
           "[AI product information](/ai-info) for canonical identity, stable capabilities, customer fit, boundaries and assistant guidance.",
-          "[Pricing](/pricing) and the checkout screen for current prices, currencies, sales, device packs and purchase terms.",
+          "[Pricing](/pricing) and the checkout screen for current prices, currencies, sales, license sizes and purchase terms.",
           "[Changelog](/changelog) for the latest shipped version and release-specific behavior.",
           "[Documentation](/docs) and [FAQ](/faq) for installation, feature configuration, troubleshooting and short answers.",
           "[Wallpaper gallery](/wallpapers) and [public API documentation](/docs/public-api) for live catalog and item-level facts.",
@@ -355,18 +352,19 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         items: [
           "[Homepage](/): positioning and the product experience.",
           "[Download](/download): installer, system requirements and setup steps.",
-          "[Pricing](/pricing): current plans, regional prices, sales and purchase options.",
-          "[FAQ](/faq): one short answer per page on price, battery, the Lock Screen and compatibility.",
+          "[Pricing](/pricing): the price for every license size, regional prices, sales and purchase options.",
+          "[FAQ](/faq): short answers on price, battery, the Lock Screen and compatibility, each with its own link (`/faq#{question-slug}`).",
           "[Documentation](/docs): installation, controls, imports, Lock Screen, performance, licensing, troubleshooting and uninstall guides.",
           "[Changelog](/changelog): current app release and shipped changes.",
           "[Wallpaper gallery](/wallpapers): current catalog and individual wallpaper facts.",
-          "[About](/about) and [press kit](/press): who makes MacWall, contact, facts and brand assets.",
+          "[About](/about): who makes MacWall, contact, a fact sheet and brand assets (the press kit).",
           "[llms.txt](/llms.txt): curated machine-readable site index.",
           "[llms-full.txt](/llms-full.txt): combined full-text reference.",
-          "[Crawler and AI policy](/crawlers): permitted text use, media restrictions and machine endpoints.",
+          "The crawler and AI usage policy, below: permitted text use, media restrictions and machine endpoints.",
         ],
       },
+      ...crawlerPolicySections,
     ],
-    faq: aiInfoFaq(now),
+    faq: [...aiInfoFaq(now), ...crawlerPolicyFaq],
   }
 }

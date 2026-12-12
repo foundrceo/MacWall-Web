@@ -166,12 +166,12 @@ export const CatalogDraftRow = memo(function CatalogDraftRow({
 
   return (
     <li className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 [contain-intrinsic-size:auto_13rem] [content-visibility:auto] @2xl:grid-cols-[9rem_minmax(0,1fr)] @2xl:gap-x-4">
-      <div className="bg-fill relative aspect-video overflow-hidden rounded-lg border border-border @2xl:row-span-2">
+      <div className="relative aspect-video overflow-hidden rounded-[8px] bg-paper-sunk @2xl:row-span-2">
         {draft.thumbUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={draft.thumbUrl} alt="" className="size-full object-cover" />
         ) : (
-          <div className="text-faint flex size-full items-center justify-center">
+          <div className="flex size-full items-center justify-center text-ink-faint">
             {draft.status === "analyzing" ? (
               <Spinner />
             ) : (
@@ -184,7 +184,7 @@ export const CatalogDraftRow = memo(function CatalogDraftRow({
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <StageBadge stage={stage} />
         <p
-          className="min-w-24 flex-1 truncate text-xs text-muted-foreground"
+          className="min-w-24 flex-1 truncate text-[12px] text-ink-soft"
           title={draft.sourceFileName}
         >
           {draft.sourceFileName}
@@ -193,7 +193,7 @@ export const CatalogDraftRow = memo(function CatalogDraftRow({
           <Button
             size="sm"
             variant="outline"
-            className="h-7 px-2.5"
+            className="h-7 px-3"
             disabled={disabled || draft.status === "analyzing"}
             onClick={() => onOpenEditor(localId)}
           >
@@ -247,19 +247,19 @@ export const CatalogDraftRow = memo(function CatalogDraftRow({
               value={draft.progress}
               className="flex-1"
             />
-            <span className="w-8 text-right text-xs text-muted-foreground tabular-nums">
+            <span className="w-9 text-right text-[12px] text-ink-soft tabular-nums">
               {draft.progress}%
             </span>
           </div>
         ) : null}
 
         {published ? (
-          <p className="text-soft truncate text-[13px]">
-            <span className="font-medium text-foreground">{draft.name}</span>
+          <p className="truncate text-[13px] text-ink-soft">
+            <span className="font-medium text-ink-strong">{draft.name}</span>
             {" · "}
             {draft.category}
             {" · "}
-            <span className="font-mono text-xs">{draft.videoKey}</span>
+            <span className="font-mono text-[12px]">{draft.videoKey}</span>
           </p>
         ) : (
           <>
@@ -349,7 +349,7 @@ export const CatalogDraftRow = memo(function CatalogDraftRow({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
-              <dl className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs">
+              <dl className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-[12px]">
                 <Fact label="Resolution">{resolutionLabel(draft)}</Fact>
                 <Fact label="Length">
                   {formatDuration(draft.durationSeconds)}
@@ -424,8 +424,8 @@ function Fact({
 }: Readonly<{ label: string; className?: string; children: ReactNode }>) {
   return (
     <div className={cn("flex items-baseline gap-1.5", className)}>
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="text-soft min-w-0 tabular-nums">{children}</dd>
+      <dt className="shrink-0 text-ink-soft">{label}</dt>
+      <dd className="min-w-0 text-ink-strong tabular-nums">{children}</dd>
     </div>
   )
 }
@@ -444,7 +444,7 @@ function Flag({
   return (
     <label
       className={cn(
-        "text-soft inline-flex items-center gap-2 text-xs",
+        "inline-flex items-center gap-2 text-[12px] text-ink-strong",
         disabled ? "cursor-not-allowed" : "cursor-pointer"
       )}
     >
@@ -460,9 +460,9 @@ function Flag({
 }
 
 const messageTone = {
-  red: "text-red",
-  amber: "text-amber",
-  neutral: "text-muted-foreground",
+  red: "text-tone-red",
+  amber: "text-tone-amber",
+  neutral: "text-ink-soft",
 } as const
 
 function RowMessage({
@@ -477,7 +477,7 @@ function RowMessage({
   return (
     <p
       className={cn(
-        "flex items-start gap-1.5 text-xs [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "flex items-start gap-1.5 text-[12px] [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0",
         messageTone[tone]
       )}
     >

@@ -4,16 +4,21 @@ import type { PricingRegion } from "@/lib/license/offers.shared"
 import {
   macwall,
   macwallAppIconPath,
+  macwallCatalog,
   macwallLockScreenMacOSVersion,
   macwallMinimumMacOSVersion,
   macwallMinimumMacOSRequirementOrLater,
 } from "@/lib/macwall-site"
 import {
-  offerPackLabel,
-  offersFor,
-  schemaOfferPricing,
-  type SaleAwarePrice,
+  MACS_PER_KEY,
+  maxExtraSeats,
+  quoteMacSeats,
+} from "@/lib/pricing/mac-seats"
+import {
+  saleLastDay,
+  schemaPriceAmount,
 } from "@/lib/pricing/sale-aware-price"
+import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 import { siteEntityIds } from "@/lib/seo/json-ld-helpers"
 import { openGraphImagePath } from "@/lib/site-url"
 
@@ -45,48 +50,64 @@ const FIRST_PUBLIC_RELEASE_ISO = curatedChangelogReleases
 
 const INDIA = { "@type": "Country", name: "IN" } as const
 
+/** Smallest and largest Mac counts one license is sold with: 3 and 99. */
+const MIN_LICENSE_MACS = MACS_PER_KEY
+const MAX_SOLD_EXTRA_MACS = maxExtraSeats(1)
+const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
+
 /**
- * What the app does, checked against the shipping 4.1.0 source: the trial
- * (SupportAssistCatalog.swift), power settings (SettingsPowerPane.swift),
- * imports (movie types only) and Music Sync (MusicSyncDesktop.swift).
+ * What the app does, checked against the 4.2 app: the trial (24 hours, once
+ * per Mac, no card), Live Lock Screen (macOS 26), synced lyrics and the
+ * Notch Hub, which work without Pro, and imports (movie types only).
  */
 const MACWALL_FEATURE_LIST = [
-  "Live video wallpapers for the Mac desktop, up to 4K",
+  `${macwallCatalog.liveCountLabel} live video wallpapers for the Mac desktop, most in 4K`,
   `Curated cloud catalog with search, filters and ${macwall.categories.length} categories`,
-  "Free 24-hour trial of the full catalog and the Lock Screen, once per Mac, with no card",
+  `Live Lock Screen on ${macwallLockScreenMacOSVersion} or later`,
+  "Synced lyrics in Music, included for everyone",
+  "The Notch Hub, included for everyone",
   "Import your own MP4 and MOV videos with Pro",
+  "Free 24-hour trial of Pro, once per Mac, with no card",
   "Multi-display playback: the same wallpaper on every display, or a different one on each",
   "Menu bar control to pause, resume and switch wallpapers",
-  "Pauses behind full-screen apps by default; optional pause on battery, lower quality on battery and pause when the Mac is busy",
-  "Shuffle, and a Day Schedule that changes the wallpaper through the day",
-  "Music Sync: visuals in the album cover's colors for Apple Music and Spotify",
-  `MacWall Pro: live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion}`,
+  "Pauses behind full-screen apps by default; optional pause on battery and when the Mac is busy",
+  `One-time Pro license for any number of Macs from ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD}, with free updates`,
 ] as const
 
 /**
- * One Offer per license pack for a pricing region, at the price checkout
- * charges at `now`: while a sale runs, the sale price with its last day as
- * `priceValidUntil` and the regular price as the strikethrough price. India
- * has its own USD prices; everyone else pays the default ones.
+ * One AggregateOffer per pricing region for the Pro license, which is sold
+ * for any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts): lowPrice is
+ * the 3-Mac price, highPrice the 99-Mac price, at what checkout charges at
+ * `now` (a running sitewide sale applies to every Mac count). India has its
+ * own USD prices; everyone else pays the default ones.
  */
-function licenseOffers(
+function licenseAggregateOffer(
   region: PricingRegion,
   origin: string,
   sellerId: string,
   now: number
 ) {
-  return offersFor(region, now).map((price: SaleAwarePrice) => ({
-    "@type": "Offer",
-    name: `${macwall.name} ${offerPackLabel(price)} permanent license${region === "india" ? " (India)" : ""}`,
-    description: `One-time payment for a permanent MacWall Pro license on up to ${price.macs} Macs.`,
-    ...schemaOfferPricing(price),
+  const sale = activeSiteSale(region, now)
+  const charge = (extra: number) => {
+    const cents = quoteMacSeats(1, extra, region).chargeCents
+    return sale ? applySaleCents(cents, sale.percentOff) : cents
+  }
+  return {
+    "@type": "AggregateOffer",
+    name: `${macwall.name} Pro license, ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs${region === "india" ? " (India)" : ""}`,
+    description: `One-time payment for a permanent MacWall Pro license on any number of Macs from ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD}. Each extra Mac costs less.`,
+    lowPrice: schemaPriceAmount(charge(0)),
+    highPrice: schemaPriceAmount(charge(MAX_SOLD_EXTRA_MACS)),
+    offerCount: MAX_SOLD_EXTRA_MACS + 1,
+    priceCurrency: "USD",
+    ...(sale ? { priceValidUntil: saleLastDay(sale.endsAt) } : {}),
     ...(region === "india"
       ? { eligibleRegion: INDIA }
       : { ineligibleRegion: INDIA }),
     availability: "https://schema.org/OnlineOnly",
     url: `${origin}/pricing`,
     seller: { "@id": sellerId },
-  }))
+  }
 }
 
 /**
@@ -129,7 +150,7 @@ export function macwallSchemaGraph(
           email: macwall.supportEmail,
           availableLanguage: ["English"],
         },
-        description: `Maker of MacWall, the native macOS app for live video wallpapers on the Mac desktop, with menu bar control and Lock Screen motion on ${macwallLockScreenMacOSVersion}.`,
+        description: `Maker of MacWall, the native macOS app for live video wallpapers, a Live Lock Screen on ${macwallLockScreenMacOSVersion}, synced lyrics and the Notch Hub.`,
         sameAs: [...MACWALL_SAME_AS],
       },
       {
@@ -138,7 +159,7 @@ export function macwallSchemaGraph(
         url: origin,
         name: macwall.name,
         alternateName: [...MACWALL_ALTERNATE_NAMES],
-        description: `Native macOS app for live video wallpapers behind your windows: curated cloud catalog with search and filters, Pro video imports, multi-display playback, menu bar control, and MacWall Pro for Lock Screen and Screen Saver motion on ${macwallLockScreenMacOSVersion}.`,
+        description: `Native macOS app with ${macwallCatalog.liveCountLabel} live wallpapers, a Live Lock Screen on ${macwallLockScreenMacOSVersion}, synced lyrics, the Notch Hub and your own videos. One Pro license, paid once, covers ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs.`,
         publisher: { "@id": ids.organization },
         inLanguage: "en-US",
       },
@@ -152,7 +173,7 @@ export function macwallSchemaGraph(
         applicationSubCategory: "Desktop Wallpaper / Live Wallpaper",
         operatingSystem: "macOS",
         softwareRequirements: macwallMinimumMacOSRequirementOrLater,
-        description: `${macwall.name} is a native macOS app that brings live video wallpapers and a curated cloud catalog to Apple Silicon and Intel Macs running ${macwallMinimumMacOSVersion} or later, including live Lock Screen and Screen Saver wallpapers on ${macwallLockScreenMacOSVersion}+.`,
+        description: `${macwall.name} is a native macOS app for Apple silicon and Intel Macs running ${macwallMinimumMacOSVersion} or later: ${macwallCatalog.liveCountLabel} live wallpapers, a Live Lock Screen on ${macwallLockScreenMacOSVersion}+, synced lyrics, the Notch Hub and your own videos, with free updates.`,
         url: origin,
         image: logoUrl,
         screenshot: `${origin}${openGraphImagePath}`,
@@ -179,15 +200,15 @@ export function macwallSchemaGraph(
             "@type": "Offer",
             name: `${macwall.name} 24-hour free trial`,
             description:
-              "The full catalog and the Lock Screen free for 24 hours, once per Mac, with no card. Importing your own videos needs Pro.",
+              "Pro free for 24 hours, once per Mac, with no card: the full catalog and the Live Lock Screen. Starting it needs an internet connection. Importing your own videos needs Pro.",
             price: "0",
             priceCurrency: "USD",
             availability: "https://schema.org/OnlineOnly",
             url: `${origin}/download`,
             seller: { "@id": ids.organization },
           },
-          ...licenseOffers("default", origin, ids.organization, now),
-          ...licenseOffers("india", origin, ids.organization, now),
+          licenseAggregateOffer("default", origin, ids.organization, now),
+          licenseAggregateOffer("india", origin, ids.organization, now),
         ],
       },
     ],

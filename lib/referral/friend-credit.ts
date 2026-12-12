@@ -1,7 +1,7 @@
 /**
- * After Pro or Pro+, the buyer gets one $5 coupon. They can use it on
- * another license or send it to a friend. Stripe creates the code; these
- * facts are what the site, checkout, and the license email all say.
+ * The $5 friend coupon, retired on 2026-12-12 (owner): new purchases get
+ * none and the site no longer offers it. Kept only so checkout still accepts
+ * a code already emailed, until it expires (30 days).
  */
 export const friendCredit = {
   amountCents: 500,

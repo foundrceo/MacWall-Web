@@ -65,11 +65,11 @@ export function VideoEditorModal({
         showCloseButton
         className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
       >
-        <DialogHeader className="shrink-0 gap-1 border-b border-border py-3.5 pr-14 pl-5">
-          <DialogTitle className="truncate text-[15px] leading-snug font-semibold tracking-[-0.01em]">
+        <DialogHeader className="shrink-0 gap-1 border-b border-line-soft py-4 pr-14 pl-5">
+          <DialogTitle className="truncate pr-0">
             {title ? `Edit ${title}` : "Edit video"}
           </DialogTitle>
-          <DialogDescription className="text-[13px]">
+          <DialogDescription>
             Pick the part of the clip to keep. The thumbnail is retaken from
             that range.
           </DialogDescription>
@@ -307,7 +307,7 @@ function VideoEditorWorkspace({
           <Notice title="Could not apply the trim">{applyError}</Notice>
         ) : null}
 
-        <div className="overflow-hidden rounded-[10px] border border-border bg-black">
+        <div className="overflow-hidden rounded-[12px] bg-night squircle">
           <video
             ref={videoRef}
             aria-label="Video preview"
@@ -336,14 +336,14 @@ function VideoEditorWorkspace({
             {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
             {playing ? "Pause" : "Play selection"}
           </Button>
-          <p className="text-[13px] text-muted-foreground tabular-nums">
+          <p className="text-[13px] text-ink-soft tabular-nums">
             <span className="sr-only">Playhead at </span>
-            <span className="font-medium text-foreground">
+            <span className="font-medium text-ink-strong">
               {formatTimecode(currentTime)}
             </span>{" "}
             / {formatTimecode(duration)}
           </p>
-          <p className="ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
+          <p className="ml-auto hidden items-center gap-1.5 text-[12px] text-ink-soft md:flex">
             <Kbd>←</Kbd>
             <Kbd>→</Kbd>
             <span>nudge a focused handle 0.1s,</span>
@@ -354,7 +354,7 @@ function VideoEditorWorkspace({
 
         <div className="space-y-2">
           <div className="flex min-h-7 items-center justify-between gap-3">
-            <p className="text-soft text-xs font-medium">Timeline</p>
+            <p className="text-[12px] font-medium text-ink-strong">Timeline</p>
             <Button
               size="xs"
               variant="ghost"
@@ -406,8 +406,8 @@ function VideoEditorWorkspace({
         </div>
       </div>
 
-      <DialogFooter className="shrink-0 flex-col items-stretch gap-x-4 gap-y-3 border-t border-border px-5 py-3 sm:items-center sm:justify-between">
-        <p className="text-xs text-pretty text-muted-foreground">
+      <DialogFooter className="shrink-0 flex-col items-stretch gap-x-4 gap-y-3 border-t border-line-soft px-5 py-3.5 sm:items-center sm:justify-between">
+        <p className="text-[12px] text-pretty text-ink-soft">
           Applying saves this range as the wallpaper&apos;s duration and retakes
           its thumbnail. The file itself is uploaded in full.
         </p>

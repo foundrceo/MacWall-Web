@@ -44,7 +44,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/30 duration-100 pointer-coarse:bg-black/60 pointer-fine:supports-backdrop-filter:backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/25 pointer-coarse:bg-black/45 pointer-fine:supports-backdrop-filter:backdrop-blur-[2px] data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in motion-reduce:animate-none",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-[min(var(--radius-4xl),24px)] bg-popover p-6 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none sm:max-w-md dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100svh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-tile-sm squircle bg-paper p-6 font-system text-[13px] text-ink-strong shadow-[0_24px_80px_-12px_rgb(0_0_0/0.3),0_0_0_0.5px_rgb(0_0_0/0.08)] outline-none sm:max-w-md data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none",
           className
         )}
         {...props}
@@ -78,12 +78,11 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
-              variant="ghost"
-              className="absolute top-4 right-4 bg-secondary"
+              variant="secondary"
+              className="absolute top-4 right-4 text-ink-soft"
               size="icon-sm"
             >
-              <XIcon
-              />
+              <XIcon aria-hidden />
               <span className="sr-only">Close</span>
             </Button>
           </DialogPrimitive.Close>
@@ -138,7 +137,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-sans text-base leading-none font-normal",
+        "pr-8 font-system text-[17px] leading-snug font-semibold tracking-[-0.022em] text-ink-strong",
         className
       )}
       {...props}
@@ -154,7 +153,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-[13px] leading-normal text-ink-soft *:[a]:text-link *:[a]:underline-offset-3 *:[a]:hover:underline",
         className
       )}
       {...props}

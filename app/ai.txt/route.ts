@@ -22,8 +22,8 @@ function robotsWildcardRules(): { allow: string[]; disallow: string[] } {
 }
 
 /**
- * `/ai.txt`: machine-readable AI usage policy, mirroring the human page at
- * `/crawlers`. The allow and disallow lines are robots.txt's own rules; the
+ * `/ai.txt`: machine-readable AI usage policy, mirroring the human policy at
+ * `/ai-info#crawlers`. The allow and disallow lines are robots.txt's own rules; the
  * policy on text and media is in the comments, because no crawler reads a
  * training directive from this file.
  */
@@ -32,7 +32,7 @@ export function GET(): Response {
   const { allow, disallow } = robotsWildcardRules()
 
   const body = `# ai.txt: AI and machine usage policy for ${new URL(origin).host}
-# Human-readable version: ${origin}/crawlers
+# Human-readable version: ${origin}/ai-info#crawlers
 # Policy last updated: ${AI_POLICY_UPDATED_ISO}
 # Contact: ${macwall.supportEmail}
 

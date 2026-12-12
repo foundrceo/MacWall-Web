@@ -103,7 +103,7 @@ function RecoverySection({ snapshot }: SectionProps) {
             />
           </PanelBody>
           {recovery.totalQueued > 0 ? (
-            <PanelBody className="border-t border-border">
+            <PanelBody className="border-t border-line-soft">
               <DataList
                 layout="grid"
                 columns={4}
@@ -139,7 +139,7 @@ function PromotionsSection({ snapshot }: SectionProps) {
         detail: (
           <span className="flex items-center gap-2">
             {promo.maxRedemptions != null ? (
-              <span className="text-xs text-muted-foreground tabular-nums">
+              <span className="text-[12px] text-ink-soft tabular-nums">
                 of {formatCount(promo.maxRedemptions)}
               </span>
             ) : null}

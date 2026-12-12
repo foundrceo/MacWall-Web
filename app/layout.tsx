@@ -27,11 +27,10 @@ import {
   CookieConsentBanner,
 } from "@/components/consent/ad-consent"
 import { VisitorPlatformScript } from "@/components/platform/visitor-platform-script"
-import { ThemeProvider } from "@/components/providers/theme-provider"
 import { JsonLd } from "@/components/seo/json-ld"
 import { macwallSchemaGraph } from "@/lib/macwall-json-ld"
 import { macwall, macwallFavicons, macwallCatalog } from "@/lib/macwall-site"
-import { SITE_BANNER_RESTORE_SCRIPT } from "@/lib/marketing/site-banner"
+import { SALE_TIME_ZONE_SCRIPT } from "@/lib/sale-time-zone-script"
 import {
   canonicalSiteOrigin,
   feedAlternateTypes,
@@ -40,7 +39,7 @@ import {
   openGraphImageSize,
 } from "@/lib/site-url"
 import type { Metadata, Viewport } from "next"
-import { averiaSerif, geistSans } from "@/app/fonts"
+import { interVariable } from "@/app/fonts"
 import { PostHogAnalytics } from "@/components/analytics/posthog-analytics"
 import { GoogleAnalytics } from "@/components/analytics/google-analytics"
 import { CrispStatsAnalytics } from "@/components/analytics/crispstats-analytics"
@@ -175,10 +174,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#000000" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  // The site is light in every color scheme; this matches the global nav.
+  themeColor: "#ffffff",
+  colorScheme: "light",
 }
 
 export default function RootLayout({
@@ -189,13 +187,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Inter backs up the Mac system face (font-system) off Apple devices.
       className={cn(
-        "dark h-full antialiased",
-        geistSans.variable,
-        averiaSerif.variable,
-        geistSans.className
+        "h-full antialiased [color-scheme:light]",
+        interVariable.variable
       )}
-      style={{ colorScheme: "dark" }}
+      // The platform script below tags <html> before hydration.
       suppressHydrationWarning
     >
       <head>
@@ -208,50 +205,43 @@ export default function RootLayout({
       </head>
       {/* Avoid hydration warnings when extensions inject attributes on <body> */}
       <body
-        className="w-full bg-background font-sans text-foreground antialiased"
+        className="w-full bg-paper font-system text-ink-strong antialiased"
         suppressHydrationWarning
       >
         <VisitorPlatformScript />
         <script
-          dangerouslySetInnerHTML={{ __html: SITE_BANNER_RESTORE_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: SALE_TIME_ZONE_SCRIPT }}
         />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-black focus:outline-none"
+          className="sr-only font-system focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:tracking-[-0.016em] focus:text-ink-strong focus:shadow-[0_4px_16px_rgb(0_0_0/0.16)] focus:outline-2 focus:outline-offset-2 focus:outline-action"
         >
           Skip to content
         </a>
         <JsonLd payload={jsonLd} />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          {children}
-          <MarketingOnlyScripts>
-            {/* Ad and analytics pixels wait for consent in the EEA/UK/CH
-                and stay off for Global Privacy Control browsers. */}
-            <AdPixelsGate>
-              {/* Pixels send the full URL, so they skip pages that carry a
-                  license key, email or token in it. */}
-              <PublicUrlOnly>
-                <AffonsoPixel />
-                {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
-                {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
-                {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
-                {openAiPixelId ? <OpenAiPixel pixelId={openAiPixelId} /> : null}
-                {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
-              </PublicUrlOnly>
-            </AdPixelsGate>
-            <CookieConsentBanner />
-            <PageViewTracker />
-            <CheckoutRetargetingTracker />
-            {ahrefsWebAnalyticsKey ? (
-              <AhrefsWebAnalytics dataKey={ahrefsWebAnalyticsKey} />
-            ) : null}
-          </MarketingOnlyScripts>
-        </ThemeProvider>
+        {children}
+        <MarketingOnlyScripts>
+          {/* Ad and analytics pixels wait for consent in the EEA/UK/CH
+              and stay off for Global Privacy Control browsers. */}
+          <AdPixelsGate>
+            {/* Pixels send the full URL, so they skip pages that carry a
+                license key, email or token in it. */}
+            <PublicUrlOnly>
+              <AffonsoPixel />
+              {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
+              {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
+              {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
+              {openAiPixelId ? <OpenAiPixel pixelId={openAiPixelId} /> : null}
+              {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+            </PublicUrlOnly>
+          </AdPixelsGate>
+          <CookieConsentBanner />
+          <PageViewTracker />
+          <CheckoutRetargetingTracker />
+          {ahrefsWebAnalyticsKey ? (
+            <AhrefsWebAnalytics dataKey={ahrefsWebAnalyticsKey} />
+          ) : null}
+        </MarketingOnlyScripts>
         {/* Also records Core Web Vitals. */}
         <PostHogAnalytics />
         {/* Cookieless, so outside the consent gate; skips private paths itself. */}

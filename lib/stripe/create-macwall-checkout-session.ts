@@ -6,7 +6,6 @@ import type Stripe from "stripe"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   catalogOfferForMacSeats,
-  freeKeyBonusMacs,
   parseMacSeatOffer,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
@@ -241,8 +240,6 @@ export async function createMacWallCheckoutSession(
       ? quote.chargeCents
       : licenseOfferPriceCents(offer!, region)
     const maxDevices = quote ? quote.macs : offer!.maxDevices
-    const bonusDevices = freeKeyBonusMacs(quote?.keys ?? 1, maxDevices)
-    const licensedDevices = Math.min(maxDevices + bonusDevices, 100)
     const planSlug = maxDevices >= 5 ? "pro_plus" : "pro"
     const billingModel = quote ? "permanent" : offer!.billingModel
     const offerSlug = quote
@@ -304,7 +301,6 @@ export async function createMacWallCheckoutSession(
       // Base license only: the webhook adds any cross-sell Macs it finds
       // in the paid line items.
       max_devices: String(maxDevices),
-      ...(bonusDevices > 0 ? { bonus_devices: String(bonusDevices) } : {}),
       pricing_region: region,
       // Base license price in USD cents (all Prices are USD).
       unit_amount: String(unitAmount),
@@ -442,7 +438,7 @@ export async function createMacWallCheckoutSession(
         source: "stripe",
         status: "pending",
         plan_slug: planSlug,
-        max_devices: licensedDevices,
+        max_devices: maxDevices,
         billing_model: billingModel,
         stripe_checkout_session_id: session.id,
         ...(customerEmail ? { customer_email: customerEmail } : {}),

@@ -39,7 +39,7 @@ export function Composer({
   }, [draft])
 
   return (
-    <footer className="shrink-0 border-t border-border px-3 py-3 sm:px-6">
+    <footer className="shrink-0 border-t border-line-soft bg-paper px-3 py-3 sm:px-6">
       <div className="@container mx-auto max-w-[720px]">
         {composerError ? (
           <Notice tone="error" className="mb-2">
@@ -47,8 +47,8 @@ export function Composer({
           </Notice>
         ) : null}
         {ticket.isResolved ? (
-          <p className="mb-2 flex items-start gap-1.5 px-0.5 text-xs text-muted-foreground">
-            <Archive aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <p className="mb-2 flex items-start gap-1.5 px-0.5 text-[12px] text-ink-soft">
+            <Archive aria-hidden className="mt-px size-3.5 shrink-0 text-ink-faint" />
             {isAutoClosedTicket(ticket)
               ? "Closed automatically because nothing happened for 7 days. Reopen if you still need this thread."
               : "This ticket is closed. Replying will not reopen it."}
@@ -85,13 +85,13 @@ export function Composer({
             )
           }}
           className={cn(
-            "focus-within:border-line-strong rounded-[10px] border bg-input/30 transition-colors duration-150",
-            dragging ? "border-blue/60 bg-blue/8" : "border-border"
+            "rounded-[18px] border bg-paper transition-[border-color,box-shadow,background-color] duration-150 squircle focus-within:border-action focus-within:ring-[3px] focus-within:ring-action/20 motion-reduce:transition-none",
+            dragging ? "border-action bg-action/[0.04]" : "border-line"
           )}
         >
           {pendingImage ? (
             <div className="px-3 pt-3">
-              <div className="relative inline-block overflow-hidden rounded-lg border border-border">
+              <div className="relative inline-block overflow-hidden rounded-[10px] bg-paper-sunk ring-1 ring-line-soft ring-inset">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={pendingImage.previewUrl}
@@ -103,9 +103,9 @@ export function Composer({
                   onClick={composer.clearPendingImage}
                   disabled={sending}
                   aria-label="Remove attachment"
-                  className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-md bg-background/80 text-foreground transition-colors duration-150 outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                  className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors duration-150 outline-none hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:opacity-50 motion-reduce:transition-none"
                 >
-                  <X aria-hidden className="size-3" />
+                  <X aria-hidden className="size-3" strokeWidth={2.5} />
                 </button>
               </div>
             </div>
@@ -128,7 +128,7 @@ export function Composer({
             rows={1}
             placeholder="Write a reply…"
             aria-label="Write a reply"
-            className="max-h-44 min-h-11 rounded-none border-0 bg-transparent px-3 pt-2.5 pb-1 leading-relaxed focus-visible:border-0 focus-visible:ring-0"
+            className="max-h-44 min-h-11 rounded-none border-0 bg-transparent px-3.5 pt-2.5 pb-1 leading-relaxed focus-visible:border-0 focus-visible:ring-0"
           />
 
           <div className="flex items-center gap-2 px-2 pb-2">
@@ -139,7 +139,7 @@ export function Composer({
             >
               <Paperclip aria-hidden />
             </IconButton>
-            <p className="ml-auto hidden items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground @[27rem]:flex">
+            <p className="ml-auto hidden items-center gap-1 text-[11px] whitespace-nowrap text-ink-soft @[27rem]:flex">
               <Kbd>Enter</Kbd>
               <span className="mr-1.5">to send</span>
               <Kbd>Shift</Kbd>

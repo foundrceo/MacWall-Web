@@ -15,7 +15,7 @@ function StepNumber({ step }: Readonly<{ step: number }>) {
   return (
     <span
       aria-hidden
-      className="border-line-strong text-soft mt-px grid size-5 shrink-0 place-items-center rounded-full border text-[11px] leading-none font-medium tabular-nums"
+      className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ink-strong/[0.07] text-[11px] leading-none font-semibold text-ink-soft tabular-nums"
     >
       {step}
     </span>
@@ -38,20 +38,20 @@ export function UploadStep({
 }>) {
   const headingId = useId()
   return (
-    <section aria-labelledby={headingId} className="space-y-3">
+    <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-2.5">
           <StepNumber step={step} />
           <div className="min-w-0">
             <h2
               id={headingId}
-              className="text-[13px] font-medium text-foreground"
+              className="text-[17px] leading-tight font-semibold tracking-[-0.022em] text-ink-strong"
             >
               <span className="sr-only">Step {step}: </span>
               {title}
             </h2>
             {description ? (
-              <p className="mt-0.5 max-w-2xl text-[13px] text-pretty text-muted-foreground">
+              <p className="mt-1 max-w-2xl text-[13px] text-pretty text-ink-soft">
                 {description}
               </p>
             ) : null}
@@ -118,30 +118,31 @@ export function UploadDropZone({
       className={cn(
         // Children ignore the pointer so dragging across them does not fire
         // enter/leave pairs.
-        "flex w-full items-center rounded-[14px] border border-dashed px-5 text-center transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&>*]:pointer-events-none",
+        "flex w-full items-center rounded-card border-[1.5px] border-dashed px-5 text-center transition-colors duration-150 outline-none squircle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none [&>*]:pointer-events-none",
         compact
           ? "min-h-24 flex-col justify-center gap-3 py-5 sm:flex-row sm:justify-start sm:text-left"
           : "min-h-56 flex-col justify-center gap-4 py-10",
-        active
-          ? "border-blue bg-blue/8"
-          : "border-line-strong hover:bg-fill/60 bg-card",
+        active ? "border-action bg-action/[0.06]" : "border-line bg-paper",
+        !active && !disabled && "hover:border-ink-faint hover:bg-paper-alt/70",
         disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "bg-fill flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-border [&_svg]:size-[18px]",
-          active ? "text-blue" : "text-muted-foreground"
+          "flex size-11 shrink-0 items-center justify-center rounded-[12px] squircle [&_svg]:size-5",
+          active
+            ? "bg-action/10 text-action"
+            : "bg-ink-strong/[0.05] text-ink-faint"
         )}
       >
         {busy ? <Spinner className="size-[18px]" /> : icon}
       </span>
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium text-foreground">
+        <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
           {active ? activeTitle : title}
         </span>
-        <span className="mt-1 block text-[13px] text-pretty text-muted-foreground">
+        <span className="mt-1 block text-[12px] text-pretty text-ink-soft">
           {description}
         </span>
       </span>
@@ -151,11 +152,7 @@ export function UploadDropZone({
 
 /** Underlined word inside a drop zone title that hints at the click. */
 export function BrowseHint({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <span className="decoration-line-strong underline underline-offset-[3px]">
-      {children}
-    </span>
-  )
+  return <span className="text-link">{children}</span>
 }
 
 export type UploadCount = {
@@ -191,7 +188,7 @@ export function UploadActionBar({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-line-strong bg-raised sticky bottom-3 z-20 rounded-[14px] border shadow-xl shadow-black/50"
+      className="sticky bottom-3 z-20 rounded-card border border-line-soft bg-paper/90 shadow-[0_8px_32px_-8px_rgb(0_0_0/0.18),0_0_0_0.5px_rgb(0_0_0/0.04)] backdrop-blur-xl backdrop-saturate-150 squircle"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -199,18 +196,18 @@ export function UploadActionBar({
           <div className="min-w-0">
             <h2
               id={headingId}
-              className="text-[13px] font-medium text-foreground"
+              className="text-[14px] font-semibold tracking-[-0.01em] text-ink-strong"
             >
               <span className="sr-only">Step {step}: </span>
               {title}
             </h2>
             {counts.length ? (
-              <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
                 {counts.map((count) => (
                   <div key={count.label} className="flex items-center gap-1.5">
                     {count.tone ? <StatusDot tone={count.tone} /> : null}
-                    <dt className="text-muted-foreground">{count.label}</dt>
-                    <dd className="font-medium text-foreground tabular-nums">
+                    <dt className="text-ink-soft">{count.label}</dt>
+                    <dd className="font-medium text-ink-strong tabular-nums">
                       {count.value}
                     </dd>
                   </div>
@@ -218,7 +215,7 @@ export function UploadActionBar({
               </dl>
             ) : null}
             {note ? (
-              <p className="mt-1 max-w-xl text-xs text-pretty text-muted-foreground">
+              <p className="mt-1 max-w-xl text-[12px] text-pretty text-ink-soft">
                 {note}
               </p>
             ) : null}
@@ -229,7 +226,7 @@ export function UploadActionBar({
         </div>
       </div>
       {children ? (
-        <div className="border-t border-border px-4 py-3">{children}</div>
+        <div className="border-t border-line-soft px-4 py-3">{children}</div>
       ) : null}
     </section>
   )

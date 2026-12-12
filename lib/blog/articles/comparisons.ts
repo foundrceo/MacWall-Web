@@ -13,16 +13,15 @@ export const comparisonArticles: BlogArticleInput[] = [
   {
     slug: "dynamic-wallpaper-vs-live-wallpaper-mac",
     pathname: "/blog/dynamic-wallpaper-vs-live-wallpaper-mac",
-    title: "Dynamic Wallpaper on Mac and Live Alternatives",
-    headline:
-      "Dynamic Wallpaper on Mac, and How It Differs from Live Wallpaper",
+    title: "Live vs Dynamic vs Aerial Wallpapers on Mac",
+    headline: "Live, Dynamic and Aerial Wallpapers on Mac, Explained",
     description:
-      "How macOS dynamic wallpapers change with the time of day, how to make your own HEIC dynamic wallpaper, and how aerials and live wallpapers differ.",
+      "What a live wallpaper is, how macOS Dynamic Wallpapers and Apple's aerials work, what each costs in CPU, and how to make your own HEIC dynamic wallpaper.",
     excerpt:
-      "Dynamic Wallpapers, Apple's aerials and live video wallpapers compared, plus how to make your own dynamic wallpaper.",
+      "Live video wallpapers, Dynamic Wallpapers and Apple's aerials compared: what each file is, when it moves, what it costs, and how to make your own dynamic wallpaper.",
     category: "comparisons",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-09",
     keywords: [
       "dynamic wallpaper mac",
       "mac dynamic wallpaper",
@@ -32,6 +31,10 @@ export const comparisonArticles: BlogArticleInput[] = [
       "animated wallpaper mac",
       "live wallpaper mac",
       "aerial wallpaper mac",
+      "what is a live wallpaper",
+      "live wallpaper meaning",
+      "live vs dynamic vs aerial wallpaper mac",
+      "mac wallpaper types",
     ],
     sections: [
       {
@@ -40,7 +43,42 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "There is a third option that sits between the two: Apple's aerial wallpapers, which are slow-motion footage that moves when you lock or unlock your Mac. This guide uses Apple's own help pages and announcements to explain all three, then shows where a live wallpaper app fits. For the definitions side by side, see [live vs dynamic vs aerial wallpapers](/learn/live-vs-dynamic-vs-aerial-wallpapers-mac).",
+        text: "There is a third option that sits between the two: Apple's aerial wallpapers, which are slow-motion footage that moves when you lock or unlock your Mac. This guide uses Apple's own help pages and announcements to explain all three, then shows where a live wallpaper app fits.",
+      },
+      {
+        type: "table",
+        columns: [
+          "",
+          "What the file is",
+          "When it moves",
+          "Who plays it",
+          "Work while you use the Mac",
+        ],
+        rows: [
+          [
+            "**Dynamic Wallpaper**",
+            "One HEIC image holding several stills and timing metadata",
+            "It doesn't; it brightens and darkens through the day",
+            "macOS",
+            "None between picture changes",
+          ],
+          [
+            "**Aerial**",
+            "A 4K HEVC video that macOS downloads from Apple",
+            "As you lock or unlock, and as the screen saver",
+            "macOS, with Apple's aerial player",
+            "None on the unlocked desktop",
+          ],
+          [
+            "**Live wallpaper**",
+            "A video loop, usually H.264 or HEVC in an MP4 or MOV file",
+            "Continuously, behind your windows",
+            "A wallpaper app",
+            "Hardware decoding while the desktop is visible",
+          ],
+        ],
+        caption:
+          "Apple's descriptions are from its Mac User Guide for macOS 26 and 27. File details were checked on macOS 27.2.",
       },
       { type: "h2", text: "What a Dynamic Wallpaper is" },
       {
@@ -51,6 +89,10 @@ export const comparisonArticles: BlogArticleInput[] = [
         type: "p",
         text: "In other words, a Dynamic Wallpaper is one scene shown in different light. It does not play motion; it shifts from a daytime look to an evening look as the hours pass.",
       },
+      {
+        type: "p",
+        text: "The file itself is a single HEIC image that holds several versions of the same scene, plus metadata telling macOS which one to show. Some carry only a light and a dark version that follow your Light or Dark appearance instead of the clock. Some download from Apple the first time you choose them. Because there is no video inside, macOS draws a still between picture changes, so a Dynamic Wallpaper costs what any desktop picture costs.",
+      },
       { type: "h3", text: "Appearance options" },
       {
         type: "p",
@@ -60,7 +102,7 @@ export const comparisonArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           "**Dynamic**: follows the time of day. Apple's Ventura page says this option applies to Dynamic Wallpapers.",
-          "**Automatic**: Apple's Ventura page says this applies to Light & Dark Wallpapers.",
+          "**Automatic**: Apple's Ventura page says this applies to Light & Dark Wallpapers; it switches from light to dark at sunset when Appearance is set to Auto.",
           "**Light (Still)** and **Dark (Still)**: as the labels say, a fixed light or dark version.",
         ],
       },
@@ -75,9 +117,13 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The full walkthrough, including rotation and your own photos, is in [how to change wallpaper on Mac](/blog/how-to-change-wallpaper-on-mac).",
+        text: "The full walkthrough, including rotation and your own photos, is in [how to set a wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac).",
       },
-      { type: "h2", text: "Aerial wallpapers: Apple's moving option" },
+      {
+        type: "h2",
+        text: "Aerial wallpapers: Apple's moving option",
+        id: "aerial-wallpapers",
+      },
       {
         type: "p",
         text: "With macOS Sonoma in 2023, Apple added screen savers featuring slow-motion videos of locations around the world, and said they transition into the desktop after you log in. On Sonoma, the **Show as wallpaper** switch in Screen Saver settings used a still aerial image as your desktop picture.",
@@ -86,10 +132,49 @@ export const comparisonArticles: BlogArticleInput[] = [
         type: "p",
         text: "On macOS 26 and macOS 27, the aerial wallpapers (Landscape, Cityscape, Underwater, and Earth) animate as you lock or unlock your Mac, and the aerial you choose is also the screen saver by default. There is also a **Shuffle Aerials** category: still aerial images that change at an interval you set. So aerials do move, but at the edges of a session, not while you work.",
       },
-      { type: "h2", text: "What a live wallpaper is" },
       {
         type: "p",
-        text: `A live wallpaper is a video loop that plays as the desktop picture, behind your icons and windows, for as long as it is visible. macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with ${macwallCatalog.liveCountLabel} 4K live wallpapers across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
+        text: "Each aerial is a 4K HEVC video that macOS downloads from Apple when you first choose it, and Apple's own player decodes it. The video decodes only while it moves: on the Lock Screen, during the lock and unlock transitions, and while the screen saver runs. Once you are working, the desktop shows a still. You can't add a video of your own in System Settings: custom wallpaper there means photos, image files, folders and albums.",
+      },
+      {
+        type: "h2",
+        text: "What a live wallpaper is",
+        id: "what-is-a-live-wallpaper",
+      },
+      {
+        type: "p",
+        text: "A live wallpaper is a short video loop, usually H.264 or HEVC in an MP4 or MOV file, drawn where your desktop picture normally sits, behind every icon, window and menu. Nothing about how you use the Mac changes: you click through it, windows cover it, and Mission Control and Stage Manager treat it like any wallpaper. The only difference is that the image moves.",
+      },
+      { type: "h3", text: "The terms people mix up" },
+      {
+        type: "ul",
+        items: [
+          "**Live wallpaper**: a video loop playing continuously at the wallpaper layer. Motion is the point.",
+          "**Dynamic wallpaper**: a still image that swaps versions based on time of day or appearance mode. No motion, just scheduled stills.",
+          "**Animated wallpaper**: usually a synonym for live wallpaper, sometimes used for procedural or shader-drawn scenes rendered in real time instead of decoded from video.",
+          "**Interactive wallpaper**: reacts to the cursor, audio or system state. Rare on macOS and much more expensive to run, because the frames can't be pre-encoded.",
+          "**Screen saver**: takes over the whole screen when you are away. It is a different macOS surface from the wallpaper, even when it shows the same footage.",
+        ],
+      },
+      { type: "h3", text: "Why video, not real-time rendering" },
+      {
+        type: "p",
+        text: "A pre-encoded video is by far the cheapest way to put motion on a desktop. Apple's Video Toolbox decodes supported H.264 and HEVC video in dedicated media hardware, so a 4K loop can play with the CPU mostly idle. A procedurally rendered scene has to be computed frame by frame for as long as it runs, which is why shader-style wallpapers tend to warm up a laptop and video-based ones do not. [Hardware video decode](/blog/hardware-video-decode) explains the difference.",
+      },
+      { type: "h3", text: "What makes a loop feel good" },
+      {
+        type: "ul",
+        items: [
+          "**Seamless**: the last frame flows into the first. You will see that transition hundreds of times a day.",
+          "**Slow**: drifting clouds, rain, slow pans. Fast motion in peripheral vision reads as a notification and pulls your eye.",
+          "**Low contrast where your icons live**: busy, bright areas behind desktop icons make their labels hard to read.",
+          "**Sized to your display**, not above it. See [resolution and displays](/blog/macbook-wallpaper-size#resolution-and-displays).",
+        ],
+      },
+      { type: "h3", text: "Live wallpapers on macOS" },
+      {
+        type: "p",
+        text: `macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with ${macwallCatalog.liveCountLabel} 4K live wallpapers across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
       },
       {
         type: "p",
@@ -195,10 +280,19 @@ export const comparisonArticles: BlogArticleInput[] = [
           "**Mix them**: MacWall's Day Schedule picks a wallpaper by time of day, which gives a live wallpaper some of the feel of a Dynamic one.",
         ],
       },
-      { type: "h2", text: "What about battery and performance?" },
+      { type: "h2", text: "What each one costs in CPU and battery" },
+      {
+        type: "ul",
+        items: [
+          "**Dynamic Wallpaper**: nothing between picture changes, because there is no video to decode.",
+          "**Aerial**: decode work while it plays on the Lock Screen and as the screen saver; none on the unlocked desktop.",
+          "**Live wallpaper**: continuous hardware decoding while the desktop is visible, and none while the app has it paused, because a paused wallpaper decodes no frames. The cost depends on the source resolution, frame rate, number of displays and pause rules.",
+          "**Real-time rendered wallpaper** (shader scenes, game-engine scenes, web pages): the most expensive kind, because every frame is computed instead of decoded. It is the model behind Wallpaper Engine's scene wallpapers on Windows; see [why Wallpaper Engine doesn't run on Mac](/alternatives/wallpaper-engine#why-not-on-mac).",
+        ],
+      },
       {
         type: "p",
-        text: "A Dynamic Wallpaper is a still image, so there is no video to decode. A live wallpaper does decode video, and its cost depends on the source resolution, frame rate, number of displays, and pause rules. MacWall does not promise a fixed battery or CPU figure; [performance and battery](/docs/performance-and-battery) explains each pause rule and how to check MacWall's CPU use in Activity Monitor on your own Mac.",
+        text: "These are relative costs, not measurements. MacWall does not promise a fixed battery or CPU figure; [live wallpaper CPU and battery use](/blog/live-wallpaper-cpu-usage-mac#energy-basics) shows how to compare a few minutes with the wallpaper playing and paused in Activity Monitor, and [performance and battery](/docs/performance-and-battery) explains each of MacWall's pause rules.",
       },
       { type: "h2", text: "Sources" },
       {
@@ -209,6 +303,8 @@ export const comparisonArticles: BlogArticleInput[] = [
           "[Wallpaper settings on Mac (macOS Ventura 13)](https://support.apple.com/guide/mac-help/mchlp1103/13.0/mac/13.0), Apple Support, accessed 27 October 2026",
           "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 27 October 2026",
           "[Use a screen saver on your Mac](https://support.apple.com/guide/mac-help/use-a-screen-saver-mchl4b68853d/mac), Apple Support, accessed 27 October 2026",
+          "[Video Toolbox](https://developer.apple.com/documentation/videotoolbox), Apple Developer, accessed 5 November 2026",
+          "[View energy consumption in Activity Monitor on Mac](https://support.apple.com/guide/activity-monitor/view-energy-consumption-actmntr43697/mac), Apple Support, accessed 5 November 2026",
           "[Apple introduces macOS Mojave](https://www.apple.com/newsroom/2018/06/apple-introduces-macos-mojave/), Apple Newsroom, accessed 27 October 2026",
           "[macOS Sonoma brings new capabilities for elevating productivity and creativity](https://www.apple.com/newsroom/2023/06/macos-sonoma-brings-new-capabilities-for-elevating-productivity-and-creativity/), Apple Newsroom, accessed 27 October 2026",
           "[24 Hour Wallpaper](https://apps.apple.com/us/app/24-hour-wallpaper/id1226087575?mt=12), Mac App Store, accessed 27 October 2026",
@@ -233,6 +329,26 @@ export const comparisonArticles: BlogArticleInput[] = [
         question: "Do Apple's aerial wallpapers count as live wallpapers?",
         answer:
           "Partly. On macOS 26 and 27 they animate as you lock or unlock your Mac and serve as the screen saver by default, but Apple does not describe them playing on the desktop while you work.",
+      },
+      {
+        question: "Can I set my own video as a Mac wallpaper without an app?",
+        answer:
+          "No. System Settings accepts photos, image files, folders and albums as custom wallpaper, not video files. Playing your own video as a wallpaper takes a live wallpaper app.",
+      },
+      {
+        question: "Which type of wallpaper uses the least battery?",
+        answer:
+          "A Dynamic Wallpaper, because nothing is decoded between picture changes. An aerial decodes only while it plays on the Lock Screen or as the screen saver. A live wallpaper decodes for as long as it plays on the desktop, which is why a good app pauses it whenever it can't be seen.",
+      },
+      {
+        question: "Can a live wallpaper have sound?",
+        answer:
+          "It can, but sound under everything you do is rarely wanted. MacWall plays a wallpaper's sound only when you turn it on (from the player bar, the menu bar or Settings → Sound), and only wallpapers with sound play audio.",
+      },
+      {
+        question: "Is a live wallpaper the same as a screen saver?",
+        answer:
+          "No. A wallpaper sits behind your windows while you work; a screen saver replaces the screen when you step away. macOS treats them as separate surfaces, though both can show the same video.",
       },
       {
         question: "How do I get a dynamic wallpaper on Mac?",
@@ -261,7 +377,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       "Decoding, resolution, frame rate, displays and pause rules decide what a live wallpaper costs. How to keep it low and measure your own Mac.",
     category: "comparisons",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-09",
     keywords: [
       "live wallpaper cpu usage mac",
       "do live wallpapers drain battery mac",
@@ -269,6 +385,8 @@ export const comparisonArticles: BlogArticleInput[] = [
       "live wallpaper performance macos",
       "apple silicon live wallpaper",
       "low cpu live wallpaper mac",
+      "macos energy impact",
+      "measure app battery usage mac",
     ],
     sections: [
       {
@@ -286,6 +404,29 @@ export const comparisonArticles: BlogArticleInput[] = [
           "**Playing when nobody can see it**: behind a full-screen app, on a locked Mac or with the display asleep, a wallpaper that keeps decoding spends energy for nothing.",
         ],
       },
+      {
+        type: "h2",
+        text: "Battery and energy basics",
+        id: "energy-basics",
+      },
+      {
+        type: "p",
+        text: "Battery cost is not a property of an app; it is work multiplied by time. A wallpaper does very little work per frame but runs for the whole session, so the question that decides everything is how many hours it actually spends decoding. For scale, here is what draws power on a Mac:",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Display backlight**: normally the single largest consumer. Screen brightness outweighs every software setting.",
+          "**CPU**: expensive per unit of work, especially sustained load on the performance cores.",
+          "**GPU**: cheap for compositing, expensive for real-time rendering.",
+          "**Media engine**: very efficient at video decoding. This is the path a well-built wallpaper app uses.",
+          "**Radios and disk**: network and storage activity, unrelated to a wallpaper except while one downloads.",
+        ],
+      },
+      {
+        type: "p",
+        text: "That is why pause rules matter more than shaving a megabit off the bitrate. Even an efficiently decoded loop is eight hours of work over an eight-hour unplugged day. A rule that holds the frame on battery takes that to zero; pausing behind full-screen apps removes the hours you spend in a full-screen editor or a call; display sleep removes the rest. A paused wallpaper decodes nothing: its last frame stays as a still desktop picture.",
+      },
       { type: "h2", text: "Hardware decoding on Apple silicon and Intel" },
       {
         type: "p",
@@ -293,7 +434,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Other kinds of wallpaper apps do other work. A web page as the wallpaper keeps a web view running, and an interactive scene is rendered frame by frame. Neither is the same job as decoding a video file, so CPU figures don't compare directly across these kinds of apps. What each kind of wallpaper costs, including Apple's dynamic and aerial ones, is explained in [live vs dynamic vs aerial wallpapers](/learn/live-vs-dynamic-vs-aerial-wallpapers-mac). We have not run a controlled head-to-head test, so treat any app's CPU claim, including ours, as something to check on your own Mac.",
+        text: "Other kinds of wallpaper apps do other work. A web page as the wallpaper keeps a web view running, and an interactive scene is rendered frame by frame. Neither is the same job as decoding a video file, so CPU figures don't compare directly across these kinds of apps. What each kind of wallpaper costs, including Apple's dynamic and aerial ones, is explained in [live vs dynamic vs aerial wallpapers](/blog/dynamic-wallpaper-vs-live-wallpaper-mac). We have not run a controlled head-to-head test, so treat any app's CPU claim, including ours, as something to check on your own Mac.",
       },
       { type: "h2", text: "What MacWall does to keep it low" },
       {
@@ -325,6 +466,14 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
+        text: "Energy Impact is a relative score that macOS computes from CPU time, wakeups and GPU use; it is not watts. Use it to compare apps on the same Mac, not numbers between machines, and read it over several minutes: a single snapshot is noise.",
+      },
+      {
+        type: "p",
+        text: "For a real-world battery test, unplug and note the percentage, work normally for an hour with the wallpaper playing and note it again, then repeat the same hour of work with the wallpaper paused. If the difference is inside normal variance, the wallpaper is not your battery problem.",
+      },
+      {
+        type: "p",
         text: `With ${macwallPlaybackModes.systemWallpaper.setting} playback the video is decoded by macOS's wallpaper process rather than by the MacWall app, so compare the whole Mac's CPU and energy use, not just MacWall's row. On a laptop, the battery panel at the bottom of the Energy tab shows the remaining charge and the last 12 hours, which makes a longer before-and-after easy to read. The setup is explained step by step in [performance and battery](/docs/performance-and-battery).`,
       },
       { type: "h2", text: "Settings for a MacBook" },
@@ -335,6 +484,7 @@ export const comparisonArticles: BlogArticleInput[] = [
           `**Motion on battery, for less**: leave that off and turn on ${macwallBatteryPolicy.lowerQualityOnBattery.label}.`,
           `**Games, exports and builds**: turn on ${macwallBatteryPolicy.pauseWhenBusy.label}.`,
           "**One loop on every display** when a MacBook drives external screens, so it is decoded once.",
+          "**Then lower the screen brightness**, which saves more than any wallpaper setting.",
         ],
       },
       { type: "h2", text: "Encode your own loops for lighter playback" },
@@ -349,7 +499,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The full export guide is in [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac). How the decoding works is explained in [hardware video decode](/learn/hardware-video-decode), and the general picture of laptop energy use in [battery and energy basics](/learn/battery-and-energy-basics).",
+        text: "The full export guide is in [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac). How the decoding works is explained in [hardware video decode](/blog/hardware-video-decode).",
       },
       ...sourcesBlocks([
         appleSources.activityMonitorEnergy,
@@ -376,6 +526,16 @@ export const comparisonArticles: BlogArticleInput[] = [
         question: "Is a 4K live wallpaper too heavy for a MacBook Air?",
         answer:
           "A 4K loop decodes more pixels than a 13-inch MacBook Air panel shows. Use a loop sized to the display, or turn on Lower quality on battery, for the same look at less cost.",
+      },
+      {
+        question: "Is Energy Impact measured in watts?",
+        answer:
+          "No. It is a relative score macOS computes from CPU time, wakeups and GPU use. Compare apps on the same Mac rather than reading it as a power figure.",
+      },
+      {
+        question: "Does a paused wallpaper still use power?",
+        answer:
+          "No meaningful amount. A paused wallpaper decodes nothing; its last frame is held as a still desktop picture.",
       },
       {
         question: "Do two monitors double the cost?",

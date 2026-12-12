@@ -168,7 +168,7 @@ export function TrimTimeline({
           onPointerCancel={endDrag}
           onLostPointerCapture={endDrag}
         >
-          <div className="bg-fill absolute inset-0 flex overflow-hidden rounded-md">
+          <div className="absolute inset-0 flex overflow-hidden rounded-[8px] bg-paper-sunk">
             {loading ? (
               <Skeleton className="size-full rounded-none" />
             ) : (
@@ -190,17 +190,17 @@ export function TrimTimeline({
               {/* Everything outside the range is dimmed. */}
               <div
                 aria-hidden
-                className="absolute inset-y-0 left-0 rounded-l-md bg-background/75"
+                className="absolute inset-y-0 left-0 rounded-l-[8px] bg-paper/75"
                 style={{ width: `${startPercent}%` }}
               />
               <div
                 aria-hidden
-                className="absolute inset-y-0 right-0 rounded-r-md bg-background/75"
+                className="absolute inset-y-0 right-0 rounded-r-[8px] bg-paper/75"
                 style={{ width: `${100 - endPercent}%` }}
               />
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 border-y-2 border-foreground"
+                className="pointer-events-none absolute inset-y-0 border-y-[3px] border-ink-strong"
                 style={{
                   left: `${startPercent}%`,
                   right: `${100 - endPercent}%`,
@@ -243,11 +243,11 @@ export function TrimTimeline({
               >
                 <span
                   aria-hidden
-                  className="bg-blue absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full group-focus-visible/playhead:ring-2 group-focus-visible/playhead:ring-ring"
+                  className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-action group-focus-visible/playhead:outline-2 group-focus-visible/playhead:outline-offset-2 group-focus-visible/playhead:outline-action"
                 />
                 <span
                   aria-hidden
-                  className="bg-blue absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-action"
                 />
               </div>
             </>
@@ -291,14 +291,16 @@ function TrimHandle({
       aria-valuetext={formatTimecode(value)}
       onKeyDown={(event) => onKeyDown(target, event)}
       className={cn(
-        "absolute inset-y-0 z-10 flex w-3.5 cursor-ew-resize items-center justify-center bg-foreground transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
+        "absolute inset-y-0 z-10 flex w-3.5 cursor-ew-resize items-center justify-center bg-ink-strong transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
         // The inner edge of each handle marks the exact time.
-        target === "start" ? "-translate-x-full rounded-l-md" : "rounded-r-md",
-        active && "bg-blue"
+        target === "start"
+          ? "-translate-x-full rounded-l-[8px]"
+          : "rounded-r-[8px]",
+        active && "bg-action"
       )}
       style={{ left: `${percent}%` }}
     >
-      <span aria-hidden className="h-5 w-0.5 rounded-full bg-background/55" />
+      <span aria-hidden className="h-5 w-0.5 rounded-full bg-paper/70" />
     </div>
   )
 }
@@ -355,8 +357,8 @@ export function Readout({
 }: Readonly<{ label: string; value: string }>) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <p className="text-soft text-xs font-medium">{label}</p>
-      <p className="flex h-8 items-center text-[15px] font-semibold tracking-[-0.01em] text-foreground tabular-nums">
+      <p className="text-[12px] font-medium text-ink-strong">{label}</p>
+      <p className="flex h-8 items-center text-[15px] font-semibold tracking-[-0.016em] text-ink-strong tabular-nums">
         {value}
       </p>
     </div>

@@ -72,7 +72,7 @@ test('verify-session decides recency from the payment time on the server clock',
   assert.equal(paidAtSec({created: 100, payment_intent: 'pi_1'}), 100, 'not expanded')
   assert.equal(paidAtSec({created: 100, payment_intent: {latest_charge: {created: 150, balance_transaction: null}}}), 150, 'bank debit still pending')
   assert.equal(paidAtSec({created: 100, payment_intent: {latest_charge: {created: 150, balance_transaction: {created: 400000}}}}), 400000, 'settled days later')
-  const page = fs.readFileSync('components/macwall-marketing/marketing-activate-redirect.tsx', 'utf8')
+  const page = fs.readFileSync('app/(product)/activate/_components/activate.client.tsx', 'utf8')
   assert.match(page, /verify\.recentPurchase/)
   assert.match(page, /recentPurchase: data\.recentPurchase !== false/)
 })

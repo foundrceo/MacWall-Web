@@ -2,10 +2,10 @@ import "./alias-hooks.mjs"
 
 import assert from "node:assert/strict"
 import test from "node:test"
+import { readFileSync } from "node:fs"
 
 const {
   catalogOfferForMacSeats,
-  freeKeyBonusMacs,
   maxExtraSeats,
   parseMacSeatOffer,
   quoteMacSeats,
@@ -70,14 +70,11 @@ test("3 and 4 licenses use the 15% key discount", () => {
   }
 })
 
-test("a 10-Mac license includes one Mac a friend can use", () => {
-  assert.equal(freeKeyBonusMacs(1, 3), 0)
-  assert.equal(freeKeyBonusMacs(1, 9), 0)
-  assert.equal(freeKeyBonusMacs(1, 10), 1)
-  assert.equal(freeKeyBonusMacs(1, 99), 1)
-  assert.equal(freeKeyBonusMacs(2, 6), 0)
-  assert.equal(freeKeyBonusMacs(5, 15), 1)
-  assert.equal(freeKeyBonusMacs(5, 100), 0)
+test("no license comes with a free extra Mac (owner, 2026-12-12)", async () => {
+  const seats = await import("../lib/pricing/mac-seats.ts")
+  assert.equal(seats.freeKeyBonusMacs, undefined)
+  const checkout = readFileSync(new URL("../lib/stripe/create-macwall-checkout-session.ts", import.meta.url), "utf8")
+  assert.ok(!checkout.includes("bonus_devices"), "checkout never adds a bonus Mac")
 })
 
 test("catalog packs stay on their Stripe prices, custom counts do not", () => {

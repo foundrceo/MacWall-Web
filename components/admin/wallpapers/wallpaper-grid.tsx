@@ -71,18 +71,18 @@ function WallpaperCard({
       type="button"
       onClick={() => onSelect(wallpaper)}
       aria-current={selected ? "true" : undefined}
-      className="group flex w-full min-w-0 flex-col rounded-lg text-left outline-none"
+      className="group flex w-full min-w-0 flex-col rounded-[8px] text-left outline-none"
     >
       <span
         className={cn(
-          "bg-fill relative block aspect-video w-full overflow-hidden rounded-lg transition-shadow duration-150 motion-reduce:transition-none",
+          "relative block aspect-video w-full overflow-hidden rounded-[8px] bg-paper-sunk transition-shadow duration-150 motion-reduce:transition-none",
           selected
-            ? "ring-blue ring-2 ring-offset-2 ring-offset-background group-focus-visible:ring-[3px]"
-            : "group-hover:ring-line-strong ring-1 ring-border group-focus-visible:ring-2 group-focus-visible:ring-ring"
+            ? "ring-2 ring-action ring-offset-2 ring-offset-paper group-focus-visible:ring-[3px]"
+            : "ring-1 ring-line-soft group-hover:ring-line group-focus-visible:ring-2 group-focus-visible:ring-action group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-paper"
         )}
       >
         {thumbFailed ? (
-          <span className="text-faint absolute inset-0 grid place-items-center">
+          <span className="absolute inset-0 grid place-items-center text-ink-faint">
             <ImageOff aria-hidden className="size-5" />
           </span>
         ) : (
@@ -94,22 +94,22 @@ function WallpaperCard({
             loading="lazy"
             decoding="async"
             onError={() => setThumbFailed(true)}
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         )}
       </span>
 
       <span className="mt-2.5 flex items-center justify-between gap-2">
-        <span className="truncate text-[13px] font-medium text-foreground">
+        <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-ink-strong">
           {wallpaper.name}
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
-          <Heart aria-hidden className="text-faint size-3" />
+        <span className="flex shrink-0 items-center gap-1 text-[12px] text-ink-soft tabular-nums">
+          <Heart aria-hidden className="size-3 text-ink-faint" />
           {wallpaper.likeCount.toLocaleString()}
           <span className="sr-only"> likes</span>
         </span>
       </span>
-      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+      <span className="mt-0.5 block truncate text-[12px] text-ink-soft">
         {facts}
       </span>
       <span className="mt-2 flex flex-wrap gap-1">
@@ -131,10 +131,10 @@ export function WallpaperGridSkeleton({
     <div role="status" aria-label="Loading wallpapers" className={GRID}>
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="min-w-0">
-          <Skeleton className="aspect-video w-full rounded-lg" />
+          <Skeleton className="aspect-video w-full rounded-[8px]" />
           <Skeleton className="mt-3 h-3.5 w-3/5" />
           <Skeleton className="mt-2 h-3 w-4/5" />
-          <Skeleton className="mt-2.5 h-5 w-10" />
+          <Skeleton className="mt-2.5 h-5 w-10 rounded-full" />
         </div>
       ))}
     </div>

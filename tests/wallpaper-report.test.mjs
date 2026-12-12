@@ -87,12 +87,22 @@ test("the inbox message always says what's wrong", () => {
 })
 
 test("the detail page uses the form, not a mailto", () => {
-  const detail = fs.readFileSync(
-    "components/wallpaper-gallery/wallpaper-detail.tsx",
+  const dir = "app/(product)/wallpaper/[category]/[slug]"
+  const detail = [
+    `${dir}/page.tsx`,
+    `${dir}/_components/detail-hero.tsx`,
+    `${dir}/_components/detail-body.tsx`,
+  ]
+    .map((file) => fs.readFileSync(file, "utf8"))
+    .join("\n")
+  assert.match(detail, /<ReportButton/)
+  assert.doesNotMatch(detail, /mailto:/)
+  const button = fs.readFileSync(
+    "components/detail/report-button.client.tsx",
     "utf8"
   )
-  assert.match(detail, /<WallpaperReportButton/)
-  assert.doesNotMatch(detail, /mailto:/)
+  assert.match(button, /fetch\("\/api\/wallpapers\/report"/)
+  assert.doesNotMatch(button, /mailto:/)
   const route = fs.readFileSync("app/api/wallpapers/report/route.ts", "utf8")
   assert.match(route, /parseWallpaperReport\(body\)/)
   assert.match(route, /consumePublicQuota\(/)

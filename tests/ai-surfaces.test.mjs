@@ -9,7 +9,7 @@ const { currentPromotionLines, licenseTableRows } =
 const { getMacwallAiInfoPage } = await import("../lib/ai/macwall-ai-info.ts")
 const { marketingAiSummaryLinks } =
   await import("../lib/marketing-ai-summary.ts")
-const { getAboutPage, getPressPage } =
+const { getAboutPage } =
   await import("../lib/company/about-press.ts")
 
 const at = (iso) => Date.parse(iso)
@@ -104,12 +104,10 @@ test("footer AI prompts use live URLs and current assistant endpoints", () => {
   assert.match(marketingAiSummaryLinks.googleAiMode.label, /Google AI Mode/)
 })
 
-test("/about and /press name the company and invent no people or figures", () => {
-  for (const page of [getAboutPage(), getPressPage()]) {
-    const text = JSON.stringify(page)
-    assert.match(text, /OG APPS, LLC/)
-    assert.match(text, /25,000\+ downloads/)
-    assert.doesNotMatch(text, /customers|purchases|revenue|founded|founder/i)
-    assert.doesNotMatch(text, /Wallper/i)
-  }
+test("/about (with the press kit) names the company and invents no people or figures", () => {
+  const text = JSON.stringify(getAboutPage())
+  assert.match(text, /OG APPS, LLC/)
+  assert.match(text, /25,000\+ downloads/)
+  assert.doesNotMatch(text, /customers|purchases|revenue|founded|founder/i)
+  assert.doesNotMatch(text, /Wallper/i)
 })

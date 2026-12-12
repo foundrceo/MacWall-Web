@@ -1,3 +1,4 @@
+import { LICENSE_MAX_MACS, LICENSE_MIN_MACS } from "@/lib/ai/price-facts"
 import {
   macwall,
   macwallBatteryPolicy,
@@ -48,7 +49,7 @@ export const macwallMarketingCopy = {
     titleMuted: "in cinematic 4K.",
     /** The hero poster (the LCP image), also the home page's primaryImageOfPage. */
     heroPosterAlt: `${macwall.name} app playing a 4K live wallpaper on a MacBook desktop`,
-    heroLead: `${macwallCatalog.liveCountLabel} wallpapers that move, on your desktop, Lock Screen and screen saver. A native app that decodes video in hardware and pauses behind full-screen apps.`,
+    heroLead: `${macwallCatalog.liveCountLabel} wallpapers that move, on your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and pauses behind full-screen apps.`,
   },
   pricing: {
     buyCta: "Get Pro",
@@ -70,8 +71,8 @@ export const macwallMarketingCopy = {
     howTitle: "Install, pick, and set",
     bend: {
       eyebrow: "Introducing Bend",
-      title: "Close the lid. Watch the desktop fold.",
-      lead: "Bend reads your MacBook lid angle and folds the screen with it. Soft blur, degree for degree. Open it again and everything snaps back.",
+      title: "Close the lid. Watch the desktop frost.",
+      lead: "Bend reads your MacBook lid angle: as you close it, the top of the screen frosts and dims, degree for degree. Open it again and everything clears.",
       points: [
         {
           title: "Lid sensor",
@@ -87,7 +88,7 @@ export const macwallMarketingCopy = {
         },
         {
           title: "Your choice",
-          body: "Turn it on in Settings → General → Bend. Needs an Apple silicon MacBook.",
+          body: "Turn it on in Settings → Bend. Needs an Apple silicon MacBook.",
         },
       ] as const,
     },
@@ -160,8 +161,8 @@ export const macwallMarketingCopy = {
         {
           icon: "menubar",
           title: "Menu bar",
-          body: "Play, pause, skip and sound without opening a window.",
-          shortcut: "⌥⌘P",
+          body: "Play, pause, skip and sound without opening a window. ⌃⌥⌘P plays or pauses the wallpaper from any app.",
+          shortcut: "⌃⌥⌘P",
         },
         {
           icon: "displays",
@@ -171,7 +172,7 @@ export const macwallMarketingCopy = {
         {
           icon: "shuffle",
           title: "Shuffle and speed",
-          body: "Shuffle every 15 minutes to a day. Play at 0.5× to 2×.",
+          body: "Shuffle every 5 minutes to once a week. Play at 0.5× to 2×.",
         },
         {
           icon: "sound",
@@ -191,8 +192,7 @@ export const macwallMarketingCopy = {
         {
           icon: "upload",
           title: "Bring your own",
-          body: "Add your own videos with Pro, or share them with the community.",
-          shortcut: "⌘N",
+          body: "Add your own videos and pictures with Pro, or share them with the community.",
         },
         {
           icon: "share",
@@ -227,8 +227,8 @@ export const macwallMarketingCopy = {
       },
       bend: {
         eyebrow: "Bend",
-        title: "Close the lid. Watch it fold.",
-        body: "Bend follows your MacBook's lid angle and folds the desktop with it. Apple silicon MacBooks.",
+        title: "Close the lid. Watch it frost.",
+        body: "Bend follows your MacBook's lid angle: the top of the screen frosts and dims as the lid closes. Apple silicon MacBooks.",
         link: { href: "/bend", label: "See how Bend works" },
       },
     },
@@ -326,7 +326,7 @@ export const macwallMarketingCopy = {
     disclaimerBullets: [
       `${macwall.name} Pro is a one-time payment. See Pricing for current options.`,
       "You'll need a compatible Mac, a recent macOS build, and an internet connection for catalog sync, updates, and license checks.",
-      `Pro features, Lock Screen motion, and catalog size can vary by region and macOS version. Pro covers up to ${macwall.maxLicensedMacs} Macs; Pro+ covers up to 5.`,
+      `Pro features, Lock Screen motion, and catalog size can vary by region and macOS version. One Pro license covers the number of Macs you buy it for, from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}.`,
       `Using ${macwall.name} means you agree to the Terms of Service and Privacy Policy linked in the footer.`,
     ],
   },

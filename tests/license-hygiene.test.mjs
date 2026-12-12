@@ -13,7 +13,7 @@ test("the checkout success URL carries the session, never the license key", () =
   assert.equal(line, "${siteOrigin}/activate?session_id={CHECKOUT_SESSION_ID}")
   // /activate gets the key from the paid session instead.
   const page = fs.readFileSync(
-    "components/macwall-marketing/marketing-activate-redirect.tsx",
+    "app/(product)/activate/_components/activate.client.tsx",
     "utf8"
   )
   assert.match(page, /\/api\/checkout\/verify-session\?session_id=/)

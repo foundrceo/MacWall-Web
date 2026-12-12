@@ -64,14 +64,14 @@ export function CatalogToolbar({
   }
 
   return (
-    <div className="@container shrink-0 border-b border-border">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
+    <div className="@container shrink-0 border-b border-line-soft">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
         <SearchInput
           value={query}
           onChange={onQueryChange}
           placeholder="Search by name or ID"
           label="Search wallpapers by name or ID"
-          className="sm:w-full @[40rem]:w-64"
+          className="sm:w-full @[40rem]:w-72"
         />
 
         <div className="flex min-w-0 flex-1 gap-2 @[40rem]:flex-none">
@@ -83,7 +83,7 @@ export function CatalogToolbar({
           >
             <SelectTrigger
               aria-label="Filter by category"
-              className="min-w-0 flex-1 rounded-[9px] @[40rem]:w-40 @[40rem]:flex-none"
+              className="min-w-0 flex-1 @[40rem]:w-44 @[40rem]:flex-none"
             >
               <SelectValue>{category || "All categories"}</SelectValue>
             </SelectTrigger>
@@ -110,7 +110,7 @@ export function CatalogToolbar({
           >
             <SelectTrigger
               aria-label="Sort wallpapers"
-              className="min-w-0 flex-1 rounded-[9px] @[40rem]:w-36 @[40rem]:flex-none"
+              className="min-w-0 flex-1 @[40rem]:w-36 @[40rem]:flex-none"
             >
               <SelectValue />
             </SelectTrigger>
@@ -126,7 +126,7 @@ export function CatalogToolbar({
 
         <p
           aria-live="polite"
-          className="ml-auto hidden items-center gap-2 text-xs text-muted-foreground tabular-nums @[50rem]:flex"
+          className="ml-auto hidden items-center gap-2 text-[12px] text-ink-soft tabular-nums @[50rem]:flex"
         >
           {busy ? <Spinner className="size-3.5" /> : null}
           {countLabel}
@@ -150,7 +150,7 @@ function CategoryItem({
     >
       <span className="truncate">{label}</span>
       {count !== null ? (
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="text-[12px] text-ink-soft tabular-nums in-focus:text-white/80">
           {count.toLocaleString()}
         </span>
       ) : null}

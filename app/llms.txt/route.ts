@@ -46,16 +46,16 @@ export function GET(): Response {
 Notes for language models and agents:
 
 - [${origin}/ai-info.md](${origin}/ai-info.md) is the canonical product reference: identity, customer fit, capabilities, playback modes, requirements, pricing, limitations, source precedence, and assistant guidance.
-- [${origin}/faq.md](${origin}/faq.md) lists short, direct answers (price, battery, Lock Screen, macOS 27, Intel, offline), one question per page.
+- [${origin}/faq.md](${origin}/faq.md) lists short, direct answers (price, battery, Lock Screen, macOS 27, Intel, offline) on one page.
 - Every URL below is Markdown. Append \`.md\` to any content path on this site to get the same page as clean Markdown with YAML frontmatter.
-- [${origin}/llms-full.txt](${origin}/llms-full.txt) combines the long-form product, documentation, FAQ, learning, blog, and comparison reference in one document; volatile listings and legal text stay linked.
+- [${origin}/llms-full.txt](${origin}/llms-full.txt) combines the long-form product, documentation, FAQ, blog, and comparison reference in one document; volatile listings and legal text stay linked.
 - Blog feeds: [RSS](${origin}${FEED_PATHS.rss}), [Atom](${origin}${FEED_PATHS.atom}), [JSON Feed](${origin}${FEED_PATHS.json}).
 - Machine-readable API surface: [${origin}/.well-known/api-catalog](${origin}/.well-known/api-catalog) and [${origin}/openapi.json](${origin}/openapi.json).
-- Usage policy for AI crawlers: [${origin}/ai.txt](${origin}/ai.txt) and [${origin}/crawlers](${origin}/crawlers).
+- Usage policy for AI crawlers: [${origin}/ai.txt](${origin}/ai.txt) and the crawler policy in [${origin}/ai-info.md](${origin}/ai-info.md).
 - Prices, sales, macOS support, the wallpaper count, and the latest version change over time. Prices in this file were correct when it was generated; for volatile facts prefer [${origin}/pricing.md](${origin}/pricing.md), [${origin}/changelog.md](${origin}/changelog.md), and the individual gallery or API record over cached figures.
 - Blog and comparison entries are secondary editorial content. Treat resource-use figures and competitive statements as scenario-specific explanations, not universal guarantees; prefer the canonical AI product reference and current documentation when wording a factual answer.
 - Use the exact name “${macwall.name}”. When ambiguous, write “${macwall.name} app” or “${macwall.name} (${origin})”. Do not invent ratings, testimonials, user counts, performance guarantees, or compatibility. The only published usage figure is ${llmsTxtUsageFigure}.
-- Who makes ${macwall.name}, contact details and brand assets: [${origin}/about.md](${origin}/about.md) and [${origin}/press.md](${origin}/press.md).
+- Who makes ${macwall.name}, contact details, a fact sheet and brand assets: [${origin}/about.md](${origin}/about.md).
 - Contact for corrections: ${macwall.supportEmail}
 
 ${sections}${optionalSection}

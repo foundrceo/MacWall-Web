@@ -21,18 +21,18 @@ export function ReviewModerationLog({
           <Skeleton className="h-3.5 w-3/5" />
         </div>
       ) : state.status === "error" ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-ink-soft">
           The log couldn&apos;t be loaded.{" "}
           <button
             type="button"
             onClick={onRetry}
-            className="decoration-line-strong rounded-sm text-foreground underline underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-[4px] font-medium text-link outline-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             Try again
           </button>
         </p>
       ) : state.events.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-ink-soft">
           No activity recorded for this upload.
         </p>
       ) : (
@@ -45,7 +45,7 @@ export function ReviewModerationLog({
                 {last ? null : (
                   <span
                     aria-hidden
-                    className="absolute top-3 bottom-0 left-[3px] w-px bg-border"
+                    className="absolute top-3 bottom-0 left-[3px] w-px bg-line-soft"
                   />
                 )}
                 <span
@@ -55,12 +55,12 @@ export function ReviewModerationLog({
                     toneSolid[meta?.tone ?? "neutral"]
                   )}
                 />
-                <p className="text-[13px] text-foreground">
+                <p className="text-[13px] font-medium text-ink-strong">
                   {meta?.label ?? event.action}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-0.5 text-[12px] text-ink-soft">
                   {event.actor}
-                  <span aria-hidden className="text-faint mx-1.5">
+                  <span aria-hidden className="mx-1.5 text-ink-faint">
                     ·
                   </span>
                   <time dateTime={event.createdAt}>
@@ -68,7 +68,7 @@ export function ReviewModerationLog({
                   </time>
                 </p>
                 {event.notes ? (
-                  <p className="text-soft mt-1.5 text-[13px] break-words whitespace-pre-wrap">
+                  <p className="mt-1.5 rounded-[8px] bg-paper-alt px-2.5 py-2 text-[13px] break-words whitespace-pre-wrap text-ink-strong">
                     {event.notes}
                   </p>
                 ) : null}

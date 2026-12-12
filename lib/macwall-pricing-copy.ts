@@ -1,3 +1,8 @@
+import {
+  LICENSE_MAX_MACS,
+  LICENSE_MIN_MACS,
+  macsRegularPriceText,
+} from "@/lib/ai/price-facts"
 import { AFFONSO_COOKIE_DURATION_DAYS } from "@/lib/macwall-affiliate"
 import { AFFILIATE_COMMISSION_PERCENT } from "@/lib/macwall-affiliate-copy"
 import {
@@ -14,6 +19,10 @@ import {
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
 const battery = macwallBatteryPolicy
+const minMacs = LICENSE_MIN_MACS
+const maxMacs = LICENSE_MAX_MACS
+/** Regular prices from the seat pricing checkout uses (lib/pricing/mac-seats.ts). */
+const regular = (macs: number) => macsRegularPriceText(macs, "default")
 
 export type ReelRefundStepIcon = "video" | "tag" | "views" | "email"
 
@@ -32,22 +41,23 @@ export const macwallPricingCopy = {
   plans: {
     pro: {
       title: "Pro",
-      subtitle: "For everyday use on up to 3 Macs",
+      subtitle: `One license for ${minMacs} Macs`,
       badge: "Most Popular",
       featuresPrefix: "Includes:",
       ctaPermanent: "Get Pro",
     },
+    /** The same Pro license for more Macs ("Pro+" is only the old slug name). */
     proPlus: {
-      title: "Pro+",
-      subtitle: "For multi-Mac setups and studios",
+      title: "More Macs",
+      subtitle: `One Pro license for up to ${maxMacs} Macs`,
       badge: "Multi-Mac",
       featuresPrefix: "Everything in Pro, plus:",
-      cta: "Get Pro+",
+      cta: "Get Pro",
     },
   },
 
   heroTitle: "Pay once. Keep Pro.",
-  heroLead: "Full catalog and updates. No subscription.",
+  heroLead: `One license for ${minMacs} to ${maxMacs} Macs. Free updates. No subscription.`,
 
   affiliateHook: {
     title: `Earn ${AFFILIATE_COMMISSION_PERCENT}% on every sale you refer`,
@@ -56,41 +66,45 @@ export const macwallPricingCopy = {
     href: "/affiliate",
   },
 
+  /**
+   * Only what a Pro license actually unlocks in the app (EntitlementPolicy:
+   * playing and setting wallpapers, the live Lock Screen, Private import and
+   * Public upload). Bend, Music Sync, Favorites, Shuffle and Day Schedule
+   * have no Pro check, so they are not listed as Pro features.
+   */
   pro: {
     features: [
       `${macwallCatalog.liveCountLabel} live wallpapers, most in 4K`,
-      "Bend: close the lid, desktop folds",
       `Live Lock Screen & Screen Saver (${systemPlayback.minimumMacOS}+)`,
-      "Import your own videos",
-      "Music Sync",
+      "Import your own videos and pictures, up to 10 at once",
+      "Share your wallpapers with the community",
       "Multi-display, hardware decoded",
       "Pauses behind full-screen apps",
-      "One payment, lifetime updates",
+      "One payment, free updates",
     ],
   },
 
   proPlus: {
     features: [
-      "Bend lid fold on every licensed Mac",
       "Works on up to 5 Macs",
-      "One license, switch Macs anytime",
-      "Lower price per Mac on bigger packs",
+      "One key, unlink a Mac to move it",
+      "Each extra Mac costs less",
     ],
   },
 
   multiMac: {
     title: "Got more than one Mac?",
-    lead: "Cover several Macs for less per machine. Same Pro features, more devices.",
-    offerLabel: "5 Macs, one payment",
-    cta: "Get the 5-Mac license",
+    lead: `One license covers any number of Macs from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Same Pro features on every Mac.`,
+    offerLabel: `5 Macs, ${regular(5)}, one payment`,
+    cta: "Choose your Macs",
   },
 
   faqTitle: "FAQ",
 
   faq: [
     {
-      q: "What's the difference between Pro and Pro+?",
-      a: "Only the number of Macs. Pro is 3 Macs. Pro+ opens at 10, and you can set it from 5 upward. At 10 or more, one extra Mac is a free license for a friend. Every feature is the same.",
+      q: "How many Macs does one license cover?",
+      a: `As many as you choose, from ${minMacs} to ${maxMacs}. At the regular price ${minMacs} Macs are ${regular(minMacs)}, 5 Macs ${regular(5)}, 10 Macs ${regular(10)} and ${maxMacs} Macs ${regular(maxMacs)}: each extra Mac costs less. Every license has the same features.`,
     },
     {
       q: "Is it really a one-time payment?",
@@ -98,19 +112,19 @@ export const macwallPricingCopy = {
     },
     {
       q: "Where is my license key?",
-      a: `We email it to the address you enter at checkout, usually within seconds. Check Spam or Promotions if you don't see it, or email ${macwall.supportEmail} with your receipt.`,
+      a: `We email it to the address you enter at checkout, usually within seconds. Check Spam or Promotions if you don't see it. Lost it later? Click Email Me My Key in Settings → MacWall Pro, or use the lost-key form on the Contact page, and we send it to the address you paid with.`,
     },
     {
       q: "What can I do for free?",
-      a: `${macwallTrial.summary} After the trial you can keep browsing the catalog; setting live wallpapers and the Lock Screen need Pro.`,
+      a: `${macwallTrial.summary} Starting it needs an internet connection. After the trial you can keep browsing the catalog; setting live wallpapers, the Live Lock Screen and your own videos need Pro. Synced lyrics in Music and the Notch Hub work for everyone, with or without Pro.`,
     },
     {
-      q: "I have 4 or 5 Macs. Which plan do I need?",
-      a: "Use the Pro+ card and set it to 5 Macs. It opens at 10, and you can lower it. At 10 or more, one extra Mac is a free license for a friend.",
+      q: "I have 4 or 5 Macs. What do I buy?",
+      a: `One Pro license for that many Macs: choose 4 or 5 when you buy (5 Macs are ${regular(5)} at the regular price). Every Mac gets the same features, and you pay once.`,
     },
     {
       q: "How do I move my license to a new Mac?",
-      a: "On the old Mac, open Settings → MacWall Pro and click Unlink. Then activate the new Mac with the same key.",
+      a: "On the old Mac, open Settings → MacWall Pro and click Unlink. That frees its place and removes the key from that Mac. Then enter the same key on the new Mac. To use Pro on the old Mac again later, enter the key there again.",
     },
     {
       q: "I'm on my phone. Can I still buy it?",
@@ -126,7 +140,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Can I get a refund?",
-      a: `Yes. Every license has a ${macwall.refundWindowDays}-day money-back guarantee, no reason needed. Email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase and we'll refund you in full.`,
+      a: `Yes. Every license has a ${macwall.refundWindowDays}-day money-back guarantee, no reason needed. Email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase and we'll refund you in full. A refund turns the license key off.`,
     },
     {
       q: "Where do I get help?",
@@ -138,7 +152,7 @@ export const macwallPricingCopy = {
   supportFaq: [
     {
       q: "Will I be charged when the free trial ends?",
-      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.hours} hours, once per Mac. After it ends you can still browse; live wallpapers need Pro.`,
+      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.hours} hours, once per Mac, and needs an internet connection to start. After it ends you can still browse; live wallpapers need Pro.`,
     },
     {
       q: "Do I need an account to use my license?",
@@ -146,7 +160,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Can the desktop and Lock Screen have different wallpapers?",
-      a: `Yes, with ${appPlayback.setting} playback (${appPlayback.marketing}; choose it in ${macwallPlaybackModes.settingsPath}): set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. With ${systemPlayback.setting} playback (${systemPlayback.marketing}) the desktop, Lock Screen and screen saver show the same wallpaper.`,
+      a: `Yes, in both playback modes: set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. That works with ${appPlayback.setting} playback (${appPlayback.marketing}) and, since ${macwall.name} 4.1.1, with ${systemPlayback.setting} playback (${systemPlayback.marketing}), where Shuffle on the Lock Screen can also show a different wallpaper each time you lock. Choose the mode in ${macwallPlaybackModes.settingsPath}.`,
     },
     {
       q: "Does the wallpaper keep playing if I quit MacWall or restart?",
@@ -193,7 +207,7 @@ export const macwallPricingCopy = {
   cardFooter: {
     tryFreeLabel: "Free to try",
     macOSLabel: macwallMinimumMacOSRequirement.replace(/^Minimum /, ""),
-    updatesLabel: "Lifetime updates",
+    updatesLabel: "Free updates",
   },
 
   trust: {
@@ -291,7 +305,7 @@ export const macwallHomeFaq: readonly { q: string; a: string }[] = [
     "Do I need an account to use my license?",
   ]),
   ...faqItems(pricingFaqByQuestion, [
-    "What's the difference between Pro and Pro+?",
+    "How many Macs does one license cover?",
     "Does Lock Screen video work on every macOS version?",
   ]),
   ...faqItems(supportFaqByQuestion, [

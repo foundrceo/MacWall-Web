@@ -1,0 +1,714 @@
+/*
+ * Product-page design tokens (the rebuild's design system).
+ *
+ * Everything here is a token: colors, the type scale, radii, layout widths,
+ * easing. Components style themselves with Tailwind utilities that read these
+ * (bg-paper, text-ink-strong, text-headline, rounded-tile, max-w-page…).
+ * No component or section classes live in CSS.
+ *
+ * app/globals.css imports this file after tailwindcss; it is the only theme
+ * the site and the admin console use.
+ */
+
+@theme {
+  /* Type: the Mac system face first. MacWall's visitors are on Macs, so this
+     renders SF Pro natively; Inter (loaded by the root layout) covers others. */
+  --font-system:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", var(--font-inter, "Inter"), Helvetica, Arial,
+    sans-serif;
+
+  /* Light surfaces */
+  --color-paper: #ffffff;
+  --color-paper-alt: #f5f5f7;
+  --color-paper-sunk: #e8e8ed;
+  --color-ink-strong: #1d1d1f;
+  --color-ink-soft: #6e6e73;
+  --color-ink-faint: #86868b;
+  --color-line: #d2d2d7;
+  --color-line-soft: rgb(0 0 0 / 0.08);
+
+  /* Dark surfaces (immersive sections) */
+  --color-night: #000000;
+  --color-night-alt: #161617;
+  --color-night-tile: #1d1d1f;
+  --color-night-ink: #f5f5f7;
+  --color-night-soft: #a1a1a6;
+  --color-night-faint: #86868b;
+  --color-night-line: rgb(255 255 255 / 0.14);
+
+  /* Action and links */
+  --color-action: #0071e3;
+  --color-action-hover: #0077ed;
+  --color-link: #0066cc;
+  --color-link-night: #2997ff;
+  /* MacWall's own brand accent, used sparingly (badges, live dots). */
+  --color-brand: #67edec;
+  --color-brand-ink: #0b6d6c;
+
+  /* Type scale: size / line-height / tracking / weight */
+  --text-hero: 5rem;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.015em;
+  --text-hero--font-weight: 600;
+
+  --text-headline: 3rem;
+  --text-headline--line-height: 1.0834;
+  --text-headline--letter-spacing: -0.003em;
+  --text-headline--font-weight: 600;
+
+  --text-headline-sm: 2.5rem;
+  --text-headline-sm--line-height: 1.1;
+  --text-headline-sm--letter-spacing: 0em;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.14;
+  --text-title--letter-spacing: 0.007em;
+  --text-title--font-weight: 600;
+
+  --text-eyebrow: 1.3125rem;
+  --text-eyebrow--line-height: 1.19;
+  --text-eyebrow--letter-spacing: 0.011em;
+  --text-eyebrow--font-weight: 600;
+
+  --text-intro: 1.3125rem;
+  --text-intro--line-height: 1.38;
+  --text-intro--letter-spacing: 0.011em;
+  --text-intro--font-weight: 600;
+
+  --text-stat: 3rem;
+  --text-stat--line-height: 1.08;
+  --text-stat--letter-spacing: -0.003em;
+  --text-stat--font-weight: 600;
+
+  --text-lede: 1.0625rem;
+  --text-lede--line-height: 1.47;
+  --text-lede--letter-spacing: -0.022em;
+
+  --text-fine: 0.75rem;
+  --text-fine--line-height: 1.34;
+  --text-fine--letter-spacing: -0.01em;
+
+  --text-nav: 0.75rem;
+  --text-nav--line-height: 1;
+  --text-nav--letter-spacing: -0.01em;
+
+  /* Radii. sm/md/2xl keep the corner sizes the pages were tuned with
+     (focus rings, small chips) rather than Tailwind's defaults. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.4375rem;
+  --radius-2xl: 0.875rem;
+  --radius-tile: 28px;
+  /* Bento tiles: a squircle needs a bigger radius to read as round (owner, 2026-12-09). */
+  --radius-bento: 44px;
+  --radius-tile-sm: 18px;
+  --radius-media: 20px;
+
+  /* Layout widths */
+  --container-page: 980px;
+  --container-wide: 1260px;
+  --container-copy: 692px;
+
+  /* Motion */
+  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Square-ish Apple corners where supported; plain radius elsewhere. */
+@utility squircle {
+  corner-shape: squircle;
+}
+
+/* Hide scrollbars on horizontal galleries (they keep keyboard and touch). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Inside a dark section band (<Section tone="dark">), children restyle with
+   `on-dark:` instead of each taking a theme prop. */
+@custom-variant on-dark (&:where([data-tone^="dark"] *));
+
+/* Visitor platform, tagged on <html data-platform> before first paint by
+   components/platform/visitor-platform-script.tsx ("mac", "desktop-other",
+   "mobile"; no attribute when scripts are off). Used by OnPlatform /
+   platformHideClass (components/product/on-platform.tsx), hide-only: Macs
+   get the .dmg, everyone else "Send to my Mac", and with scripts off the
+   platform is unknown so only the .dmg shows. */
+@custom-variant platform-mac (&:where([data-platform="mac"] *));
+@custom-variant platform-other (&:where([data-platform]:not([data-platform="mac"]) *));
+@custom-variant platform-unknown (&:where(:root:not([data-platform]) *));
+@custom-variant platform-mobile (&:where([data-platform="mobile"] *));
+@custom-variant platform-not-mobile (&:where(:root:not([data-platform="mobile"]) *));
+
+/* Install guide scenes (components/site/install-guide.client.tsx): short
+   looping demos of what a new Mac user sees. Step 1, the pointer
+   double-clicks MacWall.dmg (the name turns Finder-blue, the icon pulses);
+   step 2, the icon is dragged onto Applications, which lights up as it drops
+   in (108px is the distance between the two centres); step 3, the Dock icon
+   is clicked and does macOS's launch bounce, then shows its running dot.
+   Elements pair each with `motion-reduce:animate-none`. */
+@theme {
+  --animate-install-open-pointer: install-open-pointer 3.4s ease-out infinite;
+  --animate-install-open-label: install-open-label 3.4s linear infinite;
+  --animate-install-open-icon: install-open-icon 3.4s ease-out infinite;
+  --animate-install-drag-origin: install-drag-origin 3.2s ease-in-out infinite;
+  --animate-install-drag-pointer: install-drag-pointer 3.2s ease-in-out infinite;
+  --animate-install-drag-ghost: install-drag-ghost 3.2s ease-in-out infinite;
+  --animate-install-drag-folder: install-drag-folder 3.2s ease-in-out infinite;
+  --animate-install-dock-click: install-dock-click 3.6s ease-out infinite;
+  --animate-install-dock-bounce: install-dock-bounce 3.6s infinite;
+  --animate-install-dock-dot: install-dock-dot 3.6s linear infinite;
+
+  @keyframes install-open-pointer {
+    0% {
+      transform: translate(22px, 26px) scale(1);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    24% {
+      transform: translate(0, 0) scale(1);
+    }
+    28% {
+      transform: translate(0, 0) scale(0.85);
+    }
+    31% {
+      transform: translate(0, 0) scale(1);
+    }
+    35% {
+      transform: translate(0, 0) scale(0.85);
+    }
+    38%,
+    84% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+    }
+    94%,
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes install-open-label {
+    0%,
+    27% {
+      background-color: transparent;
+      color: rgb(255 255 255 / 0.85);
+    }
+    28%,
+    90% {
+      background-color: #0a64d8;
+      color: #fff;
+    }
+    100% {
+      background-color: transparent;
+      color: rgb(255 255 255 / 0.85);
+    }
+  }
+
+  @keyframes install-open-icon {
+    0%,
+    35% {
+      transform: scale(1);
+    }
+    44% {
+      transform: scale(1.08);
+    }
+    54%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes install-drag-origin {
+    0%,
+    12% {
+      opacity: 1;
+    }
+    14%,
+    88% {
+      opacity: 0;
+    }
+    96%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes install-drag-pointer {
+    0%,
+    12% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    52%,
+    64% {
+      transform: translate(108px, 0);
+      opacity: 1;
+    }
+    72% {
+      transform: translate(108px, 0);
+      opacity: 0;
+    }
+    88% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes install-drag-ghost {
+    0%,
+    12% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0;
+    }
+    14% {
+      transform: translate(4px, -4px) scale(0.95);
+      opacity: 1;
+    }
+    52% {
+      transform: translate(108px, -4px) scale(0.95);
+      opacity: 1;
+    }
+    62%,
+    100% {
+      transform: translate(108px, 2px) scale(0.35);
+      opacity: 0;
+    }
+  }
+
+  @keyframes install-drag-folder {
+    0%,
+    48% {
+      transform: scale(1);
+      filter: none;
+    }
+    54%,
+    62% {
+      transform: scale(1.08);
+      filter: brightness(1.18);
+    }
+    70%,
+    100% {
+      transform: scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes install-dock-click {
+    0%,
+    4%,
+    100% {
+      transform: scale(1);
+    }
+    6% {
+      transform: scale(0.85);
+    }
+    9% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes install-dock-bounce {
+    0%,
+    8% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    17% {
+      transform: translateY(-16px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+    26% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    35% {
+      transform: translateY(-16px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+    44% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    53% {
+      transform: translateY(-16px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+    62%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes install-dock-dot {
+    0%,
+    60% {
+      opacity: 0;
+    }
+    64%,
+    96% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Tools UI (the admin console and any status-heavy screen).
+ *
+ * Status tones are Apple's accessible system colours: each passes 4.5:1 as
+ * text on paper and paper-alt, so `text-tone-green` is readable and
+ * `bg-tone-green/10` makes the matching tint. Meaning is fixed: green =
+ * good/live/paid, amber = waiting/needs attention, red = failed/destructive,
+ * blue = informational/in progress, violet = trial/special.
+ *
+ * Series colours are for chart strokes and fills only (never text). Both
+ * sets are `static`, so `var(--color-series-1)` also works in SVG/recharts
+ * props when no utility uses it. */
+@theme static {
+  --color-tone-blue: #0066cc;
+  --color-tone-green: #248a3d;
+  --color-tone-amber: #b25000;
+  --color-tone-red: #d70015;
+  --color-tone-violet: #8944ab;
+
+  --color-series-1: #0071e3;
+  --color-series-2: #34c759;
+  --color-series-3: #ff9f0a;
+  --color-series-4: #af52de;
+  --color-series-5: #ff3b30;
+}
+
+@theme {
+  /* Cards/panels and form controls in tools UI. */
+  --radius-card: 14px;
+  --radius-control: 10px;
+
+  /* Floating layers (menus, dialogs, sheets, tooltips). Radix reads
+     `animationend` to unmount, so each "in" has a matching "out". */
+  --animate-overlay-in: overlay-in 180ms var(--ease-out-soft);
+  --animate-overlay-out: overlay-out 140ms ease-in forwards;
+  --animate-pop-in: pop-in 160ms var(--ease-out-soft);
+  --animate-pop-out: pop-out 120ms ease-in forwards;
+  --animate-sheet-in: sheet-in 280ms var(--ease-out-soft);
+  --animate-sheet-out: sheet-out 200ms ease-in forwards;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  /* Checkout links pulse while the Stripe URL resolves (TrackedLink sets
+     aria-busy; components/analytics/tracked-link.tsx). */
+  --animate-checkout-busy: checkout-busy 0.9s ease-in-out infinite alternate;
+
+  @keyframes checkout-busy {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  /* Sheets set `--sheet-from` per side (e.g. `[--sheet-from:100%_0]`). */
+  @keyframes sheet-in {
+    from {
+      translate: var(--sheet-from, 100% 0);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      translate: var(--sheet-from, 100% 0);
+    }
+  }
+  /* Skeleton sweep: pair with a `bg-linear-to-r` gradient at `bg-[length:200%_100%]`. */
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* ══ ASCII wake ════════════════════════════════════════════
+   From Bencho (bencho.dev), MIT licensed; the component is
+   components/product/ascii-wake.client.tsx.
+
+   Bencho's tokens are mapped onto MacWall's own, on the component's
+   root so nothing leaks: --ink is the page's ink, and --fill-on (the
+   ink on a filled, dark ground) is the night ink inside a dark
+   section, the same `data-tone` the `on-dark:` variant reads. */
+/* in the components layer, so a utility on the element (a height,
+   `top-auto`) can still place the fill */
+@layer components {
+.asc {
+  --ink: var(--color-ink-strong);
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;}
+
+[data-tone^="dark"] .asc { --fill-on: var(--color-night-ink); }
+
+.asc-canvas { display: block; color: var(--fill-on, var(--ink)); }
+
+/* MacWall: the fill mode is a background. It covers its positioned
+   parent, sits under the content, and leaves the page to scroll and
+   the cursor alone; the parent passes the pointer in. */
+.asc-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  cursor: auto;
+  touch-action: auto;
+  pointer-events: none;
+}
+}
+
+/* ══ Step player ═══════════════════════════════════════════
+   From Bencho (bencho.dev), MIT licensed; the component is
+   components/product/step-player.client.tsx.
+
+   Bencho's tokens, mapped onto MacWall's own on the component's root
+   (`.spl`, or `.spl-tokens` where a host draws its own slab, as the
+   highlights gallery does), so nothing leaks:
+     --card, --fill-slab   the surface and the pill: paper, paper-sunk
+     --ink, --ink-2        ink-strong and ink-soft
+     --ink-rgb             ink-strong as bare numbers, for rgba()
+     --pane-edge           the hairline, line
+     --font-ui             the system face
+   --fill-on (the ink on a filled ground) is only set inside a dark
+   section, where the slab turns night-tile and the ink night-ink.
+
+   In the components layer, so a utility on a host element wins. */
+@layer components {
+.spl,
+.spl-tokens {
+  --card: var(--color-paper);
+  --fill-slab: var(--color-paper-sunk);
+  --ink: var(--color-ink-strong);
+  --ink-2: var(--color-ink-soft);
+  --ink-rgb: 29, 29, 31;
+  --pane-edge: var(--color-line);
+  --font-ui: var(--font-system);}
+
+:where([data-tone^="dark"]) :is(.spl, .spl-tokens) {
+  --fill-slab: var(--color-night-tile);
+  --fill-on: var(--color-night-ink);
+  --fill-on-rgb: 245, 245, 247;
+  --pane-edge: var(--color-night-line);}
+
+/* lab/StepPlayer.tsx. Two pills and a line under them, on the
+   Palette's pattern: the slab is the Fill control's own token
+   and the hairline is Stroke's to give. Everything that moves
+   is written inline by the component; nothing here carries a
+   transition on a thing that moves. */
+.spl {
+  font-family: var(--font-ui);
+  /* positioned so the canvas's grab halo does not paint over
+     the play button — see the note on .gen */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;}
+
+.spl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;}
+
+.spl-slab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill-slab, var(--card));}
+
+[data-stroke="on"] .spl-slab {
+  box-shadow: 0 0 0 1px var(--pane-edge);}
+
+.spl-track {
+  position: relative;
+  flex: none;}
+
+/* one solid grey, mixed rather than an alpha, so a dot the
+   wake stretches over its neighbour does not darken where the
+   two overlap */
+.spl-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fill-on, var(--ink)) 16%, var(--fill-slab, var(--card)));}
+
+/* the dot is also the button, and it is a bigger target than
+   it looks: an 8px circle is an 8px target */
+.spl-dot {
+  padding: 0;
+  border: 0;
+  cursor: pointer;}
+
+.spl-dot::after {
+  content: "";
+  position: absolute;
+  inset: -12px -4px;}
+
+.spl-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fill-slab, var(--card)), 0 0 0 4px rgba(var(--fill-on-rgb, var(--ink-rgb)), 0.45);}
+
+.spl-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fill-on, var(--ink));}
+
+/* the button pill sinks under a press, not the glyph in it —
+   the Palette's rule */
+.spl-tool {
+  flex: none;
+  transition: scale 160ms cubic-bezier(0.22, 1, 0.36, 1);}
+
+.spl-tool:has(.spl-go:active) { scale: 0.96; }
+
+.spl-go {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--fill-on, var(--ink-2));
+  cursor: pointer;
+  transition: color 160ms ease;}
+
+.spl-go:hover {
+  color: color-mix(in srgb, var(--fill-on, var(--ink-2)) 55%, var(--fill-slab, var(--card)));}
+
+.spl-go:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fill-slab, var(--card)), 0 0 0 4px rgba(var(--fill-on-rgb, var(--ink-rgb)), 0.45);}
+}
+
+/* ══ Media kit: the drawn Mac and scroll stages ════════════
+   components/product/mac-frame.tsx draws MacWall's own laptop and
+   display (our geometry, not anyone's product art). Its finishes are
+   these tokens, read as var() by the SVG gradient stops, so they are
+   `static`: the variables exist without a utility using them.
+   `light` is brushed aluminium for light bands, `dark` a graphite
+   finish for dark bands. Each finish runs hi (specular edge, deck),
+   base (rim, front face), lo (shadowed face), shade (the thumb scoop,
+   the underside). */
+@theme static {
+  --color-device-light-hi: #f4f5f7;
+  --color-device-light: #d9dadd;
+  --color-device-light-lo: #b0b2b6;
+  --color-device-light-shade: #8d8f94;
+
+  --color-device-dark-hi: #66676b;
+  --color-device-dark: #3d3e41;
+  --color-device-dark-lo: #262729;
+  --color-device-dark-shade: #151517;
+
+  /* Shared by both finishes: the black glass round the screen, the
+     hinge, the camera lens. */
+  --color-device-bezel: #0b0b0c;
+  --color-device-hinge: #2b2b2e;
+  --color-device-hinge-lo: #0e0e0f;
+  --color-device-lens: #1f2536;
+}
+
+/* Scroll progress for components/product/scroll-stage.client.tsx.
+   `--stage-progress` runs 0 → 1 and is inherited, so anything inside a
+   stage reads it in calc() (helpers in components/product/stage-progress.ts).
+   Browsers with scroll-driven animations drive it on the compositor-free
+   CSS path below; the others get the same value from one rAF-throttled
+   scroll listener in the component. Reduced motion pins it at
+   `--stage-rest` (the stage's resting frame) and nothing moves. */
+@property --stage-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes stage-progress {
+  from {
+    --stage-progress: 0;
+  }
+  to {
+    --stage-progress: 1;
+  }
+}
+
+/* The tall track a pinned stage scrolls through: names the timeline. */
+@utility scroll-stage-track {
+  view-timeline: --scroll-stage block;
+}
+
+/* The pinned (sticky) stage: 0 when the track's top meets the top of
+   the window, 1 when its bottom meets the bottom. */
+@utility scroll-stage-progress {
+  @supports (animation-timeline: view()) {
+    animation: stage-progress linear both;
+    animation-timeline: --scroll-stage;
+    animation-range: contain 0% contain 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    --stage-progress: var(--stage-rest, 1);
+  }
+}
+
+/* An unpinned block: 0 as its top enters at the bottom of the window,
+   1 as its bottom leaves at the top. */
+@utility scroll-cover-progress {
+  @supports (animation-timeline: view()) {
+    animation: stage-progress linear both;
+    animation-timeline: view(block);
+    animation-range: cover 0% cover 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    --stage-progress: var(--stage-rest, 1);
+  }
+}

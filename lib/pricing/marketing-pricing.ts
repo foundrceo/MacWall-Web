@@ -94,7 +94,12 @@ const PRO_PLUS_INDIA_USD_CENTS = LICENSE_OFFERS.permanent_5.indiaUsdCents
 
 /** Shared buy-button labels: same on home, pricing, modal, and gallery. */
 export const MARKETING_GET_PRO_CTA = "Get Pro"
-export const MARKETING_GET_PRO_PLUS_CTA = "Get Pro+"
+/**
+ * Buy button for a license on more than 3 Macs. Pro is one license for any
+ * number of Macs from 3 to 99, so this names no separate plan; the constant
+ * keeps its old name for existing callers.
+ */
+export const MARKETING_GET_PRO_PLUS_CTA = "Get Pro for more Macs"
 
 function usdMoney(cents: number, locale = "en-US"): LocalizedMoney {
   const major = cents / 100
@@ -252,7 +257,7 @@ function buildPricing(
     permanentLocalHint,
     proPlusUpgradePrice,
     bannerText: sale
-      ? `${sale.name}: ${sale.percentOff}% off ${macwall.name} Pro and Pro+, now ${permanentPrice} once. Ends ${sale.endsLabel}`
+      ? `${sale.name}: ${sale.percentOff}% off every ${macwall.name} Pro license, now ${permanentPrice} once. Ends ${sale.endsLabel}`
       : `${macwall.name} Pro is ${permanentPrice}, paid once. No subscription, free updates forever`,
     annualPrice: annual.formatted,
     annualPriceMajor: annual.major,

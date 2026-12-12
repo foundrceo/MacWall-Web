@@ -2,7 +2,6 @@ import { blogArticles } from "@/lib/blog"
 import { BLOG_CATEGORY_LABELS } from "@/lib/content/types"
 import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
 import { docsPages, docsPagesBySection } from "@/lib/docs/pages"
-import { learnPages } from "@/lib/learn/pages"
 import {
   macwall,
   macwallBatteryPolicy,
@@ -24,29 +23,25 @@ import {
 } from "@/lib/ai/macwall-ai-info"
 import {
   CURRENCY_NOTE,
+  LICENSE_MAX_MACS,
+  LICENSE_MIN_MACS,
   LICENSE_TABLE_COLUMNS,
   currentPromotionLines,
   licenseSummarySentence,
   licenseTableRows,
   proPriceText,
 } from "@/lib/ai/price-facts"
-import { proPriceFor } from "@/lib/pricing/sale-aware-price"
 import {
   ABOUT_DESCRIPTION,
   ABOUT_PATH,
   ABOUT_TITLE,
   COMPANY_PAGES_UPDATED_ISO,
-  PRESS_DESCRIPTION,
-  PRESS_PATH,
-  PRESS_TITLE,
   getAboutPage,
-  getPressPage,
 } from "@/lib/company/about-press"
 import { faqMarkdownDocuments } from "@/lib/faq/answers"
 import { AFFILIATE_UI_VISIBLE } from "@/lib/macwall-affiliate"
 import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
 import {
-  bestLiveWallpaperMacPage,
   downloadPage,
   livelyWallpaperMacPage,
   macwallVsBackdropPage,
@@ -60,7 +55,6 @@ import { LEGAL_DOCUMENTS } from "@/lib/legal/documents"
 import { LEGAL_HUB_DESCRIPTION } from "@/lib/legal/metadata"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import { categoryDisplayLabel, galleryIndexSeo } from "@/lib/seo/category-seo"
-import { crawlersPage } from "@/lib/seo/crawlers-page"
 import { toolSeoPage, tools, toolsHubPage } from "@/lib/tools/tools"
 import {
   loadDisplayIndex,
@@ -114,7 +108,6 @@ export type MarkdownGroup =
   | "docs"
   | "faq"
   | "comparisons"
-  | "learn"
   | "blog"
   | "wallpapers"
   | "legal"
@@ -125,7 +118,6 @@ export const MARKDOWN_GROUP_LABELS: Record<MarkdownGroup, string> = {
   docs: "Documentation",
   faq: "FAQ",
   comparisons: "Comparisons & alternatives",
-  learn: "Learn",
   blog: "Blog",
   wallpapers: "Wallpaper gallery",
   legal: "Company & legal",
@@ -143,7 +135,6 @@ export const MARKDOWN_GROUP_ORDER: readonly MarkdownGroup[] = [
   "docs",
   "faq",
   "comparisons",
-  "learn",
   "blog",
   "wallpapers",
   "legal",
@@ -173,7 +164,7 @@ export function markdownPathFor(path: string): string {
   return `${path}.md`
 }
 
-const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for 4K live video wallpapers on the desktop, Lock Screen and screen saver, with hardware-decoded playback, a free 24-hour trial and a one-time Pro license.`
+const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for 4K live video wallpapers on the desktop, a Live Lock Screen and screen saver, synced lyrics and the Notch Hub, with a free ${macwallTrial.hours}-hour trial and a one-time Pro license.`
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -207,7 +198,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
       },
       {
         type: "p",
-        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos with Pro. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${proPriceFor("default", now).macs} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
+        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos with Pro. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro, and every update is free. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${LICENSE_MIN_MACS} Macs, or one license for up to ${LICENSE_MAX_MACS} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
       },
       { type: "h2", text: home.showcase.title },
       { type: "p", text: home.showcase.lead },
@@ -250,16 +241,16 @@ function homeMarkdownPage(now: number): SeoContentPage {
         type: "ul",
         items: [
           `**Free trial**: ${macwallTrial.summary}`,
-          `**Pro and Pro+**: ${licenseSummarySentence(now)} No subscription.`,
+          `**Pro**: ${licenseSummarySentence(now)} No subscription.`,
           ...promotions,
           CURRENCY_NOTE,
-          "Every pack and the full terms: [pricing](/pricing).",
+          "Every license size and the full terms: [pricing](/pricing).",
         ],
       },
       { type: "h2", text: "Catalog" },
       {
         type: "p",
-        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Pro users can add their own ${macwallImportFormatsLabel} videos, or share a loop from the Mac app or [the website](/upload). A person reviews each upload before it appears in the catalog ([how uploads work](/blog/upload-wallpaper-macwall-community)).`,
+        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Pro users can add their own ${macwallImportFormatsLabel} videos, or share a loop from the Mac app or [the website](/upload). A person reviews each upload before it appears in the catalog.`,
       },
       { type: "h2", text: "Where to start" },
       {
@@ -269,7 +260,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
           "[Set a live wallpaper](/docs/set-a-live-wallpaper): catalog, per-display setups, Shuffle.",
           "[Performance and battery](/docs/performance-and-battery): every pause rule, and how to verify CPU use.",
           "[FAQ](/faq): short answers on price, battery, the Lock Screen and compatibility.",
-          "[What is a live wallpaper?](/learn/what-is-a-live-wallpaper): concepts and terminology.",
+          "[Live vs dynamic vs aerial wallpapers](/blog/dynamic-wallpaper-vs-live-wallpaper-mac): what a live wallpaper is, and the terms people mix up.",
         ],
       },
       { type: "h2", text: "Contact" },
@@ -278,7 +269,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
         items: [
           `Support: [${macwall.supportEmail}](mailto:${macwall.supportEmail})`,
           `Community: [Discord](${macwall.discordInvite})`,
-          `Publisher: ${macwall.name} (${macwall.legalCompanyName}). [About](/about) · [Press kit](/press)`,
+          `Publisher: ${macwall.name} (${macwall.legalCompanyName}). [About and brand assets](/about)`,
         ],
       },
     ],
@@ -286,8 +277,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
 }
 
 const PRICING_TITLE = `${macwall.name} Pricing`
-const PRICING_SUMMARY =
-  "Free 24-hour trial, a one-time Pro license for 3 Macs and Pro+ packs for 5 or 10 Macs, with India pricing, the current sale and refund terms. No subscription."
+const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with India pricing, the current sale and refund terms. No subscription.`
 
 /**
  * The /pricing twin, built from the copy the HTML page uses
@@ -312,7 +302,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
     sections: [
       {
         type: "p",
-        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}. After it, the app is browse-only until you buy. Pro is a **one-time ${proPriceText("default", now)}** for up to ${macwall.maxLicensedMacs} Macs. In India, Pro is ${proPriceText("india", now)}. Nothing renews. ${CURRENCY_NOTE}`,
+        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, wallpapers are browse-only until you buy, while synced lyrics and the Notch Hub keep working. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs (in India, ${proPriceText("india", now)}), and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
       },
       ...(promotions.length > 0
         ? ([
@@ -320,30 +310,32 @@ function pricingMarkdownPage(now: number): SeoContentPage {
             { type: "ul", items: promotions },
           ] satisfies ContentBlock[])
         : []),
-      { type: "h2", text: "Packs and prices" },
+      { type: "h2", text: "Prices by number of Macs" },
       {
         type: "table",
         columns: [...LICENSE_TABLE_COLUMNS],
         rows: licenseTableRows(now),
-        caption: `All prices in USD, one time. ${CURRENCY_NOTE}`,
+        caption: `All prices in USD, one time, for one license. Any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS} can be bought; these are examples. ${CURRENCY_NOTE}`,
       },
       {
         type: "p",
-        text: `**${copy.plans.pro.title}**: ${copy.plans.pro.subtitle}. **${copy.plans.proPlus.title}**: ${copy.plans.proPlus.subtitle}. The annual plan is retired for new purchases.`,
+        text: `${licenseSummarySentence(now)} The annual plan is retired for new purchases.`,
       },
       { type: "h2", text: "What Pro includes" },
       { type: "ul", items: [...copy.pro.features] },
-      { type: "h2", text: "What Pro+ adds" },
-      { type: "ul", items: [...copy.proPlus.features] },
+      {
+        type: "p",
+        text: "Synced lyrics in Music and the Notch Hub are not part of Pro: they work for everyone.",
+      },
       { type: "h2", text: "Paying and activating" },
       {
         type: "p",
-        text: `Checkout runs through ${macwall.paymentProcessor}; ${macwall.name} never handles card details. Your license key is emailed within seconds, and one click activates it in the app. No account is needed. Full flow: [license and activation](/docs/license-and-activation).`,
+        text: `Checkout runs through ${macwall.paymentProcessor}; ${macwall.name} never handles card details. Your license key is emailed within seconds, and one click activates it in the app. No account is needed. Unlink in Settings → MacWall Pro frees a Mac's place and removes the key from it; a lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key). Full flow: [license and activation](/docs/license-and-activation).`,
       },
       { type: "h2", text: "Getting your money back" },
       {
         type: "p",
-        text: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee: email [${macwall.supportEmail}](mailto:${macwall.supportEmail}) within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed.`,
+        text: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee: email [${macwall.supportEmail}](mailto:${macwall.supportEmail}) within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed. A refund or chargeback turns the license key off.`,
       },
     ],
     faq: [...copy.faq, ...copy.supportFaq].map((item) => ({
@@ -464,40 +456,13 @@ canonical: "${origin}/docs"
 
 # MacWall Documentation
 
-Task-oriented guides for installing, configuring, and troubleshooting MacWall. For concepts see [/learn](${origin}/learn); for news and comparisons see [/blog](${origin}/blog).
+Task-oriented guides for installing, configuring, and troubleshooting MacWall. For concepts, news and comparisons see [/blog](${origin}/blog).
 
 ${groups}
 
 ---
 
 Source: ${origin}/docs
-`
-}
-
-function learnIndexMarkdown(): string {
-  const origin = canonicalSiteOrigin()
-  const items = learnPages
-    .map(
-      (page) =>
-        `- [${page.navLabel}](${origin}${page.pathname}): ${page.takeaway}`
-    )
-    .join("\n")
-
-  return `---
-title: "Learn: Live Wallpapers on Mac"
-description: "Concept explainers for live wallpapers, macOS wallpaper internals, Lock Screen video, Wallpaper Engine on Mac, video codecs, displays, and battery."
-canonical: "${origin}/learn"
----
-
-# Learn
-
-Evergreen explainers for how live wallpapers and macOS wallpaper rendering actually work. Product instructions live in [/docs](${origin}/docs).
-
-${items}
-
----
-
-Source: ${origin}/learn
 `
 }
 
@@ -785,15 +750,6 @@ export function siteMarkdownDocuments(): MarkdownDocument[] {
       render: () => seoPageToMarkdown(getAboutPage()),
     },
     {
-      path: PRESS_PATH,
-      title: PRESS_TITLE,
-      summary: PRESS_DESCRIPTION,
-      group: "product",
-      updatedAt: COMPANY_PAGES_UPDATED_ISO,
-      includeInFullText: false,
-      render: () => seoPageToMarkdown(getPressPage()),
-    },
-    {
       path: "/pricing",
       title: PRICING_TITLE,
       summary: PRICING_SUMMARY,
@@ -865,17 +821,6 @@ export function siteMarkdownDocuments(): MarkdownDocument[] {
     })),
 
     {
-      path: "/learn",
-      title: "Learn: Live Wallpapers on Mac",
-      summary:
-        "Concept explainers for live wallpapers, macOS wallpaper internals, Lock Screen video, Wallpaper Engine on Mac, codecs, displays, and battery.",
-      group: "learn",
-      includeInFullText: false,
-      render: learnIndexMarkdown,
-    },
-    ...learnPages.map((page) => seoDoc(page, "learn")),
-
-    {
       path: "/blog",
       title: "MacWall Blog",
       summary: `All ${blogArticles.length} articles: guides, comparisons, and macOS news about live wallpapers.`,
@@ -923,7 +868,6 @@ export function siteMarkdownDocuments(): MarkdownDocument[] {
       })
     ),
 
-    seoDoc(bestLiveWallpaperMacPage, "comparisons"),
     seoDoc(wallpaperEngineAlternativePage, "comparisons"),
     seoDoc(macwallVsBackdropPage, "comparisons"),
     seoDoc(macwallVsWallspacePage, "comparisons"),
@@ -1021,7 +965,6 @@ export function siteMarkdownDocuments(): MarkdownDocument[] {
       includeInFullText: true,
       render: () => bendMarkdown(),
     },
-    seoDoc(crawlersPage, "product", { includeInFullText: false }),
   ]
 
   cachedDocuments = documents

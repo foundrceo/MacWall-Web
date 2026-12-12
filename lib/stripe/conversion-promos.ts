@@ -28,6 +28,32 @@ const TRIAL_OFFER_PROMO = "WALL10"
 const EMAIL_TWENTY = "R7N2WP8J"
 const EMAIL_THIRTY = "B3H9KF5Q"
 
+const HOUR_MS = 60 * 60 * 1000
+
+/**
+ * The longest a genuine link for each timed code stays open: the 30% step
+ * lasts 12 hours, the 20% steps 24 (the app's ladder and the emails). The
+ * `until` in a link is written by the app or an email, so a link claiming more
+ * than this was edited, and gets the floor code instead of a code that never
+ * ends. One hour of slack covers a Mac whose clock runs a little fast.
+ */
+const TIMED_PROMO_WINDOW_MS: Record<string, number> = {
+  X9K4Q2MH: 24 * HOUR_MS,
+  R7N2WP8J: 24 * HOUR_MS,
+  T4V8CL6Y: 24 * HOUR_MS,
+  SFM6TCBY: 24 * HOUR_MS,
+  [EMAIL_THIRTY]: 12 * HOUR_MS,
+}
+const CLOCK_SLACK_MS = HOUR_MS
+
+function timedOfferIsOpen(code: string, offerUntil: Date | null | undefined, now: number): boolean {
+  if (!offerUntil) return false
+  const until = offerUntil.getTime()
+  if (!Number.isFinite(until) || until < now) return false
+  const window = TIMED_PROMO_WINDOW_MS[code] ?? 24 * HOUR_MS
+  return until <= now + window + CLOCK_SLACK_MS
+}
+
 export function normalizeConversionPromo(
   raw: string | null | undefined,
   offerUntil?: Date | null
@@ -37,7 +63,7 @@ export function normalizeConversionPromo(
   // the one-use limit; a code that isn't live simply doesn't apply.
   if (isFriendCreditCode(code)) return code
   if (!code || !ALLOWLIST.has(code)) return null
-  if (TIMED_PROMOS.has(code) && (!offerUntil || offerUntil.getTime() < Date.now())) {
+  if (TIMED_PROMOS.has(code) && !timedOfferIsOpen(code, offerUntil, Date.now())) {
     return FLOOR_PROMO
   }
   // WALL10 has no expiry of its own, but a link may carry a deadline (the

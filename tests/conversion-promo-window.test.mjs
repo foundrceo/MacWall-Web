@@ -1,0 +1,28 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import "./alias-hooks.mjs"
+
+const { normalizeConversionPromo } = await import("../lib/stripe/conversion-promos.ts")
+
+const HOUR = 60 * 60 * 1000
+const inHours = (h) => new Date(Date.now() + h * HOUR)
+
+test("a timed code inside its real window applies", () => {
+  assert.equal(normalizeConversionPromo("R7N2WP8J", inHours(23)), "R7N2WP8J")
+  assert.equal(normalizeConversionPromo("B3H9KF5Q", inHours(11)), "B3H9KF5Q")
+})
+
+test("a link whose deadline is further out than the code ever runs gets the floor code", () => {
+  // Before: ?until=9999999999 kept the 30% code alive forever.
+  assert.equal(normalizeConversionPromo("B3H9KF5Q", new Date(9999999999 * 1000)), "MAC10")
+  assert.equal(normalizeConversionPromo("B3H9KF5Q", inHours(14)), "MAC10")
+  assert.equal(normalizeConversionPromo("R7N2WP8J", inHours(26)), "MAC10")
+  assert.equal(normalizeConversionPromo("X9K4Q2MH", inHours(24 * 30)), "MAC10")
+})
+
+test("past or missing deadlines still fall back as before", () => {
+  assert.equal(normalizeConversionPromo("R7N2WP8J", inHours(-1)), "MAC10")
+  assert.equal(normalizeConversionPromo("R7N2WP8J", null), "MAC10")
+  assert.equal(normalizeConversionPromo("WALL10", null), "WALL10")
+  assert.equal(normalizeConversionPromo("WALL10", inHours(-1)), null)
+})

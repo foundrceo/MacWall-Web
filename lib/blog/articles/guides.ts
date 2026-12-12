@@ -1,6 +1,7 @@
 import { blogSources } from "@/lib/blog/sources"
-import { sourcesBlocks } from "@/lib/content/sources"
+import { sourcesBlocks, type PageSource } from "@/lib/content/sources"
 import type { BlogArticleInput } from "@/lib/content/types"
+import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 import {
   macwall,
   macwallBatteryPolicy,
@@ -9,47 +10,201 @@ import {
   macwallImportFormatsOrLabel,
   macwallLockScreenMacOSVersion,
   macwallMinimumMacOSVersion,
+  macwallPermissions,
   macwallPlaybackModes,
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
 
+/** Pages the Lock Screen guide cites for how macOS plays Lock Screen video, read 6 November 2026. */
+const lockScreenVideoSources = {
+  tahoeCompatibility: {
+    name: "macOS Tahoe 26 is compatible with these computers",
+    url: "https://support.apple.com/en-us/122867",
+    publisher: "Apple Support",
+    accessed: "2026-11-06",
+  },
+  hevcTemporalLevel: {
+    name: "kCMSampleAttachmentKey_HEVCTemporalLevelInfo",
+    url: "https://developer.apple.com/documentation/coremedia/kcmsampleattachmentkey_hevctemporallevelinfo",
+    publisher: "Apple Developer",
+    accessed: "2026-11-06",
+  },
+  baseLayerFrameRate: {
+    name: "kVTCompressionPropertyKey_BaseLayerFrameRate",
+    url: "https://developer.apple.com/documentation/videotoolbox/kvtcompressionpropertykey_baselayerframerate",
+    publisher: "Apple Developer",
+    accessed: "2026-11-06",
+  },
+} as const satisfies Record<string, PageSource>
+
+/** "Full Disk Access, Accessibility or Screen Recording" */
+const neverAskedPermissions = `${macwallPermissions.never.slice(0, -1).join(", ")} or ${macwallPermissions.never[macwallPermissions.never.length - 1]}`
+
 export const guideArticles: BlogArticleInput[] = [
   {
     slug: "how-to-set-live-wallpaper-mac",
     pathname: "/blog/how-to-set-live-wallpaper-mac",
-    title: "How to Set a Live Wallpaper on Mac, Step by Step",
-    headline: "How to Set a Live Wallpaper on Mac",
+    title: "How to Change Wallpaper on Mac and Set a Live Wallpaper",
+    headline: "How to Change Your Mac Wallpaper, Live Wallpapers Included",
     description:
-      "Set a moving wallpaper on a Mac or MacBook with MacWall: install it, pick a loop, choose a playback mode, and keep battery use in check.",
+      "Change your Mac or MacBook wallpaper in System Settings, Photos, Finder or Safari, rotate it, customize the desktop, and set a moving live wallpaper.",
     excerpt:
-      "A walkthrough for video wallpapers on Apple silicon and Intel Macs running macOS 15 Sequoia or later, with MacBook battery settings.",
+      "Apple's steps for changing and rotating the wallpaper on macOS 27 and Tahoe, a live video wallpaper with MacWall, and the rest of a custom desktop.",
     category: "guides",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-09",
     keywords: [
+      "how to change wallpaper on mac",
+      "how to change macbook wallpaper",
+      "how to change desktop wallpaper on mac",
       "how to set live wallpaper on mac",
       "animated wallpaper mac",
-      "live wallpaper macos tutorial",
-      "macbook animated wallpaper",
       "live wallpaper macbook",
+      "rotate wallpaper mac",
+      "how to set a photo as wallpaper on mac",
+      "how to customize mac desktop",
+      "how to customize macbook",
     ],
     sections: [
       {
         type: "p",
-        text: `**To set a live wallpaper on a Mac, install a live wallpaper app such as MacWall, open a wallpaper and click Set Wallpaper. System Settings has no option for video wallpapers.** macOS ships Dynamic Wallpapers, which change their light over the day, and aerials, which animate as you lock or unlock, but neither plays a video on the desktop while you work. MacWall does, on ${macwallSupportedMacOS.architectures} running ${macwallMinimumMacOSVersion} or later.`,
+        text: `**To change the wallpaper on a Mac, open System Settings, click Wallpaper in the sidebar, and pick one of Apple's wallpapers or one of your own photos. For a live wallpaper, a video that keeps playing on the desktop, install an app such as MacWall, open a wallpaper and click Set Wallpaper: System Settings has no option for video wallpapers.**`,
       },
-      { type: "h2", text: "Step 1: Install MacWall" },
+      {
+        type: "p",
+        text: `The System Settings steps below come from Apple's help pages for macOS 27 Golden Gate, the current version, and macOS Tahoe 26. Apple gives one set of steps for every Mac, so a MacBook Air or MacBook Pro works exactly like an iMac. To check which version you have, choose Apple menu > About This Mac. MacWall runs on ${macwallSupportedMacOS.architectures} with ${macwallMinimumMacOSVersion} or later.`,
+      },
+      {
+        type: "h2",
+        text: "Change the wallpaper in System Settings",
+        id: "change-wallpaper",
+      },
+      {
+        type: "ol",
+        items: [
+          "Choose Apple menu > **System Settings**.",
+          "Click **Wallpaper** in the sidebar. Apple notes that you may need to scroll down to see it.",
+          "Click a wallpaper in one of the categories, or go to **Your Photos** to use an image of your own.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Apple groups its wallpapers into categories. macOS 27 adds a Mac category that macOS 26 does not have; the rest of the list is the same.",
+      },
+      {
+        type: "table",
+        columns: [
+          "Category",
+          "macOS 27",
+          "macOS 26",
+          "What Apple says about it",
+        ],
+        rows: [
+          [
+            "Dynamic Wallpapers",
+            "Yes",
+            "Yes",
+            "Images that brighten and darken based on the time of day for your location",
+          ],
+          [
+            "Your Photos",
+            "Yes",
+            "Yes",
+            "Your own images, added with Add Photo",
+          ],
+          [
+            "Landscape, Cityscape, Underwater, Earth",
+            "Yes",
+            "Yes",
+            "Aerials that animate as you lock or unlock your Mac",
+          ],
+          ["Mac", "Yes", "No", "Listed in macOS 27 only"],
+          [
+            "Shuffle Aerials",
+            "Yes",
+            "Yes",
+            "Still aerial images that change at an interval you set",
+          ],
+          ["Pictures", "Yes", "Yes", "Listed in both versions"],
+          ["Colors", "Yes", "Yes", "Solid colors, with a Rotate button"],
+        ],
+        caption:
+          "Wallpaper categories in System Settings, from Apple Support, accessed 27 October 2026.",
+      },
+      { type: "h3", text: "Use your own photo" },
+      {
+        type: "ol",
+        items: [
+          "Open System Settings > Wallpaper and find **Your Photos**.",
+          "Click **Add Photo**.",
+          "Choose **Choose from Photos**, **Choose File**, or **Choose Folder**, then select the image or folder.",
+        ],
+      },
+      {
+        type: "p",
+        text: "You can also drag an image file onto the wallpaper thumbnail at the top of Wallpaper settings. For a sharp result, use an image at least as large as your screen's native resolution. [MacBook wallpaper size](/blog/macbook-wallpaper-size) lists Apple's figure for every current model, the [screen resolution checker](/tools/screen-resolution) helps you confirm your screen, and the [wallpaper resizer](/tools/wallpaper-resizer) fits an image to it.",
+      },
+      { type: "h3", text: "Set a wallpaper from Photos, Finder, or Safari" },
+      {
+        type: "ul",
+        items: [
+          "**Photos**: select a photo, click the Share button, then choose **Set Wallpaper**.",
+          "**Finder**: Control-click an image file, then choose **Set Desktop Picture**.",
+          "**Safari**: Control-click an image on a web page, then choose **Use Image as Desktop Wallpaper**.",
+        ],
+      },
+      { type: "h2", text: "Rotate wallpapers automatically", id: "rotate" },
+      {
+        type: "p",
+        text: "macOS can change the wallpaper for you. Apple's current help pages describe three ways to do it:",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Shuffle Aerials**: still aerial images that change at an interval you set. Pick the interval from the pop-up menu next to **Shuffle** at the top of the window.",
+          "**Your Photos**: photos you added can also shuffle, so a folder of your own images becomes a rotating set.",
+          "**Colors**: the **Rotate** button cycles through Apple's solid colors.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Apple's pages for macOS 26 and 27 do not list the interval values, so open the Shuffle pop-up menu on your Mac to see which options it offers. On macOS Ventura 13 the same feature used different labels: turn on **Auto-Rotate** to cycle through the pictures in a folder or album, choose a time interval from the **Change picture** pop-up menu, and select **Randomly** to shuffle the order. Ventura also lists five ways to arrange a picture: Fill Screen, Fit to Screen, Stretch to Fill Screen, Center, and Tile.",
+      },
+      {
+        type: "p",
+        text: "A Dynamic Wallpaper needs no schedule. Apple describes these images as ones that brighten and darken based on the time of day for your current location, and the Appearance pop-up menu offers Automatic, Dynamic, Light (Still), and Dark (Still). Apple first shipped the idea in macOS Mojave in 2018 as Dynamic Desktop. The full comparison is in [dynamic wallpaper vs live wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
+      },
+      { type: "h2", text: "Aerials, the screen saver, and the Lock Screen" },
+      {
+        type: "p",
+        text: "On macOS 26 and 27, the aerial wallpapers (Landscape, Cityscape, Underwater, and Earth) animate as you lock or unlock your Mac, and the aerial you choose as wallpaper is also the screen saver by default. The Lock Screen shows the same picture as the desktop, so changing one changes the other. Screen saver options are in System Settings > Wallpaper > Screen Saver, and the idle timing is in System Settings > Lock Screen; both are covered in [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
+      },
+      {
+        type: "p",
+        text: "macOS Sonoma 14 worked the other way round: in Screen Saver settings you turned on **Show as wallpaper** to use a still aerial image as the desktop picture. That label does not appear on Apple's macOS 26 or 27 pages.",
+      },
+      { type: "h2", text: "Multiple displays and Spaces" },
+      {
+        type: "p",
+        text: "Apple's Wallpaper settings page covers one switch for bigger setups: if you added desktop spaces or connected more than one display, turn on **Show on all Spaces** to use the same wallpaper on every space and display. Apple's page does not give steps for a different picture on each display. For that, and for live wallpapers across several screens, see [multi-monitor wallpaper on Mac](/blog/multi-monitor-wallpaper-mac).",
+      },
+      { type: "h2", text: "Set a live wallpaper with MacWall", id: "live-wallpaper" },
+      {
+        type: "p",
+        text: `Apple's help pages describe still images, Dynamic Wallpapers, and aerials that move when you lock or unlock. None of them describes a video that keeps playing on the desktop while you work. MacWall does: a native Mac app with ${macwallCatalog.liveCountLabel} 4K live wallpapers.`,
+      },
+      { type: "h3", text: "Step 1: Install MacWall" },
       {
         type: "p",
         text: `[Download MacWall](/download), open the DMG and drag MacWall to Applications, then open it from Applications rather than from the DMG (running it from the disk image is a common cause of black flashes). At the end of setup, choose **Try Free**, then **Start Free Trial**, for the ${macwallTrial.name}: ${macwallTrial.includesLabel}, once per Mac. It asks for your email address, never a card. Importing your own videos needs Pro.`,
       },
-      { type: "h2", text: "Step 2: Pick a wallpaper" },
+      { type: "h3", text: "Step 2: Pick a wallpaper" },
       {
         type: "p",
         text: `Browse **Home** and **Explore** in the app, or press Command-K to search. The catalog has ${macwallCatalog.liveCountLabel} 4K loops across ${macwall.categories.length} categories: ${macwall.categories.join(", ")}. Open one to preview it, then click **Set Wallpaper**. MacWall downloads the full file first, so the loop keeps playing offline afterwards. You can also start from the [web gallery](/wallpapers): every wallpaper page has a **Set on Mac** button that opens it in the app.`,
       },
-      { type: "h2", text: "Step 3: Choose how it plays" },
+      { type: "h3", text: "Step 3: Choose how it plays" },
       {
         type: "p",
         text: `MacWall has two playback modes in **${macwallPlaybackModes.settingsPath}**:`,
@@ -65,15 +220,54 @@ export const guideArticles: BlogArticleInput[] = [
         type: "p",
         text: `With ${macwallPlaybackModes.systemWallpaper.setting}, ${macwallPlaybackModes.systemWallpaper.cpu}. With ${macwallPlaybackModes.app.setting}, turn on **Open MacWall at login** so the desktop moves after a restart.`,
       },
-      { type: "h2", text: "Step 4: Control it from the menu bar" },
+      { type: "h3", text: "Step 4: Control it from the menu bar" },
       {
         type: "p",
         text: "Click the MacWall icon in the menu bar for what's playing and quick controls: play or pause, the previous or next wallpaper, sound, and Stop Wallpaper. From any app, Control-Option-Command-P plays or pauses and Control-Option-Command-M turns sound on or off. A paused wallpaper keeps its last frame and starts again on its own.",
       },
-      { type: "h2", text: "Step 5: Add the Lock Screen (optional)" },
+      { type: "h3", text: "Step 5: Add the Lock Screen (optional)" },
       {
         type: "p",
         text: `On ${macwallLockScreenMacOSVersion} or later, MacWall can play on the Lock Screen and as the screen saver too, with Pro or during the trial. With ${macwallPlaybackModes.systemWallpaper.setting} it happens on its own; with ${macwallPlaybackModes.app.setting}, turn on **Show on Lock Screen and screen saver** in Settings → Lock Screen. The Lock Screen guide is [how to change the Lock Screen on Mac](/blog/how-to-change-lock-screen-on-mac).`,
+      },
+      { type: "h3", text: "Rotate live wallpapers" },
+      {
+        type: "p",
+        text: "MacWall has its own rotation. Shuffle changes the wallpaper every 15 minutes, 1, 4 or 12 hours, or once a day, drawing from your favorites, your downloads, or the whole catalog. Day Schedule picks a wallpaper by time of day, set like alarms.",
+      },
+      {
+        type: "table",
+        columns: ["Option", "What changes", "Interval"],
+        rows: [
+          [
+            "Shuffle Aerials (macOS)",
+            "Still aerial images",
+            "Set in the Shuffle pop-up menu (values not listed by Apple)",
+          ],
+          [
+            "Your Photos shuffle (macOS)",
+            "Your own photos",
+            "Set in Wallpaper settings",
+          ],
+          [
+            "Colors Rotate (macOS)",
+            "Solid colors",
+            "Cycles with the Rotate button",
+          ],
+          [
+            "Dynamic Wallpapers (macOS)",
+            "Brightness of one image",
+            "Follows the time of day where you are",
+          ],
+          [
+            "MacWall Shuffle",
+            "Video wallpapers",
+            "Every 15 minutes, 1, 4 or 12 hours, or once a day",
+          ],
+          ["MacWall Day Schedule", "Video wallpapers", "By time of day"],
+        ],
+        caption:
+          "macOS rows from Apple Support; MacWall rows from the MacWall docs.",
       },
       { type: "h2", text: "Live wallpapers on a MacBook" },
       {
@@ -98,13 +292,62 @@ export const guideArticles: BlogArticleInput[] = [
         type: "p",
         text: `With Pro, click **Upload Wallpaper** (Command-N), choose **Private** and drop in up to 10 ${macwallImportFormatsLabel} files. They stay on your Mac and play like any catalog wallpaper. GIFs aren't supported, so convert them to MP4 first. Encoding settings and the GIF conversion are in [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac).`,
       },
+      {
+        type: "h2",
+        text: "Customize the rest of the desktop",
+        id: "customize-desktop",
+      },
+      {
+        type: "p",
+        text: "The wallpaper sets the mood, and everything else takes its color from it, especially the translucent Liquid Glass menus and Dock of macOS Tahoe and later. These changes work the same on a MacBook Air, a MacBook Pro or a desktop Mac.",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Appearance and Liquid Glass**: System Settings > Appearance chooses Light, Dark or Auto, plus an accent color and a highlight color. On macOS 27, Apple says you can also customize how Liquid Glass looks, from ultraclear to fully tinted, in the same settings. An accent that matches the wallpaper, purple with a purple loop for example, ties the system together.",
+          "**Desktop widgets**: Control-click an empty part of the desktop, choose **Edit Widgets**, and drag widgets such as Calendar, Weather, Reminders or Clock onto it. This works on macOS Sonoma and later, and widgets from iPhone apps work too when your iPhone is nearby or on the same network.",
+          "**Hide desktop icons**: in Finder > Settings > General, uncheck hard disks, external disks and connected servers under **Show these items on the desktop**, or turn on **Use Stacks** (Control-click the desktop) to group files. To hide every icon, run `defaults write com.apple.finder CreateDesktop false; killall Finder` in Terminal; replace `false` with `true` to bring them back.",
+          "**The Dock**: in System Settings > Desktop & Dock, turn on **Automatically hide and show the Dock**, which also gives a 13-inch screen more room, and turn off **Show suggested and recent apps in Dock**. Drag apps you rarely use out of the Dock until you see Remove.",
+          "**The menu bar**: hold Command and drag menu bar icons to reorder or remove them, and choose which system icons appear in System Settings > Control Center. Setting the menu bar to hide automatically gives a cleaner desktop.",
+          "**Custom app and folder icons**: copy an image (PNG works best), select the app or folder in Finder, press Command-I to open Get Info, click the small icon at the top left and press Command-V. On macOS Tahoe and later, folders can also take a color and a symbol or emoji directly from the Finder.",
+          "**Stage Manager and Spaces**: Stage Manager (in Control Center) keeps one app in focus and parks the rest at the side, leaving more of the wallpaper visible. Spaces in Mission Control give each workspace its own wallpaper, unless **Show on all Spaces** is on in Wallpaper settings.",
+          "**Lock Screen and screen saver**: the Lock Screen shows your wallpaper; on macOS 26 and 27, **Clock Appearance** in Wallpaper settings sets the large clock's font, weight and where it appears, System Settings > Lock Screen adds a message, and Users & Groups sets your login picture. Steps for each are in [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
+          "**Battery**: fewer widgets that refresh often, a still or Dynamic Wallpaper when you need every minute, and a live wallpaper that pauses when it is hidden all help a MacBook last unplugged.",
+        ],
+      },
       { type: "h2", text: "Where to find live wallpapers" },
       {
         type: "p",
-        text: "Browse the [web gallery](/wallpapers) or start from a collection such as [rain](/wallpapers/collections/rain), [lofi](/wallpapers/collections/lofi), [galaxy](/wallpapers/collections/galaxy) or [ocean](/wallpapers/collections/ocean). For a MacBook screen, the [MacBook Air](/wallpapers/display/macbook-air) and [MacBook Pro](/wallpapers/display/macbook-pro) pages list loops sized for those panels.",
+        text: "Browse the [web gallery](/wallpapers) or start from a collection such as [rain](/wallpapers/collections/rain), [lofi](/wallpapers/collections/lofi), [purple](/wallpapers/collections/purple), [galaxy](/wallpapers/collections/galaxy) or [ocean](/wallpapers/collections/ocean), or a category such as [anime](/wallpapers/anime). For a MacBook screen, the [MacBook Air](/wallpapers/display/macbook-air) and [MacBook Pro](/wallpapers/display/macbook-pro) pages list loops sized for those panels. Full app steps are also in [set a live wallpaper](/docs/set-a-live-wallpaper), and prices are on the [pricing page](/pricing).",
+      },
+      { type: "h2", text: "Sources" },
+      {
+        type: "ul",
+        items: [
+          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 27 October 2026",
+          "[Customize the wallpaper on your Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp3013/26.0/mac/26), Apple Support, accessed 27 October 2026",
+          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 27 October 2026",
+          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 27 October 2026",
+          "[Wallpaper settings on Mac (macOS Ventura 13)](https://support.apple.com/guide/mac-help/mchlp1103/13.0/mac/13.0), Apple Support, accessed 27 October 2026",
+          "[Use a screen saver on your Mac](https://support.apple.com/guide/mac-help/use-a-screen-saver-mchl4b68853d/mac), Apple Support, accessed 27 October 2026",
+          "[Change Screen Saver settings on Mac](https://support.apple.com/guide/mac-help/change-screen-saver-settings-mchlp1227/mac), Apple Support, accessed 27 October 2026",
+          "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 27 October 2026",
+          "[Find out which macOS your Mac is using](https://support.apple.com/en-us/109033), Apple Support, accessed 27 October 2026",
+          "[Apple introduces macOS Mojave](https://www.apple.com/newsroom/2018/06/apple-introduces-macos-mojave/), Apple Newsroom, accessed 27 October 2026",
+        ],
       },
     ],
     faq: [
+      {
+        question: "How do I change the wallpaper on a MacBook?",
+        answer:
+          "The same way as on any Mac: choose Apple menu > System Settings, click Wallpaper in the sidebar, and pick a wallpaper or add your own under Your Photos. Apple's steps do not differ between MacBook Air, MacBook Pro, and desktop Macs.",
+      },
+      {
+        question: "How do I make my Mac wallpaper rotate automatically?",
+        answer:
+          "In System Settings > Wallpaper, choose Shuffle Aerials or let Your Photos shuffle, then set the interval in the pop-up menu next to Shuffle. On macOS Ventura the options are called Auto-Rotate, Change picture, and Randomly. MacWall's own Shuffle rotates live wallpapers every 15 minutes, 1, 4 or 12 hours, or once a day.",
+      },
       {
         question: "Can you have a live wallpaper on a Mac?",
         answer: `Yes, with an app. macOS plays Dynamic Wallpapers and aerials that animate at lock and unlock, but a video that keeps playing on the desktop needs an app such as MacWall, which runs on ${macwallMinimumMacOSVersion} or later.`,
@@ -115,6 +358,11 @@ export const guideArticles: BlogArticleInput[] = [
           "Install MacWall, open a wallpaper from the catalog and click Set Wallpaper. It works on every MacBook Air and MacBook Pro that runs macOS 15 or later, Apple silicon or Intel.",
       },
       {
+        question: "How do I use the same wallpaper on every display?",
+        answer:
+          "Turn on Show on all Spaces in Wallpaper settings. Apple says this uses the same wallpaper on every desktop space and every connected display.",
+      },
+      {
         question: "Do live wallpapers drain a MacBook's battery?",
         answer:
           "Playing video uses some energy. MacWall pauses behind full-screen apps by default, and Pause on battery holds the frame whenever the Mac is unplugged if you turn it on; how much it costs depends on your Mac, the video and your settings.",
@@ -122,6 +370,16 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "Can I use a GIF as a live wallpaper on Mac?",
         answer: `Not directly. MacWall plays ${macwallImportFormatsLabel} videos, so convert the GIF to an H.264 MP4 first, which also makes it smaller.`,
+      },
+      {
+        question: "How do I add widgets to the Mac desktop?",
+        answer:
+          "Control-click the desktop, choose Edit Widgets, and drag widgets from the gallery onto the desktop. This works on macOS Sonoma and later.",
+      },
+      {
+        question: "How do I hide desktop icons on a Mac?",
+        answer:
+          "Uncheck the items in Finder > Settings > General, use Stacks, or run defaults write com.apple.finder CreateDesktop false; killall Finder in Terminal.",
       },
       {
         question: "How do I remove a live wallpaper on Mac?",
@@ -269,7 +527,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "To share a loop you made with every MacWall user, submit it under **Public** instead. The rules and the review process are in [upload a wallpaper to the MacWall community](/blog/upload-wallpaper-macwall-community).",
+        text: "To share a loop you made with every MacWall user, submit it under **Public** instead. The rules and the review process are on [upload a wallpaper](/upload).",
       },
       { type: "h2", text: "If the video doesn't play" },
       {
@@ -348,7 +606,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "All of them are in System Settings > Wallpaper. The step-by-step guide is [how to change wallpaper on Mac](/blog/how-to-change-wallpaper-on-mac), and the difference between dynamic and live wallpapers is explained in [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
+        text: "All of them are in System Settings > Wallpaper. The step-by-step guide is [how to change wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac#change-wallpaper), and the difference between dynamic and live wallpapers is explained in [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
       },
       { type: "h2", text: "Free live wallpaper apps" },
       {
@@ -391,7 +649,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Where MacWall fits" },
       {
         type: "p",
-        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is a one-time purchase for up to ${macwall.maxLicensedMacs} Macs, with no subscription, and the catalog stays browsable without it; the current price is on the [pricing page](/pricing). What you pay for is a native app with ${macwallCatalog.liveCountLabel} 4K loops, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
+        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription, and the catalog stays browsable without it; the current price is on the [pricing page](/pricing). What you pay for is a native app with ${macwallCatalog.liveCountLabel} 4K loops, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
       },
       { type: "h2", text: "How to choose" },
       {
@@ -441,377 +699,6 @@ export const guideArticles: BlogArticleInput[] = [
     ],
   },
   {
-    slug: "upload-wallpaper-macwall-community",
-    pathname: "/blog/upload-wallpaper-macwall-community",
-    title: "How to Upload a Wallpaper to the MacWall Community",
-    headline: "Upload Your Wallpaper to the MacWall Community",
-    description:
-      "Share a live wallpaper you made with every MacWall user: the in-app Upload Wallpaper steps, file rules, the rights declaration and how review works.",
-    excerpt:
-      "Made a loop you like? Upload it from the Mac app, declare the rights, and follow it through review into Explore.",
-    category: "guides",
-    publishedAt: "2026-07-15",
-    updatedAt: "2026-11-06",
-    keywords: [
-      "upload wallpaper macwall",
-      "community wallpaper mac",
-      "share live wallpaper mac",
-      "submit wallpaper macwall catalog",
-      "create live wallpaper mac",
-    ],
-    sections: [
-      {
-        type: "p",
-        text: "**To share a wallpaper with every MacWall user, open the Mac app, click Upload Wallpaper, choose Public, drop in your video, fill in the details and the rights declaration, and click Submit for Review.** Uploads happen only in the Mac app, not on the website, and need MacWall Pro. A person on the MacWall team reviews each one before it appears in Explore.",
-      },
-      { type: "h2", text: "What you can upload" },
-      {
-        type: "ul",
-        items: [
-          "**A video**: MP4 or MOV with H.264 or HEVC inside. MacWall turns down AV1, ProRes and VP9 for the catalog, because they can show a black desktop on many Macs.",
-          "**At least 1920 × 1080**, and 4K looks best on Retina displays.",
-          "**Up to 300 MB** per file.",
-          "**A clean loop**: the last frame should flow back into the first.",
-          "**Your own work, or work you have permission to share** (see the rights declaration below).",
-        ],
-      },
-      {
-        type: "p",
-        text: "If your clip isn't in that shape yet, [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac) covers the export settings and how to make the loop seamless.",
-      },
-      { type: "h2", text: "Upload it, step by step" },
-      {
-        type: "ol",
-        items: [
-          "Open MacWall and click **Upload Wallpaper** in the toolbar, or press Command-N.",
-          "Choose **Public**. The page explains: share with every MacWall user; each upload is reviewed first.",
-          "Drop up to 10 videos onto the page, or click **Choose Files**. Each one joins the queue; click a file to edit its details.",
-          "Check the **title** (up to 50 characters) and the **category** MacWall suggests, and change them if you like. The categories are the app's nine: Anime, Nature, Cars, Gaming, Space, Heroes, Dark, Abstract and Others.",
-          "Pick a thumbnail with **Choose Thumbnail**: a frame from the video, or an image of your own.",
-          'Enter your **author name** (2 to 40 characters). It appears on the wallpaper as "by" your name.',
-          "Complete the **rights declaration** for each file.",
-          "Click **Submit for Review**.",
-        ],
-      },
-      { type: "h2", text: "The rights declaration" },
-      {
-        type: "p",
-        text: "Every public upload carries a declaration, and Submit stays disabled until it is complete. You choose one of two statements:",
-      },
-      {
-        type: "ul",
-        items: [
-          "**I created this wallpaper** and own the rights necessary to publish it.",
-          "**I have permission or a license** allowing me to publish and distribute it through MacWall. You then name the original creator or rights holder, link to the original, and pick the license type: Creative Commons, a free stock license (Pexels or Pixabay, for example), written permission from the creator, a purchased license, or another license. For the last three you also link to the permission or license itself.",
-        ],
-      },
-      {
-        type: "p",
-        text: "Then you confirm that the information about the author and origin is accurate. The app spells out what doesn't qualify: footage from films, shows, games, music videos, stock libraries or other artists needs written permission from the rights holder. The MacWall team removes anything that turns out to infringe someone's rights.",
-      },
-      { type: "h2", text: "What happens in review" },
-      {
-        type: "p",
-        text: 'A person on the MacWall team reviews every submission before it is published, checking the loop, the quality and the rights. Follow each one under **Submissions**, the third tab on the Upload Wallpaper page, filtered by **Pending**, **Approved** or **Rejected**. A rejected upload can carry a note from the reviewer, under "Why it was rejected", so you know what to fix before you try again. Approved wallpapers appear in Explore for every MacWall user.',
-      },
-      { type: "h2", text: "Share a wallpaper from your Library" },
-      {
-        type: "p",
-        text: "A video you already added privately can go to the community without starting over. In your Library, open the video's menu and choose **Upload to Community**, enter your author name, complete the same rights declaration and click **Submit for Review**.",
-      },
-      { type: "h2", text: "Tips for loops that get approved" },
-      {
-        type: "ul",
-        items: [
-          "Slow motion beats fast cuts: a wallpaper sits behind your work all day.",
-          "Check the loop point at full screen; a jump is easy to spot on a desktop.",
-          "Export 4K HEVC if you can. It is small for its quality and decodes in hardware on Apple silicon.",
-          "Keep text, logos and watermarks out of the frame.",
-          "Pick the category people would browse for it, and a title that says what's in it.",
-        ],
-      },
-      { type: "h2", text: "Private instead of public" },
-      {
-        type: "p",
-        text: "To use a video on your own Mac only, choose **Private** on the same page. Private videos stay on your Mac, skip review, and have no resolution or file size limit. Both private and public uploads need Pro; the free 24-hour trial covers the catalog and the Lock Screen, not uploads. Step-by-step: [import your own videos](/docs/import-your-own-videos).",
-      },
-    ],
-    faq: [
-      {
-        question: "Can I upload a wallpaper to MacWall from the website?",
-        answer:
-          "No. Uploads happen in the Mac app: click Upload Wallpaper (Command-N) and choose Public.",
-      },
-      {
-        question: "Do I need MacWall Pro to upload?",
-        answer:
-          "Yes. Public and private uploads both need Pro; the free 24-hour trial doesn't include them.",
-      },
-      {
-        question: "What size and format do community uploads need?",
-        answer:
-          "An MP4 or MOV with H.264 or HEVC inside, at least 1920 × 1080, and up to 300 MB.",
-      },
-      {
-        question: "How do I know if my wallpaper was approved?",
-        answer:
-          "Open Upload Wallpaper and go to Submissions. Each upload shows Pending, Approved or Rejected, and a rejection can include a note from the reviewer.",
-      },
-      {
-        question: "Can I upload clips from a film or a game?",
-        answer:
-          "Only with written permission from the rights holder. The rights declaration asks for the source and the license, and anything that infringes someone's rights is removed.",
-      },
-    ],
-  },
-  {
-    slug: "how-to-change-wallpaper-on-mac",
-    pathname: "/blog/how-to-change-wallpaper-on-mac",
-    title: "How to Change Wallpaper on Mac (and Rotate It)",
-    headline: "How to Change and Rotate the Wallpaper on a Mac",
-    description:
-      "Change your Mac or MacBook wallpaper in System Settings, Photos, Finder or Safari, rotate it with Shuffle, and add a moving video wallpaper.",
-    excerpt:
-      "Apple's own steps for changing and rotating the wallpaper on macOS 27 and Tahoe, plus how to add a live video wallpaper.",
-    category: "guides",
-    publishedAt: "2026-09-28",
-    updatedAt: "2026-10-27",
-    keywords: [
-      "how to change wallpaper on mac",
-      "how to change macbook wallpaper",
-      "how to change wallpaper on macbook",
-      "how to change mac wallpaper",
-      "rotate wallpaper mac",
-      "how to change desktop wallpaper on mac",
-      "how to set a photo as wallpaper on mac",
-      "mac wallpaper shuffle",
-    ],
-    sections: [
-      {
-        type: "p",
-        text: "**To change the wallpaper on a Mac, open System Settings, click Wallpaper in the sidebar, and pick one of Apple's wallpapers or one of your own photos. To rotate wallpapers automatically, choose Shuffle Aerials or let Your Photos shuffle, then set the interval in the pop-up menu next to Shuffle.**",
-      },
-      {
-        type: "p",
-        text: "The steps below come from Apple's help pages for macOS 27 Golden Gate, the current version, and macOS Tahoe 26. Apple gives one set of steps for every Mac, so changing a MacBook Air or MacBook Pro wallpaper works exactly like changing an iMac's. To check which version you have, choose Apple menu > About This Mac.",
-      },
-      { type: "h2", text: "Change the wallpaper in System Settings" },
-      {
-        type: "ol",
-        items: [
-          "Choose Apple menu > **System Settings**.",
-          "Click **Wallpaper** in the sidebar. Apple notes that you may need to scroll down to see it.",
-          "Click a wallpaper in one of the categories, or go to **Your Photos** to use an image of your own.",
-        ],
-      },
-      {
-        type: "p",
-        text: "Apple groups its wallpapers into categories. macOS 27 adds a Mac category that macOS 26 does not have; the rest of the list is the same.",
-      },
-      {
-        type: "table",
-        columns: [
-          "Category",
-          "macOS 27",
-          "macOS 26",
-          "What Apple says about it",
-        ],
-        rows: [
-          [
-            "Dynamic Wallpapers",
-            "Yes",
-            "Yes",
-            "Images that brighten and darken based on the time of day for your location",
-          ],
-          [
-            "Your Photos",
-            "Yes",
-            "Yes",
-            "Your own images, added with Add Photo",
-          ],
-          [
-            "Landscape, Cityscape, Underwater, Earth",
-            "Yes",
-            "Yes",
-            "Aerials that animate as you lock or unlock your Mac",
-          ],
-          ["Mac", "Yes", "No", "Listed in macOS 27 only"],
-          [
-            "Shuffle Aerials",
-            "Yes",
-            "Yes",
-            "Still aerial images that change at an interval you set",
-          ],
-          ["Pictures", "Yes", "Yes", "Listed in both versions"],
-          ["Colors", "Yes", "Yes", "Solid colors, with a Rotate button"],
-        ],
-        caption:
-          "Wallpaper categories in System Settings, from Apple Support, accessed 27 October 2026.",
-      },
-      { type: "h2", text: "Use your own photo as the wallpaper" },
-      {
-        type: "ol",
-        items: [
-          "Open System Settings > Wallpaper and find **Your Photos**.",
-          "Click **Add Photo**.",
-          "Choose **Choose from Photos**, **Choose File**, or **Choose Folder**, then select the image or folder.",
-        ],
-      },
-      {
-        type: "p",
-        text: "You can also drag an image file onto the wallpaper thumbnail at the top of Wallpaper settings. For a sharp result, use an image at least as large as your screen's native resolution. [MacBook wallpaper size](/blog/macbook-wallpaper-size) lists Apple's figure for every current model, the [screen resolution checker](/tools/screen-resolution) helps you confirm your screen, and the [wallpaper resizer](/tools/wallpaper-resizer) fits an image to it.",
-      },
-      { type: "h2", text: "Set a wallpaper from Photos, Finder, or Safari" },
-      {
-        type: "ul",
-        items: [
-          "**Photos**: select a photo, click the Share button, then choose **Set Wallpaper**.",
-          "**Finder**: Control-click an image file, then choose **Set Desktop Picture**.",
-          "**Safari**: Control-click an image on a web page, then choose **Use Image as Desktop Wallpaper**.",
-        ],
-      },
-      { type: "h2", text: "How to rotate wallpapers on a Mac" },
-      {
-        type: "p",
-        text: "macOS can change the wallpaper for you. Apple's current help pages describe three ways to do it:",
-      },
-      {
-        type: "ul",
-        items: [
-          "**Shuffle Aerials**: still aerial images that change at an interval you set. Pick the interval from the pop-up menu next to **Shuffle** at the top of the window.",
-          "**Your Photos**: photos you added can also shuffle, so a folder of your own images becomes a rotating set.",
-          "**Colors**: the **Rotate** button cycles through Apple's solid colors.",
-        ],
-      },
-      {
-        type: "p",
-        text: "Apple's pages for macOS 26 and 27 do not list the interval values, so open the Shuffle pop-up menu on your Mac to see which options it offers.",
-      },
-      { type: "h3", text: "Rotating wallpapers on macOS Ventura" },
-      {
-        type: "p",
-        text: "On macOS Ventura 13 the same feature used different labels. Turn on **Auto-Rotate** to cycle through the pictures in a folder or album, choose a time interval from the **Change picture** pop-up menu, and select **Randomly** to shuffle the order. Ventura also lists five ways to arrange a picture: Fill Screen, Fit to Screen, Stretch to Fill Screen, Center, and Tile.",
-      },
-      { type: "h2", text: "Dynamic Wallpapers change on their own" },
-      {
-        type: "p",
-        text: "A Dynamic Wallpaper needs no schedule. Apple describes these images as ones that brighten and darken based on the time of day for your current location. The Appearance pop-up menu offers Automatic, Dynamic, Light (Still), and Dark (Still). Apple first shipped the idea in macOS Mojave in 2018 as Dynamic Desktop. The full comparison is in [dynamic wallpaper vs live wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
-      },
-      { type: "h2", text: "Aerials, the screen saver, and the Lock Screen" },
-      {
-        type: "p",
-        text: "On macOS 26 and 27, the aerial wallpapers (Landscape, Cityscape, Underwater, and Earth) animate as you lock or unlock your Mac, and the aerial you choose as wallpaper is also the screen saver by default. Screen saver options are in System Settings > Wallpaper > Screen Saver, and the idle timing is in System Settings > Lock Screen.",
-      },
-      {
-        type: "p",
-        text: "macOS Sonoma 14 worked the other way round: in Screen Saver settings you turned on **Show as wallpaper** to use a still aerial image as the desktop picture. That label does not appear on Apple's macOS 26 or 27 pages.",
-      },
-      { type: "h2", text: "Multiple displays and Spaces" },
-      {
-        type: "p",
-        text: "Apple's Wallpaper settings page covers one switch for bigger setups: if you added desktop spaces or connected more than one display, turn on **Show on all Spaces** to use the same wallpaper on every space and display. Apple's page does not give steps for a different picture on each display. For that, and for live wallpapers across several screens, see [multi-monitor wallpaper on Mac](/blog/multi-monitor-wallpaper-mac).",
-      },
-      { type: "h2", text: "Make the wallpaper move with MacWall" },
-      {
-        type: "p",
-        text: `Apple's help pages describe still images, Dynamic Wallpapers, and aerials that move when you lock or unlock. None of them describes a video that keeps playing on the desktop while you work. [MacWall](/download) adds that: it is a native Mac app with ${macwallCatalog.liveCountLabel} 4K live wallpapers, and it runs on ${macwallMinimumMacOSVersion} or later.`,
-      },
-      {
-        type: "ol",
-        items: [
-          "[Download MacWall](/download), open the DMG, and move the app to Applications.",
-          "Finish setup and start the free 24-hour trial. It asks for an email address, never a card.",
-          "Browse the catalog in the app or at [macwall.app/wallpapers](/wallpapers), open a wallpaper, and click **Set wallpaper**.",
-          "Pause, resume, stop, or switch wallpapers from the MacWall menu bar icon.",
-        ],
-      },
-      {
-        type: "p",
-        text: `MacWall has its own rotation. Shuffle changes the wallpaper every 15 minutes, 1, 4 or 12 hours, or once a day, drawing from your favorites, your downloads, or the whole catalog. Day Schedule picks a wallpaper by time of day. With Pro, live Lock Screen and Screen Saver video works on ${macwallLockScreenMacOSVersion} or later. Full steps are in [set a live wallpaper](/docs/set-a-live-wallpaper) and [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac), and prices are on the [pricing page](/pricing).`,
-      },
-      {
-        type: "table",
-        columns: ["Option", "What changes", "Interval"],
-        rows: [
-          [
-            "Shuffle Aerials (macOS)",
-            "Still aerial images",
-            "Set in the Shuffle pop-up menu (values not listed by Apple)",
-          ],
-          [
-            "Your Photos shuffle (macOS)",
-            "Your own photos",
-            "Set in Wallpaper settings",
-          ],
-          [
-            "Colors Rotate (macOS)",
-            "Solid colors",
-            "Cycles with the Rotate button",
-          ],
-          [
-            "Dynamic Wallpapers (macOS)",
-            "Brightness of one image",
-            "Follows the time of day where you are",
-          ],
-          [
-            "MacWall Shuffle",
-            "Video wallpapers",
-            "Every 15 minutes, 1, 4 or 12 hours, or once a day",
-          ],
-          ["MacWall Day Schedule", "Video wallpapers", "By time of day"],
-        ],
-        caption:
-          "macOS rows from Apple Support; MacWall rows from the MacWall docs.",
-      },
-      { type: "h2", text: "Sources" },
-      {
-        type: "ul",
-        items: [
-          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 27 October 2026",
-          "[Customize the wallpaper on your Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp3013/26.0/mac/26), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS Ventura 13)](https://support.apple.com/guide/mac-help/mchlp1103/13.0/mac/13.0), Apple Support, accessed 27 October 2026",
-          "[Use a screen saver on your Mac](https://support.apple.com/guide/mac-help/use-a-screen-saver-mchl4b68853d/mac), Apple Support, accessed 27 October 2026",
-          "[Change Screen Saver settings on Mac](https://support.apple.com/guide/mac-help/change-screen-saver-settings-mchlp1227/mac), Apple Support, accessed 27 October 2026",
-          "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 27 October 2026",
-          "[Find out which macOS your Mac is using](https://support.apple.com/en-us/109033), Apple Support, accessed 27 October 2026",
-          "[Apple introduces macOS Mojave](https://www.apple.com/newsroom/2018/06/apple-introduces-macos-mojave/), Apple Newsroom, accessed 27 October 2026",
-        ],
-      },
-    ],
-    faq: [
-      {
-        question: "How do I change the wallpaper on a MacBook?",
-        answer:
-          "The same way as on any Mac: choose Apple menu > System Settings, click Wallpaper in the sidebar, and pick a wallpaper or add your own under Your Photos. Apple's steps do not differ between MacBook Air, MacBook Pro, and desktop Macs.",
-      },
-      {
-        question: "How do I make my Mac wallpaper rotate automatically?",
-        answer:
-          "In System Settings > Wallpaper, choose Shuffle Aerials or let Your Photos shuffle, then set the interval in the pop-up menu next to Shuffle. On macOS Ventura the options are called Auto-Rotate, Change picture, and Randomly.",
-      },
-      {
-        question: "How often can macOS change the wallpaper?",
-        answer:
-          "Apple's help pages do not list the interval values, so check the Shuffle pop-up menu on your Mac. MacWall's own Shuffle offers every 15 minutes, 1, 4 or 12 hours, or once a day.",
-      },
-      {
-        question: "Can I set a video as my Mac wallpaper?",
-        answer: `Not with System Settings. Apple's aerial wallpapers animate when you lock or unlock, but a video that keeps playing on the desktop needs an app such as MacWall, which runs on ${macwallMinimumMacOSVersion} or later.`,
-      },
-      {
-        question: "How do I use the same wallpaper on every display?",
-        answer:
-          "Turn on Show on all Spaces in Wallpaper settings. Apple says this uses the same wallpaper on every desktop space and every connected display.",
-      },
-      {
-        question: "Can I have a moving wallpaper on the Mac Lock Screen?",
-        answer: `Apple's aerials animate as you lock or unlock. To put your own video or a MacWall catalog loop on the Lock Screen and Screen Saver, you need MacWall Pro on ${macwallLockScreenMacOSVersion} or later.`,
-      },
-    ],
-  },
-  {
     slug: "macbook-wallpaper-size",
     pathname: "/blog/macbook-wallpaper-size",
     title: "MacBook Wallpaper Size: Resolution for Every Mac",
@@ -822,7 +709,7 @@ export const guideArticles: BlogArticleInput[] = [
       "Apple's native resolution for every current Mac, and how to pick an image size that stays sharp.",
     category: "guides",
     publishedAt: "2026-09-28",
-    updatedAt: "2026-10-27",
+    updatedAt: "2026-12-09",
     keywords: [
       "macbook wallpaper size",
       "mac wallpaper size",
@@ -833,6 +720,9 @@ export const guideArticles: BlogArticleInput[] = [
       "imac wallpaper size",
       "studio display wallpaper",
       "5k wallpaper",
+      "wallpaper resolution mac",
+      "retina wallpaper size",
+      "ultrawide wallpaper resolution",
     ],
     sections: [
       {
@@ -974,11 +864,30 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "h2",
-        text: "Native resolution vs the scaled sizes in System Settings",
+        text: "Resolution, Retina scaling and multiple displays",
+        id: "resolution-and-displays",
       },
       {
         type: "p",
-        text: "The resolution choices in Displays settings are scaled sizes that change how large text and windows look. They are not the panel's pixel count. Size the wallpaper for the native resolution in Apple's tech specs, the figures in the table above, and it will stay sharp at any scaling choice. The longer explanation is in [wallpaper resolution and displays](/learn/wallpaper-resolution-and-displays).",
+        text: 'The resolution choices in Displays settings are scaled sizes that change how large text and windows look. They are not the panel\'s pixel count. A 14-inch MacBook Pro may report a desktop that "looks like 1512 × 982" while the panel has 3024 × 1964 physical pixels: macOS renders at the higher resolution and scales down, which is what makes text crisp. Size the wallpaper for the physical pixels, the figures in the table above, and it stays sharp at any scaling choice.',
+      },
+      {
+        type: "p",
+        text: "For screens Apple doesn't make, these targets cover most setups:",
+      },
+      {
+        type: "ul",
+        items: [
+          "**4K external display**: 3840 × 2160.",
+          "**5K display** (Studio Display, or the older 27-inch 5K iMac): 5120 × 2880.",
+          "**34-inch ultrawide**: 3440 × 1440.",
+          "**A vertical, rotated panel**: swap the axes, for example 2160 × 3840, and give it a portrait image or loop rather than cropping a landscape one.",
+          "**Mixed resolutions on one desk**: size for the largest panel and let macOS scale down for the rest. Scaling down looks better than scaling up.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Aspect ratio matters more than pixel count. A resolution mismatch is only scaling; a shape mismatch means cropping, so a 16:9 image on a 21:9 ultrawide loses its top and bottom, or gets stretched. Prefer images in your display's shape, and keep the subject away from the edges so a crop does no harm. For legibility, keep the right-hand edge, where macOS lines up desktop icons by default, and the area under the translucent menu bar free of bright detail; low-contrast images are the practical choice for a desktop you work in front of all day.",
       },
       { type: "h2", text: "External displays" },
       {
@@ -988,7 +897,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Live wallpaper sizes" },
       {
         type: "p",
-        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain. The MacWall catalog holds ${macwallCatalog.liveCountLabel} 4K live wallpapers, with an Ultrawide filter in the app. Browse them in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
+        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain: an 8K file on a 5K display costs far more to decode and shows no extra detail. On several displays, one loop shown on all of them is the cheapest setup, while a different loop per display is decoded once per unique video, so three 4K loops mean three times the decode work. The MacWall catalog holds ${macwallCatalog.liveCountLabel} 4K live wallpapers, with an Ultrawide filter in the app. Browse them in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
       },
       { type: "h2", text: "Sources" },
       {
@@ -1039,19 +948,30 @@ export const guideArticles: BlogArticleInput[] = [
         answer:
           "The same as a still: match the display. MacWall's import guide suggests 3840 × 2160 for a 4K panel and 24 to 30 fps, since going above the panel's resolution only adds decode work.",
       },
+      {
+        question: "Should I match the scaled resolution in System Settings?",
+        answer:
+          "No. The Displays choices are scaled sizes. Match the panel's physical pixels from Apple's tech specs, for example 3024 × 1964 on a 14-inch MacBook Pro rather than the 1512 × 982 it may look like.",
+      },
+      {
+        question: "Can different displays show different live wallpapers?",
+        answer:
+          "Yes, in MacWall each display holds its own wallpaper. Every unique loop is decoded separately, so one loop on all displays costs the least.",
+      },
     ],
   },
   {
     slug: "how-to-change-lock-screen-on-mac",
     pathname: "/blog/how-to-change-lock-screen-on-mac",
-    title: "How to Change the Lock Screen on Mac",
-    headline: "How to Change the Lock Screen on a Mac",
+    title: "How to Change the Lock Screen and Screen Saver on Mac",
+    headline: "How to Change the Lock Screen and Screen Saver on a Mac",
     description:
-      "Change the Mac Lock Screen wallpaper, clock, login picture and message on macOS 27 and Tahoe, set when it locks, and put a video on it.",
+      "Change the Mac Lock Screen wallpaper, clock, login picture and message, choose or turn off the screen saver on macOS 27, Tahoe and Sequoia, and play a video on both.",
     excerpt:
-      "The Lock Screen picture, clock, login picture, message and password settings, from Apple's help pages, plus a moving Lock Screen.",
+      "The Lock Screen picture, clock, login picture and message, the screen saver and its timer, from Apple's help pages, plus a moving Lock Screen and how it works.",
     category: "guides",
     publishedAt: "2026-11-06",
+    updatedAt: "2026-12-09",
     keywords: [
       "how to change lock screen on mac",
       "how to change lock screen wallpaper on mac",
@@ -1060,15 +980,22 @@ export const guideArticles: BlogArticleInput[] = [
       "mac lock screen message",
       "mac lock screen clock",
       "live lock screen mac",
+      "how to change screensaver on mac",
+      "how to change screen saver mac",
+      "mac screensaver",
+      "aerial screensaver mac",
+      "how to turn off screensaver mac",
+      "macos tahoe lock screen video",
+      "mac lock screen black after unlock",
     ],
     sections: [
       {
         type: "p",
-        text: "**To change the Lock Screen on a Mac, change your wallpaper in System Settings > Wallpaper: on current macOS the Lock Screen shows the same picture as the desktop, and Apple's settings have no separate Lock Screen wallpaper. The clock is under Clock Appearance in the same pane, your login picture is in Users & Groups, and the message, password and login window options are in System Settings > Lock Screen.**",
+        text: "**To change the Lock Screen on a Mac, change your wallpaper in System Settings > Wallpaper: on current macOS the Lock Screen shows the same picture as the desktop, and Apple's settings have no separate Lock Screen wallpaper. The clock is under Clock Appearance in the same pane, and the screen saver is under Wallpaper > Screen Saver on macOS 26 and 27. Your login picture is in Users & Groups, and the message, password and login window options are in System Settings > Lock Screen.**",
       },
       {
         type: "p",
-        text: `The steps below follow Apple's help pages for macOS 27 Golden Gate and macOS Tahoe 26, read on 6 November 2026, with notes where macOS Sequoia 15 differs. To see which version you have, choose Apple menu > About This Mac. A Lock Screen that plays video is not something System Settings offers; the last part of this guide covers it with [MacWall](/download), which needs ${macwallLockScreenMacOSVersion} or later for that.`,
+        text: `The steps below follow Apple's help pages for macOS 27 Golden Gate and macOS Tahoe 26, read on 6 November 2026, with notes where macOS Sequoia 15 differs. To see which version you have, choose Apple menu > About This Mac. A Lock Screen or screen saver that plays your own video is not something System Settings offers; the last part of this guide covers it with [MacWall](/download), which needs ${macwallLockScreenMacOSVersion} or later for that.`,
       },
       { type: "h2", text: "What you can change on the Mac Lock Screen" },
       {
@@ -1131,7 +1058,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Apple describes the aerials as images that animate as you lock or unlock your Mac, and by default the aerial you choose is also your screen saver. That is the closest System Settings comes to a moving Lock Screen. Every other way to set a wallpaper, from Photos, Finder or Safari, changes the Lock Screen too, because it is the same picture; [how to change wallpaper on Mac](/blog/how-to-change-wallpaper-on-mac) covers all of them.",
+        text: "Apple describes the aerials as images that animate as you lock or unlock your Mac, and by default the aerial you choose is also your screen saver. That is the closest System Settings comes to a moving Lock Screen. Every other way to set a wallpaper, from Photos, Finder or Safari, changes the Lock Screen too, because it is the same picture; [how to change wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac#change-wallpaper) covers all of them.",
       },
       {
         type: "h3",
@@ -1165,146 +1092,11 @@ export const guideArticles: BlogArticleInput[] = [
         type: "p",
         text: "In System Settings > **Lock Screen**, turn on **Show message when locked** and enter a short message. Apple says it appears in the login window to anyone who tries to log in while your Mac is locked, and suggests using it for contact details in case the Mac is lost. Keep it to a line, such as an email address, rather than anything private.",
       },
-      { type: "h2", text: "Set when your Mac locks and asks for a password" },
+      { type: "h2", text: "Change the screen saver", id: "screen-saver" },
       {
         type: "p",
-        text: "Three settings decide how quickly the Lock Screen appears. Two of them are in System Settings > Lock Screen, and the screen saver's own timer is in Wallpaper settings:",
+        text: "The screen saver plays before the Lock Screen when you step away, so it is part of the same look. On macOS 26 and 27:",
       },
-      {
-        type: "ul",
-        items: [
-          "**Turn display off on battery when inactive** and **Turn display off on power adapter when inactive**: how long the Mac can sit idle before the display turns off, set separately for battery and power.",
-          "**Require password after screen saver begins or display is turned off**: how long after the screen saver starts, or the Mac sleeps, before your password is needed.",
-          "**Start Screen Saver** (Wallpaper > Screen Saver): how long the Mac can be inactive before the screen saver starts.",
-        ],
-      },
-      {
-        type: "p",
-        text: "To lock right away, press Control-Command-Q or choose Apple menu > Lock Screen. To start the screen saver by moving the pointer into a corner, go to System Settings > Desktop & Dock and click **Hot Corners**. Pressing a key, moving the mouse or touching the trackpad stops the screen saver.",
-      },
-      { type: "h2", text: "Change the login window" },
-      {
-        type: "ul",
-        items: [
-          "**Login window shows**: **List of users** lets people pick their name; **Name and password** makes them type both, which reveals less about who uses the Mac.",
-          "**Show the Sleep, Restart, and Shut Down buttons**: shows or hides those buttons in the login window.",
-          "**Show password hints**: Apple says the hint appears if someone clicks the question mark in the password field or enters a wrong password three times in a row.",
-          "**Accessibility Options**: settings that make it easier to log in to your Mac.",
-        ],
-      },
-      { type: "h2", text: "Choose the screen saver" },
-      {
-        type: "p",
-        text: 'The screen saver plays before the Lock Screen when you step away, so it is part of the same look. Open System Settings > Wallpaper, click **Screen Saver**, select **Custom**, and choose from Apple\'s categories: macOS slow-motion images, the Landscape, Cityscape, Underwater and Earth aerials, Shuffle Aerials, and Other, which holds your photos, Message and Word of the Day. macOS 27 adds Mac, gradient pill shapes that spell the word "Mac". The full walkthrough is in [how to change the screen saver on Mac](/blog/how-to-change-screen-saver-mac).',
-      },
-      { type: "h2", text: "Put a video on the Lock Screen with MacWall" },
-      {
-        type: "p",
-        text: `Apple's aerials move only as you lock or unlock. To have your own video, or one of MacWall's ${macwallCatalog.liveCountLabel} catalog loops, play on the Lock Screen and as the screen saver, you need [MacWall](/download) on ${macwallLockScreenMacOSVersion} or later, macOS 27 included, with Pro or the ${macwallTrial.name}. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How it works depends on the playback mode in **${macwallPlaybackModes.settingsPath}**:`,
-      },
-      {
-        type: "ul",
-        items: [
-          `**${macwallPlaybackModes.systemWallpaper.setting}** (new installs on macOS 26 and later start here): set a wallpaper as usual and the Lock Screen and screen saver play it too, sound included, even while MacWall is closed. Turn on **Play only on the Lock Screen** in Settings → Lock Screen and the desktop rests on a still frame while the wallpaper moves when you lock, like Apple's aerials. Turn off **Play the wallpaper while locked** and the Lock Screen holds its frame, which saves battery.`,
-          `**${macwallPlaybackModes.app.setting}**: in Settings → Lock Screen, turn on **Show on Lock Screen and screen saver**. Then the menu next to **Set Wallpaper** picks Desktop & Lock Screen, Desktop Only or Lock Screen Only.`,
-        ],
-      },
-      {
-        type: "p",
-        text: "Lock with Control-Command-Q to see it. Setup details are in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver), what changed in macOS 27 is in [Lock Screen live wallpaper on macOS 27](/blog/macos-27-lock-screen-live-wallpaper), and if the video stopped after an update, see [live wallpaper stopped after a macOS update](/blog/macos-27-beta-live-wallpaper-not-working).",
-      },
-      { type: "h2", text: "On macOS Sequoia 15" },
-      {
-        type: "p",
-        text: "Sequoia arranges a few of these settings differently. Screen Saver is its own item in the System Settings sidebar, and its aerials and macOS images have a **Show as wallpaper** switch that uses a still version as the desktop picture. The clock and the screen saver timer are in System Settings > Lock Screen rather than Wallpaper: **Start Screen Saver when inactive**, **Show large clock** (with the screen saver and the Lock Screen, just the Lock Screen, or neither), **Show 24-hour time** and **Show user name and photo**. The message, password and login window options are the same as above.",
-      },
-      { type: "h2", text: "If the Lock Screen doesn't change" },
-      {
-        type: "ul",
-        items: [
-          "**Still the old picture**: set the wallpaper again in System Settings > Wallpaper, then lock with Control-Command-Q.",
-          "**A different screen saver than you expect**: on macOS 26 and 27, the aerial you pick as wallpaper is also the screen saver by default; choosing another one under Screen Saver replaces it, including one MacWall set.",
-          "**The screen goes dark too soon**: lengthen the two Turn display off settings in System Settings > Lock Screen. MacWall can't keep the display on.",
-          "**A MacWall video is frozen or blank on the Lock Screen**: update MacWall from Settings → About → Check Now, then set the wallpaper again. [How Lock Screen video works on macOS Tahoe](/learn/how-macos-tahoe-lock-screen-video-works) explains the black screen after unlock.",
-        ],
-      },
-      ...sourcesBlocks([
-        blogSources.appleLockScreenSettings,
-        blogSources.appleLockScreenSettings26,
-        blogSources.appleLockScreenSettings15,
-        blogSources.appleCustomizeWallpaper,
-        blogSources.appleWallpaperSettings,
-        blogSources.appleWallpaperSettings26,
-        blogSources.appleWallpaperSettings15,
-        blogSources.appleLoginPicture,
-        blogSources.appleUseScreenSaver,
-        blogSources.appleScreenSaverSettings,
-        blogSources.appleScreenSaverSettings15,
-        blogSources.appleMacOSVersions,
-      ]),
-    ],
-    faq: [
-      {
-        question: "How do I change my Lock Screen wallpaper on a Mac?",
-        answer:
-          "Change your desktop wallpaper in System Settings > Wallpaper. On current macOS the Lock Screen shows the same picture, so there is no separate Lock Screen wallpaper to set.",
-      },
-      {
-        question:
-          "Can I have a different Lock Screen and desktop wallpaper on a Mac?",
-        answer: `Not with Apple's settings: macOS uses one wallpaper for both. MacWall can, in its ${macwallPlaybackModes.app.setting} playback mode: open a wallpaper, click the arrow next to Set Wallpaper and choose Lock Screen Only.`,
-      },
-      {
-        question: "How do I change the clock on the Mac Lock Screen?",
-        answer:
-          "On macOS 26 and 27, open System Settings > Wallpaper and use Clock Appearance to choose whether the large clock shows, where it shows, and its font and weight.",
-      },
-      {
-        question: "How do I put a message on my Mac's Lock Screen?",
-        answer:
-          "In System Settings > Lock Screen, turn on Show message when locked and type the message. Apple suggests contact details in case the Mac is lost.",
-      },
-      {
-        question: "How do I change my login picture on a Mac?",
-        answer:
-          "Open System Settings > Users & Groups, click the picture next to your login name, choose a Memoji, emoji, monogram, camera shot or photo, then click Save.",
-      },
-      {
-        question: "Can a Mac Lock Screen play a video?",
-        answer: `Apple's aerials animate as you lock or unlock. For your own video or a looping wallpaper on the Lock Screen and screen saver, use MacWall Pro (or its free 24-hour trial) on ${macwallLockScreenMacOSVersion} or later.`,
-      },
-    ],
-  },
-  {
-    slug: "how-to-change-screen-saver-mac",
-    pathname: "/blog/how-to-change-screen-saver-mac",
-    title: "Mac Screen Savers: How to Change Them, Best Picks",
-    headline: "How to Change the Screen Saver on Mac",
-    description:
-      "Change your Mac screen saver on macOS 27, Tahoe or Sequoia, set when it starts or turn it off, the best built-in screen savers, and a video screen saver.",
-    excerpt:
-      "Apple's steps for macOS 26 and 27, what moved since Sequoia, the best built-in screen savers, and your own video as the screen saver.",
-    category: "guides",
-    publishedAt: "2026-09-28",
-    updatedAt: "2026-11-06",
-    keywords: [
-      "how to change screensaver on mac",
-      "how to change screen saver mac",
-      "mac screensaver",
-      "screensavers for mac",
-      "aerial screensaver mac",
-      "how to turn off screensaver mac",
-    ],
-    sections: [
-      {
-        type: "p",
-        text: "**To change the screen saver on a Mac with macOS 26 or 27, open System Settings, click Wallpaper, click Screen Saver, then choose one.** In the same place, **Start Screen Saver** sets how long your Mac waits before it begins. On macOS Sequoia 15, Screen Saver is its own item in the System Settings sidebar instead.",
-      },
-      {
-        type: "p",
-        text: "This guide follows Apple's help pages for macOS 27 Golden Gate, macOS Tahoe 26 and macOS Sequoia 15, read on 6 November 2026. To check your version, choose Apple menu > About This Mac.",
-      },
-      { type: "h2", text: "Change the screen saver on macOS 26 and 27" },
       {
         type: "ol",
         items: [
@@ -1350,29 +1142,9 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "On macOS 26 and 27 the wallpaper and the screen saver are linked: Apple says the aerial you choose as your wallpaper is also used as your screen saver by default, and aerial wallpapers animate as you lock or unlock. Choose a different screen saver here to break that link.",
+        text: "On macOS 26 and 27 the wallpaper and the screen saver are linked: Apple says the aerial you choose as your wallpaper is also used as your screen saver by default. Choose a different screen saver here to break that link.",
       },
-      { type: "h2", text: "Set when the screen saver starts, or turn it off" },
-      {
-        type: "ul",
-        items: [
-          "**Timer**: in System Settings > Wallpaper > Screen Saver, **Start Screen Saver** sets how long your Mac can be inactive before it starts. To turn the screen saver off, set it to Never.",
-          "**Right away**: choose Apple menu > Lock Screen, which Apple says also starts the screen saver.",
-          "**Hot corner**: System Settings > Desktop & Dock > **Hot Corners**, then pick Start Screen Saver for a corner and move the pointer there.",
-          "**The display turning off**: System Settings > Lock Screen has separate **Turn display off on battery when inactive** and **on power adapter when inactive** timers. Apple notes the screen saver doesn't start if the display is already off, so set these longer than the screen saver timer.",
-          "**Password**: **Require password after screen saver begins or display is turned off**, also in Lock Screen settings, decides how soon your password is needed.",
-        ],
-      },
-      {
-        type: "p",
-        text: "Pressing any key, moving the mouse or touching the trackpad stops the screen saver.",
-      },
-      { type: "h2", text: "On macOS Sequoia 15" },
-      {
-        type: "p",
-        text: "Sequoia puts **Screen Saver** in the System Settings sidebar. The timer is **Start Screen Saver when inactive** in System Settings > Lock Screen, and Screen Saver settings shows a **Lock Screen Settings** button when the display is set to sleep before the screen saver starts. The aerials and macOS images there have a **Show as wallpaper** switch that uses a still version as your desktop picture, and **Show on all Spaces** uses the same screen saver on every Space and display.",
-      },
-      { type: "h2", text: "The best Mac screen savers" },
+      { type: "h3", text: "The best built-in screen savers" },
       {
         type: "ul",
         items: [
@@ -1381,45 +1153,179 @@ export const guideArticles: BlogArticleInput[] = [
           '**Mac** (macOS 27): colored pill shapes spelling "Mac". Quiet, and it suits a desk Mac.',
           "**Photos**: your own albums; the Options let you pick a style.",
           "**Message** and **Word of the Day**: minimal, readable, and useful on a shared Mac.",
-          "**Your own video**: not possible in System Settings; see below.",
+          "**Your own video**: not possible in System Settings; MacWall does it, as described below.",
         ],
       },
-      { type: "h2", text: "Use your own video as the screen saver" },
+      {
+        type: "h2",
+        text: "Set when your Mac locks, starts the screen saver and asks for a password",
+      },
       {
         type: "p",
-        text: `System Settings only offers Apple's own footage as a moving screen saver. [MacWall](/download) plays your wallpaper as the screen saver and on the Lock Screen on ${macwallLockScreenMacOSVersion} or later, with Pro or during the ${macwallTrial.name}: a catalog loop, or your own ${macwallImportFormatsLabel} video. It depends on the playback mode in ${macwallPlaybackModes.settingsPath}:`,
+        text: "Three settings decide how quickly the screen saver and the Lock Screen appear. Two of them are in System Settings > Lock Screen, and the screen saver's own timer is in Wallpaper settings:",
       },
       {
         type: "ul",
         items: [
-          `**${macwallPlaybackModes.systemWallpaper.setting}**: the screen saver and Lock Screen play the same wallpaper as the desktop, sound included, even while MacWall is closed.`,
-          `**${macwallPlaybackModes.app.setting}**: turn on **Show on Lock Screen and screen saver** in MacWall's Settings → Lock Screen.`,
+          "**Start Screen Saver** (Wallpaper > Screen Saver): how long the Mac can be inactive before the screen saver starts. To turn the screen saver off, set it to **Never**.",
+          "**Turn display off on battery when inactive** and **Turn display off on power adapter when inactive**: how long the Mac can sit idle before the display turns off, set separately for battery and power. Apple notes the screen saver doesn't start if the display is already off, so set these longer than the screen saver timer.",
+          "**Require password after screen saver begins or display is turned off**: how long after the screen saver starts, or the Mac sleeps, before your password is needed.",
         ],
       },
       {
         type: "p",
-        text: "If you later choose another screen saver in System Settings, macOS shows that one instead. Slow, dark loops make the best screen savers: try [moon](/wallpapers/collections/moon), [rain](/wallpapers/collections/rain) or [galaxy](/wallpapers/collections/galaxy). How it works, step by step, is on [live video screen savers for Mac](/screen-saver-mac), and the rest of the Lock Screen is covered in [how to change the Lock Screen on Mac](/blog/how-to-change-lock-screen-on-mac).",
+        text: "To lock right away, press Control-Command-Q or choose Apple menu > Lock Screen, which Apple says also starts the screen saver. To start the screen saver by moving the pointer into a corner, go to System Settings > Desktop & Dock, click **Hot Corners** and pick Start Screen Saver for a corner. Pressing a key, moving the mouse or touching the trackpad stops the screen saver.",
       },
-      { type: "h2", text: "Screen saver not working?" },
+      { type: "h2", text: "Change the login window" },
       {
         type: "ul",
         items: [
-          "**It never starts**: check Start Screen Saver isn't set to Never, and that the display isn't set to turn off sooner in Lock Screen settings.",
-          "**It doesn't start during a call or a video**: apps that play video or keep the display awake hold it off while they run.",
+          "**Login window shows**: **List of users** lets people pick their name; **Name and password** makes them type both, which reveals less about who uses the Mac.",
+          "**Show the Sleep, Restart, and Shut Down buttons**: shows or hides those buttons in the login window.",
+          "**Show password hints**: Apple says the hint appears if someone clicks the question mark in the password field or enters a wrong password three times in a row.",
+          "**Accessibility Options**: settings that make it easier to log in to your Mac.",
+        ],
+      },
+      {
+        type: "h2",
+        text: "Put a video on the Lock Screen and screen saver with MacWall",
+        id: "live-lock-screen",
+      },
+      {
+        type: "p",
+        text: `Apple's aerials move only as you lock or unlock, and System Settings only offers Apple's own footage as a moving screen saver. To have your own ${macwallImportFormatsLabel} video, or one of MacWall's ${macwallCatalog.liveCountLabel} catalog loops, play on the Lock Screen and as the screen saver, you need [MacWall](/download) on ${macwallLockScreenMacOSVersion} or later, macOS 27 included, with Pro or the ${macwallTrial.name}. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How it works depends on the playback mode in **${macwallPlaybackModes.settingsPath}**:`,
+      },
+      {
+        type: "ul",
+        items: [
+          `**${macwallPlaybackModes.systemWallpaper.setting}** (new installs on macOS 26 and later start here): set a wallpaper as usual and the Lock Screen and screen saver play it too, sound included, even while MacWall is closed. Turn on **Play only on the Lock Screen** in Settings → Lock Screen and the desktop rests on a still frame while the wallpaper moves when you lock, like Apple's aerials. Turn off **Play the wallpaper while locked** and the Lock Screen holds its frame, which saves battery.`,
+          `**${macwallPlaybackModes.app.setting}**: in Settings → Lock Screen, turn on **Show on Lock Screen and screen saver**. Then the menu next to **Set Wallpaper** picks Desktop & Lock Screen, Desktop Only or Lock Screen Only.`,
+        ],
+      },
+      {
+        type: "p",
+        text: "Lock with Control-Command-Q to see it. If you later choose another screen saver in System Settings, macOS shows that one instead. Slow, dark loops make the best screen savers: try [moon](/wallpapers/collections/moon), [rain](/wallpapers/collections/rain) or [galaxy](/wallpapers/collections/galaxy). Setup details are in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver) and [live video screen savers for Mac](/screen-saver-mac), and what changed in macOS 27, including fixes for a video that stopped after an update, is in [MacWall on macOS 27](/blog/macos-27-lock-screen-live-wallpaper).",
+      },
+      {
+        type: "h2",
+        text: "How Lock Screen video works on macOS 26 and later",
+        id: "how-lock-screen-video-works",
+      },
+      {
+        type: "p",
+        text: "The Lock Screen is drawn by macOS before you unlock, so no app window can appear on it. It shows the wallpaper chosen in System Settings > Wallpaper, and macOS plays it rather than the app that installed it. That is why a desktop video on its own never reaches the Lock Screen: a window behind your icons works while you are signed in, but the video has to be handed to the system. An app does that in one of two ways:",
+      },
+      {
+        type: "ol",
+        items: [
+          `**A wallpaper extension.** macOS loads the app's extension and gives it the desktop, Lock Screen and screen saver to draw on. One video plays on all three with the same frame, sound included, and keeps playing after the app quits or the Mac restarts. This is MacWall's **${macwallPlaybackModes.systemWallpaper.setting}** mode.`,
+          `**A custom aerial.** The app converts the video into the format Apple's aerials use, 10-bit HEVC with no audio, and adds it to the system's list of aerials, so Apple's own player shows it on the Lock Screen and as the screen saver. The app can still play something else on the desktop in its own window. This is MacWall's **${macwallPlaybackModes.app.setting}** mode, so its Lock Screen is silent.`,
+        ],
+      },
+      {
+        type: "p",
+        text: `Either way, the Lock Screen video keeps playing after you quit MacWall, because macOS plays it. With ${macwallPlaybackModes.systemWallpaper.setting} the desktop keeps moving too; with ${macwallPlaybackModes.app.setting} the desktop holds a still until MacWall opens again. Putting a video on the desktop or Lock Screen needs no ${neverAskedPermissions} permission. Apple's compatibility list for macOS Tahoe 26 still includes some Intel Macs; macOS 27 needs Apple silicon.`,
+      },
+      {
+        type: "p",
+        text: `With ${macwallPlaybackModes.app.setting}, the first time takes a moment: converting a 4K video takes several seconds, and the wallpaper's page shows "Preparing the Lock Screen…" with a percentage. Setting the same wallpaper again uses the saved conversion.`,
+      },
+      {
+        type: "h3",
+        text: "Why the Lock Screen can go black after you unlock",
+      },
+      {
+        type: "p",
+        text: "Apple's aerial player speeds the video up and slows it down as your Mac locks and unlocks. To do that it reads each frame's HEVC temporal level, a label Apple's Core Media framework attaches to say where a frame sits in the video's hierarchy of frame dependencies. A movie whose frames lack those labels plays on the first lock, fails at unlock, and the next lock is black.",
+      },
+      {
+        type: "p",
+        text: `In MacWall's testing, the encoder labelled every frame only when its base layer frame rate was exactly half the video's frame rate. Rounding that value, 12 instead of 11.988 for a 23.976 fps clip, left every frame unlabelled. Current MacWall builds encode at a standard constant frame rate with the base layer at exactly half, check the converted movie, convert again at 30 fps if the labels are missing, report an error rather than install a movie that would go black, and re-check the installed Lock Screen video at launch. With ${macwallPlaybackModes.systemWallpaper.setting} playback there is no aerial conversion at all.`,
+      },
+      { type: "h2", text: "On macOS Sequoia 15" },
+      {
+        type: "p",
+        text: "Sequoia arranges a few of these settings differently. Screen Saver is its own item in the System Settings sidebar, and its aerials and macOS images have a **Show as wallpaper** switch that uses a still version as the desktop picture; **Show on all Spaces** uses the same screen saver on every Space and display. The clock and the screen saver timer are in System Settings > Lock Screen rather than Wallpaper: **Start Screen Saver when inactive** (set it to Never to turn the screen saver off), **Show large clock** (with the screen saver and the Lock Screen, just the Lock Screen, or neither), **Show 24-hour time** and **Show user name and photo**. Screen Saver settings shows a **Lock Screen Settings** button when the display is set to sleep before the screen saver starts. The message, password and login window options are the same as above.",
+      },
+      {
+        type: "h2",
+        text: "If the Lock Screen or screen saver doesn't change",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Still the old picture**: set the wallpaper again in System Settings > Wallpaper, then lock with Control-Command-Q.",
+          "**A different screen saver than you expect**: on macOS 26 and 27, the aerial you pick as wallpaper is also the screen saver by default; choosing another one under Screen Saver replaces it, including one MacWall set.",
+          "**The screen saver never starts**: check Start Screen Saver isn't set to Never, and that the display isn't set to turn off sooner in Lock Screen settings. Apps that play video or keep the display awake, such as a call, also hold it off while they run.",
           "**An aerial shows black**: aerials marked for download need a network connection the first time; pick it again once you're online.",
-          "**A different screen saver than you chose**: on macOS 26 and 27, picking an aerial wallpaper sets its aerial as the screen saver by default.",
+          "**The screen goes dark too soon**: lengthen the two Turn display off settings in System Settings > Lock Screen. MacWall can't keep the display on.",
+          `**A still frame where you expected motion**: with ${macwallPlaybackModes.systemWallpaper.setting}, turning off **Play the wallpaper while locked**, or **${macwallBatteryPolicy.pauseOnBattery.label}** while the Mac is unplugged, holds the frame on the Lock Screen too.`,
         ],
+      },
+      {
+        type: "p",
+        text: "**A MacWall video is black or frozen on the Lock Screen**: work down this list.",
+      },
+      {
+        type: "ol",
+        items: [
+          "**Update MacWall** in Settings → About → Check Now, then open it once. It re-checks the Lock Screen video and converts it again if an earlier build made it.",
+          "**Set the wallpaper again.**",
+          "**Quit other live wallpaper apps.** Two apps that each keep their own video on the Lock Screen compete for the same system wallpaper choice.",
+          "**Check System Settings > Wallpaper > Screen Saver.** If you picked another screen saver after setting a video, macOS shows that one.",
+          `**Switch ${macwallPlaybackModes.settingsPath} to ${macwallPlaybackModes.systemWallpaper.setting}**, which skips the aerial conversion entirely.`,
+          "**Log out and back in**, then lock your Mac with Control-Command-Q.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Desktop problems are covered in [troubleshooting](/docs/troubleshooting), and the layers underneath in [how macOS wallpapers work](/blog/how-macos-wallpapers-work).",
       },
       ...sourcesBlocks([
-        blogSources.appleScreenSaverSettings,
-        blogSources.appleUseScreenSaver,
-        blogSources.appleScreenSaverSettings15,
-        blogSources.appleCustomizeWallpaper,
         blogSources.appleLockScreenSettings,
+        blogSources.appleLockScreenSettings26,
         blogSources.appleLockScreenSettings15,
+        blogSources.appleCustomizeWallpaper,
+        blogSources.appleWallpaperSettings,
+        blogSources.appleWallpaperSettings26,
+        blogSources.appleWallpaperSettings15,
+        blogSources.appleLoginPicture,
+        blogSources.appleUseScreenSaver,
+        blogSources.appleScreenSaverSettings,
+        blogSources.appleScreenSaverSettings15,
+        blogSources.appleMacOSVersions,
+        lockScreenVideoSources.tahoeCompatibility,
+        blogSources.appleMacOS27Compatibility,
+        lockScreenVideoSources.hevcTemporalLevel,
+        lockScreenVideoSources.baseLayerFrameRate,
       ]),
     ],
     faq: [
+      {
+        question: "How do I change my Lock Screen wallpaper on a Mac?",
+        answer:
+          "Change your desktop wallpaper in System Settings > Wallpaper. On current macOS the Lock Screen shows the same picture, so there is no separate Lock Screen wallpaper to set.",
+      },
+      {
+        question:
+          "Can I have a different Lock Screen and desktop wallpaper on a Mac?",
+        answer: `Not with Apple's settings: macOS uses one wallpaper for both. MacWall can, in its ${macwallPlaybackModes.app.setting} playback mode: open a wallpaper, click the arrow next to Set Wallpaper and choose Lock Screen Only. With ${macwallPlaybackModes.systemWallpaper.setting} the Lock Screen always shows the desktop's wallpaper.`,
+      },
+      {
+        question: "How do I change the clock on the Mac Lock Screen?",
+        answer:
+          "On macOS 26 and 27, open System Settings > Wallpaper and use Clock Appearance to choose whether the large clock shows, where it shows, and its font and weight.",
+      },
+      {
+        question: "How do I put a message on my Mac's Lock Screen?",
+        answer:
+          "In System Settings > Lock Screen, turn on Show message when locked and type the message. Apple suggests contact details in case the Mac is lost.",
+      },
+      {
+        question: "How do I change my login picture on a Mac?",
+        answer:
+          "Open System Settings > Users & Groups, click the picture next to your login name, choose a Memoji, emoji, monogram, camera shot or photo, then click Save.",
+      },
       {
         question: "Where is the screen saver setting on a Mac?",
         answer:
@@ -1436,148 +1342,23 @@ export const guideArticles: BlogArticleInput[] = [
           "Choose Apple menu > Lock Screen, or set up a hot corner in System Settings > Desktop & Dock > Hot Corners and move the pointer into it.",
       },
       {
-        question: "Can I use my own video as a Mac screen saver?",
-        answer: `Not with System Settings. MacWall Pro on ${macwallLockScreenMacOSVersion} or later plays a catalog loop or your own video as the screen saver and on the Lock Screen.`,
-      },
-      {
         question: "What are the best screen savers on a Mac?",
         answer:
           "Apple's slow-motion aerials (Landscape, Cityscape, Underwater, Earth) and Shuffle Aerials are the best built in; Message and Word of the Day are the quietest. For your own footage you need an app such as MacWall.",
       },
-    ],
-  },
-  {
-    slug: "how-to-customize-mac-desktop",
-    pathname: "/blog/how-to-customize-mac-desktop",
-    title: "How to Customize Your MacBook: 12 Changes",
-    headline: "How to Customize Your MacBook",
-    description:
-      "Customize your MacBook or Mac: wallpaper, widgets, Liquid Glass and accent colors, Dock, menu bar, icons, Lock Screen and a moving desktop.",
-    excerpt:
-      "Twelve changes that turn a stock MacBook into your own setup, from the wallpaper and widgets to the Dock, icons and Lock Screen.",
-    category: "guides",
-    publishedAt: "2026-09-28",
-    updatedAt: "2026-11-06",
-    keywords: [
-      "how to customize macbook",
-      "how to customize mac desktop",
-      "macbook customization",
-      "aesthetic mac setup",
-      "how to add widgets to mac desktop",
-      "how to hide desktop icons on mac",
-      "how to change mac icons",
-    ],
-    sections: [
       {
-        type: "p",
-        text: "**To customize a MacBook, start with the wallpaper (System Settings > Wallpaper), set the look in System Settings > Appearance, add widgets by Control-clicking the desktop and choosing Edit Widgets, then tidy the Dock, menu bar and icons.** Everything here works the same on a MacBook Air, a MacBook Pro or a desktop Mac; the last few steps matter most on a laptop.",
-      },
-      { type: "h2", text: "1. Pick a wallpaper that sets the mood" },
-      {
-        type: "p",
-        text: "Everything else takes its color from the wallpaper, especially the translucent Liquid Glass menus and Dock of macOS Tahoe and later. Choose a still in System Settings > Wallpaper ([full guide](/blog/how-to-change-wallpaper-on-mac)) or a moving one with [MacWall](/download). Popular picks: [lofi](/wallpapers/collections/lofi), [purple](/wallpapers/collections/purple), [rain](/wallpapers/collections/rain) and [anime](/wallpapers/anime). Size it for your screen with [MacBook wallpaper size](/blog/macbook-wallpaper-size).",
-      },
-      { type: "h2", text: "2. Set the appearance and Liquid Glass" },
-      {
-        type: "p",
-        text: "System Settings > Appearance chooses Light, Dark or Auto, plus an accent color and a highlight color. On macOS 27, Apple says you can also customize how Liquid Glass looks, from ultraclear to fully tinted, in the same Appearance settings. Matching the accent to your wallpaper, purple with a purple loop for example, makes the whole system feel designed.",
-      },
-      { type: "h2", text: "3. Add widgets to the desktop" },
-      {
-        type: "ol",
-        items: [
-          "Control-click (or right-click) an empty part of the desktop.",
-          "Choose **Edit Widgets**.",
-          "Drag widgets such as Calendar, Weather, Reminders or Clock onto the desktop. Widgets from iPhone apps work too when your iPhone is nearby or on the same network.",
-        ],
-      },
-      { type: "h2", text: "4. Hide desktop icons" },
-      {
-        type: "ul",
-        items: [
-          "Finder > Settings > General: uncheck hard disks, external disks and connected servers under **Show these items on the desktop**.",
-          "Move files into folders, or turn on **Use Stacks** (Control-click the desktop) to group them automatically.",
-          "To hide every icon, run `defaults write com.apple.finder CreateDesktop false; killall Finder` in Terminal. Replace `false` with `true` to bring them back.",
-        ],
-      },
-      { type: "h2", text: "5. Clean up the Dock" },
-      {
-        type: "ul",
-        items: [
-          "System Settings > Desktop & Dock: turn on **Automatically hide and show the Dock**, which also gives a 13-inch screen more room.",
-          "Turn off **Show suggested and recent apps in Dock**.",
-          "Drag apps you rarely use out of the Dock until you see Remove.",
-        ],
-      },
-      { type: "h2", text: "6. Tidy the menu bar" },
-      {
-        type: "p",
-        text: "Hold Command and drag menu bar icons to reorder or remove them. In System Settings > Control Center you choose which system icons appear. Setting the menu bar to hide automatically gives a cleaner desktop, and fewer icons leave more room on a smaller MacBook screen.",
-      },
-      { type: "h2", text: "7. Custom app and folder icons" },
-      {
-        type: "ol",
-        items: [
-          "Copy an image (PNG works best) to the clipboard.",
-          "Select the app or folder in Finder and press Command-I to open Get Info.",
-          "Click the small icon at the top left of the Get Info window and press Command-V.",
-        ],
+        question: "Can a Mac Lock Screen or screen saver play a video?",
+        answer: `Apple's aerials animate as you lock or unlock. For your own video or a looping wallpaper on the Lock Screen and as the screen saver, use MacWall Pro (or its free 24-hour trial) on ${macwallLockScreenMacOSVersion} or later. On macOS 15 Sequoia, MacWall's Lock Screen shows a still from your wallpaper while the desktop keeps playing.`,
       },
       {
-        type: "p",
-        text: "On macOS Tahoe and later, folders can also take a color and a symbol or emoji directly from the Finder.",
-      },
-      { type: "h2", text: "8. Use Stage Manager or Spaces" },
-      {
-        type: "p",
-        text: "Stage Manager (in Control Center) keeps one app in focus and parks the rest at the side, leaving more of the wallpaper visible. Spaces in Mission Control give each workspace its own wallpaper, unless **Show on all Spaces** is on in Wallpaper settings.",
-      },
-      { type: "h2", text: "9. Customize the Lock Screen" },
-      {
-        type: "p",
-        text: "The Lock Screen shows your wallpaper, so step 1 already changed it. On macOS 26 and 27, **Clock Appearance** in Wallpaper settings sets the large clock's font, weight and where it appears; System Settings > Lock Screen adds a message, and Users & Groups sets your login picture. The full guide is [how to change the Lock Screen on Mac](/blog/how-to-change-lock-screen-on-mac).",
-      },
-      { type: "h2", text: "10. Pick a screen saver" },
-      {
-        type: "p",
-        text: "Apple's slow-motion aerials make the best built-in screen savers, and on macOS 26 and 27 the aerial you pick as your wallpaper becomes the screen saver by default. Choose one in System Settings > Wallpaper > Screen Saver; [how to change the screen saver on Mac](/blog/how-to-change-screen-saver-mac) has the options.",
-      },
-      { type: "h2", text: "11. Add motion to the desktop and Lock Screen" },
-      {
-        type: "p",
-        text: `A live wallpaper is the biggest single change you can make to how a Mac feels. MacWall plays ${macwallCatalog.liveCountLabel} 4K loops, or your own videos with Pro, on the desktop on ${macwallMinimumMacOSVersion} or later, and on the Lock Screen and as the screen saver on ${macwallLockScreenMacOSVersion} or later. On Apple silicon MacBooks, its [Bend](/bend) effect folds the desktop with the lid as you close it. Setup: [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac).`,
-      },
-      { type: "h2", text: "12. Keep it light on battery" },
-      {
-        type: "p",
-        text: `A customized MacBook shouldn't cost you an afternoon unplugged. Fewer widgets that refresh often, a still or Dynamic Wallpaper when you need every minute, and a moving one that pauses when it is hidden all help. MacWall pauses behind full-screen apps by default, and **${macwallBatteryPolicy.pauseOnBattery.label}** in ${macwallBatteryPolicy.settingsPath} ${macwallBatteryPolicy.pauseOnBattery.detail}. What drives the cost is explained in [live wallpaper CPU and battery use](/blog/live-wallpaper-cpu-usage-mac).`,
-      },
-    ],
-    faq: [
-      {
-        question: "How do I customize my MacBook?",
+        question:
+          "Why does my Mac's Lock Screen video go black after I unlock?",
         answer:
-          "Change the wallpaper in System Settings > Wallpaper, set Light or Dark and an accent color in Appearance, add desktop widgets, auto-hide the Dock, tidy the menu bar, and set custom folder icons. A live wallpaper app adds motion.",
+          "Usually because the video was converted without an HEVC temporal level on every frame. Apple's aerial player needs those levels to slow the video down and speed it up at lock and unlock, so the first lock plays and the next one is black. Updating the app and setting the wallpaper again rebuilds the video.",
       },
       {
-        question: "How do I make my Mac desktop aesthetic?",
-        answer:
-          "Choose a cohesive wallpaper (a live one adds the most), match the accent color in System Settings > Appearance, add a few widgets, hide desktop icons and auto-hide the Dock.",
-      },
-      {
-        question: "How do I add widgets to the Mac desktop?",
-        answer:
-          "Control-click the desktop, choose Edit Widgets, and drag widgets from the gallery onto the desktop. This works on macOS Sonoma and later.",
-      },
-      {
-        question: "How do I hide desktop icons on a Mac?",
-        answer:
-          "Uncheck the items in Finder > Settings > General, use Stacks, or run defaults write com.apple.finder CreateDesktop false; killall Finder in Terminal.",
-      },
-      {
-        question: "Can I change the Lock Screen on a MacBook?",
-        answer:
-          "Yes. It shows your wallpaper, so change that in System Settings > Wallpaper. On macOS 26 and 27, Clock Appearance changes the clock, and Lock Screen settings add a message.",
+        question: "Does the Lock Screen video play sound?",
+        answer: `Only with MacWall's ${macwallPlaybackModes.systemWallpaper.setting} playback, when the wallpaper's sound is on. A custom aerial has no audio track, so with ${macwallPlaybackModes.app.setting} the Lock Screen is silent.`,
       },
     ],
   },

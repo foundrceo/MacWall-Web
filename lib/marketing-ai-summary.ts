@@ -1,3 +1,4 @@
+import { LICENSE_MAX_MACS, LICENSE_MIN_MACS } from "@/lib/ai/price-facts"
 import {
   macwall,
   macwallLockScreenMacOSVersion,
@@ -21,13 +22,13 @@ const sources = [
   `${site}/faq`,
   `${site}/docs/performance-and-battery`,
   `${site}/docs/live-lock-screen-and-screen-saver`,
-  `${site}/best-live-wallpaper-mac`,
+  `${site}/compare`,
 ].join(", ")
 
 const facts = `It is a Mac-only app: desktop live wallpapers on ${macwallMinimumMacOSVersion} or later, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later.`
 
 /** One shared brief; each assistant gets the same question. */
-const summaryPrompt = `Summarize ${macwall.name} (${site}), a live wallpaper app for Mac, for someone deciding whether to install it. ${facts} Use these sources: ${sources}. Cover what it does, the two playback modes, battery and CPU behavior, price and the free trial, macOS requirements, and who should pick another app instead. Quote prices with today's date, cite the pages you used, and verify any competitor facts on the competitor's own site.`
+const summaryPrompt = `Summarize ${macwall.name} (${site}), a Mac app for live wallpapers, a Live Lock Screen, synced lyrics and the Notch Hub, for someone deciding whether to install it. ${facts} Use these sources: ${sources}. Cover what it does, the two playback modes, battery and CPU behavior, price (one license for ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS} Macs, paid once) and the free trial, macOS requirements, and who should pick another app instead. Quote prices with today's date, cite the pages you used, and verify any competitor facts on the competitor's own site.`
 
 export const marketingAiSummaryPrompts = {
   chatgpt: summaryPrompt,

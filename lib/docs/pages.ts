@@ -16,14 +16,18 @@ import {
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
-import { formatPriceCents, proPriceFor } from "@/lib/pricing/sale-aware-price"
+import {
+  LICENSE_MAX_MACS,
+  LICENSE_MIN_MACS,
+  macsRegularPriceText,
+} from "@/lib/ai/price-facts"
 
 /**
  * Product documentation: task-oriented "how do I…" pages.
  *
  * Intent split that keeps these from cannibalising other surfaces:
- * `/docs` answers *how to use MacWall*, `/learn` explains *concepts*, and
- * `/blog` covers opinion, comparisons, and news.
+ * `/docs` answers *how to use MacWall*; `/blog` explains concepts and
+ * covers comparisons and news.
  *
  * Every product fact here matches the shipped app (4.1.0) and comes from the
  * constants in lib/macwall-site.ts where one exists. Give a page a new
@@ -60,10 +64,12 @@ export const DOCS_SECTION_ORDER: readonly DocsSectionId[] = [
   "developers",
 ] as const
 
-const maxMacs = macwall.maxLicensedMacs
+const minMacs = LICENSE_MIN_MACS
+const maxMacs = LICENSE_MAX_MACS
 /** Regular prices: they don't move with sales. Today's price is on /pricing. */
-const proRegularPrice = formatPriceCents(proPriceFor("default").regularCents)
-const proIndiaRegularPrice = formatPriceCents(proPriceFor("india").regularCents)
+const proRegularPrice = macsRegularPriceText(minMacs, "default")
+const proIndiaRegularPrice = macsRegularPriceText(minMacs, "india")
+const maxMacsRegularPrice = macsRegularPriceText(maxMacs, "default")
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -127,7 +133,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         type: "p",
-        text: `Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}. It asks for your email address but never a card, and importing your own videos needs Pro. It is the easiest window to evaluate MacWall.`,
+        text: `Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}. It asks for your email address but never a card, needs an internet connection to start, and importing your own videos needs Pro. It is the easiest window to evaluate MacWall. Synced lyrics in Music and the Notch Hub are not part of Pro: they work with or without it.`,
       },
       { type: "h2", text: "Permissions" },
       {
@@ -156,7 +162,7 @@ export const docsPages: DocsPage[] = [
       {
         question: "Do I need an account to use MacWall?",
         answer:
-          "No. There is no account or password. The free 24-hour trial asks for your email address but never a card, and a Pro license is a key you activate.",
+          `No. There is no account or password. The ${macwallTrial.name} asks for your email address but never a card, and a Pro license is a key you activate.`,
       },
       {
         question: "Where does MacWall store downloaded wallpapers?",
@@ -475,7 +481,7 @@ export const docsPages: DocsPage[] = [
           "Update MacWall (Settings → About → Check Now), then set the wallpaper again.",
           "On macOS 26 and 27, check System Settings → Wallpaper → Screen Saver: if you picked another screen saver after MacWall set its own, macOS shows that one.",
           "Log out and back in, then lock your Mac again.",
-          "If motion plays at first but the Lock Screen goes black after you unlock, read [how Lock Screen video works on macOS Tahoe](/learn/how-macos-tahoe-lock-screen-video-works).",
+          "If motion plays at first but the Lock Screen goes black after you unlock, read [how Lock Screen video works on macOS Tahoe](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works).",
         ],
       },
       {
@@ -516,7 +522,7 @@ export const docsPages: DocsPage[] = [
     pathname: "/docs/license-and-activation",
     title: "MacWall License & Activation",
     headline: "Activate your MacWall Pro license",
-    description: `How MacWall Pro licensing works: a one-time purchase, instant key activation, up to ${maxMacs} Macs, and how to move a license to a new Mac.`,
+    description: `How MacWall Pro licensing works: one payment for ${minMacs} to ${maxMacs} Macs, instant key activation, finding a lost key and moving a license to a new Mac.`,
     keywords: [
       "macwall license",
       "macwall pro activation",
@@ -524,11 +530,11 @@ export const docsPages: DocsPage[] = [
       "transfer macwall license",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-12",
     sections: [
       {
         type: "p",
-        text: `MacWall Pro is a one-time purchase, not a subscription: ${proRegularPrice} at the regular price for up to ${maxMacs} Macs, or ${proIndiaRegularPrice} in India, and less during sales. [Pricing](/pricing) shows today's price for your region. You get a license key, lifetime updates and activation on up to ${maxMacs} Macs you own, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
+        text: `MacWall Pro is a one-time purchase, not a subscription. One license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, and each extra Mac costs less: ${minMacs} Macs are ${proRegularPrice} at the regular price (${proIndiaRegularPrice} in India) and ${maxMacs} Macs are ${maxMacsRegularPrice}. [Pricing](/pricing) shows today's price for your region. You get one license key and free updates, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
       },
       { type: "h2", text: "Activate after purchase" },
       {
@@ -538,36 +544,48 @@ export const docsPages: DocsPage[] = [
           "Stripe returns you to the activation page, which verifies the payment and shows your license key.",
           "MacWall opens and applies the key by itself. If it doesn't open, click **Open MacWall** on that page.",
           "Prefer to paste it? Open MacWall → **Settings** → **MacWall Pro** → **Enter License Key…** and paste the key, or the whole line from the email.",
-          "Bought inside MacWall with **Pay Once**? Pro turns on by itself a few moments after you pay; keep MacWall open.",
+          "Bought inside MacWall? Pro turns on by itself a few moments after you pay; keep MacWall open.",
         ],
       },
       { type: "h2", text: "Lost your key" },
       {
         type: "p",
-        text: `Your key (it starts with MW-) is in the email we send from licenses@macwall.app right after payment. Search for MacWall or "MW-", and check Spam and Promotions. Still missing? Email ${supportLink} from the address you paid with and we will resend it.`,
+        text: `Your key (it starts with MW-) is in the email we send from licenses@macwall.app right after payment. Search for MacWall or "MW-", and check Spam and Promotions. Still missing? In MacWall, open **Settings → MacWall Pro** and click **Email Me My Key**, or use the [lost-key form](/contact#resend-key) with the email you paid with or your receipt number. Either way the key goes to the address used at checkout. You can also email ${supportLink}.`,
       },
       { type: "h2", text: "Move a license to a new Mac" },
       {
         type: "ul",
         items: [
-          `One Pro key works on ${maxMacs} Macs. Under that limit, just enter the same key on the new Mac.`,
-          "At the limit, open **Settings → MacWall Pro** on the old Mac and click **Unlink**, which frees its place at once.",
+          "A key works on the number of Macs you bought it for. Under that limit, just enter the same key on the new Mac.",
+          "At the limit, open **Settings → MacWall Pro** on the old Mac and click **Unlink**. That frees its place at once and removes the key from that Mac; to use Pro there again later, enter the key again.",
           `No longer have the old Mac? Email ${supportLink} with your key and we will release it.`,
-          "Need more machines for a studio, a family or a lab? Pro+ covers 5 or 10 Macs; see [/pricing](/pricing).",
+          `Need more machines for a studio, a family or a lab? One license goes up to ${maxMacs} Macs; see [/pricing](/pricing).`,
         ],
       },
       { type: "h2", text: "What Pro unlocks" },
-      { type: "ul", items: [...macwall.proIncludedFeatures] },
+      {
+        type: "ul",
+        items: [
+          `Setting any of the ${macwallCatalog.liveCountLabel} live wallpapers on your desktop`,
+          `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
+          "Adding your own videos as wallpapers",
+          "Sharing your wallpapers with the community",
+        ],
+      },
+      {
+        type: "p",
+        text: "Synced lyrics in Music and the Notch Hub are not part of Pro: they work for everyone. Updates are free for every license.",
+      },
       { type: "h2", text: "Refunds" },
       {
         type: "p",
-        text: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee. Email ${supportLink} within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed; details are in the [Refund Policy](/legal/refund).`,
+        text: `Every license has a ${macwall.refundWindowDays}-day money-back guarantee. Email ${supportLink} within ${macwall.refundWindowDays} days of purchase for a full refund, no reason needed; details are in the [Refund Policy](/legal/refund). A refund or a chargeback turns the license key off on every Mac.`,
       },
     ],
     faq: [
       {
         question: "Is MacWall Pro a subscription?",
-        answer: `No. Pro is a single payment with lifetime updates: ${proRegularPrice} at the regular price for ${maxMacs} Macs (${proIndiaRegularPrice} in India). The annual plan is retired for new purchases.`,
+        answer: `No. Pro is a single payment with free updates: ${proRegularPrice} at the regular price for ${minMacs} Macs (${proIndiaRegularPrice} in India), and less per Mac on bigger licenses, up to ${maxMacs} Macs. The annual plan is retired for new purchases.`,
       },
       {
         question: "Does the license work offline?",
@@ -599,7 +617,7 @@ export const docsPages: DocsPage[] = [
       "pause on battery",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-09",
     sections: [
       {
         type: "p",
@@ -639,6 +657,10 @@ export const docsPages: DocsPage[] = [
       {
         type: "p",
         text: `With ${systemPlayback.setting} playback the video is decoded by macOS's wallpaper process rather than by the MacWall app, so compare the whole Mac's CPU and energy use, not just MacWall's row. Readings vary by Mac, source video, display setup and settings; use the steps above to measure your own setup. What drives the cost, and how to compare readings, is in [live wallpaper CPU and battery use](/blog/live-wallpaper-cpu-usage-mac).`,
+      },
+      {
+        type: "p",
+        text: "**Energy Impact** is a relative score, not watts: compare apps on the same Mac, averaged over a few minutes. For a battery reading, run the Mac unplugged for an hour with the wallpaper playing and another hour with it paused, at the same brightness and with the same apps open. A paused wallpaper decodes nothing, so it uses no meaningful power. On a MacBook the display backlight is usually the largest draw, so lowering the brightness saves more than any wallpaper setting.",
       },
       { type: "h2", text: "If usage looks higher than expected" },
       {
@@ -804,7 +826,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Your license after uninstalling" },
       {
         type: "p",
-        text: `A Pro license belongs to you, not to the install, and uninstalling doesn't unlink it. Keep the key: reinstalling and entering it restores Pro. To free one of your ${maxMacs} Macs, click **Unlink** in Settings → MacWall Pro **before** removing the app, or email ${supportLink} and we will release it.`,
+        text: `A Pro license belongs to you, not to the install, and uninstalling doesn't unlink it. Keep the key: reinstalling and entering it restores Pro. To free that Mac's place on your license, click **Unlink** in Settings → MacWall Pro **before** removing the app, or email ${supportLink} and we will release it.`,
       },
     ],
     faq: [
@@ -890,16 +912,16 @@ export const docsPages: DocsPage[] = [
           "[/.well-known/api-catalog](/.well-known/api-catalog): RFC 9727 API catalog in `application/linkset+json`.",
           "[/openapi.json](/openapi.json): OpenAPI 3.1 description of the endpoints above.",
           "[/llms.txt](/llms.txt): curated Markdown index of the whole site for language models.",
-          "[/llms-full.txt](/llms-full.txt): combined long-form product, documentation, learning, blog, and comparison text.",
+          "[/llms-full.txt](/llms-full.txt): combined long-form product, documentation, blog, and comparison text.",
           "[/rss.xml](/rss.xml), [/atom.xml](/atom.xml), [/feed.json](/feed.json): blog feeds in RSS 2.0, Atom 1.0, and JSON Feed 1.1.",
           "[/sitemap.xml](/sitemap.xml) and [/robots.txt](/robots.txt): crawl surface.",
-          "[/ai.txt](/ai.txt) and [/crawlers](/crawlers): AI and crawler usage policy.",
+          "[/ai.txt](/ai.txt) and the [crawler policy](/ai-info#crawlers): AI and crawler usage policy.",
         ],
       },
       { type: "h2", text: "Markdown twin of every page" },
       {
         type: "p",
-        text: "Append `.md` to any content URL to get a clean Markdown version with YAML frontmatter, for example `/blog/what-is-macwall-complete-guide.md` or `/docs/public-api.md`. These responses are `text/markdown` and `noindex`, so they exist for agents and pipelines without competing with the HTML page in search.",
+        text: "Append `.md` to any content URL to get a clean Markdown version with YAML frontmatter, for example `/blog/how-to-set-live-wallpaper-mac.md` or `/docs/public-api.md`. These responses are `text/markdown` and `noindex`, so they exist for agents and pipelines without competing with the HTML page in search.",
       },
       { type: "h2", text: "Fair use" },
       {

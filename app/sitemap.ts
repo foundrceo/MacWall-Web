@@ -4,7 +4,6 @@ import { blogTilePoster } from "@/lib/blog/tile-media"
 import { curatedChangelogReleases } from "@/lib/changelog/curated-releases"
 import { webAutoChangelogReleases } from "@/lib/changelog/web-auto-releases"
 import { docsPages } from "@/lib/docs/pages"
-import { learnPages } from "@/lib/learn/pages"
 import { macwall } from "@/lib/macwall-site"
 import {
   collectionMembersFrom,
@@ -44,12 +43,12 @@ import type { MetadataRoute } from "next"
 
 function priorityForPath(path: string): number {
   if (path === "/") return 1
-  if (path === "/download" || path === "/best-live-wallpaper-mac") return 0.95
+  // /compare also holds the best live wallpaper apps ranking (2026-12-09).
+  if (path === "/download" || path === "/compare") return 0.95
   if (
     path === "/pricing" ||
     path === "/ai-info" ||
     path === "/blog" ||
-    path === "/compare" ||
     path === "/tools" ||
     path === "/wallpapers" ||
     path === WALLPAPER_COLLECTIONS_HUB_PATH ||
@@ -58,13 +57,9 @@ function priorityForPath(path: string): number {
     return 0.9
   if (path === "/wallpapers/macbook") return 0.9
   if (path.startsWith(`${WALLPAPER_COLLECTIONS_HUB_PATH}/`)) return 0.85
-  if (path === "/learn" || path === "/faq" || path === "/screen-saver-mac")
-    return 0.85
-  if (path.startsWith("/faq/")) return 0.75
-  if (path === "/about" || path === "/press") return 0.5
+  if (path === "/faq" || path === "/screen-saver-mac") return 0.85
+  if (path === "/about") return 0.5
   if (path.startsWith("/blog/") || path.startsWith("/docs/")) return 0.8
-  if (path.startsWith("/learn/")) return 0.75
-  if (path === "/crawlers") return 0.2
   if (
     path.startsWith("/wallpapers/") ||
     path.startsWith("/wallpaper/") ||
@@ -93,14 +88,11 @@ function changeFrequencyForPath(
 const SITEMAP_HUBS: readonly SitemapHub[] = [
   { path: "/blog", isChild: (path) => path.startsWith("/blog/") },
   { path: "/docs", isChild: (path) => path.startsWith("/docs/") },
-  { path: "/learn", isChild: (path) => path.startsWith("/learn/") },
-  { path: "/faq", isChild: (path) => path.startsWith("/faq/") },
   { path: "/tools", isChild: (path) => path.startsWith("/tools/") },
   { path: "/legal", isChild: (path) => path.startsWith("/legal/") },
   {
     path: "/compare",
-    isChild: (path) =>
-      path.startsWith("/alternatives/") || path === "/best-live-wallpaper-mac",
+    isChild: (path) => path.startsWith("/alternatives/"),
   },
   {
     path: DISPLAY_PAGES_PATH,
@@ -245,7 +237,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ),
     ])
   }
-  for (const page of [...docsPages, ...learnPages]) {
+  for (const page of docsPages) {
     addImages(
       images,
       page.pathname,

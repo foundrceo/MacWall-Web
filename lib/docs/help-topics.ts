@@ -19,6 +19,7 @@ import {
   macwallImportFormatsOrLabel,
   macwallLockScreenMacOSVersion,
 } from "@/lib/macwall-site"
+import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 
 export type HelpTopic = {
   title: string
@@ -62,7 +63,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
   {
     title: "License & Pro",
-    description: `One payment, no subscription, up to ${macwall.maxLicensedMacs} Macs, and how to move your key to a new Mac.`,
+    description: `One payment, no subscription, ${MACS_PER_KEY} to ${MACS_PER_KEY + maxExtraSeats(1)} Macs on one license, and how to move your key to a new Mac.`,
     linkLabel: "License",
     href: "/docs/license-and-activation",
     icon: Key01Icon,

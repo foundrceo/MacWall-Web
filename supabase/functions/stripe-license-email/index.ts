@@ -4,7 +4,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.105.4"
 
 import { renderEmailHtml, renderEmailText } from "../_shared/email-layout.ts"
 import {
-  buildFriendCreditReminder,
   buildLicenseEmail,
 } from "../_shared/license-email-template.ts"
 import { buildLifecycleEmail } from "../_shared/lifecycle-emails.ts"
@@ -886,174 +885,6 @@ function inferDeviceCountFromAmounts(
   return Math.min(base + added, MAX_LICENSE_DEVICES)
 }
 
-const FRIEND_COUPON_ID = "macwall_friend_5"
-const FRIEND_AMOUNT_CENTS = 500
-const FRIEND_MIN_CENTS = 600
-const FRIEND_DAYS = 30
-const FRIEND_REMINDER_DAYS = 3
-const FRIEND_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-
-/** Same session always mints the same code, so a webhook retry stays idempotent. */
-async function friendCodeForSession(sessionId: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(`macwall-friend:${sessionId}`)
-  )
-  const bytes = new Uint8Array(digest)
-  let code = "MWF"
-  for (let i = 0; i < 8; i++) {
-    code += FRIEND_ALPHABET[bytes[i] % FRIEND_ALPHABET.length]
-  }
-  return code
-}
-
-function friendExpiresLabel(unixSeconds: number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(unixSeconds * 1000))
-}
-
-function stripeErrorCode(error: unknown): string {
-  if (error && typeof error === "object" && "code" in error) {
-    return String((error as { code: unknown }).code)
-  }
-  return ""
-}
-
-/**
- * One $5 coupon for a friend, created on the paid session. A repeat of the
- * same session returns the same code. Failure here must not block the
- * license email.
- */
-async function issueFriendCredit(
-  stripe: Stripe,
-  sessionId: string,
-  purchasedAtUnix: number
-): Promise<{
-  code: string
-  expiresLabel: string
-  checkoutHref: string
-  remindAt: string
-} | null> {
-  try {
-    try {
-      await stripe.coupons.retrieve(FRIEND_COUPON_ID)
-    } catch (error) {
-      if (stripeErrorCode(error) !== "resource_missing") throw error
-      try {
-        await stripe.coupons.create({
-          id: FRIEND_COUPON_ID,
-          amount_off: FRIEND_AMOUNT_CENTS,
-          currency: "usd",
-          duration: "once",
-          name: "$5 off MacWall",
-        })
-      } catch (createError) {
-        if (stripeErrorCode(createError) !== "resource_already_exists") {
-          throw createError
-        }
-      }
-    }
-
-    const expiresAt = purchasedAtUnix + FRIEND_DAYS * 24 * 60 * 60
-    const created = await stripe.promotionCodes.create(
-      {
-        coupon: FRIEND_COUPON_ID,
-        code: await friendCodeForSession(sessionId),
-        max_redemptions: 1,
-        expires_at: expiresAt,
-        metadata: {
-          purpose: "friend_credit",
-          checkout_session_id: sessionId,
-        },
-        restrictions: {
-          minimum_amount: FRIEND_MIN_CENTS,
-          minimum_amount_currency: "usd",
-        },
-      },
-      { idempotencyKey: `friend_credit_${sessionId}` }
-    )
-    const code = created.code?.trim().toUpperCase()
-    if (!code) return null
-    const expiresUnix = created.expires_at ?? expiresAt
-    const remindAt = new Date(
-      (expiresUnix - FRIEND_REMINDER_DAYS * 24 * 60 * 60) * 1000
-    ).toISOString()
-    return {
-      code,
-      expiresLabel: friendExpiresLabel(expiresUnix),
-      checkoutHref: `${siteBaseUrl()}/api/checkout/create-session?offer=permanent&promo=${encodeURIComponent(code)}`,
-      remindAt,
-    }
-  } catch (error) {
-    console.error(
-      "[stripe-license-email] friend_credit_failed",
-      error instanceof Error ? error.message : "error"
-    )
-    return null
-  }
-}
-
-async function scheduleFriendCreditReminder(args: {
-  supabase: ReturnType<typeof createClient>
-  resendKey: string
-  from: string
-  appName: string
-  to: string
-  sessionId: string
-  friend: {
-    code: string
-    expiresLabel: string
-    checkoutHref: string
-    remindAt: string
-  }
-}): Promise<void> {
-  try {
-    if (Date.parse(args.friend.remindAt) <= Date.now()) return
-    const email = args.to.trim().toLowerCase()
-    const { data: suppressed } = await args.supabase.rpc(
-      "macwall_email_suppressed",
-      { p_email: email }
-    )
-    if (suppressed === true) return
-    const unsubscribe = await unsubscribeUrlsFor(email)
-    const mail = buildFriendCreditReminder({
-      appName: args.appName,
-      siteUrl: siteBaseUrl(),
-      logoUrl: logoUrl(),
-      supportEmail: supportEmail(),
-      code: args.friend.code,
-      expiresLabel: args.friend.expiresLabel,
-      checkoutHref: args.friend.checkoutHref,
-      unsubscribeHref: unsubscribe?.page ?? null,
-    })
-    const result = await sendMarketingEmail({
-      resendKey: args.resendKey,
-      from: marketingFrom(args.from),
-      to: email,
-      mail,
-      unsubscribeOneClick: unsubscribe?.oneClick ?? null,
-      idempotencyKey: `friend-credit-reminder/${args.sessionId}`,
-      tags: [
-        { name: "category", value: "customer" },
-        { name: "step", value: "friend_credit_reminder" },
-      ],
-      scheduledAt: args.friend.remindAt,
-    })
-    if (!result.ok) {
-      console.error("[stripe-license-email] friend_credit_reminder_failed")
-    }
-  } catch (error) {
-    console.error(
-      "[stripe-license-email] friend_credit_reminder_exception",
-      error instanceof Error ? error.message : "error"
-    )
-  }
-}
-
 async function handleCheckoutCompleted(args: {
   event: Stripe.Event
   stripe: Stripe
@@ -1432,10 +1263,9 @@ async function handleCheckoutCompleted(args: {
   })
 
   const appName = Deno.env.get("APP_NAME")?.trim() || "MacWall"
-  const friend =
-    session.amount_total === 0
-      ? null
-      : await issueFriendCredit(stripe, session.id, session.created)
+  // The $5 friend coupon was retired (owner, 2026-12-12): new purchases get
+  // none. Codes already sent still work at checkout until they expire.
+  const friend = null
   const sent = await deliverLicenseEmail({
     resendKey,
     from,
@@ -1473,17 +1303,6 @@ async function handleCheckoutCompleted(args: {
   }
 
   // The license is delivered; nothing below may fail the webhook.
-  if (friend) {
-    await scheduleFriendCreditReminder({
-      supabase,
-      resendKey,
-      from,
-      appName,
-      to: customerEmail,
-      sessionId: session.id,
-      friend,
-    })
-  }
   await scheduleAffiliateInviteEmail({
     supabase,
     resendKey,
@@ -2407,6 +2226,77 @@ async function handleChargeRefunded(args: {
 }
 
 /**
+ * A chargeback the buyer won. Stripe sends charge.dispute.* for a chargeback,
+ * never charge.refunded, so before this a buyer who disputed the charge got
+ * the money back from their bank and kept a working key. Only a lost dispute
+ * revokes: one that is still open or that MacWall won leaves the key alone.
+ * The payment is recorded as refunded, like a real refund, so a later
+ * completion event can't activate the key again.
+ */
+async function handleChargeDisputeClosed(args: {
+  event: Stripe.Event
+  stripe: Stripe
+  supabase: ReturnType<typeof createClient>
+}): Promise<Response> {
+  const dispute = args.event.data.object as Stripe.Dispute
+  if (dispute.status !== "lost") {
+    return Response.json({ ok: true, skipped: `dispute_${dispute.status}` })
+  }
+
+  let paymentIntentId =
+    typeof dispute.payment_intent === "string"
+      ? dispute.payment_intent
+      : (dispute.payment_intent?.id ?? null)
+  let licenseKeyFromMetadata: string | null = null
+  const chargeRef = dispute.charge
+  try {
+    // The key and, for older charges, the payment id live on the charge.
+    const charge =
+      typeof chargeRef === "string"
+        ? await args.stripe.charges.retrieve(chargeRef)
+        : chargeRef
+    licenseKeyFromMetadata = charge?.metadata?.license_key?.trim() || null
+    if (!paymentIntentId && charge) {
+      paymentIntentId =
+        typeof charge.payment_intent === "string"
+          ? charge.payment_intent
+          : (charge.payment_intent?.id ?? null)
+    }
+  } catch (error) {
+    console.error(
+      "[stripe-license-email] dispute_charge_lookup_failed",
+      error instanceof Error ? error.message : "error"
+    )
+    // Without a payment id there is nothing to match: a 500 makes Stripe retry.
+    if (!paymentIntentId) {
+      return Response.json(
+        { ok: false, error: "dispute_lookup_failed" },
+        { status: 500 }
+      )
+    }
+  }
+
+  if (!paymentIntentId && !licenseKeyFromMetadata) {
+    return Response.json({ ok: true, skipped: "no_lookup_key" })
+  }
+  const { data: revoked, error } = await args.supabase.rpc(
+    "record_macwall_stripe_refund",
+    {
+      p_payment_intent_id: paymentIntentId,
+      p_license_key: licenseKeyFromMetadata,
+    }
+  )
+  if (error) {
+    console.error("[stripe-license-email] dispute_revoke_failed", error.message)
+    return Response.json(
+      { ok: false, error: "refund_record_failed" },
+      { status: 500 }
+    )
+  }
+  return Response.json({ ok: true, revoked: revoked ?? 0 })
+}
+
+/**
  * One place that routes each Stripe event. Crypto, bank debits and other
  * delayed methods complete the Checkout first and pay later: the license is
  * minted on checkout.session.async_payment_succeeded, through the same path
@@ -2466,6 +2356,10 @@ async function handleStripeEvent(args: {
 
   if (event.type === "charge.refunded") {
     return handleChargeRefunded({ event, stripe, supabase })
+  }
+
+  if (event.type === "charge.dispute.closed") {
+    return handleChargeDisputeClosed({ event, stripe, supabase })
   }
 
   if (

@@ -45,7 +45,7 @@ export function SectionNav() {
   return (
     <nav
       aria-label="Dashboard sections"
-      className="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky top-0 z-10 -mx-4 border-b border-line-soft bg-paper-alt/85 px-4 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
     >
       <ul className="-mx-1 flex [scrollbar-width:none] gap-0.5 overflow-x-auto px-1 py-2 [&::-webkit-scrollbar]:hidden">
         {SECTIONS.map(({ id, label }) => {
@@ -56,10 +56,10 @@ export function SectionNav() {
                 href={`#${id}`}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "inline-flex h-7 items-center rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
                   current
-                    ? "bg-fill-hover text-foreground"
-                    : "hover:bg-fill text-muted-foreground hover:text-foreground"
+                    ? "bg-paper text-ink-strong shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+                    : "text-ink-soft hover:bg-ink-strong/[0.06] hover:text-ink-strong"
                 )}
               >
                 {label}

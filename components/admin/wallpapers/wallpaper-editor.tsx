@@ -112,12 +112,12 @@ export function WallpaperEditor({
       aria-label={`Edit ${wallpaper.name}`}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <header className="flex shrink-0 items-center gap-1 border-b border-border py-2.5 pr-2.5 pl-4">
+      <header className="flex min-h-14 shrink-0 items-center gap-1 border-b border-line-soft py-2.5 pr-3 pl-5">
         <div className="min-w-0 flex-1 pr-2">
-          <h2 className="truncate text-[13px] font-medium text-foreground">
+          <h2 className="truncate text-[15px] leading-tight font-semibold tracking-[-0.016em] text-ink-strong">
             {wallpaper.name}
           </h2>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="mt-0.5 truncate text-[12px] text-ink-soft tabular-nums">
             {wallpaper.id}
           </p>
         </div>
@@ -129,8 +129,8 @@ export function WallpaperEditor({
 
       {/* `relative`: Radix puts hidden form inputs next to the select and the
           switches; they must scroll with this pane, not stretch the page. */}
-      <div className="relative min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-        <div className="p-4">
+      <div className="relative min-h-0 flex-1 divide-y divide-line-soft overflow-y-auto">
+        <div className="p-5">
           <video
             key={wallpaper.videoUrl}
             src={wallpaper.videoUrl}
@@ -139,11 +139,11 @@ export function WallpaperEditor({
             playsInline
             preload="metadata"
             aria-label={`Preview of ${wallpaper.name}`}
-            className="bg-fill aspect-video w-full rounded-lg object-cover ring-1 ring-border"
+            className="aspect-video w-full rounded-[8px] bg-paper-sunk object-cover ring-1 ring-line-soft"
           />
         </div>
 
-        <div className="space-y-4 p-4">
+        <div className="space-y-4 p-5">
           <Field label="Name" htmlFor={`${id}-name`} error={problems.name}>
             <Input
               id={`${id}-name`}
@@ -192,7 +192,7 @@ export function WallpaperEditor({
             htmlFor={`${id}-tags`}
             hint={
               problems.tags ? (
-                <span className="text-amber">{problems.tags}</span>
+                <span className="text-tone-amber">{problems.tags}</span>
               ) : (
                 `${tagCount} of ${TAG_LIMIT} tags, separated by commas. ${TAG_MAX_LENGTH} characters max each.`
               )
@@ -209,22 +209,22 @@ export function WallpaperEditor({
           </Field>
         </div>
 
-        <div className="px-4 py-1.5">
+        <div className="divide-y divide-line-soft px-5 py-1">
           {TOGGLES.map((toggle) => (
             <label
               key={toggle.key}
-              className="flex cursor-pointer items-center justify-between gap-4 py-2.5"
+              className="flex cursor-pointer items-center justify-between gap-4 py-3"
             >
               <span className="min-w-0">
                 <span
                   id={`${id}-${toggle.key}-label`}
-                  className="block text-[13px] font-medium text-foreground"
+                  className="block text-[13px] font-medium text-ink-strong"
                 >
                   {toggle.label}
                 </span>
                 <span
                   id={`${id}-${toggle.key}-hint`}
-                  className="block text-xs text-muted-foreground"
+                  className="mt-0.5 block text-[12px] text-ink-soft"
                 >
                   {toggle.hint}
                 </span>
@@ -242,7 +242,7 @@ export function WallpaperEditor({
           ))}
         </div>
 
-        <div className="p-4">
+        <div className="p-5">
           <DataList
             items={[
               { label: "Likes", value: wallpaper.likeCount.toLocaleString() },
@@ -263,17 +263,20 @@ export function WallpaperEditor({
         </div>
       </div>
 
-      <footer className="shrink-0 space-y-3 border-t border-border px-4 py-3">
+      <footer className="shrink-0 space-y-3 border-t border-line-soft bg-paper p-4">
         {error ? <Notice title="Changes not saved">{error}</Notice> : null}
         <div className="flex items-center gap-2">
           <p
             aria-live="polite"
-            className="mr-auto flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+            className="mr-auto flex min-w-0 items-center gap-2 text-[12px] text-ink-soft"
           >
             {dirty ? (
               <StatusDot tone="amber" />
             ) : saved ? (
-              <Check aria-hidden className="text-green size-3.5 shrink-0" />
+              <Check
+                aria-hidden
+                className="size-3.5 shrink-0 text-tone-green"
+              />
             ) : null}
             <span className="truncate">
               {dirty
@@ -295,9 +298,7 @@ export function WallpaperEditor({
             </Button>
           ) : null}
           <Button type="submit" size="sm" disabled={!canSave}>
-            {saving ? (
-              <Spinner className="size-3.5 text-primary-foreground" />
-            ) : null}
+            {saving ? <Spinner className="size-3.5 text-white" /> : null}
             {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>

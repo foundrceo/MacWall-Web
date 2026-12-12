@@ -120,10 +120,12 @@ test("every merged post is a one-hop 308 to a live page", () => {
     const slug = rule.source.slice("/blog/".length)
     assert.ok(!liveSlugs.has(slug), `${slug} is live and redirected`)
     assert.equal(rule.permanent, true, rule.source)
-    assert.equal(resolve(rule.destination), null, `${rule.source} chains`)
-    if (rule.destination.startsWith("/blog/"))
+    // A destination may land on a section (`#id`); the path must not redirect.
+    const [target] = rule.destination.split("#")
+    assert.equal(resolve(target), null, `${rule.source} chains`)
+    if (target.startsWith("/blog/"))
       assert.ok(
-        liveSlugs.has(rule.destination.slice("/blog/".length)),
+        liveSlugs.has(target.slice("/blog/".length).replace(/\.md$/, "")),
         `${rule.source} points at a missing post`
       )
   }
@@ -147,7 +149,7 @@ test("related reading excludes the post itself and stays in range", () => {
     const guides = getRelatedGuides(article.slug)
     assert.ok(guides.length <= 3)
     for (const guide of guides)
-      assert.match(guide.pathname, /^\/(docs|learn)\//, article.slug)
+      assert.match(guide.pathname, /^\/docs\//, article.slug)
   }
   const lockScreen = getRelatedBlogArticles("how-to-change-lock-screen-on-mac")
   assert.ok(

@@ -166,9 +166,9 @@ const fonts = [
   },
   {
     name: "Geist",
-    data: readFileSync(
-      join(root, "node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf")
-    ),
+    // Geist (SIL OFL) as bundled with Next's OG renderer; the `geist`
+    // package was removed from the site on 2026-12-09.
+    data: readFileSync(join(root, "scripts/og/Geist-Regular.ttf")),
     weight: 400,
   },
 ]

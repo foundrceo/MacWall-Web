@@ -60,7 +60,7 @@ export function TicketList({
 
   return (
     <>
-      <div className="shrink-0 space-y-2 border-b border-border p-3">
+      <div className="shrink-0 space-y-2.5 border-b border-line-soft p-3">
         <SearchInput
           value={search}
           onChange={onSearchChange}
@@ -104,7 +104,7 @@ export function TicketList({
             onShowOpen={() => onFilterChange("open")}
           />
         ) : (
-          <ul className="space-y-0.5 p-1.5">
+          <ul className="space-y-px p-2">
             {items.map((item) => (
               <li key={item.id}>
                 <TicketRow
@@ -146,8 +146,8 @@ function TicketRow({
       onClick={() => onSelect(item.id)}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "flex w-full items-start gap-2.5 rounded-lg px-1.5 py-2.5 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-fill-hover" : "hover:bg-fill"
+        "flex w-full items-start gap-2.5 rounded-[10px] px-2 py-2.5 text-left transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
+        active ? "bg-ink-strong/[0.07]" : "hover:bg-ink-strong/[0.04]"
       )}
     >
       <Avatar name={name} className="mt-px" />
@@ -157,10 +157,10 @@ function TicketRow({
             className={cn(
               "min-w-0 flex-1 truncate text-[13px]",
               needsReply
-                ? "font-semibold text-foreground"
+                ? "font-semibold text-ink-strong"
                 : item.isResolved
-                  ? "font-medium text-muted-foreground"
-                  : "text-soft font-medium"
+                  ? "font-medium text-ink-soft"
+                  : "font-medium text-ink-strong"
             )}
           >
             {name}
@@ -170,20 +170,20 @@ function TicketRow({
               {SENTIMENT[item.sentiment].label}
             </Badge>
           ) : null}
-          <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-[11px] text-ink-soft tabular-nums">
             {formatRelativeTime(last?.createdAt ?? item.createdAt)}
           </span>
         </span>
         <span className="mt-0.5 flex h-5 items-center gap-2">
           {typing ? (
-            <span className="text-blue min-w-0 flex-1 truncate text-xs font-medium">
+            <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-tone-blue">
               Typing…
             </span>
           ) : (
             <span
               className={cn(
-                "min-w-0 flex-1 truncate text-xs",
-                needsReply ? "text-soft" : "text-muted-foreground"
+                "min-w-0 flex-1 truncate text-[12px]",
+                needsReply ? "text-ink-strong" : "text-ink-soft"
               )}
             >
               {inboxPreview(item)}
@@ -242,9 +242,9 @@ function EmptyList({
 
 function TicketListSkeleton() {
   return (
-    <div role="status" aria-label="Loading conversations" className="p-1.5">
+    <div role="status" aria-label="Loading conversations" className="p-2">
       {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} className="flex items-start gap-2.5 px-1.5 py-2.5">
+        <div key={index} className="flex items-start gap-2.5 px-2 py-2.5">
           <Skeleton className="size-8 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex items-center gap-2">

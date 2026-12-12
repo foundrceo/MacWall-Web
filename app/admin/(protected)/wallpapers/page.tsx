@@ -8,6 +8,7 @@ export default async function AdminWallpapersPage({
   const { q } = await searchParams
   const initialQuery = (Array.isArray(q) ? q[0] : q) ?? ""
 
-  // Keyed so a new `?q=` (from ⌘K, say) restarts the search on this page.
+  // Keyed so a new `?q=` (from an upload's "Open in catalog" link, say)
+  // restarts the search on this page.
   return <WallpapersView key={initialQuery} initialQuery={initialQuery} />
 }

@@ -51,7 +51,7 @@ export function LicensesSection({ snapshot }: SectionProps) {
         />
       </StatGroup>
 
-      <Panel className="grid divide-y divide-border lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <Panel className="grid divide-y divide-line-soft lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         <PartBar
           className="p-4"
           title="By plan"

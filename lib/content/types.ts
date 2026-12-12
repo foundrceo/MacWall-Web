@@ -53,7 +53,8 @@ export type ContentVideoBlock = {
 
 export type ContentBlock =
   | { type: "p"; text: string }
-  | { type: "h2"; text: string }
+  /** `id` makes the heading a link target (`/blog/post#id`), for redirects and deep links. */
+  | { type: "h2"; text: string; id?: string }
   | { type: "h3"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }

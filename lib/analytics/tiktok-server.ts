@@ -21,6 +21,8 @@ function resolveTikTokTestEventCode(): string | undefined {
   return code && code.length > 0 ? code : undefined
 }
 
+const TIKTOK_TIMEOUT_MS = 8_000
+
 /** TikTok Events API 2.0 endpoint. */
 const TIKTOK_EVENTS_API_URL =
   "https://business-api.tiktok.com/open_api/v1.3/event/track/"
@@ -59,6 +61,13 @@ export async function sendTikTokServerEvent(
   const pixelCode = resolveTikTokPixelId()
 
   if (!accessToken || !pixelCode) {
+    return { ok: true, skipped: true }
+  }
+
+  // Local dev shares the live pixel and token from .env, so every localhost
+  // page view would land in the real ad account. Only send from dev when a
+  // TikTok test event code routes it to Test Events.
+  if (process.env.NODE_ENV !== "production" && !resolveTikTokTestEventCode()) {
     return { ok: true, skipped: true }
   }
 
@@ -113,6 +122,8 @@ export async function sendTikTokServerEvent(
         "Content-Type": "application/json",
         "Access-Token": accessToken,
       },
+      // Same cap as Meta's: a slow TikTok must not hold the request open.
+      signal: AbortSignal.timeout(TIKTOK_TIMEOUT_MS),
       body: JSON.stringify(body),
     })
 

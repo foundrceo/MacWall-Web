@@ -222,7 +222,7 @@ export function webPageJsonLd(input: {
   return jsonLdGraph(breadcrumb, page)
 }
 
-/** CollectionPage + BreadcrumbList + ItemList for hub pages such as /docs and /learn. */
+/** CollectionPage + BreadcrumbList + ItemList for hub pages such as /docs and /compare. */
 export function collectionPageJsonLd(input: {
   pathname: string
   name: string
@@ -303,7 +303,7 @@ export type ArticleCitation = string | { name: string; url: string }
 
 /**
  * BreadcrumbList + WebPage + Article for an editorial page: `BlogPosting` for
- * the blog, `Article` for /learn and comparison pages, `TechArticle` for docs.
+ * the blog, `Article` for comparison pages, `TechArticle` for docs.
  * Author and publisher are the site Organization; a Person author needs a
  * real, consenting person with a public profile, so none is emitted here.
  */

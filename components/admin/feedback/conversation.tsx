@@ -87,7 +87,7 @@ export function Conversation({
 
   return (
     <>
-      <header className="@container flex min-h-14 shrink-0 items-center gap-2.5 border-b border-border px-3 py-2 sm:px-4">
+      <header className="@container flex min-h-14 shrink-0 items-center gap-2.5 border-b border-line-soft bg-paper px-3 py-2 sm:px-4">
         <IconButton
           label="Back to inbox"
           className="-ml-1 lg:hidden"
@@ -98,7 +98,7 @@ export function Conversation({
         <Avatar name={name} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="truncate text-[13px] font-semibold text-foreground">
+            <h2 className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
               {name}
             </h2>
             {ticket.sentiment !== "neutral" ? (
@@ -115,7 +115,7 @@ export function Conversation({
               </Badge>
             ) : null}
           </div>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-[12px] text-ink-soft">
             {chatId ? (
               <>
                 <span className="font-mono tabular-nums">{chatId}</span>

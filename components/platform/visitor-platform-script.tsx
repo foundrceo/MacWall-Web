@@ -1,12 +1,13 @@
 /**
  * Tags <html> with the visitor's platform before first paint, so download
- * CTAs render the right button immediately (rules in app/globals.css):
+ * CTAs render the right button immediately (the `platform-*` variants in
+ * styles/product-theme.css, used through components/product/on-platform.tsx):
  *
- * - `mac`: a desktop Mac. Gets the .dmg (`.mw-when-mac`).
+ * - `mac`: a desktop Mac. Gets the .dmg (`platform-mac`).
  * - `desktop-other`: Windows, Linux, ChromeOS. Gets "Send to my Mac"
- *   (`.mw-when-not-mac`) and the desktop layout (`.mw-when-desktop`).
+ *   (`platform-other`).
  * - `mobile`: phones and tablets, iPads that report a Mac included. Gets
- *   "Send to my Mac" and the phone layout (`.mw-when-mobile`).
+ *   "Send to my Mac" and the phone layout (`platform-mobile`).
  *
  * Desktop crawlers and headless renderers get `mac`, so a rendered snapshot
  * shows the primary "Download for Mac" CTA. `?send=1` (where /download/latest

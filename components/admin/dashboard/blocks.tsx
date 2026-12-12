@@ -60,7 +60,7 @@ export function InlineEmpty({
   return (
     <p
       className={cn(
-        "flex min-h-24 items-center justify-center px-4 text-center text-[13px] text-pretty text-muted-foreground",
+        "flex min-h-24 items-center justify-center rounded-[10px] px-4 text-center text-[13px] text-pretty text-ink-soft",
         className
       )}
     >
@@ -76,8 +76,8 @@ export function PanelFigure({
 }: Readonly<{ value: ReactNode; label?: ReactNode }>) {
   return (
     <p className="flex items-baseline gap-1.5 text-[13px] whitespace-nowrap">
-      <span className="font-medium text-foreground tabular-nums">{value}</span>
-      {label ? <span className="text-muted-foreground">{label}</span> : null}
+      <span className="font-medium text-ink-strong tabular-nums">{value}</span>
+      {label ? <span className="text-ink-soft">{label}</span> : null}
     </p>
   )
 }
@@ -138,11 +138,11 @@ export function RankedList({
           >
             <span
               aria-hidden
-              className="bg-blue/12 absolute inset-y-0 left-0 rounded-md"
+              className="absolute inset-y-0 left-0 rounded-[7px] bg-tone-blue/[0.08]"
               style={{ width: `${Math.max(1, (row.value / peak) * 100)}%` }}
             />
             <span
-              className="relative min-w-0 flex-1 truncate text-foreground"
+              className="relative min-w-0 flex-1 truncate text-ink-strong"
               title={row.label}
             >
               {row.label}
@@ -150,11 +150,11 @@ export function RankedList({
             {row.detail ? (
               <span className="relative shrink-0">{row.detail}</span>
             ) : null}
-            <span className="relative shrink-0 font-medium text-foreground tabular-nums">
+            <span className="relative shrink-0 font-medium text-ink-strong tabular-nums">
               {formatValue(row.value)}
             </span>
             {showShare ? (
-              <span className="relative w-11 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+              <span className="relative w-11 shrink-0 text-right text-[12px] text-ink-soft tabular-nums">
                 {formatPercent(percentOf(row.value, sum))}
               </span>
             ) : null}
@@ -166,7 +166,7 @@ export function RankedList({
           type="button"
           variant="ghost"
           size="xs"
-          className="mt-2 text-muted-foreground"
+          className="mt-2 -ml-1 text-link hover:bg-transparent hover:underline"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
@@ -211,25 +211,25 @@ export function Funnel({
         >
           <span
             aria-hidden
-            className="bg-blue/12 absolute inset-y-0 left-0 rounded-md"
+            className="absolute inset-y-0 left-0 rounded-[8px] bg-tone-blue/[0.08]"
             style={{ width: `${Math.max(1, (step.value / peak) * 100)}%` }}
           />
-          <span className="relative w-4 shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span className="relative w-4 shrink-0 text-[12px] text-ink-soft tabular-nums">
             {index + 1}
           </span>
-          <span className="relative min-w-0 flex-1 truncate text-foreground">
+          <span className="relative min-w-0 flex-1 truncate text-ink-strong">
             {step.label}
             {step.hint ? (
-              <span className="ml-2 text-xs text-muted-foreground">
+              <span className="ml-2 text-[12px] text-ink-soft">
                 {step.hint}
               </span>
             ) : null}
           </span>
-          <span className="relative shrink-0 font-medium text-foreground tabular-nums">
+          <span className="relative shrink-0 font-medium text-ink-strong tabular-nums">
             {formatCount(step.value)}
           </span>
           {hasNotes ? (
-            <span className="relative w-14 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+            <span className="relative w-14 shrink-0 text-right text-[12px] text-ink-soft tabular-nums">
               {step.note ?? ""}
             </span>
           ) : null}
@@ -265,9 +265,11 @@ export function PartBar({
   return (
     <div className={cn("min-w-0", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h4 className="text-[13px] font-medium text-foreground">{title}</h4>
+        <h4 className="text-[13px] font-semibold tracking-[-0.006em] text-ink-strong">
+          {title}
+        </h4>
         {figure && total > 0 ? (
-          <p className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+          <p className="text-[12px] whitespace-nowrap text-ink-soft tabular-nums">
             {figure}
           </p>
         ) : null}
@@ -276,7 +278,7 @@ export function PartBar({
         <>
           <div
             aria-hidden
-            className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full"
+            className="mt-3 flex h-2 gap-[3px] overflow-hidden rounded-full bg-ink-strong/[0.06]"
           >
             {parts.map((part) =>
               part.value > 0 ? (
@@ -292,13 +294,13 @@ export function PartBar({
             {parts.map((part) => (
               <div key={part.label} className="flex items-center gap-2">
                 <StatusDot tone={part.tone} className="size-1.5" />
-                <dt className="text-soft min-w-0 flex-1 truncate">
+                <dt className="min-w-0 flex-1 truncate text-ink-soft">
                   {part.label}
                 </dt>
-                <dd className="font-medium text-foreground tabular-nums">
+                <dd className="font-medium text-ink-strong tabular-nums">
                   {formatCount(part.value)}
                 </dd>
-                <dd className="w-11 text-right text-xs text-muted-foreground tabular-nums">
+                <dd className="w-11 text-right text-[12px] text-ink-soft tabular-nums">
                   {formatPercent(percentOf(part.value, total))}
                 </dd>
               </div>
@@ -306,7 +308,7 @@ export function PartBar({
           </dl>
         </>
       ) : (
-        <p className="mt-3 text-[13px] text-muted-foreground">{empty}</p>
+        <p className="mt-3 text-[13px] text-ink-soft">{empty}</p>
       )}
     </div>
   )
@@ -318,7 +320,7 @@ export function PartBar({
 
 export type LegendItem = {
   label: string
-  /** A CSS colour: `var(--chart-1)` and friends. */
+  /** A CSS colour: `var(--color-series-1)` and friends. */
   color: string
   dashed?: boolean
 }
@@ -331,7 +333,7 @@ export function Legend({
   return (
     <ul
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground",
+        "flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-soft",
         className
       )}
     >
@@ -340,8 +342,8 @@ export function Legend({
           <span
             aria-hidden
             className={cn(
-              "w-4 shrink-0 border-t-2",
-              item.dashed && "border-dashed opacity-60"
+              "w-4 shrink-0 rounded-full border-t-2",
+              item.dashed && "rounded-none border-dashed opacity-60"
             )}
             style={{ borderColor: item.color }}
           />

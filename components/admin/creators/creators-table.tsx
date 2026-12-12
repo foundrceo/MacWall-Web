@@ -44,29 +44,24 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-const headCell = "h-9 px-3 text-xs font-medium text-muted-foreground"
-const bodyCell = "px-3 py-1.5"
+const bodyCell = "py-1.5"
 
 /** Agreed and Paid drop out below `md`, Due below `lg`; Left always shows. */
 function HeaderRow() {
   return (
     <TableHeader>
-      <TableRow className="border-border hover:bg-transparent">
-        <TableHead className={cn(headCell, "pl-4")}>Creator</TableHead>
-        <TableHead className={headCell}>Reels</TableHead>
-        <TableHead className={headCell}>Content</TableHead>
-        <TableHead className={headCell}>Payment</TableHead>
-        <TableHead className={cn(headCell, "hidden text-right md:table-cell")}>
+      <TableRow>
+        <TableHead className="pl-4">Creator</TableHead>
+        <TableHead>Reels</TableHead>
+        <TableHead>Content</TableHead>
+        <TableHead>Payment</TableHead>
+        <TableHead className="hidden text-right md:table-cell">
           Agreed
         </TableHead>
-        <TableHead className={cn(headCell, "hidden text-right md:table-cell")}>
-          Paid
-        </TableHead>
-        <TableHead className={cn(headCell, "text-right")}>Left</TableHead>
-        <TableHead className={cn(headCell, "hidden lg:table-cell")}>
-          Due
-        </TableHead>
-        <TableHead className={cn(headCell, "w-11 pr-3")}>
+        <TableHead className="hidden text-right md:table-cell">Paid</TableHead>
+        <TableHead className="text-right">Left</TableHead>
+        <TableHead className="hidden lg:table-cell">Due</TableHead>
+        <TableHead className="w-11 pr-3">
           <span className="sr-only">Actions</span>
         </TableHead>
       </TableRow>
@@ -96,7 +91,7 @@ export function CreatorsTable({
   onRemove: (deal: CreatorDeal) => void
 }>) {
   return (
-    <Table className="text-[13px]">
+    <Table>
       <HeaderRow />
       <TableBody
         className={cn(
@@ -118,7 +113,7 @@ export function CreatorsTable({
             <TableRow
               key={deal.id}
               onClick={() => onOpen(deal)}
-              className="hover:bg-fill/60 cursor-pointer border-border"
+              className="cursor-pointer"
             >
               <TableCell className={cn(bodyCell, "pl-4")}>
                 <div className="flex items-center gap-2.5">
@@ -129,11 +124,11 @@ export function CreatorsTable({
                     <button
                       type="button"
                       aria-label={`Open ${deal.creatorName}`}
-                      className="block max-w-full truncate rounded-sm text-left font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="block max-w-full truncate rounded-[4px] text-left font-medium text-ink-strong outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                     >
                       {deal.creatorName}
                     </button>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-[12px] text-ink-soft">
                       @{deal.instagramHandle}
                     </p>
                   </div>
@@ -142,9 +137,9 @@ export function CreatorsTable({
 
               <TableCell className={bodyCell}>
                 <div className="flex items-center gap-2.5">
-                  <span className="min-w-8 font-medium text-foreground tabular-nums">
+                  <span className="min-w-8 font-medium text-ink-strong tabular-nums">
                     {deal.reelsDelivered}
-                    <span className="font-normal text-muted-foreground">
+                    <span className="font-normal text-ink-soft">
                       /{deal.reelsPromised}
                     </span>
                   </span>
@@ -173,7 +168,7 @@ export function CreatorsTable({
               <TableCell
                 className={cn(
                   bodyCell,
-                  "hidden text-right text-muted-foreground tabular-nums md:table-cell"
+                  "hidden text-right text-ink-soft tabular-nums md:table-cell"
                 )}
               >
                 {formatMoney(deal.agreedAmount, deal.currency)}
@@ -182,7 +177,7 @@ export function CreatorsTable({
               <TableCell
                 className={cn(
                   bodyCell,
-                  "text-soft hidden text-right tabular-nums md:table-cell"
+                  "hidden text-right text-ink-soft tabular-nums md:table-cell"
                 )}
               >
                 {formatMoney(deal.paidAmount, deal.currency)}
@@ -192,7 +187,7 @@ export function CreatorsTable({
                 className={cn(
                   bodyCell,
                   "text-right tabular-nums",
-                  owed ? "text-amber font-medium" : "text-muted-foreground"
+                  owed ? "font-medium text-tone-amber" : "text-ink-soft"
                 )}
               >
                 {deal.balanceAmount > 0
@@ -206,14 +201,14 @@ export function CreatorsTable({
                     title={due.date}
                     className={cn(
                       due.tone === "neutral"
-                        ? "text-muted-foreground"
+                        ? "text-ink-soft"
                         : toneText[due.tone]
                     )}
                   >
                     {due.label}
                   </span>
                 ) : (
-                  <span className="text-faint">
+                  <span className="text-ink-faint">
                     <span aria-hidden>—</span>
                     <span className="sr-only">No due date</span>
                   </span>
@@ -249,7 +244,7 @@ export function CreatorsTable({
                     <DropdownMenuItem onSelect={() => onReelDone(deal)}>
                       <CircleCheck aria-hidden />
                       <span className="flex-1">+1 reel done</span>
-                      <span className="text-xs text-muted-foreground tabular-nums">
+                      <span className="text-[12px] text-ink-faint tabular-nums">
                         {deal.reelsDelivered + 1}/{deal.reelsPromised}
                       </span>
                     </DropdownMenuItem>
@@ -257,7 +252,7 @@ export function CreatorsTable({
                       <DropdownMenuItem onSelect={() => onPaidFull(deal)}>
                         <Wallet aria-hidden />
                         <span className="flex-1">Mark paid in full</span>
-                        <span className="text-xs text-muted-foreground tabular-nums">
+                        <span className="text-[12px] text-ink-faint tabular-nums">
                           {formatMoney(deal.balanceAmount, deal.currency)}
                         </span>
                       </DropdownMenuItem>
@@ -314,14 +309,11 @@ export function CreatorsTableSkeleton({
 }: Readonly<{ rows?: number }>) {
   return (
     <div role="status" aria-label="Loading creators">
-      <Table className="text-[13px]">
+      <Table>
         <HeaderRow />
         <TableBody>
           {Array.from({ length: rows }, (_, index) => (
-            <TableRow
-              key={index}
-              className="border-border hover:bg-transparent"
-            >
+            <TableRow key={index} className="hover:bg-transparent">
               <TableCell className={cn(bodyCell, "pl-4")}>
                 <div className="flex items-center gap-2.5">
                   <Skeleton className="size-8 rounded-full" />

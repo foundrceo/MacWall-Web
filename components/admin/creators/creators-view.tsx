@@ -367,13 +367,13 @@ export function CreatorsView() {
               firstLoad ? (
                 <div
                   key={cell.label}
-                  className="border-r border-b border-border p-4"
+                  className="border-r border-b border-line-soft p-4"
                 >
-                  <p className="text-[12.5px] text-muted-foreground">
+                  <p className="text-[12px] font-medium text-ink-soft">
                     {cell.label}
                   </p>
-                  <Skeleton className="mt-2.5 h-6 w-24" />
-                  <Skeleton className="mt-3.5 mb-1 h-3 w-28" />
+                  <Skeleton className="mt-2.5 h-7 w-24" />
+                  <Skeleton className="mt-3 h-4 w-28" />
                 </div>
               ) : (
                 <Stat key={cell.label} {...cell} />
@@ -443,7 +443,7 @@ export function CreatorsView() {
           ) : null}
 
           {deals && deals.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="px-1 text-[12px] text-ink-soft">
               Left is agreed minus paid. Payment status follows the paid amount.
               The totals above add up the rows shown.
             </p>

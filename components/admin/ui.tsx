@@ -3,7 +3,8 @@
 /**
  * Admin console building blocks. Every admin screen is composed from these
  * plus the shared primitives in components/ui, so spacing, radii and status
- * colours stay the same everywhere. See components/admin/README.md.
+ * colours stay the same everywhere. Light, Apple-style, on the product tokens
+ * (styles/product-theme.css). See components/admin/README.md.
  */
 
 import NumberFlow, { type Format } from "@number-flow/react"
@@ -47,30 +48,30 @@ import { cn } from "@/lib/utils"
 export type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "violet"
 
 export const toneText: Record<Tone, string> = {
-  neutral: "text-soft",
-  blue: "text-blue",
-  green: "text-green",
-  amber: "text-amber",
-  red: "text-red",
-  violet: "text-violet",
+  neutral: "text-ink-soft",
+  blue: "text-tone-blue",
+  green: "text-tone-green",
+  amber: "text-tone-amber",
+  red: "text-tone-red",
+  violet: "text-tone-violet",
 }
 
 export const toneTint: Record<Tone, string> = {
-  neutral: "bg-fill text-soft",
-  blue: "bg-blue/12 text-blue",
-  green: "bg-green/12 text-green",
-  amber: "bg-amber/12 text-amber",
-  red: "bg-red/12 text-red",
-  violet: "bg-violet/14 text-violet",
+  neutral: "bg-ink-strong/[0.06] text-ink-soft",
+  blue: "bg-tone-blue/10 text-tone-blue",
+  green: "bg-tone-green/10 text-tone-green",
+  amber: "bg-tone-amber/10 text-tone-amber",
+  red: "bg-tone-red/10 text-tone-red",
+  violet: "bg-tone-violet/10 text-tone-violet",
 }
 
 export const toneSolid: Record<Tone, string> = {
-  neutral: "bg-faint",
-  blue: "bg-blue",
-  green: "bg-green",
-  amber: "bg-amber",
-  red: "bg-red",
-  violet: "bg-violet",
+  neutral: "bg-ink-faint",
+  blue: "bg-tone-blue",
+  green: "bg-tone-green",
+  amber: "bg-tone-amber",
+  red: "bg-tone-red",
+  violet: "bg-tone-violet",
 }
 
 /* -------------------------------------------------------------------------- */
@@ -82,7 +83,7 @@ export function Panel({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
       className={cn(
-        "min-w-0 rounded-[14px] border border-border bg-card",
+        "min-w-0 rounded-card squircle border border-line-soft bg-paper",
         className
       )}
       {...props}
@@ -104,16 +105,16 @@ export function PanelHeader({
   return (
     <header
       className={cn(
-        "flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5",
+        "flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-soft px-4 py-2.5",
         className
       )}
     >
       <div className="min-w-0">
-        <h3 className="truncate text-[13px] font-medium text-foreground">
+        <h3 className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
           {title}
         </h3>
         {description ? (
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <p className="mt-0.5 truncate text-[12px] text-ink-soft">
             {description}
           </p>
         ) : null}
@@ -149,11 +150,11 @@ export function SectionHeading({
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+        <h2 className="text-[17px] font-semibold tracking-[-0.022em] text-ink-strong">
           {title}
         </h2>
         {description ? (
-          <p className="mt-0.5 max-w-2xl text-[13px] text-muted-foreground">
+          <p className="mt-0.5 max-w-2xl text-[13px] text-ink-soft">
             {description}
           </p>
         ) : null}
@@ -190,7 +191,7 @@ export function StatGroup({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[14px] border border-border bg-card",
+        "overflow-hidden rounded-card squircle border border-line-soft bg-paper",
         className
       )}
     >
@@ -236,14 +237,14 @@ export function Stat({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col border-r border-b border-border p-4",
+        "flex min-w-0 flex-col border-r border-b border-line-soft p-4",
         className
       )}
     >
-      <dt className="flex items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
+      <dt className="flex items-center justify-between gap-2 text-[12px] font-medium text-ink-soft">
         <span className="truncate">{label}</span>
         {icon ? (
-          <span aria-hidden className="text-faint shrink-0 [&_svg]:size-3.5">
+          <span aria-hidden className="shrink-0 text-ink-faint [&_svg]:size-3.5">
             {icon}
           </span>
         ) : null}
@@ -252,7 +253,7 @@ export function Stat({
         <div className="min-w-0">
           {/* Fixed-height, centred box: NumberFlow pads itself vertically, so
               without it numeric and string values sit on different lines. */}
-          <p className="flex h-6 items-center text-[24px] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
+          <p className="flex h-7 items-center text-[28px] leading-none font-semibold tracking-[-0.025em] text-ink-strong tabular-nums">
             {typeof value === "number" ? (
               <NumberFlow
                 value={value}
@@ -267,12 +268,12 @@ export function Stat({
             )}
           </p>
           {hasDelta || hint ? (
-            <p className="mt-2.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <p className="mt-2.5 flex min-h-5 flex-wrap items-center gap-1.5 text-[12px] text-ink-soft">
               {hasDelta ? (
                 <span
                   className={cn(
-                    "inline-flex h-5 items-center gap-0.5 rounded-md px-1 text-[11px] font-medium tabular-nums",
-                    good ? "bg-green/12 text-green" : "bg-red/12 text-red"
+                    "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
+                    good ? toneTint.green : toneTint.red
                   )}
                 >
                   <DeltaIcon
@@ -301,12 +302,12 @@ export function Stat({
 }
 
 const sparkStroke: Record<Tone, string> = {
-  neutral: "var(--ad-faint)",
-  blue: "var(--ad-blue)",
-  green: "var(--ad-green)",
-  amber: "var(--ad-amber)",
-  red: "var(--ad-red)",
-  violet: "var(--ad-violet)",
+  neutral: "var(--color-ink-faint)",
+  blue: "var(--color-tone-blue)",
+  green: "var(--color-tone-green)",
+  amber: "var(--color-tone-amber)",
+  red: "var(--color-tone-red)",
+  violet: "var(--color-tone-violet)",
 }
 
 /** Tiny trend line; decoration only, the number next to it carries the data. */
@@ -389,7 +390,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-[11px] leading-none font-medium whitespace-nowrap [&_svg]:size-3",
+        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] leading-none font-semibold whitespace-nowrap [&_svg]:size-3",
         toneTint[tone],
         className
       )}
@@ -443,12 +444,12 @@ export function StatusDot({
 }
 
 const avatarTones = [
-  "bg-blue/15 text-blue",
-  "bg-green/15 text-green",
-  "bg-amber/15 text-amber",
-  "bg-violet/15 text-violet",
-  "bg-red/15 text-red",
-  "bg-fill-hover text-soft",
+  "bg-tone-blue/12 text-tone-blue",
+  "bg-tone-green/12 text-tone-green",
+  "bg-tone-amber/12 text-tone-amber",
+  "bg-tone-violet/12 text-tone-violet",
+  "bg-tone-red/12 text-tone-red",
+  "bg-ink-strong/[0.08] text-ink-soft",
 ] as const
 
 function hashString(value: string) {
@@ -526,7 +527,10 @@ export function Meter({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cn("bg-fill h-1.5 overflow-hidden rounded-full", className)}
+      className={cn(
+        "h-1.5 overflow-hidden rounded-full bg-ink-strong/[0.08]",
+        className
+      )}
     >
       <div
         className={cn(
@@ -603,15 +607,15 @@ export function Segmented<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative inline-grid shrink-0 auto-cols-fr grid-flow-col rounded-[10px] border border-border bg-background p-[3px]",
+        "relative inline-grid shrink-0 auto-cols-fr grid-flow-col rounded-[9px] bg-ink-strong/[0.06] p-0.5",
         className
       )}
     >
       <span
         aria-hidden
-        className="bg-fill-hover absolute inset-y-[3px] left-[3px] rounded-[7px] shadow-[0_0_0_1px_var(--ad-line)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+        className="absolute inset-y-0.5 left-0.5 rounded-[7px] bg-paper shadow-[0_1px_3px_rgb(0_0_0/0.12),0_0_0_0.5px_rgb(0_0_0/0.06)] transition-transform duration-200 ease-out-soft motion-reduce:transition-none"
         style={{
-          width: `calc((100% - 6px) / ${options.length})`,
+          width: `calc((100% - 4px) / ${options.length})`,
           transform: `translateX(${index * 100}%)`,
         }}
       />
@@ -630,11 +634,9 @@ export function Segmented<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
-              size === "sm" ? "h-6 px-2 text-xs" : "h-7 px-2.5 text-[12.5px]",
-              selected
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-action [&_svg]:size-3.5",
+              size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-3 text-[13px]",
+              selected ? "text-ink-strong" : "text-ink-soft hover:text-ink-strong"
             )}
           >
             {option.icon}
@@ -643,7 +645,7 @@ export function Segmented<T extends string>({
               <span
                 className={cn(
                   "tabular-nums",
-                  selected ? "text-muted-foreground" : "text-faint"
+                  selected ? "text-ink-soft" : "text-ink-faint"
                 )}
               >
                 {option.count}
@@ -677,7 +679,7 @@ export function SearchInput({
     <div className={cn("relative w-full sm:w-64", className)}>
       <Search
         aria-hidden
-        className="text-faint pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
+        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint"
       />
       <input
         ref={inputRef}
@@ -693,7 +695,7 @@ export function SearchInput({
         }}
         placeholder={placeholder}
         aria-label={label ?? placeholder}
-        className="h-8 w-full rounded-[9px] border border-border bg-input/50 pr-8 pl-8 text-[13px] text-foreground transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-full border border-transparent bg-ink-strong/[0.06] pr-8 pl-8 text-[16px] text-ink-strong transition-[border-color,box-shadow,background-color] duration-150 outline-none placeholder:text-ink-faint focus-visible:border-action focus-visible:bg-paper focus-visible:ring-[3px] focus-visible:ring-action/20 md:text-[13px] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -703,9 +705,9 @@ export function SearchInput({
             onChange("")
             inputRef.current?.focus()
           }}
-          className="hover:bg-fill-hover absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-ink-faint/60 text-white outline-none hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-action"
         >
-          <X aria-hidden className="size-3" />
+          <X aria-hidden className="size-3" strokeWidth={2.5} />
         </button>
       ) : null}
     </div>
@@ -764,7 +766,7 @@ export function CopyButton({
       }}
     >
       {copied ? (
-        <Check aria-hidden className="text-green" />
+        <Check aria-hidden className="text-tone-green" />
       ) : (
         <Copy aria-hidden />
       )}
@@ -779,7 +781,7 @@ export function Kbd({
   return (
     <kbd
       className={cn(
-        "bg-fill inline-grid h-5 min-w-5 place-items-center rounded-[5px] border border-border px-1 font-sans text-[10.5px] leading-none font-medium text-muted-foreground",
+        "inline-grid h-5 min-w-5 place-items-center rounded-[5px] border border-line bg-paper px-1 font-system text-[11px] leading-none font-medium text-ink-soft shadow-[0_1px_0_var(--color-line)]",
         className
       )}
     >
@@ -810,20 +812,20 @@ export function Field({
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <label
         htmlFor={htmlFor}
-        className="text-soft flex items-center justify-between gap-2 text-xs font-medium"
+        className="flex items-center justify-between gap-2 text-[12px] font-medium text-ink-strong"
       >
         <span>{label}</span>
         {optional ? (
-          <span className="text-faint font-normal">Optional</span>
+          <span className="font-normal text-ink-faint">Optional</span>
         ) : null}
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-red text-xs">
+        <p role="alert" className="text-[12px] text-tone-red">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-[12px] text-ink-soft">{hint}</p>
       ) : null}
     </div>
   )
@@ -863,8 +865,8 @@ export function DataList({
       >
         {items.map((item) => (
           <div key={item.label} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className="mt-1 truncate text-[13px] font-medium text-foreground">
+            <dt className="text-[12px] text-ink-soft">{item.label}</dt>
+            <dd className="mt-1 truncate text-[13px] font-medium text-ink-strong">
               {item.value}
             </dd>
           </div>
@@ -873,16 +875,16 @@ export function DataList({
     )
   }
   return (
-    <dl className={cn("divide-y divide-border", className)}>
+    <dl className={cn("divide-y divide-line-soft", className)}>
       {items.map((item) => (
         <div
           key={item.label}
           className="flex items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0"
         >
-          <dt className="shrink-0 text-[13px] text-muted-foreground">
+          <dt className="shrink-0 text-[13px] text-ink-soft">
             {item.label}
           </dt>
-          <dd className="min-w-0 truncate text-right text-[13px] font-medium text-foreground">
+          <dd className="min-w-0 truncate text-right text-[13px] font-medium text-ink-strong">
             {item.value}
           </dd>
         </div>
@@ -897,7 +899,13 @@ export function DataList({
 
 export function Skeleton({ className }: Readonly<{ className?: string }>) {
   return (
-    <div aria-hidden className={cn("admin-skeleton rounded-md", className)} />
+    <div
+      aria-hidden
+      className={cn(
+        "animate-shimmer rounded-[8px] bg-paper-sunk/70 bg-linear-to-r from-transparent via-paper/60 to-transparent bg-[length:200%_100%] motion-reduce:animate-none",
+        className
+      )}
+    />
   )
 }
 
@@ -906,7 +914,7 @@ export function Spinner({ className }: Readonly<{ className?: string }>) {
     <Loader2
       aria-hidden
       className={cn(
-        "size-4 animate-spin text-muted-foreground motion-reduce:animate-none",
+        "size-4 animate-spin text-ink-faint motion-reduce:animate-none",
         className
       )}
     />
@@ -927,7 +935,7 @@ export function LoadingState({
       )}
     >
       <Spinner className="size-5" />
-      <p className="text-[13px] text-muted-foreground">{label}…</p>
+      <p className="text-[13px] text-ink-soft">{label}…</p>
     </div>
   )
 }
@@ -954,13 +962,15 @@ export function EmptyState({
     >
       <div
         aria-hidden
-        className="bg-fill mb-3 flex size-10 items-center justify-center rounded-[10px] border border-border text-muted-foreground [&_svg]:size-[18px]"
+        className="mb-3 flex size-11 items-center justify-center rounded-[12px] bg-ink-strong/[0.05] text-ink-faint squircle [&_svg]:size-5"
       >
         {icon ?? <Inbox />}
       </div>
-      <p className="text-[13px] font-medium text-foreground">{title}</p>
+      <p className="text-[15px] font-semibold tracking-[-0.016em] text-ink-strong">
+        {title}
+      </p>
       {description ? (
-        <p className="mt-1 max-w-xs text-[13px] text-pretty text-muted-foreground">
+        <p className="mt-1 max-w-xs text-[13px] text-pretty text-ink-soft">
           {description}
         </p>
       ) : null}
@@ -972,23 +982,23 @@ export function EmptyState({
 const noticeTone = {
   error: {
     icon: CircleAlert,
-    className: "border-red/25 bg-red/8",
-    iconClass: "text-red",
+    className: "bg-tone-red/[0.07]",
+    iconClass: "text-tone-red",
   },
   warning: {
     icon: TriangleAlert,
-    className: "border-amber/25 bg-amber/8",
-    iconClass: "text-amber",
+    className: "bg-tone-amber/[0.08]",
+    iconClass: "text-tone-amber",
   },
   success: {
     icon: CircleCheck,
-    className: "border-green/25 bg-green/8",
-    iconClass: "text-green",
+    className: "bg-tone-green/[0.07]",
+    iconClass: "text-tone-green",
   },
   info: {
     icon: Info,
-    className: "border-border bg-fill",
-    iconClass: "text-blue",
+    className: "bg-tone-blue/[0.06]",
+    iconClass: "text-tone-blue",
   },
 } as const
 
@@ -1011,16 +1021,20 @@ export function Notice({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[13px]",
+        "flex items-start gap-2.5 rounded-[12px] px-3.5 py-3 text-[13px] squircle",
         toneClass,
         className
       )}
     >
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", iconClass)} />
       <div className="min-w-0 flex-1">
-        {title ? <p className="font-medium text-foreground">{title}</p> : null}
+        {title ? (
+          <p className="font-semibold text-ink-strong">{title}</p>
+        ) : null}
         {children ? (
-          <div className={cn("text-soft", title && "mt-0.5")}>{children}</div>
+          <div className={cn("text-ink-soft", title && "mt-0.5")}>
+            {children}
+          </div>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

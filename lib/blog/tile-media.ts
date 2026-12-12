@@ -104,4 +104,4 @@ export function isRemoteBlogTile(src: string): boolean {
 }
 
 export const BLOG_TILE_FALLBACK_IMAGE =
-  "/blog/thumbs/what-is-macwall-complete-guide.jpg"
+  "/blog/thumbs/how-to-set-live-wallpaper-mac.jpg"

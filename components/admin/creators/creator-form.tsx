@@ -120,22 +120,22 @@ export function CreatorForm({
         if (!saving) onOpenChange(next)
       }}
     >
-      <SheetContent className="w-full! gap-0 border-border bg-background p-0 sm:max-w-[520px]!">
+      <SheetContent className="w-full! gap-0 p-0 sm:max-w-[520px]!">
         <form
           noValidate
           onSubmit={(event) => void onSubmit(event)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <header className="border-b border-border py-4 pr-14 pl-5">
-            <SheetTitle className="truncate text-[15px] leading-tight font-semibold tracking-[-0.01em]">
+          <header className="border-b border-line-soft py-5 pr-14 pl-5">
+            <SheetTitle className="truncate leading-tight">
               {deal ? `Edit ${deal.creatorName}` : "Add creator"}
             </SheetTitle>
-            <SheetDescription className="mt-1 text-[13px]">
+            <SheetDescription className="mt-1">
               One deal per creator. Only the name and handle are required.
             </SheetDescription>
           </header>
 
-          <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+          <div className="min-h-0 flex-1 divide-y divide-line-soft overflow-y-auto">
             <FormSection title="Creator">
               <Field
                 label="Name"
@@ -159,7 +159,7 @@ export function CreatorForm({
                 <div className="relative">
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[13px] text-muted-foreground"
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-ink-faint"
                   >
                     @
                   </span>
@@ -177,7 +177,7 @@ export function CreatorForm({
                     autoCapitalize="none"
                     spellCheck={false}
                     placeholder="username"
-                    className="pl-6"
+                    className="pl-7"
                   />
                 </div>
               </Field>
@@ -408,7 +408,7 @@ export function CreatorForm({
             </FormSection>
           </div>
 
-          <footer className="space-y-3 border-t border-border px-5 py-3">
+          <footer className="space-y-3 border-t border-line-soft p-4">
             {saveError ? (
               <Notice
                 title={deal ? "Changes weren't saved" : "Creator wasn't added"}
@@ -443,9 +443,11 @@ function FormSection({
   children,
 }: Readonly<{ title: string; children: ReactNode }>) {
   return (
-    <section aria-label={title} className="px-5 py-4">
-      <h3 className="text-[13px] font-medium text-foreground">{title}</h3>
-      <div className="mt-3 grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+    <section aria-label={title} className="px-5 py-5">
+      <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
+        {title}
+      </h3>
+      <div className="mt-3.5 grid gap-x-3 gap-y-4 sm:grid-cols-2">
         {children}
       </div>
     </section>

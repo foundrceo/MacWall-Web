@@ -161,7 +161,7 @@ export function EmailsView() {
       }
     >
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="flex max-h-[38svh] shrink-0 flex-col border-b border-border lg:max-h-none lg:w-[304px] lg:border-r lg:border-b-0">
+        <aside className="flex max-h-[38svh] shrink-0 flex-col border-b border-line-soft bg-paper lg:max-h-none lg:w-[304px] lg:border-r lg:border-b-0">
           <nav
             aria-label="Email templates"
             className="min-h-0 flex-1 overflow-y-auto p-2"
@@ -172,12 +172,12 @@ export function EmailsView() {
               )
               if (templates.length === 0) return null
               return (
-                <div key={group.id} className="mb-4 last:mb-0">
-                  <div className="px-2.5 pt-1.5 pb-1.5">
-                    <p className="text-soft text-xs font-medium">
+                <div key={group.id} className="mb-5 last:mb-0">
+                  <div className="px-2.5 pt-2 pb-2">
+                    <h2 className="text-[11px] font-semibold text-ink-soft">
                       {group.label}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    </h2>
+                    <p className="mt-0.5 text-[12px] text-ink-soft">
                       {group.description}
                     </p>
                   </div>
@@ -191,19 +191,21 @@ export function EmailsView() {
                             onClick={() => setSelectedId(template.id)}
                             aria-current={active ? "true" : undefined}
                             className={cn(
-                              "w-full rounded-lg px-2.5 py-2 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              active ? "bg-fill-hover" : "hover:bg-fill"
+                              "w-full rounded-[10px] px-2.5 py-2 text-left transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
+                              active
+                                ? "bg-ink-strong/[0.07]"
+                                : "hover:bg-ink-strong/[0.04]"
                             )}
                           >
                             <span
                               className={cn(
-                                "block truncate text-[13px] font-medium",
-                                active ? "text-foreground" : "text-soft"
+                                "block truncate text-[13px] text-ink-strong",
+                                active ? "font-semibold" : "font-medium"
                               )}
                             >
                               {template.label}
                             </span>
-                            <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                            <span className="mt-0.5 line-clamp-2 block text-[12px] text-ink-soft">
                               {template.description}
                             </span>
                           </button>
@@ -221,13 +223,13 @@ export function EmailsView() {
 
         <section
           aria-label="Email preview"
-          className="flex min-h-0 min-w-0 flex-1 flex-col"
+          className="flex min-h-0 min-w-0 flex-1 flex-col bg-paper-alt"
         >
-          <div className="shrink-0 border-b border-border px-4 py-3 sm:px-6">
-            <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+          <div className="shrink-0 border-b border-line-soft bg-paper px-4 py-3.5 sm:px-6">
+            <h2 className="truncate text-[17px] font-semibold tracking-[-0.022em] text-ink-strong">
               {selected.subject}
             </h2>
-            <dl className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+            <dl className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[12px]">
               <MetaItem label="Inbox preview" value={selected.preheader} />
               <MetaItem label="From" value={selected.from} />
               <MetaItem label="Trigger" value={selected.trigger} />
@@ -235,9 +237,9 @@ export function EmailsView() {
             </dl>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.05)_1px,transparent_0)] [background-size:16px_16px] px-3 py-5 sm:px-6 sm:py-8">
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-6 sm:py-8">
             <div
-              className="border-line-strong mx-auto overflow-hidden rounded-xl border bg-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[max-width] duration-300 ease-out motion-reduce:transition-none"
+              className="mx-auto overflow-hidden rounded-card border border-line-soft bg-paper squircle transition-[max-width] duration-300 ease-out motion-reduce:transition-none"
               style={{ maxWidth: WIDTH_PX[width] }}
             >
               <iframe
@@ -248,7 +250,7 @@ export function EmailsView() {
                 sandbox="allow-same-origin"
                 onLoad={onFrameLoad}
                 scrolling="no"
-                className="block w-full border-0 bg-white"
+                className="block w-full border-0 bg-paper"
                 style={{ height: frameHeight, overflow: "hidden" }}
               />
             </div>
@@ -265,8 +267,8 @@ function MetaItem({
 }: Readonly<{ label: string; value: string }>) {
   return (
     <div className="flex min-w-0 gap-1.5">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="text-soft min-w-0 truncate">{value}</dd>
+      <dt className="shrink-0 text-ink-soft">{label}</dt>
+      <dd className="min-w-0 truncate text-ink-strong">{value}</dd>
     </div>
   )
 }
@@ -281,16 +283,18 @@ function TrialFunnel({ stats }: Readonly<{ stats: TrialEmailStats }>) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
 
   return (
-    <div className="hidden shrink-0 border-t border-border p-4 lg:block">
+    <div className="hidden shrink-0 border-t border-line-soft p-4 lg:block">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-soft text-xs font-medium">Trial leads</h2>
-        <p className="text-xs text-muted-foreground tabular-nums">
+        <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-ink-strong">
+          Trial leads
+        </h2>
+        <p className="text-[12px] text-ink-soft tabular-nums">
           {stats.uniqueEmails.toLocaleString()} emails
         </p>
       </div>
       <div
         aria-hidden
-        className="mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full"
+        className="mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-ink-strong/[0.06]"
       >
         {total > 0 ? (
           segments.map((segment) =>
@@ -303,28 +307,28 @@ function TrialFunnel({ stats }: Readonly<{ stats: TrialEmailStats }>) {
             ) : null
           )
         ) : (
-          <span className="bg-fill h-full flex-1 rounded-full" />
+          <span className="h-full flex-1 rounded-full" />
         )}
       </div>
-      <dl className="mt-3 space-y-1.5 text-xs">
+      <dl className="mt-3 space-y-1.5 text-[12px]">
         {segments.map((segment) => (
           <div key={segment.label} className="flex items-center gap-2">
             <StatusDot tone={segment.tone} className="size-1.5" />
-            <dt className="flex-1 text-muted-foreground">{segment.label}</dt>
-            <dd className="font-medium text-foreground tabular-nums">
+            <dt className="flex-1 text-ink-soft">{segment.label}</dt>
+            <dd className="font-medium text-ink-strong tabular-nums">
               {segment.value.toLocaleString()}
             </dd>
           </div>
         ))}
-        <div className="flex items-center gap-2 border-t border-border pt-2">
-          <dt className="flex-1 text-muted-foreground">Emails sent</dt>
-          <dd className="font-medium text-foreground tabular-nums">
+        <div className="flex items-center gap-2 border-t border-line-soft pt-2">
+          <dt className="flex-1 text-ink-soft">Emails sent</dt>
+          <dd className="font-medium text-ink-strong tabular-nums">
             {stats.queuedSent.toLocaleString()}
           </dd>
         </div>
         <div className="flex items-center gap-2">
-          <dt className="flex-1 text-muted-foreground">Queued</dt>
-          <dd className="font-medium text-foreground tabular-nums">
+          <dt className="flex-1 text-ink-soft">Queued</dt>
+          <dd className="font-medium text-ink-strong tabular-nums">
             {stats.queuedPending.toLocaleString()}
           </dd>
         </div>

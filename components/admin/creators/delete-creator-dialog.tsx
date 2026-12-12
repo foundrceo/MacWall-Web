@@ -32,12 +32,12 @@ export function DeleteCreatorDialog({
         if (!removing) onOpenChange(next)
       }}
     >
-      <DialogContent showCloseButton={false} className="gap-5 sm:max-w-sm">
-        <DialogHeader className="gap-2">
-          <DialogTitle className="text-[15px] leading-snug font-semibold">
+      <DialogContent showCloseButton={false} className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="pr-0">
             {deal ? `Remove ${deal.creatorName}?` : "Remove creator?"}
           </DialogTitle>
-          <DialogDescription className="text-[13px]">
+          <DialogDescription>
             {deal
               ? `This deletes @${deal.instagramHandle} and the whole deal: reels, payments, contact details and notes. It can't be undone.`
               : null}

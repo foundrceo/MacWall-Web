@@ -69,10 +69,14 @@ const SLUG_THUMB_OVERRIDES = {
   "macwall-vs-backdrop": "thumbs/black-hole-eclipse.jpg",
   "live-wallpaper-cpu-usage-mac": "thumbs/wallpaper-black-liquid-texture.jpg",
   "macos-27-lock-screen-live-wallpaper": "thumbs/purple-moonlit-clouds.jpg",
-  "what-is-macwall-complete-guide": "thumbs/astronaut-at-black-hole.jpg",
   "how-to-change-lock-screen-on-mac":
     "thumbs/d6b3be93-9476-4077-be83-7bc97477e74f.jpg",
   "macos-wallpapers": "thumbs/c48f0449-8f63-40df-b44a-fe926d991dda.jpg",
+  // The explainers that moved from /learn on 2026-12-09.
+  "how-macos-wallpapers-work":
+    "thumbs/9ceaaf80-257f-4130-a784-a9b50d939bd1.jpg",
+  "hardware-video-decode": "thumbs/emerald-nebula-swirl.jpg",
+  "video-formats-and-codecs": "thumbs/milky-way-galaxy.jpg",
 }
 
 const LAPTOP = {

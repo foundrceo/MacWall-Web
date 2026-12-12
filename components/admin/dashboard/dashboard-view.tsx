@@ -144,7 +144,7 @@ export function DashboardView() {
         </>
       }
     >
-      <div className="space-y-8" aria-busy={loading}>
+      <div className="space-y-6" aria-busy={loading}>
         {error ? (
           <Notice
             title={
@@ -177,7 +177,7 @@ export function DashboardView() {
         {snapshot ? (
           <div
             className={cn(
-              "space-y-8 transition-opacity duration-200 motion-reduce:transition-none",
+              "space-y-10 transition-opacity duration-200 motion-reduce:transition-none",
               // Dim the old range while the newly picked one loads.
               loading &&
                 String(snapshot.data.rangeDays) !== range &&
@@ -227,12 +227,12 @@ function TrackingStatus({ data }: Readonly<{ data: AnalyticsResponse }>) {
   return (
     <p
       role="status"
-      className="text-soft flex items-center gap-2 text-[12.5px] whitespace-nowrap max-sm:order-last max-sm:w-full sm:pr-1"
+      className="flex items-center gap-2 text-[12px] whitespace-nowrap text-ink-soft max-sm:order-last max-sm:w-full max-sm:flex-wrap sm:pr-1"
     >
       <StatusDot tone={tone} pulse={inRange} />
-      <span className="tabular-nums">{label}</span>
+      <span className="font-medium text-ink-strong tabular-nums">{label}</span>
       {lastEventAt ? (
-        <span className="text-muted-foreground">
+        <span className="text-ink-soft">
           Last event {relativeTime(lastEventAt)}
         </span>
       ) : null}

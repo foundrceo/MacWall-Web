@@ -49,8 +49,10 @@ test('lost-key form fails closed and maps errors without detail', async()=>{
 })
 
 test('the contact page links the lost-key form', () => {
-  const page=fs.readFileSync('app/(marketing)/contact/page.tsx','utf8')
-  assert.ok(page.includes('id="resend-key"')&&page.includes('<ResendKeyForm'))
-  const form=fs.readFileSync('components/macwall-marketing/resend-key-form.tsx','utf8')
+  const page=fs.readFileSync('app/(product)/contact/page.tsx','utf8')
+  assert.ok(page.includes('<ContactBento'),'the contact page renders the bento')
+  const bento=fs.readFileSync('components/contact/contact-bento.tsx','utf8')
+  assert.ok(bento.includes('id="resend-key"')&&bento.includes('<ResendKeyForm'))
+  const form=fs.readFileSync('components/company/resend-key-form.client.tsx','utf8')
   assert.ok(form.includes('/api/license/send-key'))
 })

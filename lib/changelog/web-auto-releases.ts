@@ -6,6 +6,87 @@ import type { ChangelogRelease } from "@/lib/changelog/types"
 
 export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
   {
+    id: "web-2026-12-07",
+    version: "2026.12.7",
+    date: "2026-12-07T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Add logging for skipped TikTok server events.",
+          "Add TikTok click ID cookie synchronization on consent.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-12-05",
+    version: "2026.12.5",
+    date: "2026-12-05T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Feat: add 4-tier PPP regional pricing across countries.",
+        ],
+      },
+      {
+        kind: "improvements",
+        items: [
+          "Stop sending custom text to Checkout so Managed Payments can open the session.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-12-04",
+    version: "2026.12.4",
+    date: "2026-12-04T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Meta Ads: send a Lead when a phone visitor emails themselves the link.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-12-03",
+    version: "2026.12.3",
+    date: "2026-12-03T12:00:00.000Z",
+    sections: [
+      {
+        kind: "improvements",
+        items: [
+          "Drop the unrecorded-creator line from Terms and DMCA pages.",
+          "ChatGPT Ads: send each paid checkout to the Conversions API.",
+          "Navbar: read scroll position without setState in an effect.",
+          "Count each sale once when a buyer reopens /activate.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "web-2026-12-02",
+    version: "2026.12.2",
+    date: "2026-12-02T12:00:00.000Z",
+    sections: [
+      {
+        kind: "features",
+        items: [
+          "Add the Meta ads launch notes and the reel files used in the ads.",
+        ],
+      },
+      {
+        kind: "improvements",
+        items: [
+          "Send the license key for any Mac count, including 100%-off orders.",
+        ],
+      },
+    ],
+  },
+  {
     id: "web-2026-12-01",
     version: "2026.12.1",
     date: "2026-12-01T12:00:00.000Z",
@@ -13,6 +94,7 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
+          "Public changelog page synced with shipping updates.",
           "Sell Pro+ from 5 Macs and end Black Friday at the visitor's local midnight.",
         ],
       },

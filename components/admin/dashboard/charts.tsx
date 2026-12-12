@@ -29,8 +29,8 @@ import { cn } from "@/lib/utils"
 import { InlineEmpty } from "./blocks"
 import { formatCompact, formatCount } from "./format"
 
-const GRID = "var(--ad-line)"
-const AXIS_TICK = { fontSize: 11, fill: "var(--muted-foreground)" } as const
+const GRID = "var(--color-line-soft)"
+const AXIS_TICK = { fontSize: 11, fill: "var(--color-ink-faint)" } as const
 const CHART_BOX = "aspect-auto h-[240px] w-full"
 
 /**
@@ -54,9 +54,8 @@ function ChartFrame({
   )
 }
 
-/** Same surface as menus and popovers. */
-const TOOLTIP_CLASS =
-  "min-w-40 gap-2 rounded-[10px] border border-line-strong bg-popover px-3 py-2 text-xs shadow-lg ring-0"
+/** Layout only: the surface (frosted paper, soft shadow) comes from the primitive. */
+const TOOLTIP_CLASS = "min-w-40 gap-2"
 
 function TooltipRow({
   color,
@@ -81,8 +80,8 @@ function TooltipRow({
           style={{ backgroundColor: color }}
         />
       ) : null}
-      <span className="text-muted-foreground">{label}</span>
-      <span className="ml-auto pl-4 font-medium text-foreground tabular-nums">
+      <span className="text-ink-soft">{label}</span>
+      <span className="ml-auto pl-4 font-medium text-ink-strong tabular-nums">
         {value}
       </span>
     </div>
@@ -97,7 +96,7 @@ export type TrendSeries = {
   /** Key of the value on each point. */
   key: string
   label: string
-  /** `var(--chart-1)` … `var(--chart-5)`. */
+  /** `var(--color-series-1)` … `var(--color-series-5)`. */
   color: string
   /** Comparison series: dashed and dimmed, never filled. */
   dashed?: boolean
@@ -190,11 +189,11 @@ export function TrendChart({
               tickFormatter={formatAxis}
             />
             <ChartTooltip
-              cursor={{ stroke: "var(--ad-line-strong)", strokeWidth: 1 }}
+              cursor={{ stroke: "var(--color-line)", strokeWidth: 1 }}
               content={
                 <ChartTooltipContent
                   className={TOOLTIP_CLASS}
-                  labelClassName="text-foreground"
+                  labelClassName="text-ink-strong"
                   labelFormatter={(_, payload) =>
                     (payload?.[0]?.payload as TrendPoint | undefined)?.title ??
                     ""
@@ -280,7 +279,7 @@ export function WeekdayBars({
   }
 
   const config: ChartConfig = {
-    sales: { label: "Orders", color: "var(--chart-1)" },
+    sales: { label: "Orders", color: "var(--color-series-1)" },
   }
 
   return (
@@ -315,11 +314,11 @@ export function WeekdayBars({
               tickFormatter={formatCompact}
             />
             <ChartTooltip
-              cursor={{ fill: "var(--ad-fill)" }}
+              cursor={{ fill: "var(--color-paper-alt)" }}
               content={
                 <ChartTooltipContent
                   className={TOOLTIP_CLASS}
-                  labelClassName="text-foreground"
+                  labelClassName="text-ink-strong"
                   formatter={(value, _name, item) => (
                     <div className="grid w-full gap-1.5">
                       <TooltipRow
@@ -340,8 +339,8 @@ export function WeekdayBars({
             <Bar
               dataKey="sales"
               name="Orders"
-              fill="var(--chart-1)"
-              radius={[3, 3, 0, 0]}
+              fill="var(--color-series-1)"
+              radius={[4, 4, 0, 0]}
               maxBarSize={40}
               isAnimationActive={false}
             />

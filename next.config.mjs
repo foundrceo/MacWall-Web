@@ -122,6 +122,74 @@ const BLOG_MERGES = {
     "/blog/live-wallpaper-cpu-usage-mac",
 }
 
+/**
+ * The 2026-12-09 consolidation: one page per search intent. The Learn
+ * explainers merged into the blog posts on the same topic (or moved to the
+ * blog with the same slug), duplicate blog posts merged into their pillar
+ * post, the best-of list into /compare and the crawler policy into /ai-info.
+ * A `#fragment` lands on the section that holds the merged text.
+ */
+const CONTENT_MERGES = {
+  "/learn": "/blog",
+  "/learn/battery-and-energy-basics":
+    "/blog/live-wallpaper-cpu-usage-mac#energy-basics",
+  "/learn/how-macos-tahoe-lock-screen-video-works":
+    "/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works",
+  "/learn/live-vs-dynamic-vs-aerial-wallpapers-mac":
+    "/blog/dynamic-wallpaper-vs-live-wallpaper-mac",
+  "/learn/what-is-a-live-wallpaper":
+    "/blog/dynamic-wallpaper-vs-live-wallpaper-mac#what-is-a-live-wallpaper",
+  "/learn/wallpaper-resolution-and-displays":
+    "/blog/macbook-wallpaper-size#resolution-and-displays",
+  "/learn/why-wallpaper-engine-doesnt-run-on-mac":
+    "/alternatives/wallpaper-engine#why-not-on-mac",
+  "/learn/hardware-video-decode": "/blog/hardware-video-decode",
+  "/learn/how-macos-wallpapers-work": "/blog/how-macos-wallpapers-work",
+  "/learn/video-formats-and-codecs": "/blog/video-formats-and-codecs",
+  "/blog/how-to-change-screen-saver-mac":
+    "/blog/how-to-change-lock-screen-on-mac#screen-saver",
+  "/blog/how-to-change-wallpaper-on-mac":
+    "/blog/how-to-set-live-wallpaper-mac#change-wallpaper",
+  "/blog/how-to-customize-mac-desktop":
+    "/blog/how-to-set-live-wallpaper-mac#customize-desktop",
+  "/blog/macos-27-beta-live-wallpaper-not-working":
+    "/blog/macos-27-lock-screen-live-wallpaper#beta-issues",
+  "/blog/macos-tahoe-wallpapers": "/blog/macos-wallpapers#macos-tahoe",
+  "/blog/macos-sonoma-live-wallpaper": "/blog/macos-wallpapers#macos-sonoma",
+  "/blog/what-is-macwall-complete-guide": "/about",
+  "/blog/upload-wallpaper-macwall-community": "/upload",
+  "/best-live-wallpaper-mac": "/compare",
+  "/crawlers": "/ai-info#crawlers",
+  // The FAQ answer pages became sections of the hub; the CPU answer merged
+  // into the battery one.
+  "/faq/macwall-cpu-use": "/faq#does-macwall-drain-battery",
+  ...Object.fromEntries(
+    [
+      "is-macwall-free",
+      "how-many-macs-per-license",
+      "macwall-refund-policy",
+      "does-macwall-drain-battery",
+      "live-wallpaper-on-mac-lock-screen",
+      "use-your-own-video-as-mac-wallpaper",
+      "live-wallpaper-on-multiple-monitors",
+      "does-macwall-work-on-macos-27",
+      "does-macwall-work-on-intel-macs",
+      "does-macwall-work-offline",
+    ].map((slug) => [`/faq/${slug}`, `/faq#${slug}`])
+  ),
+}
+
+/** Each merged page and its Markdown twin, so `/x.md` doesn't 404 either. */
+const contentMergeRedirects = Object.entries(CONTENT_MERGES).flatMap(
+  ([source, destination]) => {
+    const [path] = destination.split("#")
+    return [
+      { source, destination, permanent: true },
+      { source: `${source}.md`, destination: `${path}.md`, permanent: true },
+    ]
+  }
+)
+
 const blogMergeRedirects = Object.entries(BLOG_MERGES).map(
   ([slug, destination]) => ({
     source: `/blog/${slug}`,
@@ -248,23 +316,23 @@ const nextConfig = {
       },
       {
         source: "/alternatives/macwall-vs-wallper",
-        destination: "/best-live-wallpaper-mac",
+        destination: "/compare",
         permanent: true,
       },
       {
         source: "/blog/macwall-vs-wallper",
-        destination: "/best-live-wallpaper-mac",
+        destination: "/compare",
         permanent: true,
       },
       // Blog posts that duplicated a landing page. One page per search intent.
       {
         source: "/blog/best-live-wallpaper-app-mac-2026",
-        destination: "/best-live-wallpaper-mac",
+        destination: "/compare",
         permanent: true,
       },
       {
         source: "/blog/why-macwall-best-native-wallpaper-app",
-        destination: "/best-live-wallpaper-mac",
+        destination: "/compare",
         permanent: true,
       },
       {
@@ -288,6 +356,18 @@ const nextConfig = {
         permanent: true,
       },
       ...blogMergeRedirects,
+      ...contentMergeRedirects,
+      // The press kit merged into /about (2026-12-09).
+      {
+        source: "/press",
+        destination: "/about",
+        permanent: true,
+      },
+      {
+        source: "/press.md",
+        destination: "/about.md",
+        permanent: true,
+      },
       {
         source: "/privacy",
         destination: "/legal/privacy",

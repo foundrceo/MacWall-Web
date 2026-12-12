@@ -123,7 +123,7 @@ export function TicketDetails({
           onCopy={onCopy}
         />
       ) : (
-        <span className="font-normal text-muted-foreground">None</span>
+        <span className="font-normal text-ink-soft">None</span>
       ),
     },
     {
@@ -175,22 +175,22 @@ export function TicketDetails({
   }
 
   return (
-    <div className="divide-y divide-border">
+    <div className="divide-y divide-line-soft">
       <div className="flex items-center gap-3 px-4 py-4">
         <Avatar name={name} size="lg" />
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-foreground">
+          <p className="truncate text-[15px] font-semibold tracking-[-0.016em] text-ink-strong">
             {name}
           </p>
           {email ? (
             <a
               href={`mailto:${email}`}
-              className="block truncate rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="block truncate rounded-[3px] text-[12px] text-link outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action"
             >
               {email}
             </a>
           ) : (
-            <p className="text-xs text-muted-foreground">No email given</p>
+            <p className="text-[12px] text-ink-soft">No email given</p>
           )}
         </div>
       </div>
@@ -216,7 +216,7 @@ export function TicketDetails({
                 Open report
               </a>
             </Button>
-            <p className="mt-2 text-xs text-pretty text-muted-foreground">
+            <p className="mt-2.5 text-[12px] leading-normal text-pretty text-ink-soft">
               Device snapshot, settings, extension state, app and extension
               logs, and the user’s action trail.
               {ticket.diagnosticsUpdatedAt
@@ -225,7 +225,7 @@ export function TicketDetails({
             </p>
           </>
         ) : (
-          <p className="text-xs text-pretty text-muted-foreground">
+          <p className="text-[12px] leading-normal text-pretty text-ink-soft">
             No report attached. Tickets from MacWall 3.9+ include one
             automatically; ask the user to choose “Send diagnostics again” from
             the chat menu.
@@ -234,7 +234,7 @@ export function TicketDetails({
       </Section>
 
       <Section title="Original message">
-        <p className="text-soft text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
+        <p className="rounded-[10px] bg-paper px-3 py-2.5 text-[13px] leading-relaxed text-ink-strong ring-1 ring-line-soft ring-inset squircle [overflow-wrap:anywhere] whitespace-pre-wrap">
           {originalIssuePreview(ticket)}
         </p>
       </Section>
@@ -248,7 +248,7 @@ function Section({
 }: Readonly<{ title: string; children: ReactNode }>) {
   return (
     <section className="px-4 py-4">
-      <h3 className="mb-2.5 text-xs font-medium text-muted-foreground">
+      <h3 className="mb-3 text-[13px] font-semibold tracking-[-0.01em] text-ink-strong">
         {title}
       </h3>
       {children}
@@ -280,7 +280,7 @@ function CopyValue({
       onClick={() => onCopy(field, value)}
       aria-label={copied ? `Copied ${value}` : `${label}: ${value}`}
       title={copied ? "Copied" : label}
-      className="group/copy text-soft inline-flex max-w-full items-center gap-1.5 rounded-sm align-bottom font-mono text-xs font-normal tabular-nums transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="group/copy inline-flex max-w-full items-center gap-1.5 rounded-[3px] align-bottom font-mono text-[12px] font-normal text-ink-soft tabular-nums transition-colors duration-150 outline-none hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
     >
       <span className="truncate">{display ?? value}</span>
       <Icon
@@ -288,8 +288,8 @@ function CopyValue({
         className={cn(
           "size-3 shrink-0",
           copied
-            ? "text-green"
-            : "text-muted-foreground group-hover/copy:text-foreground"
+            ? "text-tone-green"
+            : "text-ink-faint group-hover/copy:text-ink-soft"
         )}
       />
     </button>

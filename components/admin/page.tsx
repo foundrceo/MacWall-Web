@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 const widths = {
   /** Reading and dashboard pages. */
-  default: "max-w-[1240px]",
+  default: "max-w-[1200px]",
   /** Wide tables and media grids. */
   wide: "max-w-[1560px]",
 } as const
@@ -40,14 +40,14 @@ export function AdminPage({
 
   if (fill) {
     return (
-      <div className="flex h-full min-h-0 animate-in flex-col duration-200 fade-in-0 motion-reduce:animate-none">
-        <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border px-4 py-2.5 sm:px-6">
+      <div className="flex h-full min-h-0 animate-overlay-in flex-col bg-paper motion-reduce:animate-none">
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line-soft bg-paper px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-baseline gap-3">
-            <h1 className="shrink-0 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+            <h1 className="shrink-0 text-[17px] font-semibold tracking-[-0.022em] text-ink-strong">
               {title}
             </h1>
             {description ? (
-              <p className="hidden min-w-0 truncate text-[13px] text-muted-foreground sm:block">
+              <p className="hidden min-w-0 truncate text-[13px] text-ink-soft sm:block">
                 {description}
               </p>
             ) : null}
@@ -64,17 +64,17 @@ export function AdminPage({
   return (
     <div
       className={cn(
-        "mx-auto w-full animate-in px-4 pt-6 pb-16 duration-200 fade-in-0 motion-reduce:animate-none sm:px-6 lg:px-8 lg:pt-8",
+        "mx-auto w-full animate-overlay-in px-4 pt-6 pb-16 motion-reduce:animate-none sm:px-6 lg:px-10 lg:pt-10",
         widths[width]
       )}
     >
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-foreground">
+          <h1 className="text-[28px] leading-[1.14] font-semibold tracking-[-0.025em] text-ink-strong">
             {title}
           </h1>
           {description ? (
-            <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-normal text-ink-soft">
               {description}
             </p>
           ) : null}
@@ -83,7 +83,7 @@ export function AdminPage({
           <div className="flex flex-wrap items-center gap-2">{actions}</div>
         ) : null}
       </header>
-      <div className="mt-6">{children}</div>
+      <div className="mt-7">{children}</div>
     </div>
   )
 }

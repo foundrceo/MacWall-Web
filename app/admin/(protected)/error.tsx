@@ -18,13 +18,13 @@ export default function ProtectedAdminError({
   }, [error])
 
   return (
-    <div className="flex h-full min-h-[60svh] items-center justify-center">
+    <div className="flex h-full min-h-[60svh] items-center justify-center px-4">
       <EmptyState
         icon={<TriangleAlert />}
         title="This page failed to load"
         description="Try again. If it keeps happening, check the server logs."
         action={
-          <Button type="button" size="sm" onClick={() => retry()}>
+          <Button type="button" onClick={() => retry()}>
             Try again
           </Button>
         }

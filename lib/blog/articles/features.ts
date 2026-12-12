@@ -123,7 +123,7 @@ export const featureArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "MacWall does not publish a fixed CPU or battery figure, because the result depends on the Mac, the video, and the number of displays. [Performance and battery](/docs/performance-and-battery) shows how to check MacWall's CPU use in Activity Monitor, and [wallpaper resolution and displays](/learn/wallpaper-resolution-and-displays) explains the trade-offs in more depth.",
+        text: "MacWall does not publish a fixed CPU or battery figure, because the result depends on the Mac, the video, and the number of displays. [Performance and battery](/docs/performance-and-battery) shows how to check MacWall's CPU use in Activity Monitor, and [wallpaper resolution and displays](/blog/macbook-wallpaper-size#resolution-and-displays) explains the trade-offs in more depth.",
       },
       { type: "h2", text: "Span one still image across two screens" },
       {
@@ -184,7 +184,7 @@ export const featureArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "To compare MacWall with other Mac wallpaper apps that offer per-display wallpapers, see the [comparison hub](/compare). The basics of changing a still wallpaper are in [how to change wallpaper on Mac](/blog/how-to-change-wallpaper-on-mac).",
+        text: "To compare MacWall with other Mac wallpaper apps that offer per-display wallpapers, see the [comparison hub](/compare). The basics of changing a still wallpaper are in [how to change wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac#change-wallpaper).",
       },
       { type: "h2", text: "Sources" },
       {

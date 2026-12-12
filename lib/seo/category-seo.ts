@@ -54,10 +54,6 @@ function listPhrase(items: readonly string[]): string {
   if (items.length <= 1) return items.join("")
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`
 }
-const SET_IT =
-  "Preview any loop on this page, then [download MacWall](/download), open the wallpaper and click **Set Wallpaper**."
-const MACOS_LINE =
-  "Each one plays behind your windows on macOS 15 Sequoia or later, and on macOS 26 Tahoe or later it can also play on the Lock Screen and as the screen saver."
 
 export const categorySeo = {
   Anime: {
@@ -76,7 +72,7 @@ export const categorySeo = {
       "anime wallpaper mac",
       "animated anime wallpaper mac",
     ],
-    intro: `**These are anime live wallpapers made for Mac, not Windows: video loops that play behind your windows on macOS 15 Sequoia or later, and on the Lock Screen and as the screen saver on macOS 26 Tahoe or later.** Anime is the largest category in MacWall's catalog of ${CATALOG} live wallpapers, with fight scenes, character close-ups and quiet lofi rooms from series such as Jujutsu Kaisen, Naruto, One Piece and Demon Slayer. ${SET_IT} On a MacBook with an external display, the menu next to Set Wallpaper gives each screen its own loop.`,
+    intro: `**Anime live wallpapers for Mac and MacBook, in 4K.** Jujutsu Kaisen, Naruto, One Piece, Demon Slayer and lofi scenes, the largest category in MacWall.`,
     faq: [
       {
         question: "Do anime live wallpapers work on a MacBook?",
@@ -120,7 +116,7 @@ export const categorySeo = {
       "rain live wallpaper mac",
       "forest live wallpaper mac",
     ],
-    intro: `**Nature live wallpapers bring slow, calm motion to a Mac desktop: rain on a window, mist drifting through pines, waves rolling onto a beach, petals falling past a shrine gate.** They are one of nine categories in MacWall's catalog of ${CATALOG} live wallpapers, and the collections below split them into rain, forest, ocean, snow, autumn, sunsets, mountains and cherry blossom. ${MACOS_LINE} ${SET_IT}`,
+    intro: `**Nature live wallpapers for Mac, in 4K.** Rain, forests, ocean waves, snow, sunsets and cherry blossom, ready to set in MacWall.`,
     faq: [
       {
         question: "Do nature live wallpapers drain a MacBook battery?",
@@ -160,7 +156,7 @@ export const categorySeo = {
       "car wallpaper mac",
       "car wallpaper 4k mac",
     ],
-    intro: `**Car live wallpapers turn a Mac desktop into a moving garage: night drives, drifts, Formula 1 cockpits and supercars on rain-soaked streets, as looping video rather than still photos.** They are part of MacWall's catalog of ${CATALOG} live wallpapers, and the collections below group them by JDM, F1, Porsche, BMW, Ferrari, Lamborghini and other supercars. MacWall needs macOS 15 Sequoia or later; on macOS 26 Tahoe or later the same loop can also play on the Lock Screen and as the screen saver. ${SET_IT}`,
+    intro: `**Car live wallpapers for Mac, in 4K.** JDM night drives, F1 cockpits, Porsche, BMW, Ferrari and Lamborghini, ready to set in MacWall.`,
     faq: [
       {
         question: "Can I put a different car on each display?",
@@ -199,7 +195,7 @@ export const categorySeo = {
       "minecraft live wallpaper mac",
       "pixel art live wallpaper mac",
     ],
-    intro: `**Gaming live wallpapers bring scenes from the games you play to a Mac desktop: Minecraft lakesides, pixel art bedrooms, Pokémon napping in a field, Genshin Impact characters and Red Dead riders at sunset.** They make up MacWall's Gaming category, part of a catalog of ${CATALOG} live wallpapers, and the Pixel Art collection gathers the retro ones. ${MACOS_LINE} MacWall pauses behind full-screen apps, so it stays out of the way of a full-screen game. ${SET_IT}`,
+    intro: `**Gaming live wallpapers for Mac, in 4K.** Minecraft, Pokémon, Genshin Impact, Red Dead and pixel art, ready to set in MacWall.`,
     faq: [
       {
         question: "Does a live wallpaper slow down games on a Mac?",
@@ -230,7 +226,7 @@ export const categorySeo = {
       "black hole live wallpaper mac",
       "galaxy live wallpaper mac",
     ],
-    intro: `**Space live wallpapers put slow cosmic motion behind your windows: a black hole's accretion disk turning, a nebula drifting, Earth rolling under an orbital station, an astronaut floating past.** They are part of MacWall's catalog of ${CATALOG} live wallpapers, with collections for galaxies, black holes and the Moon. Mostly dark, these scenes sit well with macOS dark mode and keep desktop icons easy to read. MacWall plays them on macOS 15 Sequoia or later; on macOS 26 Tahoe or later the same loop can run on the Lock Screen and as the screen saver. ${SET_IT}`,
+    intro: `**Space live wallpapers for Mac, in 4K.** Black holes, nebulae, galaxies, Earth and the Moon, dark scenes made for macOS dark mode.`,
     faq: [
       {
         question: "Is there a black hole live wallpaper for Mac?",
@@ -261,7 +257,7 @@ export const categorySeo = {
       "spider-man live wallpaper mac",
       "marvel live wallpaper mac",
     ],
-    intro: `**Superhero live wallpapers for Mac: Spider-Man swinging through the rain, Miles Morales in neon, Batman over Gotham, Iron Man and other Marvel and DC scenes as looping video.** MacWall files them under Heroes, one of nine categories in its catalog of ${CATALOG} live wallpapers, with collections for Spider-Man, Miles Morales, Batman and Marvel. ${MACOS_LINE} ${SET_IT} To find one character, type a name such as Venom or Black Panther into the search on this page.`,
+    intro: `**Superhero live wallpapers for Mac, in 4K.** Spider-Man, Miles Morales, Batman, Iron Man and more Marvel and DC, ready to set in MacWall.`,
     faq: [
       {
         question: "Are these official Marvel or DC wallpapers?",
@@ -292,7 +288,7 @@ export const categorySeo = {
       "neon live wallpaper mac",
       "cyberpunk live wallpaper mac",
     ],
-    intro: `**Dark live wallpapers keep a Mac desktop low-key and moody: rain on a Tokyo street at night, neon highways, falling code, blood moons and gothic knights.** Their deep shadows suit macOS dark mode and keep icons and windows easy to read. They are part of MacWall's catalog of ${CATALOG} live wallpapers, with collections for city nights, cyberpunk, neon, hacker screens, red and black. MacWall plays them on macOS 15 Sequoia or later, and on macOS 26 Tahoe or later also on the Lock Screen and as the screen saver. ${SET_IT}`,
+    intro: `**Dark live wallpapers for Mac, in 4K.** Rainy city nights, neon, cyberpunk and hacker screens, made for macOS dark mode.`,
     faq: [
       {
         question: "Do dark live wallpapers change with dark mode?",
@@ -323,7 +319,7 @@ export const categorySeo = {
       "minimal live wallpaper mac",
       "liquid live wallpaper mac",
     ],
-    intro: `**Abstract live wallpapers give a Mac desktop motion without a subject: liquid textures, neon lines, layered wave forms, glowing particles and animated takes on classic art such as The Great Wave off Kanagawa and The Starry Night.** With nothing to focus on, they work well behind busy windows and on a second display. They are part of MacWall's catalog of ${CATALOG} live wallpapers, with color collections for purple, blue and pink. ${MACOS_LINE} ${SET_IT}`,
+    intro: `**Abstract live wallpapers for Mac, in 4K.** Liquid textures, neon lines, particles and animated classic art like The Great Wave.`,
     faq: [
       {
         question: "Can I make my own abstract live wallpaper?",
@@ -354,7 +350,7 @@ export const categorySeo = {
       "aesthetic live wallpaper mac",
       "coding live wallpaper mac",
     ],
-    intro: `**This is everything in MacWall that doesn't fit one of the eight themed categories: cozy lofi rooms on rainy nights, cats and frogs, scrolling code and HUD screens, sports, and fantasy knights.** The app lists these under Others. They are part of MacWall's catalog of ${CATALOG} live wallpapers, and the Lofi, Cat and Dark Fantasy collections below are the quickest way in. ${MACOS_LINE} ${SET_IT}`,
+    intro: `**More live wallpapers for Mac, in 4K.** Cozy lofi rooms, cats, code screens, sports and dark fantasy, everything outside the eight themes.`,
     faq: [
       {
         question: "Why is this category called Others in the app?",
@@ -401,12 +397,13 @@ export function categoryCollections(name: string): WallpaperCollection[] {
  */
 export function categoryHubIntro(name: string, total?: number): string {
   const entry = categorySeoFor(name)
-  const intro =
+  // Short and keyword-first (owner, 2026-12-09); `total` is no longer
+  // spelled out here, the grid shows the wallpapers themselves.
+  void total
+  return (
     entry?.intro ??
-    `**${name} live wallpapers for Mac**: looping video from MacWall's catalog of ${CATALOG} live wallpapers. ${MACOS_LINE} ${SET_IT}`
-  if (!total || total <= 0) return intro
-  const items = entry?.items ?? `${name.toLowerCase()} loops`
-  return `${intro} The gallery here has all ${total} ${items}, most popular first.`
+    `**${name} live wallpapers for Mac, in 4K.** Looping video from MacWall's catalog of ${CATALOG} live wallpapers.`
+  )
 }
 
 /**
@@ -437,7 +434,7 @@ export function categoryHubSections(name: string): ContentBlock[] {
           (collection) =>
             `[${collection.name}](${wallpaperCollectionPath(collection.slug)})`
         )
-      )}. Comparing apps first? See [live wallpaper apps for Mac, compared](/best-live-wallpaper-mac).`,
+      )}. Comparing apps first? See [live wallpaper apps for Mac, compared](/compare#live-wallpaper-apps).`,
     })
   }
   return blocks
@@ -463,9 +460,9 @@ export const galleryIndexSeo: GalleryIndexSeo = {
     "mac live wallpaper",
     "macbook live wallpaper",
   ],
-  intro: `**MacWall's gallery holds ${CATALOG} live wallpapers for Mac, most in 4K, in nine categories: ${listPhrase(
-    macwall.categories.map((name) => categoryDisplayLabel(name))
-  )}.** Each is a looping video that plays behind your windows on macOS 15 Sequoia or later, and on the Lock Screen and as the screen saver on macOS 26 Tahoe or later. They play in the MacWall app rather than downloading as image files: preview any loop here, [download MacWall](/download), and click **Set Wallpaper**, or use **Set on Mac** on a wallpaper's page to send it to the app.`,
+  // Short and keyword-first (owner, 2026-12-09): the long how-it-works
+  // paragraph moved out; the FAQ below still answers it.
+  intro: `**${CATALOG} live wallpapers for Mac and MacBook, most in 4K.** Anime, nature, cars, gaming, space and more, ready to set in MacWall.`,
   faq: [
     {
       question: "Are these live wallpapers free?",

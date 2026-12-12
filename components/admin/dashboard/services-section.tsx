@@ -67,7 +67,7 @@ export function ServicesSection({ snapshot }: SectionProps) {
       title="Services"
       description="Checked live on every refresh. A service without credentials shows as not configured."
     >
-      <Panel className="grid divide-y divide-border lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <Panel className="grid divide-y divide-line-soft lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         <Service
           name="Stripe"
           about="Payments and payout balance"
@@ -135,7 +135,9 @@ export function ServicesSection({ snapshot }: SectionProps) {
           items={cloudflare.buckets.map((bucket) => ({
             label: bucket.name,
             value: (
-              <span className={bucket.reachable ? "text-soft" : "text-red"}>
+              <span
+                className={bucket.reachable ? "text-ink-soft" : "text-tone-red"}
+              >
                 {bucket.reachable ? "Reachable" : "Down"}
               </span>
             ),
@@ -163,16 +165,16 @@ function Service({
   return (
     <div className="min-w-0 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="truncate text-[13px] font-medium text-foreground">
+        <h3 className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink-strong">
           {name}
         </h3>
         <Badge tone={status.tone} dot>
           {status.label}
         </Badge>
       </div>
-      <p className="mt-0.5 text-xs text-muted-foreground">{about}</p>
+      <p className="mt-0.5 text-[12px] text-ink-soft">{about}</p>
       {message ? (
-        <p className="text-soft mt-3 text-[13px] text-pretty break-words">
+        <p className="mt-3 rounded-[10px] bg-paper-alt/70 px-3 py-2 text-[13px] text-pretty break-words text-ink-soft">
           {message}
         </p>
       ) : null}

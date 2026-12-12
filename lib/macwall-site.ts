@@ -10,7 +10,7 @@ export const macwallCheckoutApiPath = macwallCheckoutPath
 /**
  * Stripe checkout entry for in-browser CTAs (same path as `MacWallPaidCheckoutURL` in the Mac app,
  * but relative so localhost / preview hosts stay on the current origin).
- * Always includes `offer=permanent` so TrackedLink / palette resolve the correct SKU.
+ * Always includes `offer=permanent` so TrackedLink resolves the correct SKU.
  * Optional override: `NEXT_PUBLIC_MACWALL_PRO_CHECKOUT_URL` for a fixed absolute URL.
  */
 const proCheckoutFromEnv =
@@ -150,7 +150,7 @@ export const macwallPlaybackModes = {
     minimumMacOS: "macOS 26",
     keepsPlayingAfterQuit: true,
     summary:
-      "macOS plays your wallpaper on the desktop, Lock Screen and screen saver, even when MacWall is closed or after a restart. The Lock Screen always shows the desktop's wallpaper.",
+      "macOS plays your wallpaper on the desktop, Lock Screen and screen saver, even when MacWall is closed or after a restart. Since 4.1.1, Lock Screen Only gives the Lock Screen a wallpaper of its own, and Shuffle on the Lock Screen can show a different one each time you lock.",
     /** Founder-approved CPU wording for this mode. */
     cpu: "the MacWall process uses 0% CPU after you quit; macOS still decodes the video",
   },
@@ -188,7 +188,7 @@ export const macwallTrial = {
   oncePerMac: true,
   /** Pricing tile and short lines. */
   short: "Catalog and Lock Screen free for 24 hours",
-  summary: `Every Mac gets one free 24-hour trial of ${listPhrase(TRIAL_INCLUDES)}. It asks for your email address but never a card. Importing your own videos needs Pro.`,
+  summary: `Every Mac gets one free 24-hour trial of ${listPhrase(TRIAL_INCLUDES)}. It asks for your email address and an internet connection to start, but never a card. Importing your own videos needs Pro.`,
 } as const
 
 /**
@@ -256,12 +256,13 @@ export const macwallPermissions = {
 /**
  * Catalog count used by every page, meta description, FAQ and llms.txt line.
  * A fixed label, not computed from the live catalog. The founder set it to
- * "1,000+" on 2026-11-06. The seo-check catalog-claim check fails if the API
+ * "1,100+" on 2026-12-12 (API total 1,198, 1,103 wallpaper pages in the
+ * sitemap), matching the app. The seo-check catalog-claim check fails if the API
  * total or the sitemap's wallpaper pages drop below it, for example if
  * unreviewed imports are hidden.
  */
 export const macwallCatalog = {
-  liveCountLabel: "1,000+",
+  liveCountLabel: "1,100+",
   stillCount: 22,
 } as const
 
@@ -288,16 +289,16 @@ export const macwall = {
   /** Public app identity: verified against the shipping macOS target. */
   bundleIdentifier: "com.macwall.ogapps",
   /** Keep in sync with the updater feed; `/changelog` remains the live source of truth. */
-  currentVersion: "4.1.0",
-  currentVersionReleasedIso: "2026-10-24",
-  currentVersionReleasedLabel: "October 24, 2026",
+  currentVersion: "4.2.0",
+  currentVersionReleasedIso: "2026-12-13",
+  currentVersionReleasedLabel: "December 13, 2026",
   /**
    * Review stamp for the canonical `/ai-info` product reference: the day the
    * product facts above were last checked against the shipped app. Never
    * older than `currentVersionReleasedIso`; bump it with every release.
    */
-  productInfoLastReviewedIso: "2026-11-05",
-  productInfoLastReviewedLabel: "November 5, 2026",
+  productInfoLastReviewedIso: "2026-12-13",
+  productInfoLastReviewedLabel: "December 12, 2026",
   /**
    * Legal entity that owns and operates MacWall. Must match the payment
    * account's legal entity. Public pages show only this name, as plain text
@@ -350,7 +351,7 @@ export const macwall = {
       `Complete cloud catalog (${macwallCatalog.liveCountLabel} live wallpapers)`,
       `Live Lock Screen & Screen Saver (${macwallLockScreenMacOSVersion}+)`,
       "Unlimited favorites, Shuffle and Day Schedule",
-      "Lifetime updates and future Pro benefits",
+      "Free updates",
     ],
   },
   annual: {
@@ -358,22 +359,16 @@ export const macwall = {
   },
   /** Shown in Pro discount flows: keep in sync with AppBrand.proDiscountPromoCode + Stripe. */
   proDiscountPromoCode: "MAC10",
-  /** Personal base-license device limit. The 5-Mac bundle raises it to 5. */
+  /** Macs the base Pro license covers; one license can be bought for up to 99. */
   maxLicensedMacs: 3,
   /** Money-back window for license purchases, in calendar days. */
   refundWindowDays: 7,
-  /** Everything included with a Pro license. */
+  /** What Pro unlocks. Lyrics and the Notch Hub work without Pro. */
   proIncludedFeatures: [
-    "Cloud catalog: featured, newest, and most popular",
-    "Explore with search, filters, and community engagement",
-    "Save favorites and browse 9 categories",
-    `Import your own ${macwallImportFormatsLabel} videos`,
-    "Multi-display playback, synced or solo (hardware decode)",
-    "Music Sync: visuals from the album cover for Apple Music and Spotify",
-    "Menu bar control: play, pause, skip, stop and switch wallpapers",
-    "Shuffle and a Day Schedule that changes the wallpaper through the day",
+    `The full catalog of ${macwallCatalog.liveCountLabel} live wallpapers`,
     `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
-    "Pauses behind full-screen apps; optional pause on battery or when the Mac is busy",
+    `Import your own ${macwallImportFormatsLabel} videos`,
+    "Share your wallpapers with the community",
   ],
 } as const
 

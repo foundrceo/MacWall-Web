@@ -69,16 +69,6 @@ function seatRates(region: PricingRegion): SeatRates {
   }
 }
 
-/**
- * One Mac a buyer can share with a friend, on a license of 10 Macs or more.
- * Applied once. The charge does not change. Buying extra Pro licenses does
- * not add this.
- */
-export function freeKeyBonusMacs(_keys: number, macs: number): number {
-  if (macs < 10) return 0
-  return Math.max(0, Math.min(1, MAX_LICENSE_MACS - macs))
-}
-
 export function isKeyCount(value: number): value is KeyCount {
   return KEY_CHOICES.some((choice) => choice.keys === value)
 }

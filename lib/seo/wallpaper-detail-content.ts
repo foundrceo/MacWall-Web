@@ -182,7 +182,7 @@ const BATTERY_DOC: WallpaperDetailLink = {
   label: "Performance and battery settings",
 }
 const COMPARE_APPS: WallpaperDetailLink = {
-  href: "/best-live-wallpaper-mac",
+  href: "/compare#live-wallpaper-apps",
   label: "The best live wallpaper apps for Mac",
 }
 

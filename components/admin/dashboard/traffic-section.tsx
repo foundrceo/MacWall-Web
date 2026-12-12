@@ -101,20 +101,12 @@ export function TrafficSection({ snapshot }: SectionProps) {
             actions={
               events.events.length > 1 && activeEvent ? (
                 <Select value={activeEvent} onValueChange={setEvent}>
-                  <SelectTrigger
-                    size="sm"
-                    aria-label="Event to chart"
-                    className="rounded-lg"
-                  >
+                  <SelectTrigger size="sm" aria-label="Event to chart">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent align="end" className="rounded-xl">
+                  <SelectContent align="end">
                     {events.events.map((name) => (
-                      <SelectItem
-                        key={name}
-                        value={name}
-                        className="rounded-lg text-[13px]"
-                      >
+                      <SelectItem key={name} value={name}>
                         {eventLabel(name)}
                       </SelectItem>
                     ))}
@@ -132,7 +124,7 @@ export function TrafficSection({ snapshot }: SectionProps) {
                       {
                         key: activeEvent,
                         label: eventLabel(activeEvent),
-                        color: "var(--chart-1)",
+                        color: "var(--color-series-1)",
                       },
                     ]
                   : []
@@ -184,8 +176,11 @@ export function TrafficSection({ snapshot }: SectionProps) {
               <Legend
                 className="mb-3"
                 items={[
-                  { label: "Download clicks", color: "var(--chart-1)" },
-                  { label: "Installer redirects", color: "var(--chart-2)" },
+                  { label: "Download clicks", color: "var(--color-series-1)" },
+                  {
+                    label: "Installer redirects",
+                    color: "var(--color-series-2)",
+                  },
                 ]}
               />
             ) : null}
@@ -195,12 +190,12 @@ export function TrafficSection({ snapshot }: SectionProps) {
                 {
                   key: "download_click",
                   label: "Download clicks",
-                  color: "var(--chart-1)",
+                  color: "var(--color-series-1)",
                 },
                 {
                   key: "download_redirect",
                   label: "Installer redirects",
-                  color: "var(--chart-2)",
+                  color: "var(--color-series-2)",
                 },
               ]}
               label="Download clicks and installer redirects over time"

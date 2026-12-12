@@ -11,18 +11,24 @@ import {
   macwallTrial,
 } from "@/lib/macwall-site"
 import {
+  LICENSE_MAX_MACS,
+  LICENSE_MIN_MACS,
+  macsPriceFor,
+  QUOTED_MAC_COUNTS,
+} from "@/lib/ai/price-facts"
+import {
   formatPriceCents,
-  offersFor,
   proPriceFor,
   saleLastDay,
   type SaleAwarePrice,
 } from "@/lib/pricing/sale-aware-price"
 
 /**
- * Answer pages: one question per URL at /faq/{slug}, for search and AI answer
- * engines that prefer a short canonical answer over a long page.
+ * The FAQ answers, all on the /faq hub: each one is a section with the slug as
+ * its element id, so `/faq#{slug}` links straight to it (the old one-page-per-
+ * answer URLs `/faq/{slug}` redirect there, see next.config.mjs).
  *
- * Each page leads with a 40 to 60 word direct answer (plain text: it is the
+ * Each answer leads with a 40 to 60 word direct answer (plain text: it is the
  * lead paragraph and the FAQPage answer), then details and links into the
  * docs. Product facts come from the constants in lib/macwall-site.ts, checked
  * against the shipped app (4.1.0); prices come from the sale-aware helper and
@@ -70,8 +76,6 @@ export type FaqAnswer = {
   answer: string
   details: ContentBlock[]
   docLinks: FaqLink[]
-  /** Slugs of other answers to list under "More questions". */
-  related: string[]
   keywords: string[]
   /** True when the answer or details state a MacWall price. */
   quotesPrice: boolean
@@ -81,12 +85,14 @@ export type FaqAnswer = {
   updatedAt: string
 }
 
+/** `/faq#{slug}`: where an answer lives on the hub. */
 export function faqAnswerPath(slug: string): string {
-  return `${FAQ_HUB_PATH}/${slug}`
+  return `${FAQ_HUB_PATH}#${slug}`
 }
 
 const name = macwall.name
-const maxMacs = macwall.maxLicensedMacs
+const minMacs = LICENSE_MIN_MACS
+const maxMacs = LICENSE_MAX_MACS
 const refundDays = macwall.refundWindowDays
 const supportEmail = macwall.supportEmail
 const supportLink = `[${supportEmail}](mailto:${supportEmail})`
@@ -131,11 +137,6 @@ function proCostSentence(price: SaleAwarePrice): string {
   return `It costs ${current} in ${saleName(price.label)}, ${price.percentOff}% off until ${ends}.`
 }
 
-/** "Pro" or "Pro+": the pack name without its Mac count. */
-function packName(price: SaleAwarePrice): string {
-  return price.name.replace(/\s*\(.*\)$/, "")
-}
-
 /** "These are Black Friday prices, 30% off until Dec 1, 2026. " while a sale runs. */
 function salePricesNote(price: SaleAwarePrice): string {
   const ends = saleEndsText(price)
@@ -144,17 +145,19 @@ function salePricesNote(price: SaleAwarePrice): string {
 }
 
 const PUBLISHED = "2026-11-06"
+/** Pricing by number of Macs, Unlink and lost keys, as the 4.2 app has them. */
+const LICENSE_FACTS_UPDATED = "2026-12-12"
 
 function buildFaqAnswers(now: number): FaqAnswer[] {
   const pro = proPriceFor("default", now)
-  const offers = offersFor("default", now)
   const indiaPro = proPriceFor("india", now)
-  const packLines = offers.map(
-    (price) =>
-      `**${price.macs} Macs**: ${packName(price)}, ${formatPriceCents(price.currentCents)}`
-  )
+  // One license, priced by how many Macs it covers (lib/pricing/mac-seats.ts).
+  const packLines = QUOTED_MAC_COUNTS.map((macs) => {
+    const price = macsPriceFor(macs, "default", now)
+    return `**${macs} Macs**: ${formatPriceCents(price.currentCents)}, about ${formatPriceCents(Math.round(price.currentCents / macs))} a Mac`
+  })
   const saleNote = salePricesNote(pro)
-  const indiaLine = `In India, Pro (${indiaPro.macs} Macs) is ${priceNowText(indiaPro)}.`
+  const indiaLine = `In India, Pro for ${indiaPro.macs} Macs is ${priceNowText(indiaPro)}.`
 
   const entries: Omit<FaqAnswer, "pathname">[] = [
     {
@@ -163,23 +166,27 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `Is ${name} free?`,
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
-      description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for up to ${maxMacs} Macs. There is no subscription.`,
-      answer: `No. ${name} is a paid app with a free ${macwallTrial.hours}-hour trial: every Mac gets one trial of ${macwallTrial.includesLabel}, with no card. After that, Pro is a one-time payment for up to ${maxMacs} Macs, with no subscription. ${proCostSentence(pro)}`,
+      description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
+      answer: `No. ${name} is a paid app with a free ${macwallTrial.hours}-hour trial: every Mac gets one trial of ${macwallTrial.includesLabel}, with no card. After that, Pro is a one-time payment for ${minMacs} Macs or more, with no subscription. ${proCostSentence(pro)}`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
           type: "p",
-          text: `${macwallTrial.summary} The catalog has ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
+          text: `${macwallTrial.summary} Starting the trial needs an internet connection. The catalog has ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
         },
         {
           type: "p",
-          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged.`,
+          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Synced lyrics in Music and the Notch Hub are not part of Pro: they keep working for everyone.`,
         },
         { type: "h2", text: "What Pro costs" },
+        {
+          type: "p",
+          text: `One license covers any number of Macs from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Some sizes:`,
+        },
         { type: "ul", items: packLines },
         {
           type: "p",
-          text: `${saleNote}Every pack is one payment with lifetime updates, and every pack has the same features: only the number of Macs changes.`,
+          text: `${saleNote}Every license is one payment with free updates, and every size has the same features: only the number of Macs changes.`,
         },
         {
           type: "p",
@@ -196,7 +203,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/pricing",
           label: `${name} pricing`,
           description:
-            "Today's price for Pro and Pro+ in your region and currency, and what each pack covers.",
+            "Today's price for Pro in your region and currency, for any number of Macs.",
         },
         {
           href: "/docs/license-and-activation",
@@ -204,11 +211,6 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           description:
             "How the license key works, how to activate it and how to move it to another Mac.",
         },
-      ],
-      related: [
-        "how-many-macs-per-license",
-        "macwall-refund-policy",
-        "does-macwall-work-offline",
       ],
       keywords: [
         "is macwall free",
@@ -218,7 +220,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: true,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: LICENSE_FACTS_UPDATED,
     },
     {
       slug: "how-many-macs-per-license",
@@ -226,22 +228,22 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `How many Macs can I use ${name} on?`,
       navLabel: "Macs per license",
       title: `How Many Macs Can One ${name} License Cover?`,
-      description: `One ${name} Pro license activates on up to ${maxMacs} of your Macs. Pro+ covers 5 or 10 Macs with the same features, and every license is paid once.`,
-      answer: `One ${name} Pro license activates on up to ${maxMacs} of your Macs, with every Pro feature on each. For more machines, Pro+ covers 5 or 10 Macs; only the number of Macs changes. Every license is a single payment with lifetime updates, and there is no account to sign in to.`,
+      description: `One ${name} Pro license covers any number of your Macs from ${minMacs} to ${maxMacs}, paid once. Each extra Mac costs less, and every size has the same features.`,
+      answer: `One ${name} Pro license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, with every Pro feature on each. You pay once, and the more Macs you add, the less each one costs. There is no account to sign in to.`,
       details: [
-        { type: "h2", text: "Licenses by number of Macs" },
+        { type: "h2", text: "Prices by number of Macs" },
         { type: "ul", items: packLines },
         {
           type: "p",
-          text: `${saleNote}Each is a one-time payment. [Pricing](/pricing) shows today's price for your region and currency.`,
+          text: `${saleNote}Each is a one-time payment for one license key. [Pricing](/pricing) shows the price for every size from ${minMacs} to ${maxMacs} Macs in your region and currency.`,
         },
         { type: "h2", text: "Adding or moving a Mac" },
         {
           type: "ul",
           items: [
             "Under the limit, use the same key on the next Mac: click **Activate** in the license email, or paste the key in Settings → MacWall Pro → **Enter License Key…**.",
-            "Before you sell or erase a Mac, open Settings → MacWall Pro and click **Unlink** to take the license off it.",
-            `If activation says the key is already on ${maxMacs} Macs, or you no longer have an old Mac, email ${supportLink} with your key and we free a place.`,
+            "Before you sell or erase a Mac, open Settings → MacWall Pro and click **Unlink**. That frees its place at once and removes the key from that Mac; to use Pro there again, enter the key again.",
+            `Lost the key? Click **Email Me My Key** in Settings → MacWall Pro, or use the [lost-key form](/contact#resend-key). If the key is on every Mac it covers and you no longer have an old one, email ${supportLink} with your key and we free a place.`,
           ],
         },
       ],
@@ -255,23 +257,18 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           href: "/pricing",
           label: `${name} pricing`,
-          description: "Pro and Pro+ side by side, with today's prices.",
+          description: "Today's price for every license size, from 3 to 99 Macs.",
         },
-      ],
-      related: [
-        "is-macwall-free",
-        "macwall-refund-policy",
-        "does-macwall-work-offline",
       ],
       keywords: [
         "macwall license how many macs",
-        "macwall pro plus",
+        "macwall price per mac",
         "macwall multiple macs",
         "transfer macwall license",
       ],
       quotesPrice: true,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: LICENSE_FACTS_UPDATED,
     },
     {
       slug: "macwall-refund-policy",
@@ -280,7 +277,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: "Refunds",
       title: `${name} Refund Policy: ${refundDays}-Day Money-Back Guarantee`,
       description: `Yes. Every ${name} license has a ${refundDays}-day money-back guarantee, no reason needed: email support within ${refundDays} days. EU and UK buyers get 14 days.`,
-      answer: `Yes. Every ${name} license, Pro or Pro+, has a ${refundDays}-day money-back guarantee, and you don't need to give a reason. Email ${supportEmail} within ${refundDays} days of purchase and you get a full refund to your original payment method. A full refund deactivates the license key. In the EU, EEA and UK, consumers have 14 days.`,
+      answer: `Yes. Every ${name} license, whatever its number of Macs, has a ${refundDays}-day money-back guarantee, and you don't need to give a reason. Email ${supportEmail} within ${refundDays} days of purchase and you get a full refund to your original payment method. A full refund deactivates the license key. In the EU, EEA and UK, consumers have 14 days.`,
       details: [
         { type: "h2", text: "How to ask for a refund" },
         {
@@ -310,11 +307,6 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           description: "Email support about refunds, billing and license keys.",
         },
       ],
-      related: [
-        "is-macwall-free",
-        "how-many-macs-per-license",
-        "does-macwall-work-offline",
-      ],
       keywords: [
         "macwall refund",
         "macwall refund policy",
@@ -322,88 +314,16 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: LICENSE_FACTS_UPDATED,
     },
     {
       slug: "does-macwall-drain-battery",
       topic: "performance",
-      question: `Does ${name} drain your MacBook battery?`,
-      navLabel: "Battery use",
-      title: `Does ${name} Drain Your MacBook Battery?`,
-      description: `A playing wallpaper uses some power. ${name} pauses behind full-screen apps and while displays sleep, and ${power.pauseOnBattery.label} holds it whenever you unplug.`,
-      answer: `A playing live wallpaper uses some battery, because your Mac decodes video while the desktop is visible. ${name} limits that: it decodes in hardware, pauses behind full-screen apps by default and stops while displays sleep. Turn on ${power.pauseOnBattery.label} and it holds a still frame whenever your Mac is unplugged.`,
-      details: [
-        { type: "h2", text: `The battery settings in ${name}` },
-        {
-          type: "p",
-          text: `All of these are in ${power.settingsPath}. A paused wallpaper keeps its last frame and starts again on its own.`,
-        },
-        {
-          type: "ul",
-          items: [
-            `**${power.pauseBehindFullScreen.label}** (on by default): a display covered by a full-screen app stops decoding until the wallpaper can be seen again.`,
-            `**${power.pauseOnBattery.label}** (off by default): ${power.pauseOnBattery.detail}, even while ${name} is closed.`,
-            `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}.`,
-            `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}.`,
-          ],
-        },
-        { type: "h2", text: "What uses more or less" },
-        {
-          type: "ul",
-          items: [
-            "**The video**: a higher resolution or frame rate means more decoding. For your own videos, export at your display's resolution and 24 to 30 fps.",
-            `**Displays**: each display with its own wallpaper adds decoding work. With ${systemPlayback.setting} playback, displays showing the same wallpaper share one player.`,
-            `**The Lock Screen**: with ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you turn off **Play the wallpaper while locked** in Settings → Lock Screen. Once the display sleeps, nothing is decoded.`,
-          ],
-        },
-        { type: "h2", text: "Check your own Mac" },
-        {
-          type: "p",
-          text: `We haven't published a measured battery test, so we don't quote a figure. To see what your setup costs, open Activity Monitor → Energy with a wallpaper playing, then pause it from the ${name} menu bar icon and compare. With ${systemPlayback.setting} playback macOS decodes the video in its own wallpaper process, so compare the whole Mac, not just ${name}'s row.`,
-        },
-      ],
-      docLinks: [
-        {
-          href: "/docs/performance-and-battery",
-          label: "Performance and battery",
-          description: `Every pause rule in ${name} 4.1.0 and how to measure CPU and energy use yourself.`,
-        },
-        {
-          href: "/learn/battery-and-energy-basics",
-          label: "Battery and energy basics",
-          description:
-            "What a live wallpaper costs in power, and what a paused one costs.",
-        },
-        {
-          href: "/learn/hardware-video-decode",
-          label: "Hardware video decode",
-          description:
-            "Why video wallpapers decode on the Mac's media hardware instead of the CPU.",
-        },
-      ],
-      related: [
-        "macwall-cpu-use",
-        "live-wallpaper-on-mac-lock-screen",
-        "live-wallpaper-on-multiple-monitors",
-      ],
-      keywords: [
-        "does live wallpaper drain battery mac",
-        "macwall battery",
-        "live wallpaper battery macbook",
-        "pause on battery",
-      ],
-      quotesPrice: false,
-      publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
-    },
-    {
-      slug: "macwall-cpu-use",
-      topic: "performance",
-      question: `How much CPU does ${name} use?`,
-      navLabel: "CPU use",
-      title: `How Much CPU Does ${name} Use?`,
-      description: `${name} decodes video in hardware. With ${systemPlayback.setting} playback on ${systemPlayback.minimumMacOS}+, ${systemPlayback.cpu}.`,
-      answer: `${name} decodes video on your Mac's media hardware rather than the CPU, and by default stops decoding behind full-screen apps. With ${systemPlayback.setting} playback on ${systemPlayback.minimumMacOS} or later, ${systemPlayback.cpu}. We haven't published a benchmark, so measure your Mac in Activity Monitor.`,
+      question: `Does ${name} drain your battery or use a lot of CPU?`,
+      navLabel: "Battery and CPU use",
+      title: `Does ${name} Drain Battery or Use a Lot of CPU?`,
+      description: `${name} decodes video in hardware, pauses behind full-screen apps and while displays sleep, and ${power.pauseOnBattery.label} holds it when you unplug.`,
+      answer: `A playing live wallpaper uses some battery, because your Mac decodes video while the desktop is visible. ${name} decodes on the media hardware rather than the CPU, pauses behind full-screen apps by default and stops while displays sleep. Turn on ${power.pauseOnBattery.label} and it holds a still frame whenever your Mac is unplugged.`,
       details: [
         { type: "h2", text: "Where the decoding happens" },
         {
@@ -422,20 +342,35 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           type: "p",
           text: `Switch between them in ${playbackPath}.`,
         },
-        { type: "h2", text: "What raises the load" },
+        { type: "h2", text: `The battery settings in ${name}` },
+        {
+          type: "p",
+          text: `All of these are in ${power.settingsPath}. A paused wallpaper keeps its last frame and starts again on its own.`,
+        },
         {
           type: "ul",
           items: [
-            "**Your own videos**: an 8K or 60 fps file takes far more decoding than a 4K loop at 30 fps.",
-            "**The codec**: ProRes, AV1 or VP9 inside your own video is converted when you set it, which takes a while. H.264 and HEVC play as they are.",
-            `**Displays**: each display with its own wallpaper adds decoding work. With ${systemPlayback.setting} playback, displays showing the same wallpaper share one player.`,
+            `**${power.pauseBehindFullScreen.label}** (on by default): a display covered by a full-screen app stops decoding until the wallpaper can be seen again.`,
+            `**${power.pauseOnBattery.label}** (off by default): ${power.pauseOnBattery.detail}, even while ${name} is closed.`,
+            `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}.`,
+            `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}. Turn it on for games, exports and builds in a window.`,
           ],
         },
+        { type: "h2", text: "What uses more or less" },
+        {
+          type: "ul",
+          items: [
+            "**The video**: a higher resolution or frame rate means more decoding. An 8K or 60 fps file of your own takes far more work than a 4K loop at 30 fps, so export at your display's resolution and 24 to 30 fps.",
+            "**The codec**: ProRes, AV1 or VP9 inside your own video is converted when you set it, which takes a while. H.264 and HEVC play as they are.",
+            `**Displays**: each display with its own wallpaper adds decoding work. With ${systemPlayback.setting} playback, displays showing the same wallpaper share one player.`,
+            `**The Lock Screen**: with ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you turn off **Play the wallpaper while locked** in Settings → Lock Screen. Once the display sleeps, nothing is decoded.`,
+          ],
+        },
+        { type: "h2", text: "Measure it on your own Mac" },
         {
           type: "p",
-          text: `For games, exports and builds in a window, turn on **${power.pauseWhenBusy.label}** in ${power.settingsPath}.`,
+          text: "We haven't published a measured battery or CPU test, so we don't quote a figure. To see what your setup costs:",
         },
-        { type: "h2", text: "Measure it in Activity Monitor" },
         {
           type: "ol",
           items: [
@@ -447,42 +382,46 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `With ${systemPlayback.setting} playback macOS decodes the video in its own wallpaper process, so compare the whole Mac's CPU, not just ${name}'s row.`,
+          text: `With ${systemPlayback.setting} playback macOS decodes the video in its own wallpaper process, so compare the whole Mac, not just ${name}'s row.`,
         },
       ],
       docLinks: [
         {
           href: "/docs/performance-and-battery",
           label: "Performance and battery",
-          description:
-            "Every pause rule, and what to check when usage looks higher than expected.",
+          description: `Every pause rule in ${name} 4.1.0 and how to measure CPU and energy use yourself.`,
         },
         {
-          href: "/learn/hardware-video-decode",
+          href: "/blog/live-wallpaper-cpu-usage-mac",
+          label: "Live wallpaper CPU and battery use",
+          description:
+            "What a live wallpaper costs in power, what a paused one costs, and how to measure it.",
+        },
+        {
+          href: "/blog/hardware-video-decode",
           label: "Hardware video decode",
           description:
-            "How the Mac's media engine decodes video and why that matters for a wallpaper.",
+            "Why video wallpapers decode on the Mac's media hardware instead of the CPU.",
         },
         {
-          href: "/learn/video-formats-and-codecs",
+          href: "/blog/video-formats-and-codecs",
           label: "Video formats and codecs",
           description:
             "H.264, HEVC, ProRes and AV1: which decode in hardware and which cost more.",
         },
       ],
-      related: [
-        "does-macwall-drain-battery",
-        "use-your-own-video-as-mac-wallpaper",
-        "live-wallpaper-on-multiple-monitors",
-      ],
       keywords: [
+        "does live wallpaper drain battery mac",
+        "macwall battery",
+        "live wallpaper battery macbook",
+        "pause on battery",
         "macwall cpu usage",
         "live wallpaper cpu usage mac",
         "does live wallpaper slow down mac",
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: "2026-12-09",
     },
     {
       slug: "live-wallpaper-on-mac-lock-screen",
@@ -524,22 +463,17 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "Set it up in either playback mode, with the full checklist for when motion doesn't appear.",
         },
         {
-          href: "/learn/how-macos-tahoe-lock-screen-video-works",
+          href: "/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works",
           label: "How Lock Screen video works on Tahoe",
           description:
             "What macOS 26 opened up for third-party apps, and what it still keeps to itself.",
         },
         {
-          href: "/learn/live-vs-dynamic-vs-aerial-wallpapers-mac",
+          href: "/blog/dynamic-wallpaper-vs-live-wallpaper-mac",
           label: "Live vs dynamic vs aerial",
           description:
             "The three kinds of moving wallpaper on a Mac, and which one plays where.",
         },
-      ],
-      related: [
-        "does-macwall-work-on-macos-27",
-        "does-macwall-drain-battery",
-        "is-macwall-free",
       ],
       keywords: [
         "live wallpaper mac lock screen",
@@ -597,22 +531,17 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "The full import guide, with encoding settings and answers on file size and GIFs.",
         },
         {
-          href: "/learn/video-formats-and-codecs",
+          href: "/blog/video-formats-and-codecs",
           label: "Video formats and codecs",
           description:
             "MP4 and MOV containers, H.264 and HEVC inside, and why the codec decides the cost.",
         },
         {
-          href: "/learn/wallpaper-resolution-and-displays",
+          href: "/blog/macbook-wallpaper-size#resolution-and-displays",
           label: "Wallpaper resolution and displays",
           description:
             "Which resolution to export for each Mac display, and when 4K is worth it.",
         },
-      ],
-      related: [
-        "macwall-cpu-use",
-        "live-wallpaper-on-multiple-monitors",
-        "is-macwall-free",
       ],
       keywords: [
         "use video as wallpaper mac",
@@ -666,16 +595,11 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           description: "Loops sized for 3440 × 1440 and 5120 × 1440 monitors.",
         },
         {
-          href: "/learn/wallpaper-resolution-and-displays",
+          href: "/blog/macbook-wallpaper-size#resolution-and-displays",
           label: "Wallpaper resolution and displays",
           description:
             "How resolution, aspect ratio and scaling decide what you see on each screen.",
         },
-      ],
-      related: [
-        "macwall-cpu-use",
-        "does-macwall-drain-battery",
-        "use-your-own-video-as-mac-wallpaper",
       ],
       keywords: [
         "live wallpaper multiple monitors mac",
@@ -737,11 +661,6 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "A black desktop after a macOS update, a frozen frame or downloads that fail.",
         },
       ],
-      related: [
-        "does-macwall-work-on-intel-macs",
-        "live-wallpaper-on-mac-lock-screen",
-        "does-macwall-work-offline",
-      ],
       keywords: [
         "macwall macos 27",
         "live wallpaper macos 27",
@@ -788,7 +707,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "Download the universal build, install it and set a first wallpaper.",
         },
         {
-          href: "/learn/hardware-video-decode",
+          href: "/blog/hardware-video-decode",
           label: "Hardware video decode",
           description:
             "How Macs decode video in hardware, on Apple silicon and Intel.",
@@ -798,11 +717,6 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           label: `Download ${name}`,
           description: "The current signed and notarized build, for every Mac.",
         },
-      ],
-      related: [
-        "does-macwall-work-on-macos-27",
-        "live-wallpaper-on-mac-lock-screen",
-        "macwall-cpu-use",
       ],
       keywords: [
         "macwall intel mac",
@@ -865,11 +779,6 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "Downloads that fail or stall behind a VPN, proxy or content filter.",
         },
       ],
-      related: [
-        "how-many-macs-per-license",
-        "is-macwall-free",
-        "does-macwall-work-on-macos-27",
-      ],
       keywords: [
         "macwall offline",
         "live wallpaper offline mac",
@@ -905,11 +814,11 @@ export function getAllFaqSlugs(): string[] {
   return buildFaqAnswers(0).map((answer) => answer.slug)
 }
 
-/** Answer pages that state a MacWall price, to revalidate when a sale starts or ends. */
+/** The pages that state a MacWall price in an answer (the hub), to revalidate when a sale starts or ends. */
 export function faqPricePaths(): string[] {
-  return buildFaqAnswers(0)
-    .filter((answer) => answer.quotesPrice)
-    .map((answer) => answer.pathname)
+  return buildFaqAnswers(0).some((answer) => answer.quotesPrice)
+    ? [FAQ_HUB_PATH]
+    : []
 }
 
 /** The newest `updatedAt` across the answers, for the hub. */
@@ -931,17 +840,7 @@ export function faqAnswersByTopic(
   })).filter((group) => group.answers.length > 0)
 }
 
-export function relatedFaqAnswers(
-  answer: FaqAnswer,
-  now: number = Date.now()
-): FaqAnswer[] {
-  const all = buildFaqAnswers(now)
-  return answer.related
-    .map((slug) => all.find((candidate) => candidate.slug === slug))
-    .filter((candidate): candidate is FaqAnswer => Boolean(candidate))
-}
-
-/** The /faq hub. Its HTML lists the answers; `faqHubSeoPage` adds them for Markdown. */
+/** The /faq hub. Its HTML shows every answer; `faqHubSeoPage` adds them for Markdown. */
 export const faqHubPage: SeoContentPage = {
   slug: "faq",
   pathname: FAQ_HUB_PATH,
@@ -957,73 +856,49 @@ export const faqHubPage: SeoContentPage = {
   sections: [
     {
       type: "p",
-      text: `Each page answers one question about ${name} in a few sentences, then links to the documentation for the steps. For how-to guides see [the docs](/docs); for how live wallpapers work on a Mac see [Learn](/learn).`,
+      text: `Each answer covers one question about ${name} in a few sentences, then links to the documentation for the steps. For how-to guides see [the docs](/docs); for how live wallpapers work on a Mac see [the blog](/blog).`,
     },
   ],
 }
 
-/** The hub as one Markdown-ready page: the intro plus every question by topic. */
+/** An answer for the hub's Markdown: under an H3 question, its sub-headings become bold lines. */
+function answerMarkdownBlocks(answer: FaqAnswer): ContentBlock[] {
+  return [
+    { type: "p", text: answer.answer },
+    ...answer.details.map((block): ContentBlock =>
+      block.type === "h2" || block.type === "h3"
+        ? { type: "p", text: `**${block.text}**` }
+        : block
+    ),
+    {
+      type: "p",
+      text: `Go deeper: ${answer.docLinks.map((link) => `[${link.label}](${link.href})`).join(", ")}.`,
+    },
+  ]
+}
+
+/**
+ * The hub as one Markdown-ready page: the intro, then every question by
+ * topic with its full answer. Build it per request so the prices are current.
+ */
 export function faqHubSeoPage(now: number = Date.now()): SeoContentPage {
   const sections: ContentBlock[] = [...faqHubPage.sections]
   for (const group of faqAnswersByTopic(now)) {
-    sections.push(
-      { type: "h2", text: group.label },
-      {
-        type: "ul",
-        items: group.answers.map(
-          (answer) =>
-            `[${answer.question}](${answer.pathname}): ${answer.description}`
-        ),
-      }
-    )
+    sections.push({ type: "h2", text: group.label })
+    for (const answer of group.answers) {
+      sections.push(
+        { type: "h3", text: answer.question },
+        ...answerMarkdownBlocks(answer)
+      )
+    }
   }
   return { ...faqHubPage, updatedAt: faqLastUpdated(), sections }
 }
 
 /**
- * One answer as a page for its Markdown twin: the question as the H1, the
- * direct answer right under it (as on the HTML page), then the details and
- * links. Build it per request so the prices are current.
- */
-export function faqAnswerSeoPage(answer: FaqAnswer): SeoContentPage {
-  const related = relatedFaqAnswers(answer)
-  return {
-    slug: answer.slug,
-    pathname: answer.pathname,
-    title: answer.title,
-    headline: answer.question,
-    description: answer.answer,
-    keywords: answer.keywords,
-    publishedAt: answer.publishedAt,
-    updatedAt: answer.updatedAt,
-    sections: [
-      ...answer.details,
-      { type: "h2", text: "Go deeper" },
-      {
-        type: "ul",
-        items: answer.docLinks.map(
-          (link) => `[${link.label}](${link.href}): ${link.description}`
-        ),
-      },
-      ...(related.length > 0
-        ? ([
-            { type: "h2", text: "More questions" },
-            {
-              type: "ul",
-              items: related.map(
-                (other) => `[${other.question}](${other.pathname})`
-              ),
-            },
-          ] satisfies ContentBlock[])
-        : []),
-    ],
-  }
-}
-
-/**
- * Entries for lib/ai/site-content.ts (add `group: "faq"`): the hub and every
- * answer, for the `.md` twins, llms.txt and llms-full.txt. Summaries carry no
- * price; `render` reads the answer again so prices match the moment it runs.
+ * Entry for lib/ai/site-content.ts (add `group: "faq"`): the hub with every
+ * answer, for its `.md` twin, llms.txt and llms-full.txt. The summary carries
+ * no price; `render` reads the answers again so prices match the moment it runs.
  */
 export function faqMarkdownDocuments(): {
   path: string
@@ -1039,19 +914,8 @@ export function faqMarkdownDocuments(): {
       title: faqHubPage.title,
       summary: faqHubPage.description,
       updatedAt: faqLastUpdated(),
-      includeInFullText: false,
+      includeInFullText: true,
       render: () => seoPageToMarkdown(faqHubSeoPage()),
     },
-    ...getAllFaqSlugs().map((slug) => {
-      const answer = getFaqAnswer(slug, 0)!
-      return {
-        path: answer.pathname,
-        title: answer.question,
-        summary: answer.description,
-        updatedAt: answer.updatedAt,
-        includeInFullText: true,
-        render: () => seoPageToMarkdown(faqAnswerSeoPage(getFaqAnswer(slug)!)),
-      }
-    }),
   ]
 }

@@ -8,7 +8,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
 } from "lucide-react"
 import {
   useCallback,
@@ -18,11 +17,8 @@ import {
   type ReactNode,
 } from "react"
 
-import { AdminCommand } from "@/components/admin/command"
 import { ADMIN_NAV, isAdminNavActive } from "@/components/admin/nav"
-import { Kbd } from "@/components/admin/ui"
-import { useCommandPaletteShortcutKeys } from "@/components/command-palette/kbd-badge"
-import { MacWallAppIcon } from "@/components/macwall-app-icon"
+import { MacWallAppIcon } from "@/components/brand/app-icon"
 import {
   Sheet,
   SheetContent,
@@ -117,7 +113,13 @@ function useAwaitingReplyCount() {
  * Frame
  * -------------------------------------------------------------------------- */
 
-/** Persistent chrome for every signed-in admin page: sidebar, ⌘K, main area. */
+const focusRing =
+  "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action"
+
+/**
+ * Persistent chrome for every signed-in admin page: a white sidebar (an icon
+ * rail when collapsed, a drawer on phones) beside the grey canvas that scrolls.
+ */
 export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter()
   const pathname = usePathname()
@@ -126,7 +128,6 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
     readSidebarCollapsed,
     () => false
   )
-  const [commandOpen, setCommandOpen] = useState(false)
   const [drawerPath, setDrawerPath] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const awaitingReply = useAwaitingReplyCount()
@@ -134,19 +135,6 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
   // The drawer is open only for the page it was opened on, so following a
   // link closes it without an effect.
   const drawerOpen = drawerPath === pathname
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key.toLowerCase() !== "k") return
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) {
-        return
-      }
-      event.preventDefault()
-      setCommandOpen((open) => !open)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
 
   const signOut = useCallback(async () => {
     if (signingOut) return
@@ -166,17 +154,16 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
     pathname,
     awaitingReply,
     signingOut,
-    onSearch: () => setCommandOpen(true),
     onSignOut: () => void signOut(),
   }
 
   return (
-    <div className="flex h-svh overflow-hidden bg-background">
+    <div className="flex h-svh overflow-hidden bg-paper-alt">
       <aside
         aria-label="Admin"
         className={cn(
-          "hidden shrink-0 flex-col border-r border-border transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
-          collapsed ? "w-[57px]" : "w-[236px]"
+          "hidden shrink-0 flex-col border-r border-line-soft bg-paper transition-[width] duration-200 ease-out-soft motion-reduce:transition-none md:flex",
+          collapsed ? "w-[60px]" : "w-[232px]"
         )}
       >
         <Sidebar
@@ -187,32 +174,43 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 md:hidden">
+        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-line-soft bg-paper/90 px-2 backdrop-blur-xl md:hidden">
           <button
             type="button"
             aria-label="Open navigation"
             onClick={() => setDrawerPath(pathname)}
-            className="text-soft hover:bg-fill flex size-9 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "flex size-9 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ink-strong/[0.06] hover:text-ink-strong",
+              focusRing
+            )}
           >
             <Menu aria-hidden className="size-[18px]" />
           </button>
           <Link
             href="/admin"
-            className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "flex min-w-0 items-center gap-2 rounded-[8px] px-1.5 py-1",
+              focusRing
+            )}
           >
             <MacWallAppIcon size={22} />
-            <span className="text-sm font-semibold tracking-[-0.01em]">
+            <span className="text-[14px] font-semibold tracking-[-0.016em] text-ink-strong">
               MacWall
             </span>
+            <span className="text-[13px] text-ink-faint">Admin</span>
           </Link>
-          <button
-            type="button"
-            aria-label="Search pages and actions"
-            onClick={() => setCommandOpen(true)}
-            className="text-soft hover:bg-fill ml-auto flex size-9 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Search aria-hidden className="size-[18px]" />
-          </button>
+          {awaitingReply > 0 ? (
+            <Link
+              href="/admin/feedback"
+              className={cn(
+                "ml-auto flex h-7 items-center gap-1.5 rounded-full bg-action/10 px-2.5 text-[12px] font-medium text-action tabular-nums",
+                focusRing
+              )}
+            >
+              {awaitingReply > 99 ? "99+" : awaitingReply}
+              <span className="max-[379px]:sr-only">awaiting reply</span>
+            </Link>
+          ) : null}
         </header>
 
         <main
@@ -221,7 +219,7 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
           // `relative`: sr-only text and Radix's hidden inputs are absolutely
           // positioned; without a positioned scroll container they stretch
           // the document and the page scrolls behind the frame.
-          className="relative min-h-0 flex-1 overflow-y-auto outline-none"
+          className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin] outline-none"
         >
           {children}
         </main>
@@ -234,7 +232,7 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-[264px]! gap-0 border-border bg-background p-0"
+          className="w-[272px]! max-w-[85vw]! gap-0 p-0"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">
@@ -244,19 +242,9 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
             {...sidebarProps}
             collapsed={false}
             onNavigate={() => setDrawerPath(null)}
-            onSearch={() => {
-              setDrawerPath(null)
-              setCommandOpen(true)
-            }}
           />
         </SheetContent>
       </Sheet>
-
-      <AdminCommand
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        onSignOut={() => void signOut()}
-      />
     </div>
   )
 }
@@ -265,10 +253,14 @@ export function AdminFrame({ children }: Readonly<{ children: ReactNode }>) {
  * Sidebar
  * -------------------------------------------------------------------------- */
 
-const rowClass =
-  "group relative flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0"
-const rowIdle = "text-muted-foreground hover:bg-fill hover:text-foreground"
-const rowActive = "bg-fill-hover text-foreground"
+const rowClass = cn(
+  "group relative flex h-8 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] transition-colors duration-150 [&_svg]:size-4 [&_svg]:shrink-0",
+  focusRing
+)
+const rowIdle =
+  "text-ink-soft hover:bg-ink-strong/[0.05] hover:text-ink-strong [&_svg]:text-ink-faint hover:[&_svg]:text-ink-soft"
+const rowActive =
+  "bg-ink-strong/[0.07] font-medium text-ink-strong [&_svg]:text-action"
 
 /** In the collapsed rail a row is only an icon, so it gets a tooltip. */
 function RailTip({
@@ -292,7 +284,6 @@ function Sidebar({
   collapsed,
   awaitingReply,
   signingOut,
-  onSearch,
   onSignOut,
   onNavigate,
   onToggleCollapsed,
@@ -301,85 +292,58 @@ function Sidebar({
   collapsed: boolean
   awaitingReply: number
   signingOut: boolean
-  onSearch: () => void
   onSignOut: () => void
   /** Drawer only: close after following a link. */
   onNavigate?: () => void
   /** Desktop rail only. */
   onToggleCollapsed?: () => void
 }>) {
-  const shortcutKeys = useCommandPaletteShortcutKeys()
   const hideLabel = collapsed ? "sr-only" : "min-w-0 flex-1 truncate text-left"
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={cn("flex h-14 shrink-0 items-center px-3")}>
+      <div className="flex h-14 shrink-0 items-center px-3">
         <Link
           href="/admin"
           onClick={onNavigate}
           aria-label="MacWall admin home"
           className={cn(
-            "flex min-w-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex min-w-0 items-center gap-2.5 rounded-[8px]",
+            focusRing,
             collapsed ? "mx-auto p-1" : "px-1.5 py-1"
           )}
         >
-          <MacWallAppIcon size={24} />
+          <MacWallAppIcon size={26} />
           {collapsed ? null : (
             <span className="flex min-w-0 items-baseline gap-1.5">
-              <span className="text-sm font-semibold tracking-[-0.01em] text-foreground">
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink-strong">
                 MacWall
               </span>
-              <span className="text-faint text-xs">Admin</span>
+              <span className="text-[13px] text-ink-faint">Admin</span>
             </span>
           )}
         </Link>
       </div>
 
-      <div className="shrink-0 px-3 pb-2">
-        <RailTip label="Search" enabled={collapsed}>
-          <button
-            type="button"
-            onClick={onSearch}
-            aria-label="Search pages and actions"
-            className={cn(
-              "bg-fill/50 hover:border-line-strong flex h-8 w-full items-center gap-2 rounded-lg border border-border text-[13px] text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              collapsed ? "justify-center" : "px-2.5"
-            )}
-          >
-            <Search aria-hidden className="size-3.5 shrink-0" />
-            {collapsed ? null : (
-              <>
-                <span className="flex-1 text-left">Search</span>
-                <span aria-hidden className="flex items-center gap-0.5">
-                  {shortcutKeys.map((key) => (
-                    <Kbd key={key}>{key}</Kbd>
-                  ))}
-                </span>
-              </>
-            )}
-          </button>
-        </RailTip>
-      </div>
-
       <nav
         aria-label="Admin pages"
-        className="min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+        className="min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-3 [scrollbar-width:thin]"
       >
         {ADMIN_NAV.map((group, groupIndex) => (
           <div
             key={group.label ?? "main"}
-            className={cn(groupIndex > 0 && "mt-4")}
+            className={cn(groupIndex > 0 && "mt-5")}
           >
             {group.label ? (
               collapsed ? (
-                <div aria-hidden className="mx-2 mb-2 h-px bg-border" />
+                <div aria-hidden className="mx-2 mb-3 h-px bg-line-soft" />
               ) : (
-                <p className="text-faint px-2.5 pb-1.5 text-[11px] font-medium">
+                <p className="px-2.5 pb-1.5 text-[11px] font-semibold text-ink-faint">
                   {group.label}
                 </p>
               )
             ) : null}
-            <ul className="space-y-0.5">
+            <ul className="space-y-px">
               {group.items.map((item) => {
                 const active = isAdminNavActive(pathname, item.href)
                 const badge =
@@ -404,10 +368,10 @@ function Sidebar({
                           collapsed ? (
                             <span
                               aria-hidden
-                              className="bg-blue absolute top-1.5 right-2 size-1.5 rounded-full"
+                              className="absolute top-1.5 right-2.5 size-2 rounded-full bg-action ring-2 ring-paper"
                             />
                           ) : (
-                            <span className="bg-blue/15 text-blue rounded-md px-1.5 py-px text-[11px] tabular-nums">
+                            <span className="min-w-5 rounded-full bg-action px-1.5 py-px text-center text-[11px] font-semibold text-white tabular-nums">
                               {badge > 99 ? "99+" : badge}
                               <span className="sr-only"> awaiting reply</span>
                             </span>
@@ -423,7 +387,7 @@ function Sidebar({
         ))}
       </nav>
 
-      <div className="shrink-0 space-y-0.5 border-t border-border p-3">
+      <div className="shrink-0 space-y-px border-t border-line-soft p-3">
         <RailTip label="View website" enabled={collapsed}>
           <a
             href="/"
@@ -447,7 +411,7 @@ function Sidebar({
             className={cn(
               rowClass,
               rowIdle,
-              "disabled:pointer-events-none disabled:opacity-60",
+              "disabled:pointer-events-none disabled:opacity-50",
               collapsed && "justify-center px-0"
             )}
           >
@@ -475,7 +439,7 @@ function Sidebar({
                 <PanelLeftClose aria-hidden strokeWidth={1.75} />
               )}
               <span className={hideLabel}>
-                {collapsed ? "Expand sidebar" : "Collapse"}
+                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
               </span>
             </button>
           </RailTip>

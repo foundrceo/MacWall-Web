@@ -29,7 +29,7 @@ export function CreatorContact({
   onAdd: () => void
 }>) {
   return (
-    <ul className="mt-2 space-y-1">
+    <ul className="mt-2 divide-y divide-line-soft">
       <ContactRow
         icon={AtSign}
         label="Instagram"
@@ -108,14 +108,19 @@ function ContactRow({
 }>) {
   const LinkIcon = link?.icon
   return (
-    <li className="flex min-h-10 items-center gap-3">
-      <Icon aria-hidden className="text-faint size-4 shrink-0" />
+    <li className="flex min-h-12 items-center gap-3 py-1.5">
+      <span
+        aria-hidden
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink-strong/[0.06] text-ink-soft"
+      >
+        <Icon className="size-3.5" />
+      </span>
       <div className="min-w-0 flex-1 leading-tight">
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-[12px] text-ink-soft">{label}</p>
         <p
           className={cn(
             "mt-0.5 truncate text-[13px]",
-            value ? "font-medium text-foreground" : "text-muted-foreground"
+            value ? "font-medium text-ink-strong" : "text-ink-soft"
           )}
         >
           {value ?? "Not added"}
@@ -144,7 +149,13 @@ function ContactRow({
           <CopyButton value={copyValue ?? value} label={copyLabel} />
         </div>
       ) : (
-        <Button variant="ghost" size="xs" onClick={onAdd}>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="text-link"
+          onClick={onAdd}
+          aria-label={`Add ${label}`}
+        >
           Add
         </Button>
       )}

@@ -4,10 +4,16 @@ import {
   priceWithSaleText,
   proPriceFor,
 } from "@/lib/pricing/sale-aware-price"
+import {
+  MACS_PER_KEY,
+  maxExtraSeats,
+  quoteMacSeats,
+} from "@/lib/pricing/mac-seats"
+import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
 
 /**
- * Shared facts for the comparison pages (/compare, /best-live-wallpaper-mac,
+ * Shared facts for the comparison pages (/compare,
  * /alternatives/*, /screen-saver-mac): check dates, source citations and
  * MacWall's own price, so the pages can't drift from each other.
  */
@@ -139,6 +145,11 @@ export function macwallPriceFacts(now: number = Date.now()) {
   const india = proPriceFor("india", now)
   const plus = offerPriceFor("permanent_5", "default", now)
   const proText = priceWithSaleText(pro)
+  // One license covers any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts).
+  const maxExtra = maxExtraSeats(1)
+  const sale = activeSiteSale("default", now)
+  const maxCents = quoteMacSeats(1, maxExtra, "default").chargeCents
+  const maxMacs = MACS_PER_KEY + maxExtra
   return {
     /** "$9.09" during a sale, otherwise "$12.99". */
     pro: formatPriceCents(pro.currentCents),
@@ -151,9 +162,13 @@ export function macwallPriceFacts(now: number = Date.now()) {
     plus: formatPriceCents(plus.currentCents),
     proMacs: pro.macs,
     plusMacs: plus.macs,
+    /** Most Macs one license is sold with: 99. */
+    maxMacs,
+    /** Price of a 99-Mac license, with the running sale applied. */
+    max: formatPriceCents(sale ? applySaleCents(maxCents, sale.percentOff) : maxCents),
     onSale: pro.saleCents !== null,
     /** One summary for every comparison table. */
-    summary: `${proText} one-time for ${pro.macs} Macs (India ${formatPriceCents(india.currentCents)}); ${plus.macs} Macs ${formatPriceCents(plus.currentCents)}; 24-hour free trial`,
+    summary: `${proText} one-time for ${pro.macs} Macs (India ${formatPriceCents(india.currentCents)}); one license covers up to ${maxMacs} Macs, ${plus.macs} Macs ${formatPriceCents(plus.currentCents)}; 24-hour free trial`,
   }
 }
 

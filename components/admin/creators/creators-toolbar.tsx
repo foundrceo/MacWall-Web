@@ -45,6 +45,7 @@ export function CreatorsToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SearchInput
+        className="sm:w-72"
         value={search}
         onChange={onSearchChange}
         placeholder="Search name or @handle"
@@ -77,7 +78,7 @@ export function CreatorsToolbar({
       ) : null}
       <p
         aria-live="polite"
-        className="ml-auto flex h-8 items-center gap-2 text-xs text-muted-foreground tabular-nums"
+        className="ml-auto flex h-8 items-center gap-2 text-[12px] text-ink-soft tabular-nums"
       >
         {refreshing ? <Spinner className="size-3.5" /> : null}
         {countLabel}
@@ -101,11 +102,12 @@ function StatusFilter<T extends string>({
   return (
     <Select value={value} onValueChange={(next) => onChange(next as T | "all")}>
       <SelectTrigger
+        size="sm"
         aria-label={`Filter by ${name.toLowerCase()} status`}
-        className="min-w-0 flex-1 rounded-[9px] sm:w-44 sm:flex-none"
+        className="min-w-0 flex-1 sm:w-44 sm:flex-none"
       >
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="text-muted-foreground">{name}</span>
+          <span className="text-ink-soft">{name}</span>
           <SelectValue />
         </span>
       </SelectTrigger>

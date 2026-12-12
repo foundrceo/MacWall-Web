@@ -3,46 +3,32 @@
 import type { MouseEvent, ReactNode } from "react"
 
 import { TrackedLink } from "@/components/analytics/tracked-link"
-import { prosePrimaryBtn } from "@/lib/marketing-prose-classes"
-import { cn } from "@/lib/utils"
 
-type ButtonSize = "default" | "sm" | "lg" | "pill"
+/**
+ * Download and pricing links that log `download_click` / `pricing_click`
+ * with a `location`. They carry no look of their own: callers pass the
+ * classes (usually `actionVariants(...)` from components/product/action).
+ */
 
-function buttonClasses(size: ButtonSize, className?: string) {
-  if (size === "pill") {
-    return cn(className)
-  }
-
-  return cn(
-    prosePrimaryBtn,
-    "prose-primary-btn",
-    size === "sm" && "min-h-[28px] px-4 text-[12px]",
-    size === "default" &&
-      "min-h-[44px] px-[22px] text-[17px] tracking-[-0.022em]",
-    size === "lg" && "min-h-[48px] px-6 text-[17px] tracking-[-0.022em]",
-    className
-  )
-}
+type TrackedButtonProps = Readonly<{
+  href: string
+  children: ReactNode
+  className?: string
+  location: string
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
+}>
 
 export function TrackedDownloadButton({
   href,
   children,
   className,
-  size = "default",
   location,
   onClick,
-}: Readonly<{
-  href: string
-  children: ReactNode
-  className?: string
-  size?: ButtonSize
-  location: string
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
-}>) {
+}: TrackedButtonProps) {
   return (
     <TrackedLink
       href={href}
-      className={buttonClasses(size, className)}
+      className={className}
       eventName="download_click"
       metadata={{ location }}
       onClick={onClick}
@@ -56,21 +42,15 @@ export function TrackedPricingButton({
   href,
   children,
   className,
-  size = "default",
   location,
   ariaLabel,
   external,
   onClick,
-}: Readonly<{
-  href: string
-  children: ReactNode
-  className?: string
-  size?: ButtonSize
-  location: string
-  external?: boolean
-  ariaLabel?: string
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
-}>) {
+}: TrackedButtonProps &
+  Readonly<{
+    external?: boolean
+    ariaLabel?: string
+  }>) {
   const isExternal =
     external ??
     (href.startsWith("http") ||
@@ -80,40 +60,12 @@ export function TrackedPricingButton({
   return (
     <TrackedLink
       href={href}
-      className={buttonClasses(size, className)}
+      className={className}
       eventName="pricing_click"
       metadata={{ location }}
       external={isExternal}
       ariaLabel={ariaLabel}
       onClick={onClick}
-    >
-      {children}
-    </TrackedLink>
-  )
-}
-
-export function TrackedFooterLink({
-  href,
-  children,
-  className,
-  eventName,
-  location,
-  external,
-}: Readonly<{
-  href: string
-  children: ReactNode
-  className?: string
-  eventName: "download_click" | "pricing_click" | "cta_click"
-  location: string
-  external?: boolean
-}>) {
-  return (
-    <TrackedLink
-      href={href}
-      className={className}
-      eventName={eventName}
-      metadata={{ location }}
-      external={external}
     >
       {children}
     </TrackedLink>

@@ -225,42 +225,37 @@ function PurchasesTable({
     )
   }
 
-  const head = "h-9 text-xs font-medium text-muted-foreground"
-
   return (
-    <Table className="text-[13px]">
+    <Table>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className={`${head} pl-4`}>Plan</TableHead>
-          <TableHead className={`${head} text-right`}>Paid</TableHead>
-          <TableHead className={`${head} text-right`}>Net</TableHead>
-          <TableHead className={head}>Promo</TableHead>
-          <TableHead className={head}>Country</TableHead>
-          <TableHead className={`${head} pr-4 text-right`}>When</TableHead>
+        <TableRow>
+          <TableHead className="pl-4">Plan</TableHead>
+          <TableHead className="text-right">Paid</TableHead>
+          <TableHead className="text-right">Net</TableHead>
+          <TableHead>Promo</TableHead>
+          <TableHead>Country</TableHead>
+          <TableHead className="pr-4 text-right">When</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {charges.map((charge, index) => (
-          <TableRow
-            key={`${charge.sent_at}-${index}`}
-            className="hover:bg-fill/60 h-10"
-          >
+          <TableRow key={`${charge.sent_at}-${index}`}>
             <TableCell className="pl-4">
               <Badge>{planLabel(charge.planSlug)}</Badge>
             </TableCell>
-            <TableCell className="text-right font-medium text-foreground tabular-nums">
+            <TableCell className="text-right font-medium text-ink-strong tabular-nums">
               {formatUsd(charge.amountUsd)}
             </TableCell>
-            <TableCell className="text-soft text-right tabular-nums">
+            <TableCell className="text-right text-ink-soft tabular-nums">
               {formatUsd(charge.netUsd)}
             </TableCell>
-            <TableCell className="text-soft">
+            <TableCell className="text-ink-soft">
               {charge.promoCode ?? <Dash />}
             </TableCell>
-            <TableCell className="text-soft max-w-36 truncate">
+            <TableCell className="max-w-36 truncate text-ink-soft">
               {charge.country ? countryName(charge.country) : <Dash />}
             </TableCell>
-            <TableCell className="pr-4 text-right text-muted-foreground tabular-nums">
+            <TableCell className="pr-4 text-right text-ink-soft tabular-nums">
               {formatRelativeTime(charge.sent_at)}
             </TableCell>
           </TableRow>
@@ -272,7 +267,7 @@ function PurchasesTable({
 
 function Dash() {
   return (
-    <span className="text-faint">
+    <span className="text-ink-faint">
       <span aria-hidden>—</span>
       <span className="sr-only">None</span>
     </span>

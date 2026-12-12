@@ -12,7 +12,7 @@ import type { MetadataRoute } from "next"
  * though blocked by robots.txt".
  *
  * `/llms.txt`, `/ai.txt`, feeds and the API catalog are allowed on purpose and
- * documented at `/crawlers`.
+ * documented in the crawler policy at `/ai-info#crawlers`.
  *
  * Search, image and AI crawlers named explicitly so the policy is unambiguous
  * to each of them. A crawler that matches a named group ignores `*`, so every

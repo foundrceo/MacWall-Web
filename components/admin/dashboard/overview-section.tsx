@@ -60,21 +60,21 @@ export function OverviewSection({ snapshot }: SectionProps) {
   const series =
     metric === "revenue"
       ? [
-          { key: "revenue", label: "Revenue", color: "var(--chart-1)" },
+          { key: "revenue", label: "Revenue", color: "var(--color-series-1)" },
           {
             key: "prevRevenue",
             label: "Previous",
-            color: "var(--chart-1)",
+            color: "var(--color-series-1)",
             dashed: true,
             noteKey: "prevDay",
           },
         ]
       : [
-          { key: "orders", label: "Orders", color: "var(--chart-1)" },
+          { key: "orders", label: "Orders", color: "var(--color-series-1)" },
           {
             key: "prevOrders",
             label: "Previous",
-            color: "var(--chart-1)",
+            color: "var(--color-series-1)",
             dashed: true,
             noteKey: "prevDay",
           },
@@ -159,11 +159,11 @@ export function OverviewSection({ snapshot }: SectionProps) {
               items={[
                 {
                   label: allTime ? "All time" : `Last ${data.rangeDays} days`,
-                  color: "var(--chart-1)",
+                  color: "var(--color-series-1)",
                 },
                 {
                   label: `Previous ${data.rangeDays} days`,
-                  color: "var(--chart-1)",
+                  color: "var(--color-series-1)",
                   dashed: true,
                 },
               ]}
@@ -217,18 +217,18 @@ function Attention({
         <li key={item.href}>
           <Link
             href={item.href}
-            className="group text-soft hover:bg-fill inline-flex h-8 items-center gap-2 rounded-[9px] border border-border bg-card px-3 text-[13px] transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="group inline-flex h-8 items-center gap-2 rounded-full border border-line-soft bg-paper pr-2.5 pl-3 text-[13px] text-ink-soft transition-colors duration-150 outline-none hover:bg-paper-alt hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
           >
             <StatusDot tone="amber" />
             <span>
-              <span className="font-medium text-foreground tabular-nums">
+              <span className="font-medium text-ink-strong tabular-nums">
                 {item.count.toLocaleString("en-US")}
               </span>{" "}
               {item.text}
             </span>
             <ArrowUpRight
               aria-hidden
-              className="text-faint size-3.5 transition-colors duration-150 group-hover:text-foreground"
+              className="size-3.5 text-ink-faint transition-colors duration-150 group-hover:text-ink-strong motion-reduce:transition-none"
             />
           </Link>
         </li>

@@ -89,7 +89,10 @@ export function ReviewDetail({
   return (
     <section
       aria-label="Submission"
-      className={cn("@container min-h-0 min-w-0 flex-1 flex-col", className)}
+      className={cn(
+        "@container min-h-0 min-w-0 flex-1 flex-col bg-paper",
+        className
+      )}
     >
       {loading ? (
         <DetailSkeleton />
@@ -102,7 +105,7 @@ export function ReviewDetail({
         />
       ) : (
         <>
-          <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
+          <header className="flex shrink-0 items-center gap-2 border-b border-line-soft px-4 py-3 sm:px-6">
             <IconButton
               label="Back to queue"
               side="bottom"
@@ -113,14 +116,14 @@ export function ReviewDetail({
             </IconButton>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+                <h2 className="truncate text-[17px] font-semibold tracking-[-0.022em] text-ink-strong">
                   {upload.title}
                 </h2>
                 <Badge tone={status.tone} dot>
                   {status.label}
                 </Badge>
               </div>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              <p className="mt-0.5 truncate text-[12px] text-ink-soft">
                 {upload.category}
                 <Separator />
                 {authorLabel(upload)}
@@ -132,7 +135,7 @@ export function ReviewDetail({
             </div>
             {position ? (
               <div className="flex shrink-0 items-center gap-0.5">
-                <p className="mr-1.5 hidden text-xs text-muted-foreground tabular-nums @lg:block">
+                <p className="mr-1.5 hidden text-[12px] text-ink-soft tabular-nums @lg:block">
                   {position.index + 1} of {position.total}
                 </p>
                 <IconButton
@@ -194,7 +197,7 @@ export function ReviewDetail({
 
             <aside
               aria-label="Rights and history"
-              className="space-y-5 border-t border-border px-4 py-5 sm:px-6 @3xl:w-[320px] @3xl:shrink-0 @3xl:overflow-y-auto @3xl:border-t-0 @3xl:border-l @3xl:px-5 @5xl:w-[360px]"
+              className="space-y-5 border-t border-line-soft px-4 py-5 sm:px-6 @3xl:w-[320px] @3xl:shrink-0 @3xl:overflow-y-auto @3xl:border-t-0 @3xl:border-l @3xl:bg-paper-alt/50 @3xl:px-5 @5xl:w-[360px]"
             >
               <ReviewRightsPanel upload={upload} />
               <ReviewModerationLog state={log} onRetry={onRetryLog} />
@@ -220,7 +223,7 @@ export function ReviewDetail({
 
 function Separator() {
   return (
-    <span aria-hidden className="text-faint mx-1.5">
+    <span aria-hidden className="mx-1.5 text-ink-faint">
       ·
     </span>
   )
@@ -235,7 +238,12 @@ function ReviewPreview({ upload }: Readonly<{ upload: UploadItem }>) {
   const failed = media?.status === "error" || playbackFailed
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-border bg-black">
+    <div
+      className={cn(
+        "overflow-hidden rounded-[12px] squircle",
+        ready && !playbackFailed ? "bg-night" : "bg-paper-alt"
+      )}
+    >
       {ready && !playbackFailed ? (
         <video
           key={ready.videoUrl}
@@ -256,8 +264,8 @@ function ReviewPreview({ upload }: Readonly<{ upload: UploadItem }>) {
             "flex flex-col items-center justify-center gap-3 px-6 text-center"
           )}
         >
-          <VideoOff aria-hidden className="text-faint size-5" />
-          <p className="text-soft max-w-xs text-[13px] text-pretty">
+          <VideoOff aria-hidden className="size-5 text-ink-faint" />
+          <p className="max-w-xs text-[13px] text-pretty text-ink-soft">
             {media?.status === "error"
               ? media.message
               : "The preview couldn't be played. Its signed link may have expired."}
@@ -349,7 +357,7 @@ function Callouts({ upload }: Readonly<{ upload: UploadItem }>) {
             </Button>
           }
         >
-          <span className="font-mono text-xs break-all">
+          <span className="font-mono text-[12px] break-all">
             {upload.approvedWallpaperId}
           </span>
         </Notice>
@@ -361,13 +369,13 @@ function Callouts({ upload }: Readonly<{ upload: UploadItem }>) {
 function DetailSkeleton() {
   return (
     <div aria-hidden className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 space-y-2 border-b border-border px-4 py-3 sm:px-6">
+      <div className="shrink-0 space-y-2 border-b border-line-soft px-4 py-3 sm:px-6">
         <Skeleton className="h-4 w-56 max-w-[60%]" />
         <Skeleton className="h-3 w-40 max-w-[40%]" />
       </div>
       <div className="min-h-0 flex-1 overflow-hidden @3xl:flex">
         <div className="min-w-0 flex-1 space-y-5 px-4 py-5 sm:px-6">
-          <Skeleton className={cn(PREVIEW_FRAME, "rounded-[10px]")} />
+          <Skeleton className={cn(PREVIEW_FRAME, "rounded-[12px]")} />
           <div className="grid grid-cols-2 gap-x-6 gap-y-4">
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="space-y-1.5">
@@ -377,7 +385,7 @@ function DetailSkeleton() {
             ))}
           </div>
         </div>
-        <div className="hidden w-[320px] shrink-0 space-y-3 border-l border-border px-5 py-5 @3xl:block @5xl:w-[360px]">
+        <div className="hidden w-[320px] shrink-0 space-y-3 border-l border-line-soft bg-paper-alt/50 px-5 py-5 @3xl:block @5xl:w-[360px]">
           <Skeleton className="h-3.5 w-24" />
           {Array.from({ length: 7 }, (_, index) => (
             <Skeleton key={index} className="h-3.5 w-full" />

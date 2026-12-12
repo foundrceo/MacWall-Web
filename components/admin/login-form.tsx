@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react"
 import { useState, type FormEvent } from "react"
 
 import { Spinner } from "@/components/admin/ui"
-import { MacWallAppIcon } from "@/components/macwall-app-icon"
+import { MacWallAppIcon } from "@/components/brand/app-icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -41,74 +41,80 @@ export function AdminLoginForm({
   return (
     <main
       id="main-content"
-      className="flex min-h-svh flex-col items-center justify-center px-4 py-12"
+      className="flex min-h-svh flex-col items-center justify-center bg-paper-alt px-4 py-12"
     >
-      <div className="w-full max-w-[340px] animate-in duration-300 fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none">
-        <div className="flex flex-col items-center text-center">
-          <MacWallAppIcon size={44} priority />
-          <h1 className="mt-5 text-[20px] leading-tight font-semibold tracking-[-0.02em] text-foreground">
-            MacWall Admin
-          </h1>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            Enter the admin password to continue.
-          </p>
-        </div>
-
-        <form className="mt-8 space-y-3" onSubmit={onSubmit}>
-          <div className="relative">
-            <label htmlFor="admin-password" className="sr-only">
-              Admin password
-            </label>
-            <Input
-              id="admin-password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              autoFocus
-              required
-              minLength={12}
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value)
-                if (error) setError(null)
-              }}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "admin-login-error" : undefined}
-              placeholder="Password"
-              className="h-10 pr-10 pl-3"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((shown) => !shown)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-              className="hover:bg-fill-hover absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {showPassword ? (
-                <EyeOff aria-hidden className="size-4" />
-              ) : (
-                <Eye aria-hidden className="size-4" />
-              )}
-            </button>
+      <div className="w-full max-w-[380px] animate-pop-in motion-reduce:animate-none">
+        <div className="rounded-tile-sm squircle bg-paper px-6 pt-10 pb-8 shadow-[0_2px_12px_rgb(0_0_0/0.06)] sm:px-9">
+          <div className="flex flex-col items-center text-center">
+            <MacWallAppIcon size={64} priority />
+            <h1 className="mt-5 text-[24px] leading-tight font-semibold tracking-[-0.022em] text-ink-strong">
+              MacWall Admin
+            </h1>
+            <p className="mt-1.5 text-[14px] text-ink-soft">
+              Enter the admin password to continue.
+            </p>
           </div>
 
-          {error ? (
-            <p id="admin-login-error" role="alert" className="text-red text-xs">
-              {error}
-            </p>
-          ) : null}
+          <form className="mt-8 space-y-3" onSubmit={onSubmit}>
+            <div className="relative">
+              <label htmlFor="admin-password" className="sr-only">
+                Admin password
+              </label>
+              <Input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                autoFocus
+                required
+                minLength={12}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  if (error) setError(null)
+                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "admin-login-error" : undefined}
+                placeholder="Password"
+                className="h-11 rounded-[12px] pr-11 pl-3.5 md:text-[15px]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-faint transition-colors outline-none hover:bg-ink-strong/[0.06] hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-action"
+              >
+                {showPassword ? (
+                  <EyeOff aria-hidden className="size-4" />
+                ) : (
+                  <Eye aria-hidden className="size-4" />
+                )}
+              </button>
+            </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full"
-            disabled={loading || password.length === 0}
-          >
-            {loading ? <Spinner className="text-current" /> : null}
-            {loading ? "Signing in…" : "Sign in"}
-          </Button>
-        </form>
+            {error ? (
+              <p
+                id="admin-login-error"
+                role="alert"
+                className="px-1 text-[13px] text-tone-red"
+              >
+                {error}
+              </p>
+            ) : null}
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={loading || password.length === 0}
+            >
+              {loading ? <Spinner className="text-current" /> : null}
+              {loading ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+        </div>
+
+        <p className="mt-5 text-center text-[12px] text-ink-faint">
           You stay signed in on this device for 7 days.
         </p>
       </div>

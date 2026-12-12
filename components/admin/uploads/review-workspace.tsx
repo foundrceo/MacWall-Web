@@ -46,7 +46,7 @@ export function ReviewWorkspace({
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const key = event.key.toLowerCase()
       if (key !== "j" && key !== "k") return
-      // Not while writing a note or with a dialog (or ⌘K) open.
+      // Not while writing a note or with a dialog open.
       if (isTyping(event.target) || document.querySelector("[role='dialog']")) {
         return
       }

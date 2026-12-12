@@ -1,19 +1,14 @@
-import Link from "next/link"
 import type { Metadata } from "next"
-import { ArrowLeft } from "lucide-react"
 
-import { CommandPaletteMount } from "@/components/command-palette/command-palette-mount"
-import { NavSearchButton } from "@/components/macwall-marketing/nav-search-button"
-import { StatusPage, statusPrimaryButton } from "@/components/status-page"
-import { NotFoundIllustration } from "@/components/ui/404-page-not-found"
-import { footerCategoryLinks } from "@/lib/marketing-footer-nav"
+import { Action } from "@/components/product/action"
+import { StatusLinkGroup, StatusPage } from "@/components/site/status-page"
 import { macwall } from "@/lib/macwall-site"
+import { categorySlugFromName } from "@/lib/seo/category-slugs"
 import {
   getWallpaperCollection,
   WALLPAPER_COLLECTIONS_HUB_PATH,
   wallpaperCollectionPath,
 } from "@/lib/seo/wallpaper-collections"
-import { cn } from "@/lib/utils"
 
 /**
  * No `robots` here: the framework already adds `noindex` to every not-found
@@ -43,39 +38,19 @@ const popularCollections = POPULAR_COLLECTION_SLUGS.flatMap((slug) => {
     : []
 })
 
-/** The 8 browsable categories; "Others" is a catch-all, not a destination. */
-const categoryLinks = footerCategoryLinks.filter(
-  (link) => link.href !== "/wallpapers/others"
-)
+/** The browsable categories; "Others" is a catch-all, not a destination. */
+const categoryLinks = macwall.categories.flatMap((name) => {
+  const slug = categorySlugFromName(name)
+  if (!slug || name === "Others") return []
+  return [{ href: `/wallpapers/${slug}`, label: `${name} wallpapers` }]
+})
 
-const secondaryButton =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/40"
-
-const chipClass =
-  "inline-flex h-8 items-center rounded-full border border-border px-3 text-[13px] text-muted-foreground transition-colors outline-none hover:border-white/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-white/40"
-
-function LinkGroup({
-  title,
-  links,
-}: Readonly<{
-  title: string
-  links: readonly { href: string; label: string }[]
-}>) {
-  return (
-    <nav aria-label={title} className="flex flex-col items-center gap-3">
-      <p className="text-[13px] text-muted-foreground/80">{title}</p>
-      <ul className="flex max-w-xl flex-wrap justify-center gap-2">
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} prefetch={false} className={chipClass}>
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
+const siteLinks = [
+  { href: "/", label: "Home" },
+  { href: "/download", label: `Download ${macwall.name}` },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/docs", label: "Help center" },
+]
 
 export default function NotFound() {
   return (
@@ -83,25 +58,24 @@ export default function NotFound() {
       {/* CrispStats `data-404` reads this marker (React hoists it to <head>). */}
       <meta name="crispstats:404" content="" />
       <StatusPage
-        art={<NotFoundIllustration className="text-[#67edec]" />}
-        title="Page not found"
-        body="This page doesn't exist or has moved. Search the wallpapers, or pick up from one of these."
-        action={
-          <div className="flex flex-col items-center gap-10">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link href="/wallpapers" className={statusPrimaryButton}>
-                Browse wallpapers
-              </Link>
-              <CommandPaletteMount>
-                <NavSearchButton
-                  showLabel
-                  className={cn(secondaryButton, "text-foreground")}
-                />
-              </CommandPaletteMount>
-            </div>
-
-            <LinkGroup title="Categories" links={categoryLinks} />
-            <LinkGroup
+        eyebrow="404"
+        title="This page can’t be found."
+        intro="It doesn’t exist or has moved. Browse the wallpapers, or pick up from one of these."
+        actions={
+          <>
+            <Action href="/wallpapers" size="lg">
+              Browse wallpapers
+            </Action>
+            <Action href="/" variant="link" chevron>
+              Go to the home page
+            </Action>
+          </>
+        }
+      >
+        <div className="flex-1 border-t border-line-soft bg-paper-alt">
+          <div className="mx-auto grid w-[87.5%] max-w-page grid-cols-1 gap-10 py-14 min-[480px]:grid-cols-2 md:grid-cols-3 md:py-16">
+            <StatusLinkGroup title="Categories" links={categoryLinks} />
+            <StatusLinkGroup
               title="Popular collections"
               links={[
                 ...popularCollections,
@@ -111,44 +85,10 @@ export default function NotFound() {
                 },
               ]}
             />
-
-            <nav
-              aria-label={macwall.name}
-              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
-            >
-              <Link
-                href="/"
-                prefetch={false}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                Home
-              </Link>
-              <Link
-                href="/download"
-                prefetch={false}
-                className="transition-colors hover:text-foreground"
-              >
-                Download {macwall.name}
-              </Link>
-              <Link
-                href="/pricing"
-                prefetch={false}
-                className="transition-colors hover:text-foreground"
-              >
-                Pricing
-              </Link>
-              <Link
-                href="/docs"
-                prefetch={false}
-                className="transition-colors hover:text-foreground"
-              >
-                Help center
-              </Link>
-            </nav>
+            <StatusLinkGroup title={macwall.name} links={siteLinks} />
           </div>
-        }
-      />
+        </div>
+      </StatusPage>
     </>
   )
 }

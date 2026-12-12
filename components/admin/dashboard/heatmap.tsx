@@ -14,13 +14,13 @@ import { formatCount } from "./format"
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
-/** Five steps of one hue; the empty step is the panel's own fill. */
+/** Five steps of one hue; the empty step is a neutral well. */
 const LEVELS = [
-  "bg-fill",
-  "bg-blue/25",
-  "bg-blue/45",
-  "bg-blue/70",
-  "bg-blue",
+  "bg-ink-strong/[0.05]",
+  "bg-series-1/25",
+  "bg-series-1/45",
+  "bg-series-1/70",
+  "bg-series-1",
 ] as const
 
 function levelOf(cell: HourlyHeatmapCell | undefined): number {
@@ -75,7 +75,7 @@ export function HourHeatmap({
             <span
               key={hour}
               aria-hidden
-              className="col-span-3 pb-1 text-[11px] leading-none text-muted-foreground tabular-nums"
+              className="col-span-3 pb-1 text-[11px] leading-none text-ink-soft tabular-nums"
             >
               {String(hour).padStart(2, "0")}
             </span>
@@ -84,7 +84,7 @@ export function HourHeatmap({
             <div key={day} className="contents">
               <span
                 aria-hidden
-                className="flex items-center text-[11px] text-muted-foreground"
+                className="flex items-center text-[11px] text-ink-soft"
               >
                 {day}
               </span>
@@ -95,14 +95,14 @@ export function HourHeatmap({
                     key={hour}
                     aria-hidden
                     title={`${day} ${hourLabel(hour)} UTC · ${formatCount(cell?.count ?? 0)} events`}
-                    className={cn("rounded-[3px]", LEVELS[levelOf(cell)])}
+                    className={cn("rounded-[4px]", LEVELS[levelOf(cell)])}
                   />
                 )
               })}
             </div>
           ))}
         </div>
-        <p className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+        <p className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-ink-soft">
           Less
           {LEVELS.map((level) => (
             <span

@@ -87,7 +87,7 @@ const CANONICAL_ORIGIN = "https://macwall.app"
 const BRAND = "MacWall"
 const BRAND_SUFFIX = ` | ${BRAND}`
 const USER_AGENT =
-  "MacWallSeoCheck/2.0 (+https://macwall.app/crawlers; bot; read-only)"
+  "MacWallSeoCheck/2.0 (+https://macwall.app/ai-info#crawlers; bot; read-only)"
 const CRAWL_STARTED = Date.now()
 const CATEGORY_SLUGS = [
   "anime",
@@ -814,7 +814,12 @@ if (enabled("redirects")) {
   const cases = [
     ["/live-wallpaper-mac", "/"],
     ["/alternatives", "/compare"],
-    ["/alternatives/macwall-vs-wallper", "/best-live-wallpaper-mac"],
+    ["/alternatives/macwall-vs-wallper", "/compare"],
+    ["/best-live-wallpaper-mac", "/compare"],
+    ["/learn", "/blog"],
+    ["/learn/hardware-video-decode", "/blog/hardware-video-decode"],
+    ["/faq/is-macwall-free", "/faq#is-macwall-free"],
+    ["/crawlers", "/ai-info#crawlers"],
     ["/wallpapers/city", "/wallpapers/collections/city"],
     ["/wallpapers/sci-fi", "/wallpapers/collections/cyberpunk"],
     ["/wallpapers/video-games", "/wallpapers/gaming"],
@@ -903,7 +908,7 @@ if (enabled("home")) {
     if (collections.size < 8)
       fail("home", "/", `${collections.size} collection links (want 8+)`)
     for (const href of [
-      "/best-live-wallpaper-mac",
+      "/compare",
       "/alternatives/wallpaper-engine",
       "/wallpapers/macbook",
       "/faq",
@@ -1255,7 +1260,6 @@ if (enabled("source-phrases")) {
     "lib/ai",
     "lib/docs",
     "lib/blog",
-    "lib/learn",
     "lib/faq",
     "app/llms.txt",
     "app/llms-full.txt",

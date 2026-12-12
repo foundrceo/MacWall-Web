@@ -204,15 +204,15 @@ export function WallpapersView({
           </div>
 
           {list && list.wallpapers.length > 0 ? (
-            <footer className="flex h-[57px] shrink-0 items-center justify-between gap-3 border-t border-border px-4 sm:px-6">
-              <p className="text-xs text-muted-foreground tabular-nums">
+            <footer className="flex h-14 shrink-0 items-center justify-between gap-3 border-t border-line-soft bg-paper px-4 sm:px-6">
+              <p className="text-[12px] text-ink-soft tabular-nums">
                 {firstOnPage.toLocaleString()}–{lastOnPage.toLocaleString()} of{" "}
                 {list.total.toLocaleString()}
               </p>
               {totalPages > 1 ? (
                 <nav
                   aria-label="Pages"
-                  className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums"
+                  className="flex items-center gap-2 text-[12px] text-ink-soft tabular-nums"
                 >
                   <span className="mr-1 hidden sm:inline">
                     Page {list.page.toLocaleString()} of{" "}
@@ -244,7 +244,7 @@ export function WallpapersView({
 
         <aside
           aria-label="Wallpaper editor"
-          className="hidden w-[380px] shrink-0 flex-col border-l border-border xl:flex"
+          className="hidden w-[380px] shrink-0 flex-col border-l border-line-soft bg-paper xl:flex"
         >
           {desktopEditor && editor ? (
             editor
@@ -275,7 +275,7 @@ export function WallpapersView({
               event.currentTarget.focus()
             }
           }}
-          className="w-full! gap-0 border-border bg-background p-0 outline-none sm:max-w-[420px]!"
+          className="w-full! gap-0 p-0 outline-none sm:max-w-[420px]!"
         >
           <SheetTitle className="sr-only">Edit wallpaper</SheetTitle>
           {desktopEditor ? null : editor}
@@ -288,15 +288,10 @@ export function WallpapersView({
           if (!open) catalog.cancelDiscard()
         }}
       >
-        <DialogContent
-          showCloseButton={false}
-          className="gap-5 rounded-[14px] sm:max-w-sm"
-        >
+        <DialogContent showCloseButton={false} className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-[15px] leading-snug font-semibold">
-              Discard unsaved changes?
-            </DialogTitle>
-            <DialogDescription className="text-[13px]">
+            <DialogTitle>Discard unsaved changes?</DialogTitle>
+            <DialogDescription>
               {editing
                 ? `Your edits to “${editing.item.name}” have not been saved and will be lost.`
                 : "Your edits have not been saved and will be lost."}

@@ -196,9 +196,9 @@ export function ReviewDecisionBar({
   }
 
   return (
-    <footer className="shrink-0 space-y-3 border-t border-border px-4 py-3 sm:px-6">
+    <footer className="shrink-0 space-y-3 border-t border-line-soft bg-paper px-4 py-3 sm:px-6">
       {!canApprove ? (
-        <p className="text-amber flex items-start gap-2 text-xs">
+        <p className="flex items-start gap-2 text-[12px] text-tone-amber">
           <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
           This upload has no rights declaration, so it cannot be approved.
           Reject it and ask the uploader to submit again from the latest
@@ -224,7 +224,7 @@ export function ReviewDecisionBar({
               onChange={(event) => setNote(event.target.value)}
               maxLength={NOTE_MAX_LENGTH}
               placeholder="Anything the uploader should know"
-              className="max-h-32 min-h-9 rounded-[10px]"
+              className="max-h-32 min-h-9"
             />
           </Field>
           <IconButton
@@ -255,7 +255,7 @@ export function ReviewDecisionBar({
         <Button
           variant="ghost"
           title="Block uploader"
-          className="text-soft order-5 px-2.5 @xl:order-none @3xl:px-3"
+          className="order-5 px-2.5 text-ink-soft @xl:order-none @3xl:px-3"
           disabled={busy}
           onClick={() => openDialog("block")}
         >
@@ -269,7 +269,7 @@ export function ReviewDecisionBar({
           <Button
             variant="ghost"
             title="Add a note for the uploader"
-            className="text-soft order-4 px-2.5 @xl:order-none @3xl:px-3"
+            className="order-4 px-2.5 text-ink-soft @xl:order-none @3xl:px-3"
             disabled={busy}
             onClick={() => setNoteOpen(true)}
           >
@@ -311,14 +311,12 @@ export function ReviewDecisionBar({
       >
         <DialogContent
           showCloseButton={false}
-          className="gap-0 rounded-[14px] p-0 sm:max-w-[460px]"
+          className="gap-0 p-0 sm:max-w-[460px]"
         >
           <form onSubmit={confirm}>
             <DialogHeader className="px-5 pt-5">
-              <DialogTitle className="text-[15px] leading-snug font-semibold tracking-[-0.01em]">
-                {dialog.title}
-              </DialogTitle>
-              <DialogDescription className="text-[13px] text-pretty">
+              <DialogTitle className="pr-0">{dialog.title}</DialogTitle>
+              <DialogDescription className="text-pretty">
                 {dialog.description(`“${upload.title}”`)}
               </DialogDescription>
             </DialogHeader>
@@ -338,14 +336,14 @@ export function ReviewDecisionBar({
                   aria-describedby={reasonGroupId}
                   className="space-y-1.5"
                 >
-                  <legend className="mb-1.5 text-[13px] font-medium">
+                  <legend className="mb-1.5 text-[12px] font-medium text-ink-strong">
                     Reason
                   </legend>
                   <div className="flex flex-wrap gap-1.5">
                     {REJECTION_REASONS.map((option) => (
                       <label
                         key={option.id}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                        className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-[13px] text-ink-strong transition-colors duration-150 select-none hover:bg-paper-alt has-[:checked]:border-action has-[:checked]:bg-action/[0.08] has-[:checked]:text-action has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-action motion-reduce:transition-none"
                       >
                         <input
                           type="radio"
@@ -367,8 +365,8 @@ export function ReviewDecisionBar({
                     id={reasonGroupId}
                     className={
                       reasonMissing
-                        ? "text-xs text-destructive"
-                        : "text-xs text-muted-foreground"
+                        ? "text-[12px] text-tone-red"
+                        : "text-[12px] text-ink-soft"
                     }
                   >
                     {reasonMissing
@@ -398,13 +396,13 @@ export function ReviewDecisionBar({
                   maxLength={NOTE_MAX_LENGTH}
                   placeholder={dialog.placeholder}
                   aria-invalid={missing || undefined}
-                  className="max-h-48 min-h-24 rounded-[10px]"
+                  className="max-h-48 min-h-24"
                 />
               </Field>
               {dialogError ? <Notice>{dialogError}</Notice> : null}
             </div>
 
-            <DialogFooter className="border-t border-border px-5 py-3">
+            <DialogFooter className="border-t border-line-soft px-5 py-3">
               <Button
                 type="button"
                 variant="outline"

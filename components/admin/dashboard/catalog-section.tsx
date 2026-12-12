@@ -99,7 +99,7 @@ export function CatalogSection({ snapshot }: SectionProps) {
                 label: row.name,
                 value: row.likeCount,
                 detail: (
-                  <span className="hidden text-xs text-muted-foreground sm:inline">
+                  <span className="hidden text-[12px] text-ink-soft sm:inline">
                     {row.category}
                   </span>
                 ),

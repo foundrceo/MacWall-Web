@@ -45,6 +45,10 @@ function isCheckoutApiHref(href: string): boolean {
   return href.includes("/api/checkout/")
 }
 
+/** Press feedback while the Stripe URL resolves (`aria-busy` set on click). */
+const CHECKOUT_BUSY_CLASS =
+  "aria-busy:cursor-progress motion-safe:aria-busy:animate-checkout-busy"
+
 export function TrackedLink({
   href,
   children,
@@ -67,6 +71,9 @@ export function TrackedLink({
 
   const resolvedHref =
     eventName === "pricing_click" ? withMarketingAttribution(href) : href
+  const linkClassName = isCheckoutClick
+    ? [className, CHECKOUT_BUSY_CLASS].filter(Boolean).join(" ")
+    : className
 
   const trackNavigation = () => {
     trackSiteEventClient(eventName, metadata)
@@ -190,7 +197,7 @@ export function TrackedLink({
     return (
       <a
         href={resolvedHref}
-        className={className}
+        className={linkClassName}
         {...trackProps}
         target={resolvedHref.startsWith("http") ? "_blank" : undefined}
         rel={
@@ -210,7 +217,7 @@ export function TrackedLink({
   return (
     <Link
       href={resolvedHref}
-      className={className}
+      className={linkClassName}
       {...trackProps}
       aria-label={ariaLabel}
     >

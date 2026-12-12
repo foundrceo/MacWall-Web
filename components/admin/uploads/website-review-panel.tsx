@@ -1,22 +1,35 @@
 "use client"
 
-import { useCallback, useEffect, useState, type ReactNode } from "react"
+/**
+ * Website uploads: submissions from the public upload form. A status list on
+ * the left, the open submission with its editable metadata on the right.
+ */
+
+import { ArrowUpRight, ChevronsUpDown, Globe } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
 
 import {
   Badge,
+  DataList,
   EmptyState,
   Field,
   Notice,
+  Panel,
+  PanelHeader,
   Segmented,
+  Skeleton,
+  Spinner,
 } from "@/components/admin/ui"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import {
   formatBytes,
   formatDuration,
   formatRelativeTime,
 } from "@/lib/admin/format"
 import { WALLPAPER_CATEGORIES } from "@/lib/wallpaper-categories"
+import { cn } from "@/lib/utils"
 import type { WebsiteSubmission } from "@/lib/wallpapers/submission-types"
 
 type Filter = "pending" | "approved" | "rejected"
@@ -60,12 +73,13 @@ export function WebsiteReviewPanel() {
   }, [filter, tick])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-3">
         <Segmented
           label="Website submission status"
           value={filter}
           onChange={setFilter}
+          className="grid w-full"
           options={[
             { value: "pending", label: "Pending" },
             { value: "approved", label: "Approved" },
@@ -73,37 +87,61 @@ export function WebsiteReviewPanel() {
           ]}
         />
         {error ? <Notice tone="error">{error}</Notice> : null}
-        {rows === null ? (
-          <p className="text-sm text-muted-foreground">Loading submissions…</p>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            title="Nothing in this queue"
-            description="Website uploads show up here as pending. Approving publishes them into the catalog."
-          />
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {rows.map((row) => (
-              <li key={row.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(row.id)}
-                  className={`w-full rounded-xl border px-3 py-2 text-left ${
-                    selected?.id === row.id
-                      ? "border-foreground/30 bg-muted"
-                      : "border-border bg-background hover:bg-muted/60"
-                  }`}
-                >
-                  <span className="block truncate text-sm font-medium">
-                    {row.title}
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {row.category} · {formatRelativeTime(row.createdAt)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Panel className="overflow-hidden">
+          {rows === null ? (
+            <div
+              role="status"
+              aria-busy="true"
+              className="divide-y divide-line-soft"
+            >
+              <span className="sr-only">Loading submissions…</span>
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} aria-hidden className="space-y-1.5 px-4 py-3">
+                  <Skeleton className="h-3.5 w-3/5" />
+                  <Skeleton className="h-3 w-2/5" />
+                </div>
+              ))}
+            </div>
+          ) : rows.length === 0 ? (
+            <EmptyState
+              icon={<Globe />}
+              title="Nothing in this queue"
+              description="Website uploads show up here as pending. Approving publishes them into the catalog."
+            />
+          ) : (
+            <ul className="divide-y divide-line-soft">
+              {rows.map((row) => {
+                const active = selected?.id === row.id
+                return (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(row.id)}
+                      aria-current={active ? "true" : undefined}
+                      className={cn(
+                        "block w-full px-4 py-3 text-left transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none",
+                        active
+                          ? "bg-ink-strong/[0.06]"
+                          : "hover:bg-paper-alt/70"
+                      )}
+                    >
+                      <span className="block truncate text-[13px] font-medium text-ink-strong">
+                        {row.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[12px] text-ink-soft">
+                        {row.category}
+                        <span aria-hidden className="mx-1.5 text-ink-faint">
+                          ·
+                        </span>
+                        {formatRelativeTime(row.createdAt)}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </Panel>
       </div>
       {selected ? (
         <ReviewDetail
@@ -222,150 +260,194 @@ function ReviewDetail({
     onChanged("rejected")
   }
 
+  const statusTone = pending
+    ? "amber"
+    : submission.status === "approved"
+      ? "green"
+      : "red"
+  const failed =
+    message !== null &&
+    (message.startsWith("Could") ||
+      message.startsWith("Add") ||
+      message.startsWith("Catalog"))
+
   return (
-    <section className="flex min-w-0 flex-col gap-5">
-      <div className="overflow-hidden rounded-2xl bg-black">
-        {media ? (
-          <video
-            key={media.videoUrl}
-            src={media.videoUrl}
-            poster={media.posterUrl}
-            controls
-            playsInline
-            className="aspect-video w-full bg-black"
-          />
-        ) : (
-          <div className="flex aspect-video items-center justify-center text-sm text-white/60">
-            Loading preview…
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge
-          tone={
-            pending
-              ? "amber"
-              : submission.status === "approved"
-                ? "green"
-                : "red"
-          }
-        >
-          {submission.status}
-        </Badge>
-        {submission.ipFlags.map((flag) => (
-          <Badge key={flag} tone="amber">
-            {flag}
+    <Panel className="flex min-w-0 flex-col">
+      <PanelHeader
+        title={submission.title}
+        description={`Submitted ${formatRelativeTime(submission.createdAt)}`}
+        actions={
+          <Badge tone={statusTone} dot className="capitalize">
+            {submission.status}
           </Badge>
-        ))}
-      </div>
+        }
+      />
 
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        <Fact label="Email" value={submission.uploaderEmail} />
-        <Fact label="Size" value={formatBytes(submission.fileSizeBytes)} />
-        <Fact label="Resolution" value={submission.resolution} />
-        <Fact
-          label="Duration"
-          value={formatDuration(submission.durationSeconds)}
+      <div className="space-y-6 p-4 sm:p-5">
+        <div
+          className={cn(
+            "overflow-hidden rounded-[12px] squircle",
+            media ? "bg-night" : "bg-paper-alt"
+          )}
+        >
+          {media ? (
+            <video
+              key={media.videoUrl}
+              src={media.videoUrl}
+              poster={media.posterUrl}
+              controls
+              playsInline
+              aria-label={`Preview of ${submission.title}`}
+              className="block aspect-video w-full object-contain"
+            />
+          ) : (
+            <div
+              role="status"
+              className="flex aspect-video items-center justify-center gap-2 text-[13px] text-ink-soft"
+            >
+              <Spinner />
+              Loading preview…
+            </div>
+          )}
+        </div>
+
+        {submission.ipFlags.length > 0 ? (
+          <Notice tone="warning" title="IP-risk keyword hints">
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {submission.ipFlags.map((flag) => (
+                <li key={flag} className="flex">
+                  <Badge tone="amber">{flag}</Badge>
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        ) : null}
+
+        <DataList
+          layout="grid"
+          columns={2}
+          items={[
+            { label: "Email", value: submission.uploaderEmail },
+            { label: "Size", value: formatBytes(submission.fileSizeBytes) },
+            { label: "Resolution", value: submission.resolution },
+            {
+              label: "Duration",
+              value: formatDuration(submission.durationSeconds),
+            },
+            { label: "Creator", value: submission.creatorName || "—" },
+            {
+              label: "Credit",
+              value: submission.creditUrl ? (
+                <a
+                  href={submission.creditUrl}
+                  className="rounded-[4px] font-normal text-link outline-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {submission.creditUrl}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                "—"
+              ),
+            },
+          ]}
         />
-        <Fact label="Creator" value={submission.creatorName || "—"} />
-        <Fact
-          label="Credit"
-          value={
-            submission.creditUrl ? (
-              <a
-                href={submission.creditUrl}
-                className="underline"
-                target="_blank"
-                rel="noreferrer"
+
+        <div className="grid gap-4 border-t border-line-soft pt-5 sm:grid-cols-2">
+          <Field label="Name" htmlFor="website-upload-title">
+            <Input
+              id="website-upload-title"
+              value={title}
+              disabled={!pending || busy !== null}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </Field>
+          <Field label="Category" htmlFor="website-upload-category">
+            <div className="relative">
+              <select
+                id="website-upload-category"
+                value={category}
+                disabled={!pending || busy !== null}
+                onChange={(event) => setCategory(event.target.value)}
+                className="h-8 w-full min-w-0 appearance-none rounded-control border border-line bg-paper pr-8 pl-3 font-system text-[16px] text-ink-strong transition-[border-color,box-shadow] duration-150 outline-none focus-visible:border-action focus-visible:ring-[3px] focus-visible:ring-action/20 disabled:cursor-not-allowed disabled:bg-paper-alt disabled:text-ink-soft md:text-[13px]"
               >
-                {submission.creditUrl}
-              </a>
-            ) : (
-              "—"
-            )
-          }
-        />
-      </dl>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" htmlFor="website-upload-title">
-          <Input
-            id="website-upload-title"
-            value={title}
-            disabled={!pending || busy !== null}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </Field>
-        <Field label="Category" htmlFor="website-upload-category">
-          <select
-            id="website-upload-category"
-            value={category}
-            disabled={!pending || busy !== null}
-            onChange={(event) => setCategory(event.target.value)}
-            className="h-8 w-full rounded-2xl border border-transparent bg-input/50 px-2.5 text-sm"
+                {WALLPAPER_CATEGORIES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <ChevronsUpDown
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-ink-faint"
+              />
+            </div>
+          </Field>
+          <Field
+            label="Tags"
+            htmlFor="website-upload-tags"
+            className="sm:col-span-2"
+            hint="Comma separated"
           >
-            {WALLPAPER_CATEGORIES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field
-          label="Tags"
-          htmlFor="website-upload-tags"
-          className="sm:col-span-2"
-          hint="Comma separated"
-        >
-          <Input
-            id="website-upload-tags"
-            value={tags}
-            disabled={!pending || busy !== null}
-            onChange={(event) => setTags(event.target.value)}
-          />
-        </Field>
+            <Input
+              id="website-upload-tags"
+              value={tags}
+              disabled={!pending || busy !== null}
+              onChange={(event) => setTags(event.target.value)}
+            />
+          </Field>
+          {pending ? (
+            <Field
+              label="Rejection note"
+              htmlFor="website-upload-notes"
+              hint="Shown only in the admin record."
+              className="sm:col-span-2"
+            >
+              <Textarea
+                id="website-upload-notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                rows={3}
+                className="min-h-20"
+              />
+            </Field>
+          ) : null}
+        </div>
+
+        {!pending && submission.reviewNotes ? (
+          <Notice tone="info" title="Review note">
+            <p className="break-words whitespace-pre-wrap">
+              {submission.reviewNotes}
+            </p>
+          </Notice>
+        ) : null}
+
+        {message ? (
+          <Notice tone={failed ? "error" : "success"}>{message}</Notice>
+        ) : null}
+        {catalogPath && submission.status !== "pending" ? (
+          <a
+            href={catalogPath}
+            className="inline-flex items-center gap-0.5 rounded-[4px] text-[13px] font-medium text-link outline-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            View in the catalog
+            <ArrowUpRight aria-hidden className="size-3.5" />
+          </a>
+        ) : null}
       </div>
 
       {pending ? (
-        <Field
-          label="Rejection note"
-          htmlFor="website-upload-notes"
-          hint="Shown only in the admin record."
-        >
-          <textarea
-            id="website-upload-notes"
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            rows={3}
-            className="w-full rounded-2xl border border-transparent bg-input/50 px-3 py-2 text-sm"
-          />
-        </Field>
-      ) : submission.reviewNotes ? (
-        <Notice>{submission.reviewNotes}</Notice>
-      ) : null}
-
-      {message ? (
-        <Notice
-          tone={
-            message.startsWith("Could") ||
-            message.startsWith("Add") ||
-            message.startsWith("Catalog")
-              ? "error"
-              : "success"
-          }
-        >
-          {message}
-        </Notice>
-      ) : null}
-      {catalogPath && submission.status !== "pending" ? (
-        <a href={catalogPath} className="text-sm underline">
-          View in the catalog
-        </a>
-      ) : null}
-
-      {pending ? (
-        <div className="flex flex-wrap gap-2">
+        <footer className="flex flex-wrap items-center gap-2 border-t border-line-soft p-4">
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={busy !== null}
+            onClick={() => void reject()}
+          >
+            {busy === "reject" ? "Rejecting…" : "Reject"}
+          </Button>
+          <span aria-hidden className="hidden flex-1 sm:block" />
           <Button
             type="button"
             variant="outline"
@@ -381,25 +463,8 @@ function ReviewDetail({
           >
             {busy === "approve" ? "Publishing…" : "Approve"}
           </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={busy !== null}
-            onClick={() => void reject()}
-          >
-            {busy === "reject" ? "Rejecting…" : "Reject"}
-          </Button>
-        </div>
+        </footer>
       ) : null}
-    </section>
-  )
-}
-
-function Fact({ label, value }: Readonly<{ label: string; value: ReactNode }>) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate">{value}</dd>
-    </div>
+    </Panel>
   )
 }

@@ -33,15 +33,15 @@ export function StaticDraftRow({
   onRemove: (localId: string) => void
 }>) {
   return (
-    <li className="flex items-center gap-3 px-4 py-2.5">
+    <li className="flex items-center gap-3 px-4 py-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={draft.previewUrl}
         alt=""
-        className="bg-fill aspect-video w-16 shrink-0 rounded-md border border-border object-cover sm:w-20"
+        className="aspect-video w-16 shrink-0 rounded-[8px] bg-paper-sunk object-cover sm:w-20"
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-medium text-foreground">
+        <p className="truncate text-[13px] font-medium text-ink-strong">
           {draft.fileName}
         </p>
         {draft.status === "uploading" ? (
@@ -51,12 +51,12 @@ export function StaticDraftRow({
               value={draft.progress}
               className="max-w-56 flex-1"
             />
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="text-[12px] text-ink-soft tabular-nums">
               {draft.progress}%
             </span>
           </div>
         ) : draft.status === "error" && draft.error ? (
-          <p className="text-red mt-0.5 text-xs">
+          <p className="mt-0.5 text-[12px] text-tone-red">
             {draft.error} Upload again to retry.
           </p>
         ) : draft.status === "uploaded" && draft.publicUrl ? (
@@ -64,12 +64,12 @@ export function StaticDraftRow({
             href={draft.publicUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-soft mt-0.5 block truncate rounded-sm text-xs underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-0.5 block truncate rounded-[4px] text-[12px] text-link underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {draft.publicUrl}
           </a>
         ) : (
-          <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+          <p className="mt-0.5 text-[12px] text-ink-soft tabular-nums">
             {formatBytes(draft.sizeBytes)}
           </p>
         )}
@@ -127,22 +127,22 @@ export function PublishedImage({ image }: Readonly<{ image: ListedImage }>) {
         target="_blank"
         rel="noreferrer"
         aria-label={`Open ${image.fileName} in a new tab`}
-        className="bg-fill hover:border-line-strong block overflow-hidden rounded-lg border border-border transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group/thumb block overflow-hidden rounded-[8px] bg-paper-sunk outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image.publicUrl}
           alt=""
           loading="lazy"
-          className="aspect-video w-full object-cover"
+          className="aspect-video w-full object-cover transition-transform duration-300 ease-out group-hover/thumb:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/thumb:scale-100"
         />
       </a>
       <div className="mt-2 flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-foreground">
+          <p className="truncate text-[13px] font-medium text-ink-strong">
             {image.fileName}
           </p>
-          <p className="truncate text-xs text-muted-foreground tabular-nums">
+          <p className="truncate text-[12px] text-ink-soft tabular-nums">
             {formatBytes(image.sizeBytes)}
             {date ? ` · ${date}` : ""}
           </p>

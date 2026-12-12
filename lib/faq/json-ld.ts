@@ -7,62 +7,50 @@ import {
 import {
   absoluteUrl,
   breadcrumbListNode,
-  collectionPageJsonLd,
   faqPageJsonLd,
   jsonLdGraph,
   organizationRef,
   siteEntityIds,
 } from "@/lib/seo/json-ld-helpers"
 
-const FAQ_CRUMB = { name: "FAQ", pathname: FAQ_HUB_PATH } as const
-
 /**
- * An answer page as one graph: MacWall > FAQ > question breadcrumbs, and the
- * page itself typed FAQPage (a WebPage subtype) with its one Question. The
- * answer text is the lead paragraph the page shows under the H1.
+ * The hub as one graph: MacWall > FAQ breadcrumbs, and the page itself typed
+ * FAQPage (a WebPage subtype) with every answer as a Question. Each answer is
+ * the direct answer the hub shows under its question.
  */
-export function faqAnswerJsonLd(answer: FaqAnswer, origin: string) {
+export function faqHubJsonLd(answers: readonly FaqAnswer[], origin: string) {
   const base = origin.replace(/\/+$/, "")
-  const url = absoluteUrl(base, answer.pathname)
+  const url = absoluteUrl(base, FAQ_HUB_PATH)
   const ids = siteEntityIds(base)
   const breadcrumb = breadcrumbListNode({
     origin: base,
-    pathname: answer.pathname,
-    name: answer.navLabel,
-    parents: [FAQ_CRUMB],
+    pathname: FAQ_HUB_PATH,
+    name: "FAQ",
   })
-  const { mainEntity } = faqPageJsonLd([
-    { question: answer.question, answer: answer.answer },
-  ])
+  const { mainEntity } = faqPageJsonLd(
+    answers.map((answer) => ({
+      question: answer.question,
+      answer: answer.answer,
+    }))
+  )
 
   return jsonLdGraph(breadcrumb, {
     "@type": "FAQPage",
     "@id": `${url}#webpage`,
     url,
-    name: answer.question,
-    description: answer.description,
+    name: faqHubPage.headline,
+    description: faqHubPage.description,
     inLanguage: "en-US",
     isPartOf: { "@id": ids.website },
     publisher: organizationRef(base),
     about: { "@id": ids.softwareApplication },
     breadcrumb: { "@id": breadcrumb["@id"] },
-    datePublished: answer.publishedAt,
-    dateModified: answer.updatedAt,
-    mainEntity,
-  })
-}
-
-/** The hub: CollectionPage + ItemList of every answer page. */
-export function faqHubJsonLd(answers: readonly FaqAnswer[]) {
-  return collectionPageJsonLd({
-    pathname: FAQ_HUB_PATH,
-    name: faqHubPage.headline,
-    description: faqHubPage.description,
-    breadcrumbLabel: FAQ_CRUMB.name,
+    datePublished: faqHubPage.publishedAt,
     dateModified: faqLastUpdated(),
-    items: answers.map((answer) => ({
-      name: answer.question,
-      pathname: answer.pathname,
+    // Each Question points at its own section of the hub (`/faq#{slug}`).
+    mainEntity: mainEntity.map((question, index) => ({
+      ...question,
+      url: absoluteUrl(base, answers[index].pathname),
     })),
   })
 }

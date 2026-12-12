@@ -110,7 +110,7 @@ function LiveFeed({
   }
 
   return (
-    <ol className="divide-y divide-border">
+    <ol className="divide-y divide-line-soft">
       {feed.map((item, index) => {
         const where =
           item.path ??
@@ -120,11 +120,11 @@ function LiveFeed({
             key={`${item.eventName}-${item.agoSeconds}-${index}`}
             className="flex h-10 items-center gap-3 px-4 text-[13px]"
           >
-            <span className="shrink-0 font-medium text-foreground">
+            <span className="shrink-0 font-medium text-ink-strong">
               {eventNoun(item.eventName)}
             </span>
             <span
-              className="min-w-0 flex-1 truncate text-muted-foreground"
+              className="min-w-0 flex-1 truncate text-ink-soft"
               title={where ?? undefined}
             >
               {where}
@@ -134,7 +134,7 @@ function LiveFeed({
                 <span title={countryName(item.country)}>{item.country}</span>
               </Badge>
             ) : null}
-            <span className="w-14 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+            <span className="w-14 shrink-0 text-right text-[12px] text-ink-soft tabular-nums">
               {formatAgo(item.agoSeconds)}
             </span>
           </li>

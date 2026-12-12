@@ -61,7 +61,7 @@ test("verify-session gates the key on the binding and reports settling payments"
   )
   assert.match(create, /checkout_binding: input\.browserBindingHash/)
   const page = fs.readFileSync(
-    "components/macwall-marketing/marketing-activate-redirect.tsx",
+    "app/(product)/activate/_components/activate.client.tsx",
     "utf8"
   )
   assert.match(page, /data\.processing/)
@@ -141,7 +141,7 @@ test("other GET failures still go to pricing, success sets the binding cookie", 
 
 test("the continue page posts the link's own query and solves the check", () => {
   const page = fs.readFileSync(
-    "components/macwall-marketing/marketing-checkout-continue.tsx",
+    "app/(product)/checkout/continue/_components/continue.client.tsx",
     "utf8"
   )
   assert.match(page, /\/api\/checkout\/create-session\$\{query \? `\?\$\{query\}` : ""\}/)

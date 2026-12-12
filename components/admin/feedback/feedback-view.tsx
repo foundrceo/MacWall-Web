@@ -144,7 +144,7 @@ export function FeedbackView() {
         <>
           <span
             role="status"
-            className="text-soft flex items-center gap-2 text-xs"
+            className="flex items-center gap-2 text-[12px] font-medium text-ink-soft"
           >
             <StatusDot
               tone={live ? "green" : dropped ? "amber" : "neutral"}
@@ -153,7 +153,7 @@ export function FeedbackView() {
             {live ? "Live" : dropped ? "Offline" : "Connecting…"}
           </span>
           {firstLoad || unavailable ? null : (
-            <span className="hidden border-l border-border pl-3 text-xs text-muted-foreground tabular-nums sm:inline">
+            <span className="hidden border-l border-line-soft pl-3 text-[12px] text-ink-soft tabular-nums sm:inline">
               {visibleItems.length} conversation
               {visibleItems.length === 1 ? "" : "s"}
               {" · "}
@@ -179,7 +179,7 @@ export function FeedbackView() {
       <FeedbackStream key={inbox.streamEpoch} onEvent={inbox.onStreamEvent} />
 
       {error || dropped ? (
-        <div className="shrink-0 space-y-2 border-b border-border px-3 py-2.5 sm:px-4">
+        <div className="shrink-0 space-y-2 border-b border-line-soft px-3 py-2.5 sm:px-4">
           {error ? (
             <Notice
               tone="error"
@@ -232,7 +232,7 @@ export function FeedbackView() {
         <section
           aria-label="Inbox"
           className={cn(
-            "min-h-0 w-full flex-col lg:w-80 lg:shrink-0 lg:border-r lg:border-border",
+            "min-h-0 w-full flex-col bg-paper lg:w-80 lg:shrink-0 lg:border-r lg:border-line-soft",
             selected ? "hidden lg:flex" : "flex"
           )}
         >
@@ -254,7 +254,7 @@ export function FeedbackView() {
         <section
           aria-label="Conversation"
           className={cn(
-            "min-h-0 min-w-0 flex-1 flex-col",
+            "min-h-0 min-w-0 flex-1 flex-col bg-paper",
             selected ? "flex" : "hidden lg:flex"
           )}
         >
@@ -281,16 +281,16 @@ export function FeedbackView() {
 
         <aside
           aria-label="Customer details"
-          className="hidden w-[300px] shrink-0 overflow-y-auto border-l border-border xl:block"
+          className="hidden w-[300px] shrink-0 overflow-y-auto border-l border-line-soft bg-paper-alt/50 xl:block"
         >
           {details}
         </aside>
       </div>
 
       <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <SheetContent className="w-[320px]! max-w-[calc(100vw-2rem)]! gap-0 overflow-y-auto border-border bg-background p-0">
-          <SheetHeader className="flex h-14 shrink-0 flex-row items-center border-b border-border px-4 py-0">
-            <SheetTitle className="text-[13px] font-semibold">
+        <SheetContent className="w-[320px]! max-w-[calc(100vw-2rem)]! gap-0 overflow-y-auto p-0">
+          <SheetHeader className="shrink-0 border-b border-line-soft px-4 py-4 pr-14">
+            <SheetTitle>
               Customer details
             </SheetTitle>
             <SheetDescription className="sr-only">

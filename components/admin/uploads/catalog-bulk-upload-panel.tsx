@@ -179,7 +179,7 @@ export function CatalogBulkUploadPanel({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {recoverableSession ? (
         <Notice tone="info" title="Unfinished upload session">
           <p>
@@ -267,9 +267,14 @@ export function CatalogBulkUploadPanel({
         description={
           <>
             Check each draft before it goes live. Files are saved to{" "}
-            <span className="text-soft font-mono text-xs">videos/</span> and{" "}
-            <span className="text-soft font-mono text-xs">thumbs/</span> under
-            the wallpaper ID.
+            <span className="font-mono text-[12px] text-ink-strong">
+              videos/
+            </span>{" "}
+            and{" "}
+            <span className="font-mono text-[12px] text-ink-strong">
+              thumbs/
+            </span>{" "}
+            under the wallpaper ID.
           </>
         }
         actions={
@@ -287,7 +292,7 @@ export function CatalogBulkUploadPanel({
       >
         <Panel className="overflow-hidden">
           {drafts.length ? (
-            <ul className="@container divide-y divide-border">
+            <ul className="@container divide-y divide-line-soft">
               {drafts.map((draft) => {
                 const result = validation.get(draft.localId)
                 return (
@@ -350,13 +355,13 @@ export function CatalogBulkUploadPanel({
       >
         {uploadRun ? (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
-              <p className="font-medium text-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px]">
+              <p className="font-medium text-ink-strong">
                 {uploadRun.phase === "processing"
                   ? "Uploading to R2 and publishing"
                   : "Upload finished"}
               </p>
-              <p className="text-muted-foreground tabular-nums">
+              <p className="text-ink-soft tabular-nums">
                 {uploadRun.published.toLocaleString()} of{" "}
                 {uploadRun.total.toLocaleString()} published
                 {uploadRun.failed
@@ -378,7 +383,7 @@ export function CatalogBulkUploadPanel({
                     : "green"
               }
             />
-            <p className="text-xs text-pretty text-muted-foreground">
+            <p className="text-[12px] text-pretty text-ink-soft">
               {uploadRun.phase === "processing"
                 ? `Started ${uploadRun.current.toLocaleString()} of ${uploadRun.total.toLocaleString()}, up to ${UPLOAD_FILE_CONCURRENCY} at a time. Keep this tab open until it finishes.`
                 : uploadRun.failed
@@ -406,14 +411,14 @@ export function CatalogBulkUploadPanel({
           if (!open) setPendingConfirm(null)
         }}
       >
-        <DialogContent className="gap-4 p-5 sm:max-w-sm">
-          <DialogHeader className="pr-8">
-            <DialogTitle className="text-[15px] leading-snug font-semibold tracking-[-0.01em]">
+        <DialogContent className="gap-5 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
               {pendingConfirm === "discard"
                 ? "Discard the saved session?"
                 : "Clear all staged wallpapers?"}
             </DialogTitle>
-            <DialogDescription className="text-[13px] text-pretty">
+            <DialogDescription className="text-pretty">
               {pendingConfirm === "discard"
                 ? `The saved session with ${wallpapers(recoverableSession?.count ?? 0)} is deleted. Nothing in the catalog changes. This cannot be undone.`
                 : `${wallpapers(unpublishedCount)} not yet published and all edits are removed, along with the saved session. Published wallpapers stay in the catalog. This cannot be undone.`}

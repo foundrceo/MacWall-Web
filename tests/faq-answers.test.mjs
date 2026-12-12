@@ -20,7 +20,6 @@ registerHooks({
 
 const {
   FAQ_HUB_PATH,
-  faqAnswerSeoPage,
   faqAnswers,
   faqHubSeoPage,
   faqMarkdownDocuments,
@@ -28,9 +27,9 @@ const {
   getAllFaqSlugs,
   getFaqAnswer,
 } = await import("../lib/faq/answers.ts")
-const { faqAnswerJsonLd, faqHubJsonLd } = await import("../lib/faq/json-ld.ts")
+const { faqHubJsonLd } = await import("../lib/faq/json-ld.ts")
 const { getDocsPage } = await import("../lib/docs/pages.ts")
-const { getLearnPage } = await import("../lib/learn/pages.ts")
+const { getBlogArticle } = await import("../lib/blog/index.ts")
 const { displayPageDef } = await import("../lib/seo/display-pages.ts")
 const { indexableMarketingPaths } = await import("../lib/seo/routes.ts")
 const { formatPriceCents, offersFor, proPriceFor } =
@@ -50,13 +49,13 @@ const MOMENTS = [
   "2026-12-03T00:00:00Z",
 ].map(at)
 
-test("10 to 12 answers with unique slugs, all on /faq/{slug}", () => {
+test("10 to 12 answers with unique slugs, each at /faq#{slug}", () => {
   const slugs = getAllFaqSlugs()
   assert.ok(slugs.length >= 10 && slugs.length <= 12, `${slugs.length}`)
   assert.equal(new Set(slugs).size, slugs.length)
   for (const answer of faqAnswers()) {
     assert.match(answer.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/)
-    assert.equal(answer.pathname, `${FAQ_HUB_PATH}/${answer.slug}`)
+    assert.equal(answer.pathname, `${FAQ_HUB_PATH}#${answer.slug}`)
     assert.match(answer.publishedAt, /^\d{4}-\d{2}-\d{2}$/)
     assert.match(answer.updatedAt, /^\d{4}-\d{2}-\d{2}$/)
     assert.ok(answer.updatedAt >= answer.publishedAt)
@@ -133,79 +132,89 @@ test("prices follow the sale calendar", () => {
   assert.ok(pageText(india).includes("$3.49"))
   assert.ok(!pageText(india).includes("$4.99"))
 
-  assert.deepEqual(faqPricePaths(), [
-    "/faq/is-macwall-free",
-    "/faq/how-many-macs-per-license",
-  ])
+  // The priced answers live on the hub, so the hub is what gets revalidated.
+  assert.deepEqual(faqPricePaths(), [FAQ_HUB_PATH])
 })
 
-test("doc links and related answers point at pages that exist", () => {
-  const slugs = new Set(getAllFaqSlugs())
+test("doc links point at pages (and sections) that exist", () => {
   const appPage = (pathname) =>
     fs.existsSync(
-      new URL(`../app/(marketing)${pathname}/page.tsx`, import.meta.url)
+      new URL(`../app/(product)${pathname}/page.tsx`, import.meta.url)
     )
   for (const answer of faqAnswers()) {
     assert.ok(answer.docLinks.length >= 2, answer.slug)
     for (const link of answer.docLinks) {
-      const [, section, slug] = link.href.split("/")
+      const [path, fragment] = link.href.split("#")
+      const [, section, slug] = path.split("/")
+      const post = section === "blog" ? getBlogArticle(slug) : undefined
       const exists =
         section === "docs"
           ? Boolean(getDocsPage(slug))
-          : section === "learn"
-            ? Boolean(getLearnPage(slug))
-            : link.href.startsWith("/wallpapers/display/")
-              ? Boolean(displayPageDef(link.href.split("/").at(-1)))
-              : appPage(link.href)
+          : section === "blog"
+            ? Boolean(post)
+            : path.startsWith("/wallpapers/display/")
+              ? Boolean(displayPageDef(path.split("/").at(-1)))
+              : appPage(path)
       assert.ok(exists, `${answer.slug} links ${link.href}`)
-    }
-    for (const slug of answer.related) {
-      assert.ok(slugs.has(slug), `${answer.slug} related ${slug}`)
-      assert.notEqual(slug, answer.slug)
+      // A link into a post's section needs a heading with that id.
+      if (fragment && post)
+        assert.ok(
+          post.sections.some((block) => block.id === fragment),
+          `${answer.slug} links ${link.href}: no #${fragment}`
+        )
     }
   }
 })
 
-test("FAQPage JSON-LD: one question whose answer is the visible lead", () => {
-  const origin = "https://macwall.app"
+test("the battery and CPU questions are one answer", () => {
   const answer = getFaqAnswer("does-macwall-drain-battery")
-  const graph = faqAnswerJsonLd(answer, origin)["@graph"]
+  assert.match(answer.question, /battery/i)
+  assert.match(answer.question, /CPU/)
+  assert.equal(getFaqAnswer("macwall-cpu-use"), undefined)
+  const text = pageText(answer)
+  assert.match(text, /Activity Monitor/)
+  assert.match(text, /media hardware/)
+})
+
+test("FAQPage JSON-LD on the hub: every question, each answer the visible lead", () => {
+  const origin = "https://macwall.app"
+  const answers = faqAnswers()
+  const graph = faqHubJsonLd(answers, origin)["@graph"]
   const page = graph.find((node) => node["@type"] === "FAQPage")
   const crumbs = graph.find((node) => node["@type"] === "BreadcrumbList")
-  assert.equal(page["@id"], `${origin}/faq/does-macwall-drain-battery#webpage`)
-  assert.equal(page.mainEntity.length, 1)
-  assert.equal(page.mainEntity[0].name, answer.question)
-  assert.equal(page.mainEntity[0].acceptedAnswer.text, answer.answer)
+  assert.equal(page["@id"], `${origin}/faq#webpage`)
+  assert.equal(page.mainEntity.length, getAllFaqSlugs().length)
+  answers.forEach((answer, index) => {
+    const question = page.mainEntity[index]
+    assert.equal(question.name, answer.question)
+    assert.equal(question.acceptedAnswer.text, answer.answer)
+    assert.equal(question.url, `${origin}/faq#${answer.slug}`)
+  })
   assert.deepEqual(page.breadcrumb, { "@id": crumbs["@id"] })
   assert.deepEqual(
     crumbs.itemListElement.map((crumb) => [crumb.name, crumb.item]),
     [
       ["MacWall", origin],
       ["FAQ", `${origin}/faq`],
-      ["Battery use", `${origin}/faq/does-macwall-drain-battery`],
     ]
   )
-
-  const hub = faqHubJsonLd(faqAnswers())["@graph"]
-  const collection = hub.find((node) => node["@type"] === "CollectionPage")
-  assert.equal(collection.mainEntity.numberOfItems, getAllFaqSlugs().length)
 })
 
-test("Markdown twins, llms.txt entries and the sitemap cover every answer", () => {
+test("the hub's Markdown twin, llms.txt entry and the sitemap cover every answer", () => {
   const documents = faqMarkdownDocuments()
+  assert.equal(documents.length, 1)
   assert.equal(documents[0].path, FAQ_HUB_PATH)
-  assert.equal(documents.length, getAllFaqSlugs().length + 1)
-  for (const document of documents) {
-    assert.doesNotMatch(document.summary, /\$\d/)
-    const markdown = document.render()
-    assert.match(markdown, /^---\n/)
-    assert.match(markdown, /\n# .+\?|\n# MacWall questions/)
+  assert.doesNotMatch(documents[0].summary, /\$\d/)
+  const markdown = documents[0].render()
+  assert.match(markdown, /^---\n/)
+  assert.match(markdown, /\n# MacWall questions/)
+  for (const answer of faqAnswers()) {
+    assert.ok(markdown.includes(`### ${answer.question}`), answer.slug)
+    assert.ok(markdown.includes(answer.answer), answer.slug)
   }
-  const twin = faqAnswerSeoPage(getFaqAnswer("does-macwall-work-offline"))
-  assert.equal(twin.headline, "Does MacWall work offline?")
   assert.ok(faqHubSeoPage().sections.length > 1)
 
-  const paths = new Set(indexableMarketingPaths())
-  assert.ok(paths.has(FAQ_HUB_PATH))
-  for (const slug of getAllFaqSlugs()) assert.ok(paths.has(`/faq/${slug}`))
+  const paths = indexableMarketingPaths()
+  assert.ok(paths.includes(FAQ_HUB_PATH))
+  assert.ok(!paths.some((path) => path.startsWith("/faq/")))
 })

@@ -399,8 +399,8 @@ export function StaticWallpaperUploadPanel() {
     : []
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-6">
+    <div className="space-y-10">
+      <div className="space-y-8">
         <UploadStep
           step={1}
           title="Add images"
@@ -466,7 +466,7 @@ export function StaticWallpaperUploadPanel() {
         >
           <Panel className="overflow-hidden">
             {drafts.length ? (
-              <ul className="divide-y divide-border">
+              <ul className="divide-y divide-line-soft">
                 {drafts.map((draft) => (
                   <StaticDraftRow
                     key={draft.localId}
@@ -514,11 +514,11 @@ export function StaticWallpaperUploadPanel() {
         >
           {runProgress ? (
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
-                <p className="font-medium text-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px]">
+                <p className="font-medium text-ink-strong">
                   {busy ? "Uploading to R2" : "Last upload"}
                 </p>
-                <p className="text-muted-foreground tabular-nums">
+                <p className="text-ink-soft tabular-nums">
                   {runProgress.done.toLocaleString()} of{" "}
                   {runProgress.total.toLocaleString()} uploaded
                   {runProgress.failed
@@ -536,7 +536,7 @@ export function StaticWallpaperUploadPanel() {
         </UploadActionBar>
       </div>
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <SectionHeading
           title="Published images"
           description={
@@ -586,7 +586,7 @@ export function StaticWallpaperUploadPanel() {
             >
               {Array.from({ length: 10 }, (_, index) => (
                 <li key={index}>
-                  <Skeleton className="aspect-video w-full rounded-lg" />
+                  <Skeleton className="aspect-video w-full rounded-[8px]" />
                   <Skeleton className="mt-2.5 h-3.5 w-3/4" />
                   <Skeleton className="mt-1.5 h-3 w-1/2" />
                 </li>

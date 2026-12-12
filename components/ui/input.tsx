@@ -2,13 +2,14 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/** Text field: white well, hairline border, macOS blue focus ring. */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
       type={type}
       data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-2xl border border-transparent bg-input/50 px-2.5 py-1 text-base transition-[color,box-shadow] duration-200 outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        "h-8 w-full min-w-0 rounded-full border border-line bg-paper px-3.5 py-1 font-system text-[16px] text-ink-strong transition-[border-color,box-shadow] duration-150 outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-[13px] file:font-medium file:text-ink-strong placeholder:text-ink-faint focus-visible:border-action focus-visible:ring-[3px] focus-visible:ring-action/20 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-paper-alt disabled:text-ink-soft aria-invalid:border-tone-red aria-invalid:ring-[3px] aria-invalid:ring-tone-red/15 md:text-[13px]",
         className
       )}
       {...props}

@@ -9,6 +9,12 @@ import {
 import { resolveVisitorCountry } from "@/lib/geo/resolve-visitor-country"
 import { LICENSE_OFFERS, licenseOfferPriceCents } from "@/lib/license/offers.shared"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
+import {
+  MACS_PER_KEY,
+  macSeatOfferSlug,
+  maxExtraSeats,
+  quoteMacSeats,
+} from "@/lib/pricing/mac-seats"
 import { activeSiteSale } from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
@@ -40,13 +46,71 @@ function toLocalMoney(
   }
 }
 
+type FxRate = { currency: string; locale: string; usdPerUnit: number }
+
+/** One row of the app's Mac slider: what checkout charges for `macs` Macs. */
+type MacPrice = {
+  macs: number
+  offer: string
+  price: string
+  priceMajor: number
+  currency: string
+  percentOff: number
+}
+
+/**
+ * Every Mac count one license can be bought with, 3 to 99 Macs, priced by
+ * the seat rules checkout charges (lib/pricing/mac-seats.ts: 3 Macs = Pro,
+ * 5 = Pro+, 10 = the 10-Mac pack, each extra Mac cheaper), in the visitor's
+ * currency. The app's Mac slider shows exactly these, and `offer`
+ * (`mac_seats_1_<extra>`) is what it sends to checkout.
+ */
+function macPrices(region: ReturnType<typeof pricingRegionForCountry>, fx: FxRate | null): MacPrice[] {
+  const rows: MacPrice[] = []
+  for (let extra = 0; extra <= maxExtraSeats(1); extra += 1) {
+    const quote = quoteMacSeats(1, extra, region)
+    const money = fx
+      ? toLocalMoney(quote.chargeCents, fx.currency, fx.locale, fx.usdPerUnit)
+      : {
+          currency: "usd",
+          major: quote.chargeCents / 100,
+          formatted: formatMoney(quote.chargeCents / 100, "usd", "en-US"),
+        }
+    rows.push({
+      macs: MACS_PER_KEY + extra,
+      offer: macSeatOfferSlug(1, extra),
+      price: money.formatted,
+      priceMajor: money.major,
+      currency: money.currency,
+      percentOff: quote.seatPercentOff,
+    })
+  }
+  return rows
+}
+
 function normalizeCountryParam(value: string | null): string | null {
   const code = value?.trim().toUpperCase()
   if (!code || !/^[A-Z]{2}$/.test(code) || code === "XX") return null
   return code
 }
 
+type PricingWithMacs = MarketingPricing & { macPrices: MacPrice[] }
+
 async function resolvePricingForCountry(
+  country: string | null
+): Promise<PricingWithMacs> {
+  const pricing = await resolveMarketingPricing(country)
+  let fx: FxRate | null = null
+  if (country && country !== "US") {
+    const rate = await getStripeUsdPerUnitForCountry(country).catch(() => null)
+    if (rate && rate.currency !== "usd") {
+      fx = { currency: rate.currency, locale: rate.locale, usdPerUnit: rate.usdPerUnit }
+    }
+  }
+  return { ...pricing, macPrices: macPrices(pricing.region, fx) }
+}
+
+async function resolveMarketingPricing(
   country: string | null
 ): Promise<MarketingPricing> {
   try {
@@ -99,7 +163,7 @@ const cachedPricingForSale = unstable_cache(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async (countryKey: string, _saleKey: string) =>
     resolvePricingForCountry(countryKey === "_" ? null : countryKey),
-  ["marketing-pricing-by-country-v13"],
+  ["marketing-pricing-by-country-v14"],
   // Display-only local prices (Stripe converts at checkout), so a 6h FX
   // refresh is plenty; each refresh is a KV write per active country.
   { revalidate: 6 * 60 * 60 }
