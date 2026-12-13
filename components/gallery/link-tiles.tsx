@@ -77,7 +77,7 @@ export function LinkTiles({
                   tone={tone === "alt" ? "paper" : "alt"}
                   padding="none"
                   className={cn(
-                    "h-full flex-row items-center justify-between gap-3 rounded-tile-sm! px-5 md:px-6",
+                    "h-full flex-row items-center justify-between gap-3 rounded-tile-sm! px-5 md:px-6 squircle",
                     dense ? "min-h-[68px] py-3" : "min-h-[84px] py-4"
                   )}
                 >

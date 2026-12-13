@@ -279,7 +279,7 @@ export function DownloadLink({
       className={cn(
         "inline-flex items-center gap-1.5 self-start text-[17px] leading-[1.24] tracking-[-0.022em] text-link hover:underline",
         stretch
-          ? "after:absolute after:inset-0 after:rounded-bento focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-action"
+          ? "after:absolute after:inset-0 after:rounded-bento after:squircle focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-action"
           : "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
         className
       )}

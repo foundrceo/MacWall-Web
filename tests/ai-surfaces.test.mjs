@@ -108,7 +108,7 @@ test("footer AI prompts use live URLs and current assistant endpoints", () => {
 test("/about (with the press kit) names the company and invents no people or figures", () => {
   const text = JSON.stringify(getAboutPage())
   assert.match(text, /OG APPS, LLC/)
-  assert.match(text, /25,000\+ downloads/)
+  assert.match(text, /38,000\+ downloads/)
   assert.doesNotMatch(text, /customers|purchases|revenue|founded|founder/i)
   assert.doesNotMatch(text, /Wallper/i)
 })

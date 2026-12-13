@@ -254,8 +254,8 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `Can I get a refund for ${name}?`,
       navLabel: "Refunds",
       title: `${name} Refund Policy: ${refundDays}-Day Money-Back Guarantee`,
-      description: `Yes. Every ${name} license has a ${refundDays}-day money-back guarantee, no reason needed: email support within ${refundDays} days. EU and UK buyers get 14 days.`,
-      answer: `Yes. Every ${name} license, whatever its number of Macs, has a ${refundDays}-day money-back guarantee, and you don't need to give a reason. Email ${supportEmail} within ${refundDays} days of purchase and you get a full refund to your original payment method. A full refund deactivates the license key. In the EU, EEA and UK, consumers have 14 days.`,
+      description: `Yes. Every ${name} license has a ${refundDays}-day money-back guarantee, no reason needed: email support within ${refundDays} days for a full refund to your card.`,
+      answer: `Yes. Every ${name} license, whatever its number of Macs, has a ${refundDays}-day money-back guarantee, and you don't need to give a reason. Email ${supportEmail} within ${refundDays} days of purchase and you get a full refund to your original payment method. A full refund deactivates the license key.`,
       details: [
         { type: "h2", text: "How to ask for a refund" },
         {
@@ -277,7 +277,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/legal/refund",
           label: "Refund Policy",
           description:
-            "The full policy: what qualifies, EU and UK withdrawal rights and how refunds are paid.",
+            "The full policy: what qualifies and how refunds are paid.",
         },
         {
           href: "/contact",

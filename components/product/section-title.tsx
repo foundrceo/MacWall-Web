@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 import { Container } from "./layout"
+import { Reveal } from "./reveal.client"
 
 /**
  * Section headings in Apple's left-aligned pattern.
@@ -42,20 +43,23 @@ export function SectionTitle({
 }) {
   return (
     <Container width={width} className={cn("font-system", className)}>
-      <div className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-        <Heading
-          id={id}
-          className="text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
-        >
-          {title}
-        </Heading>
-        {link ? <div className="shrink-0 md:mb-2">{link}</div> : null}
-      </div>
-      {intro ? (
-        <div className="mt-5 max-w-copy text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft md:mt-6 md:text-[21px] md:leading-[1.381] md:tracking-[0.011em] on-dark:text-night-faint">
-          {intro}
+      {/* Eases up the first time it scrolls into view (Reveal). */}
+      <Reveal>
+        <div className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+          <Heading
+            id={id}
+            className="text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
+          >
+            {title}
+          </Heading>
+          {link ? <div className="shrink-0 md:mb-2">{link}</div> : null}
         </div>
-      ) : null}
+        {intro ? (
+          <div className="mt-5 max-w-copy text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft md:mt-6 md:text-[21px] md:leading-[1.381] md:tracking-[0.011em] on-dark:text-night-faint">
+            {intro}
+          </div>
+        ) : null}
+      </Reveal>
     </Container>
   )
 }

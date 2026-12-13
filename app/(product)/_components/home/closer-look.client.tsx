@@ -72,7 +72,7 @@ export function CloserLook() {
                 <li
                   key={item.id}
                   className={cn(
-                    "shrink-0 snap-start rounded-tile font-system backdrop-blur-xl backdrop-saturate-150 transition-[width,background-color,color] duration-500 ease-apple motion-reduce:transition-none",
+                    "shrink-0 snap-start rounded-tile font-system backdrop-blur-xl backdrop-saturate-150 transition-[width,background-color,color] duration-500 ease-apple motion-reduce:transition-none squircle",
                     open
                       ? "bg-ink-strong text-white lg:w-full lg:bg-paper-sunk lg:text-ink-strong"
                       : "bg-paper-sunk/80 text-ink-strong hover:bg-paper-sunk lg:w-fit"
@@ -83,7 +83,7 @@ export function CloserLook() {
                     aria-expanded={open}
                     aria-controls={`${detailId(item.id)} ${stageId} ${captionId}`}
                     onClick={() => setOpenId(open ? null : item.id)}
-                    className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-tile pr-4 pl-2 text-left text-[14px] leading-none font-semibold tracking-[-0.016em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action lg:h-14 lg:gap-3 lg:pr-6 lg:pl-3 lg:text-[17px] lg:tracking-[-0.022em]"
+                    className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-tile pr-4 pl-2 text-left text-[14px] leading-none font-semibold tracking-[-0.016em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action lg:h-14 lg:gap-3 lg:pr-6 lg:pl-3 lg:text-[17px] lg:tracking-[-0.022em] squircle"
                   >
                     <span
                       className={cn(

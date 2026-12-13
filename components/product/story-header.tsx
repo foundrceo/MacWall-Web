@@ -2,6 +2,8 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
+import { Reveal } from "./reveal.client"
+
 /**
  * The opening of a product-page story: a small eyebrow naming the topic, a
  * big headline, and an optional intro paragraph whose key phrases are set in
@@ -25,7 +27,10 @@ export function StoryHeader({
   className?: string
 }) {
   return (
-    <header
+    // Eases up the first time it scrolls into view (Reveal); the page's
+    // first screen and the server HTML are never hidden.
+    <Reveal
+      as="header"
       className={cn(
         "font-system",
         align === "center" ? "mx-auto text-center" : "text-left",
@@ -62,7 +67,7 @@ export function StoryHeader({
           {intro}
         </div>
       ) : null}
-    </header>
+    </Reveal>
   )
 }
 

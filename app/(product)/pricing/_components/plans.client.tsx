@@ -223,7 +223,7 @@ function StickyMobileCta({
       aria-hidden={!visible}
       inert={!visible}
     >
-      <div className="flex items-center justify-between gap-3 rounded-[18px] bg-paper/85 py-2 pr-2 pl-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_28px_-8px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-[1.8] squircle">
+      <div className="flex items-center justify-between gap-3 rounded-[24px] bg-paper/85 squircle py-2 pr-2 pl-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_28px_-8px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-[1.8] squircle">
         <span className="min-w-0">
           <span className="block text-[15px] leading-[1.3] font-semibold tracking-[-0.016em] text-ink-strong tabular-nums">
             {regular && regular !== price ? (

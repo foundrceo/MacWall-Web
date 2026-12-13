@@ -267,16 +267,18 @@ export const macwallCatalog = {
 } as const
 
 /**
- * "25,000+ downloads": installer downloads from macwall.app (once per browser
- * session, Mac browsers, bots excluded), rounded down. It counts downloads,
+ * "38,000+ downloads": installer downloads from macwall.app (once per browser
+ * session, Mac browsers, bots excluded), rounded down. Checked 2026-12-13 in
+ * site_analytics_events (`download_redirect`): 39,631 unique sessions since
+ * 2026-06-06, at most 860 of them from non-Mac browsers, so at least 38,771. It counts downloads,
  * not people: never present it as users, customers or purchases.
  */
-const MACWALL_DOWNLOADS_LABEL = "25,000+" as const
+const MACWALL_DOWNLOADS_LABEL = "38,000+" as const
 
 export const macwallSocialProof = {
   downloadsLabel: MACWALL_DOWNLOADS_LABEL,
   downloadsLine: `${MACWALL_DOWNLOADS_LABEL} downloads`,
-  verifiedOnIso: "2026-10-16",
+  verifiedOnIso: "2026-12-13",
 } as const
 
 const MACWALL_NAME = "MacWall" as const

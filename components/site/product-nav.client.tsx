@@ -79,7 +79,7 @@ export function ProductNav({
     >
       <div
         className={cn(
-          "mx-auto flex h-[52px] max-w-wide items-center justify-between gap-3 rounded-[18px] pr-2.5 pl-4 font-system backdrop-blur-2xl backdrop-saturate-[1.8] transition-[background-color,box-shadow] duration-300 ease-apple squircle motion-reduce:transition-none sm:gap-4 sm:pl-5",
+          "mx-auto flex h-[52px] max-w-wide items-center justify-between gap-3 rounded-[24px] pr-2.5 pl-4 font-system backdrop-blur-2xl backdrop-saturate-[1.8] transition-[background-color,box-shadow] duration-300 ease-apple squircle motion-reduce:transition-none sm:gap-4 sm:pl-5",
           overDark
             ? "bg-night-alt/80 shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_28px_-8px_rgb(0_0_0/0.5)]"
             : "bg-paper/80 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_28px_-8px_rgb(0_0_0/0.18)]",

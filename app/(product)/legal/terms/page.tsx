@@ -311,18 +311,16 @@ export default function LegalTermsPage() {
           </p>
         </LegalSection>
 
-        <LegalSection id="eu-uk" title="EU and UK Consumers">
+        <LegalSection id="eu-uk" title="EU, EEA and UK Consumers">
           <p>
-            If you live in the EU, EEA or UK and buy as a consumer, you have a
-            legal right to withdraw from your purchase within 14 days without
-            giving a reason. We don&apos;t ask you to give up that right at
-            checkout, so it applies even after you have downloaded, activated or
-            used Pro. To withdraw, email {support} within 14 days of the
-            purchase with a clear statement and your purchase email or license
-            key. We refund the full amount to your original payment method
-            within 14 days of hearing from you, and the license key is
-            deactivated. This is in addition to our money-back guarantee and to
-            any other rights you have if the App is faulty or not as described.
+            If you live in the EU, EEA or UK and buy as a consumer, the same{" "}
+            {macwall.refundWindowDays}-day money-back guarantee applies: email{" "}
+            {support} within {macwall.refundWindowDays} days of the purchase with
+            your purchase email or license key, and we refund the full amount
+            to your original payment method; the license key is deactivated.
+            Nothing in these Terms limits rights you have under the consumer
+            law of your country that cannot be excluded by contract, including
+            if the App is faulty or not as described.
           </p>
         </LegalSection>
 

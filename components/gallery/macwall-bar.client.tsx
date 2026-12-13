@@ -56,7 +56,7 @@ export function MacWallBar({
       role={role}
       aria-label={label}
       className={cn(
-        "pointer-events-auto flex w-full max-w-[40rem] flex-wrap items-center gap-x-3 gap-y-3 rounded-[28px] bg-paper/90 p-3 font-system shadow-[0_20px_60px_-15px_rgb(0_0_0/0.35)] ring-1 ring-line-soft squircle sm:flex-nowrap sm:rounded-full sm:py-2 sm:pr-2 sm:pl-2 pointer-fine:bg-paper/80 pointer-fine:backdrop-blur-xl pointer-fine:backdrop-saturate-[1.8]",
+        "pointer-events-auto flex w-full max-w-[40rem] flex-wrap items-center gap-x-3 gap-y-3 rounded-[28px] bg-paper/90 squircle p-3 font-system shadow-[0_20px_60px_-15px_rgb(0_0_0/0.35)] ring-1 ring-line-soft squircle sm:flex-nowrap sm:rounded-full sm:py-2 sm:pr-2 sm:pl-2 pointer-fine:bg-paper/80 pointer-fine:backdrop-blur-xl pointer-fine:backdrop-saturate-[1.8]",
         className
       )}
     >

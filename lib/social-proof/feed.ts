@@ -22,7 +22,7 @@ export type SocialProofMessage = {
   text: string
 }
 
-/** The one toast line, e.g. "25,000+ downloads of MacWall". */
+/** The one toast line, e.g. "38,000+ downloads of MacWall". */
 export function socialProofMessage(
   feed: SocialProofFeed = SOCIAL_PROOF_FEED
 ): SocialProofMessage {

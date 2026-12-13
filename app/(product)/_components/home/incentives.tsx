@@ -1,3 +1,11 @@
+import {
+  DiscountTag01Icon,
+  Key01Icon,
+  LaptopIcon,
+  MoneyReceiveCircleIcon,
+  TwentyFourHoursClockIcon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -12,6 +20,7 @@ import {
   macwallTrial,
 } from "@/lib/macwall-site"
 import { MAX_EXTRA_SEATS, MACS_PER_KEY } from "@/lib/pricing/mac-seats"
+import { cn } from "@/lib/utils"
 
 import { FamilyRow } from "./family-row.client"
 import { IncentiveDetails } from "./incentives.client"
@@ -25,57 +34,55 @@ import { IncentiveDetails } from "./incentives.client"
 
 const maxMacsOnOneLicense = MACS_PER_KEY + MAX_EXTRA_SEATS
 
+type Accent = "violet" | "orange" | "teal" | "green" | "blue"
+
 type Incentive = {
   id: string
+  /** Names the card for screen readers and heads its dialog. */
   eyebrow: string
-  title: string
+  /** The headline; its key phrase is wrapped in <Key>. */
+  title: ReactNode
   /** The footer note that qualifies the title, if any. */
   footnote?: number
-  body: string
-  glyph: ReactNode
+  icon: typeof Key01Icon
+  accent: Accent
   detailTitle: string
   detail: ReactNode
+}
+
+/**
+ * The card's colour, set once as `--accent` and used by its icon and key
+ * phrase (Apple's incentive row: one colour per card, never mixed).
+ */
+const ACCENT: Record<Accent, string> = {
+  violet: "[--accent:var(--color-accent-violet)]",
+  orange: "[--accent:var(--color-accent-orange)]",
+  teal: "[--accent:var(--color-accent-teal)]",
+  green: "[--accent:var(--color-accent-green)]",
+  blue: "[--accent:var(--color-accent-blue)]",
+}
+
+/** The coloured phrase inside a card's headline; the colour comes from the card. */
+function Key({ children }: { children: ReactNode }) {
+  return <span className="text-(--accent)">{children}</span>
 }
 
 function Strong({ children }: { children: ReactNode }) {
   return <strong className="font-semibold text-ink-strong">{children}</strong>
 }
 
-/**
- * A card's line drawing: one 64-unit grid, one stroke and one optical size
- * for all five, so none looks lighter or smaller than its neighbours.
- */
-function Glyph({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      className="size-12 text-ink-strong md:size-14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      focusable={false}
-    >
-      {children}
-    </svg>
-  )
-}
-
 const INCENTIVES: readonly Incentive[] = [
   {
     id: "trial",
     eyebrow: "Free trial",
-    title: `Try it free for ${macwallTrial.hours} hours.`,
-    footnote: 2,
-    body: "The whole catalog on your desktop and Lock Screen. No card needed.",
-    glyph: (
-      <Glyph>
-        <circle cx="32" cy="35" r="21" />
-        <path d="M32 22v13l8 6M27 8h10M32 8v6M49 16l3-3" />
-      </Glyph>
+    title: (
+      <>
+        Try it <Key>free for {macwallTrial.hours} hours</Key>.
+      </>
     ),
+    footnote: 2,
+    icon: TwentyFourHoursClockIcon,
+    accent: "violet",
     detailTitle: "A full day with every live wallpaper.",
     detail: (
       <>
@@ -101,18 +108,14 @@ const INCENTIVES: readonly Incentive[] = [
   {
     id: "pay-once",
     eyebrow: "One-time purchase",
-    title: "Pay once. Keep it.",
-    footnote: 3,
-    body: "No subscription and nothing renews. Future updates are included.",
-    glyph: (
-      <Glyph>
-        <g transform="rotate(-45 32 32)">
-          <circle cx="16" cy="32" r="11" />
-          <circle cx="13" cy="32" r="3" />
-          <path d="M27 32h31M51 32v9M43 32v7" />
-        </g>
-      </Glyph>
+    title: (
+      <>
+        <Key>Pay once.</Key> Keep it for good.
+      </>
     ),
+    footnote: 3,
+    icon: Key01Icon,
+    accent: "orange",
     detailTitle: "One payment. Every update after it.",
     detail: (
       <>
@@ -136,15 +139,13 @@ const INCENTIVES: readonly Incentive[] = [
   {
     id: "refunds",
     eyebrow: "Refunds",
-    title: `${macwall.refundWindowDays} days to change your mind.`,
-    body: `If ${macwall.name} isn’t for you, get your money back within ${macwall.refundWindowDays} days. No reason needed.`,
-    glyph: (
-      <Glyph>
-        <path d="M14 30a19 19 0 1 1 5 14" />
-        <path d="M8 24l6 7 7-6" />
-        <path d="M37 24h-6a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8h-7M33 20v4M33 40v4" />
-      </Glyph>
+    title: (
+      <>
+        <Key>{macwall.refundWindowDays} days</Key> to change your mind.
+      </>
     ),
+    icon: MoneyReceiveCircleIcon,
+    accent: "teal",
     detailTitle: "A full refund, no questions.",
     detail: (
       <>
@@ -164,16 +165,17 @@ const INCENTIVES: readonly Incentive[] = [
   {
     id: "macs",
     eyebrow: "Every Mac you use",
-    title: `One license, ${MACS_PER_KEY} to ${maxMacsOnOneLicense} Macs.`,
-    body: "One license key for your MacBook, your desk Mac and the one at the studio.",
-    glyph: (
-      <Glyph>
-        <rect x="6" y="14" width="34" height="23" rx="3" />
-        <path d="M2 43h42" />
-        <rect x="38" y="24" width="22" height="16" rx="2.5" />
-        <path d="M49 40v8M43 48h12" />
-      </Glyph>
+    title: (
+      <>
+        One license for{" "}
+        <Key>
+          {MACS_PER_KEY} to {maxMacsOnOneLicense} Macs
+        </Key>
+        .
+      </>
     ),
+    icon: LaptopIcon,
+    accent: "green",
     detailTitle: "One key for all your Macs.",
     detail: (
       <>
@@ -205,15 +207,13 @@ const INCENTIVES: readonly Incentive[] = [
   {
     id: "volume",
     eyebrow: "Volume pricing",
-    title: "More Macs, less per Mac.",
-    body: `One license stretches to ${maxMacsOnOneLicense} Macs, and each extra Mac costs less as you add more.`,
-    glyph: (
-      <Glyph>
-        <rect x="9" y="26" width="46" height="30" rx="3" />
-        <path d="M6 18h52v8H6zM32 18v38" />
-        <path d="M32 18c-4-9-14-11-14-4 0 4 8 4 14 4 6 0 14 0 14-4 0-7-10-5-14 4Z" />
-      </Glyph>
+    title: (
+      <>
+        More Macs, <Key>less per Mac</Key>.
+      </>
     ),
+    icon: DiscountTag01Icon,
+    accent: "blue",
     detailTitle: "Room for a team, or a friend.",
     detail: (
       <>
@@ -229,17 +229,21 @@ const INCENTIVES: readonly Incentive[] = [
 
 export function Incentives() {
   return (
-    // White between the grey Family and Compare bands, so the three don't
-    // run together; the cards take the grey instead.
-    <Section tone="light" aria-labelledby="incentives-title" id="why-macwall">
+    // Apple's incentive row: white cards on the grey band. It follows the
+    // grey Family band, so it takes no top padding of its own: one band's
+    // padding between the two, as on Apple's pages.
+    <Section
+      tone="alt"
+      aria-labelledby="incentives-title"
+      id="why-macwall"
+      className="pt-0 md:pt-0 lg:pt-0"
+    >
       <Container width="wide" className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h2
           id="incentives-title"
           className="font-system text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
         >
-          Easy to try.
-          <br />
-          Easy to keep.
+          Easy to try. Easy to keep.
         </h2>
         <PricingAction
           location="home_incentives"
@@ -252,7 +256,7 @@ export function Incentives() {
       </Container>
 
       <div className="mt-10 md:mt-12">
-        <FamilyRow label="Reasons to choose MacWall">
+        <FamilyRow label="Reasons to choose MacWall" controls={false}>
           {INCENTIVES.map((item, index) => (
             <article
               key={item.id}
@@ -260,22 +264,23 @@ export function Incentives() {
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${INCENTIVES.length}: ${item.eyebrow}`}
-              className="relative flex w-[min(84vw,22.5rem)] shrink-0 snap-start flex-col self-start rounded-tile bg-paper-alt p-7 font-system squircle md:w-[25rem] md:self-stretch md:p-8"
+              className={cn(
+                "relative flex min-h-[11.5rem] w-[min(84vw,22rem)] shrink-0 snap-start flex-col rounded-tile bg-paper p-7 font-system squircle md:w-[calc((87.5vw-1.25rem)/2)] md:p-8 lg:aspect-[535/343] lg:min-h-0 lg:w-[calc((min(87.5vw,1260px)-2.5rem)/3)]",
+                ACCENT[item.accent]
+              )}
             >
-              {/* The art leads, as on Apple's incentive cards; the "+" closes
-                  the card at its foot. Phones size each card to its text; from md
-                  up the row shares one height. */}
-              {item.glyph}
-              <p className="mt-6 text-[12px] leading-[1.33] font-semibold tracking-[-0.01em] text-ink-soft md:mt-7 md:text-[14px]">
-                {item.eyebrow}
-              </p>
-              <h3 className="mt-2 text-[24px] leading-[1.17] font-semibold tracking-[0.009em] text-balance text-ink-strong md:text-title">
+              {/* Apple's card: a coloured icon, a headline whose key phrase
+                  takes the same colour, and a quiet "+" at the foot. */}
+              <HugeiconsIcon
+                icon={item.icon}
+                strokeWidth={1.5}
+                aria-hidden
+                className="size-9 text-(--accent) md:size-10"
+              />
+              <h3 className="mt-6 max-w-[18rem] text-[21px] leading-[1.19] font-semibold tracking-[0.011em] text-balance text-ink-strong md:text-[24px] md:leading-[1.17] md:tracking-[0.009em] lg:text-[28px] lg:leading-[1.143] lg:tracking-[0.007em]">
                 {item.title}
                 {item.footnote ? <FootnoteRef n={item.footnote} /> : null}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.42] tracking-[-0.016em] text-pretty text-ink-soft md:text-[17px] md:leading-[1.47]">
-                {item.body}
-              </p>
               <div className="mt-auto flex justify-end pt-6">
                 <IncentiveDetails
                   eyebrow={item.eyebrow}

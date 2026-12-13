@@ -9,7 +9,7 @@ import { Container, Section } from "./layout"
 export type { FaqItem }
 
 /**
- * Apple's FAQ block ("Questions, answered."): a left-aligned 48/52 headline
+ * Apple's FAQ block ("Questions, answered."): a centred 48/52 headline (owner, 2026-12-13)
  * on the 1260 column over a centred ~800px list where one answer opens at a
  * time. Pass the same items you feed to faqPageJsonLd, so the visible FAQ
  * and the structured data match.
@@ -62,7 +62,7 @@ export function Faq({
         <Container width="wide">
           <h2
             id={titleId}
-            className="font-system text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
+            className="text-center font-system text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
           >
             {title}
           </h2>

@@ -88,24 +88,22 @@ export default function LegalRefundPage() {
           </p>
         </LegalSection>
 
-        <LegalSection id="eu-uk" title="EU and UK Consumers: 14 Days">
+        <LegalSection id="eu-uk" title="EU, EEA and UK Consumers">
           <p>
-            If you live in the EU, EEA or UK and buy as a consumer, you can
-            withdraw from your purchase within 14 days without giving a reason.
-            We don&apos;t ask you to give up this right at checkout, so it
-            applies even after you have downloaded, activated or used Pro. Email{" "}
-            {support} within 14 days of the purchase with a clear statement that
-            you are withdrawing. We refund the full amount within 14 days of
-            hearing from you, and the license key is deactivated.
+            The same {macwall.refundWindowDays}-day money-back guarantee applies
+            to you: email {support} within {macwall.refundWindowDays} days of
+            the purchase and we refund the full amount to your original payment
+            method, and the license key is deactivated. Nothing in this policy
+            limits rights you have under the consumer law of your country that
+            cannot be excluded by contract.
           </p>
         </LegalSection>
 
         <LegalSection id="declined" title="When a Refund May Be Declined">
           <ul>
             <li>
-              The request arrives after {macwall.refundWindowDays} days (or
-              after 14 days for EU, EEA and UK consumers) and is not a billing
-              problem described above.
+              The request arrives after {macwall.refundWindowDays} days and is
+              not a billing problem described above.
             </li>
             <li>
               The purchase used a stolen payment method or is otherwise

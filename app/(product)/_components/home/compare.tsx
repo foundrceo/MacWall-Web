@@ -1,8 +1,20 @@
+import {
+  CreditCardAcceptIcon,
+  CreditCardNotAcceptIcon,
+  FolderVideoIcon,
+  Key01Icon,
+  LaptopIcon,
+  LockComputerIcon,
+  MinusSignCircleIcon,
+  SystemUpdate01Icon,
+  TwentyFourHoursClockIcon,
+  WallpaperIcon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import type { ReactNode } from "react"
 
 import { Action } from "@/components/product/action"
 import { FootnoteRef } from "@/components/product/footnote-ref"
-import { PlusIcon } from "@/components/product/icons"
 import { Container, Section } from "@/components/product/layout"
 import { MacFrame } from "@/components/product/mac-frame"
 import {
@@ -25,10 +37,11 @@ import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { cn } from "@/lib/utils"
 
 import { ComparePrice } from "./compare-price.client"
-import { HomePicture } from "./family"
+import { CompareScreen } from "./compare-screen.client"
 
 /**
- * "Which MacWall is right for you?": Apple's "Keep exploring" compare tile.
+ * "Free for a day. Yours for good.": Apple's "Keep exploring" compare tile
+ * (layout kept; words rewritten on the owner's ask, 2026-12-13).
  * The free trial and Pro for 3 Macs, side by side at every width; the
  * pricing page's slider sells any count from 3 to 99. Only the starting
  * price is shown here (owner, 2026-12-13: the 10-Mac column was removed).
@@ -55,7 +68,7 @@ type SpecId = "macs" | "catalog" | "lock" | "import" | "updates" | "price"
 type Spec = { title: string; detail: string; footnote?: number } | null
 
 /** A wallpaper on one of the drawn Macs in a plan's picture. */
-type Screen = "anime" | "forest-meadow" | "island-cottage" | "nebula" | "ocean"
+type Screen = "anime" | "nebula" | "ocean"
 
 /** One drawn Mac in a plan's picture, placed in a square box. */
 type Device = {
@@ -103,15 +116,15 @@ const paidSpecs = (macs: Spec): Record<SpecId, Spec> => ({
     title: "Import your own videos",
     detail: macwallImportFormatsLabel,
   },
-  updates: { title: "Every future update", detail: "included" },
-  price: { title: "Pay once", detail: "no subscription" },
+  updates: { title: "Every future update", detail: "included, forever" },
+  price: { title: "Pay once", detail: `no subscription, ${macwall.refundWindowDays}-day refund` },
 })
 
 const PLANS: readonly Plan[] = [
   {
     id: "trial",
     name: "Free trial",
-    tagline: "Every live wallpaper, free for a day.",
+    tagline: "Everything on, for a whole day.",
     pictureLabel:
       "A Mac playing the live wallpaper “Sleepy Rainy Evening”, a city at dusk",
     devices: [
@@ -137,7 +150,7 @@ const PLANS: readonly Plan[] = [
     ),
     learnMore: { href: "/download", label: "Learn more about the trial" },
     specs: {
-      macs: { title: "Any Mac", detail: "one trial per Mac" },
+      macs: { title: "Every Mac", detail: "gets one free trial" },
       catalog: {
         title: `${macwallCatalog.liveCountLabel} live wallpapers`,
         detail: `for ${macwallTrial.hours} hours`,
@@ -148,14 +161,14 @@ const PLANS: readonly Plan[] = [
         footnote: 1,
       },
       import: null,
-      updates: { title: "The same app as Pro", detail: "add a key to keep it" },
-      price: { title: "Free", detail: "nothing to cancel" },
+      updates: { title: "The full app", detail: "add a key to keep it" },
+      price: { title: "Free", detail: "no card, nothing to cancel" },
     },
   },
   {
     id: "pro",
     name: `Pro · ${pro.maxDevices} Macs`,
-    tagline: `${macwall.name} for you, on up to ${pro.maxDevices} Macs.`,
+    tagline: "Keep everything, on every Mac.",
     pictureLabel:
       "Two Macs, a display and a laptop, playing the live wallpapers “Astronaut in Nebula Drift” and “Aerial Ocean Waves”",
     devices: [
@@ -175,92 +188,48 @@ const PLANS: readonly Plan[] = [
     ),
     learnMore: { href: "/pricing", label: "Learn more about Pro" },
     specs: paidSpecs({
-      title: `Up to ${pro.maxDevices} Macs`,
-      detail: "on one license key",
+      title: `${pro.maxDevices} Macs to start`,
+      detail: `add more, up to ${maxMacs}`,
     }),
   },
 ]
 
-/* Spec glyphs: 36px line drawings, one per row. */
+/*
+ * Spec icons: Hugeicons (the site's icon set), 36px, one per row and plan,
+ * each chosen for what its own caption says.
+ */
+type IconData = typeof Key01Icon
 
-function SpecGlyph({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 36 36"
-      className="mx-auto size-9 text-ink-strong"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      focusable={false}
-    >
-      {children}
-    </svg>
-  )
+const SPEC_ICONS: Record<Plan["id"], Record<SpecId, IconData>> = {
+  trial: {
+    macs: LaptopIcon,
+    catalog: TwentyFourHoursClockIcon,
+    lock: LockComputerIcon,
+    import: FolderVideoIcon,
+    updates: Key01Icon,
+    price: CreditCardNotAcceptIcon,
+  },
+  pro: {
+    macs: LaptopIcon,
+    catalog: WallpaperIcon,
+    lock: LockComputerIcon,
+    import: FolderVideoIcon,
+    updates: SystemUpdate01Icon,
+    price: CreditCardAcceptIcon,
+  },
 }
 
-const SPEC_GLYPHS: Record<SpecId, ReactNode> = {
-  macs: (
-    <SpecGlyph>
-      <rect x="4" y="9" width="20" height="13" rx="2" />
-      <path d="M2 26h24" />
-      <rect x="22" y="14" width="12" height="9" rx="1.5" />
-      <path d="M28 23v4M25 27h6" />
-    </SpecGlyph>
-  ),
-  catalog: (
-    <SpecGlyph>
-      <rect x="4" y="6" width="12" height="10" rx="2" />
-      <rect x="20" y="6" width="12" height="10" rx="2" />
-      <rect x="4" y="20" width="12" height="10" rx="2" />
-      <rect x="20" y="20" width="12" height="10" rx="2" />
-      <path d="M24.5 22.5v5l4-2.5z" />
-    </SpecGlyph>
-  ),
-  lock: (
-    <SpecGlyph>
-      <rect x="8" y="16" width="20" height="15" rx="3" />
-      <path d="M12 16v-4a6 6 0 0 1 12 0v4M18 22v3" />
-    </SpecGlyph>
-  ),
-  import: (
-    <SpecGlyph>
-      <path d="M18 4v15m0 0-5-5m5 5 5-5" />
-      <path d="M5 20v7a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-7" />
-    </SpecGlyph>
-  ),
-  updates: (
-    <SpecGlyph>
-      <path d="M29 15a11 11 0 0 0-20-4M7 21a11 11 0 0 0 20 4" />
-      <path d="M8 5v6h6M28 31v-6h-6" />
-    </SpecGlyph>
-  ),
-  price: (
-    <SpecGlyph>
-      <path d="M5 18V7a2 2 0 0 1 2-2h11l13 13-13 13z" />
-      <circle cx="12" cy="12" r="2" />
-    </SpecGlyph>
-  ),
-}
-
-/** "Not in this plan": a ringed minus on the spec glyphs' grid and stroke. */
-function NotIncluded() {
+function SpecIcon({ icon, muted }: { icon: IconData; muted?: boolean }) {
   return (
-    <svg
-      viewBox="0 0 36 36"
-      className="mx-auto size-9 text-ink-faint"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
+    <HugeiconsIcon
+      icon={icon}
+      strokeWidth={1.5}
       aria-hidden
-      focusable={false}
-    >
-      <circle cx="18" cy="18" r="12" />
-      <path d="M12.5 18h11" />
-    </svg>
+      className={cn(
+        "mx-auto size-9",
+        muted ? "text-ink-faint" : "text-ink-strong"
+      )}
+    />
   )
 }
 
@@ -282,14 +251,7 @@ function PlanPicture({ plan }: { plan: Plan }) {
             kind={device.kind}
             screen={device.kind === "display" ? "16 / 9" : undefined}
           >
-            <HomePicture
-              file={`compare-screen-${device.screen}`}
-              width={640}
-              height={415}
-              half={false}
-              sizes="(min-width: 768px) 9rem, 7.5rem"
-              alt=""
-            />
+            <CompareScreen file={`compare-screen-${device.screen}`} />
           </MacFrame>
         </div>
       ))}
@@ -341,7 +303,11 @@ function PlanColumn({ plan }: { plan: Plan }) {
         const spec = plan.specs[id]
         return (
           <div key={id} className="pt-8">
-            {spec ? SPEC_GLYPHS[id] : <NotIncluded />}
+            {spec ? (
+              <SpecIcon icon={SPEC_ICONS[plan.id][id]} />
+            ) : (
+              <SpecIcon icon={MinusSignCircleIcon} muted />
+            )}
             <p className="mx-auto mt-3 max-w-[14rem] text-[14px] leading-[1.43] tracking-[-0.016em] text-balance">
               {spec ? (
                 <>
@@ -370,13 +336,20 @@ function PlanColumn({ plan }: { plan: Plan }) {
 
 export function Compare() {
   return (
-    <Section tone="alt" aria-labelledby="compare-title" id="compare">
+    // Follows the grey incentive band, so it takes no top padding of its own:
+    // one band's padding between the two, as on Apple's pages.
+    <Section
+      tone="alt"
+      aria-labelledby="compare-title"
+      id="compare"
+      className="pt-0 md:pt-0 lg:pt-0"
+    >
       <Container width="wide" className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h2
           id="compare-title"
           className="font-system text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
         >
-          Which {macwall.name} is right for you?
+          Free for a day. Yours for good.
         </h2>
         <PricingAction
           location="home_compare"
@@ -393,7 +366,7 @@ export function Compare() {
         <div
           role="region"
           aria-label="Plan comparison"
-          className="rounded-tile bg-paper squircle"
+          className="rounded-bento bg-paper squircle"
         >
           <div className="mx-auto grid grid-cols-2 px-1 pt-10 pb-12 font-system md:px-5 md:pt-16 md:pb-20 lg:max-w-[50rem]">
             {PLANS.map((plan) => (
@@ -403,29 +376,10 @@ export function Compare() {
         </div>
 
         <p className="mx-auto mt-6 max-w-[40rem] text-center font-system text-fine text-balance text-ink-soft">
-          One Pro license, any number of Macs from {MACS_PER_KEY} to {maxMacs},
-          with the same features at every count. Prices are one-time and may
-          show in your local currency.
+          Need more Macs? One license covers {MACS_PER_KEY} to {maxMacs}, with
+          every feature on each, and each extra Mac costs less. Paid once,
+          shown in your own currency.
         </p>
-
-        {/* Apple's dark "compare all" pill closes the tile. It stays put:
-            floating over the card, it covered the spec rows. */}
-        <div className="mt-8 flex justify-center md:mt-10">
-          <PricingAction
-            location="home_compare_sticky"
-            variant="ink"
-            size="lg"
-            className="gap-2.5 pr-3"
-          >
-            Compare all plans
-            <span
-              aria-hidden
-              className="flex size-6 items-center justify-center rounded-full border border-white/70"
-            >
-              <PlusIcon className="size-3" />
-            </span>
-          </PricingAction>
-        </div>
       </Container>
     </Section>
   )

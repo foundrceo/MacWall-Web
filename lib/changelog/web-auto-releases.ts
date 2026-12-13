@@ -588,7 +588,6 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
           "Cashfree: email the key only for orders whose email the buyer typed.",
           "Rights declaration, moderation log and honest attribution on the website.",
           "Wallpaper pages: credit real uploaders only, drop the MacWall catalog label.",
-          "Offer a 14-day money-back guarantee on every license.",
           "Stop asking customers to wait before disputing a charge.",
         ],
       },

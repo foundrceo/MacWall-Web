@@ -10,7 +10,6 @@ import {
   macwall,
   macwallLockScreenMacOSVersion,
   macwallMinimumMacOSVersion,
-  macwallSocialProof,
   macwallTrial,
   mailtoSupport,
 } from "@/lib/macwall-site"
@@ -18,7 +17,6 @@ import { categorySlugFromName } from "@/lib/seo/category-slugs"
 import { cn } from "@/lib/utils"
 
 import { SiteFooterSection } from "./site-footer-section.client"
-import { TempPageIndex } from "./temp-page-index" // TEMPORARY
 
 /**
  * The site footer in Apple's format, on the light-grey band: numbered
@@ -210,13 +208,6 @@ const defaultFootnotes: ReactNode[] = [
     </Link>
     .
   </>,
-  // Worded to stand alone: /pricing shows the download count, the home
-  // page doesn't, and the layout gives every page the same notes.
-  <>
-    Download counts on this site, such as “
-    {macwallSocialProof.downloadsLine}”, count installer downloads from
-    macwall.app, not people.
-  </>,
 ]
 
 export function SiteFooter({
@@ -366,9 +357,6 @@ export function SiteFooter({
           </ul>
         </div>
 
-        {/* TEMPORARY: remove with temp-page-index.tsx. Development only: the
-            list links /admin/login and test pages, so it never ships. */}
-        {process.env.NODE_ENV !== "production" ? <TempPageIndex /> : null}
       </div>
     </footer>
   )

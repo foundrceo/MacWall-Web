@@ -49,5 +49,5 @@ export function llmsTxtHeader(
   ].join("\n\n")
 }
 
-/** "25,000+ downloads (installer downloads from macwall.app, as of …)". */
+/** "38,000+ downloads (installer downloads from macwall.app, as of …)". */
 export const llmsTxtUsageFigure = `“${macwallSocialProof.downloadsLine}” (installer downloads from macwall.app, as of ${macwallSocialProof.verifiedOnIso}); it counts downloads, not users`

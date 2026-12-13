@@ -13,10 +13,16 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/product/icons"
  */
 export function FamilyRow({
   label,
+  controls = true,
   children,
 }: {
   /** Names the row for assistive tech, e.g. "Your library, your way". */
   label: string
+  /**
+   * The previous/next buttons under the row. Off for the incentive cards
+   * (owner, 2026-12-13: people just scroll the row).
+   */
+  controls?: boolean
   children: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -78,30 +84,32 @@ export function FamilyRow({
         tabIndex={0}
         role="group"
         aria-label={`${label}, scroll for more`}
-        className="flex snap-x snap-mandatory scroll-px-[max(6.25%,calc((100%_-_1260px)/2))] gap-5 overflow-x-auto overscroll-x-contain px-[max(6.25%,calc((100%_-_1260px)/2))] pb-2 scrollbar-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-safe:scroll-smooth"
+        className="scrollbar-none flex snap-x snap-mandatory scroll-px-[max(6.25%,calc((100%_-_1260px)/2))] gap-5 overflow-x-auto overscroll-x-contain px-[max(6.25%,calc((100%_-_1260px)/2))] pb-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-safe:scroll-smooth"
       >
         {children}
       </div>
-      <div className="mx-auto mt-6 flex w-[87.5%] max-w-wide justify-end gap-3">
-        <button
-          type="button"
-          className={button}
-          onClick={() => page(-1)}
-          disabled={atStart}
-          aria-label={`Previous: ${label}`}
-        >
-          <ChevronLeftIcon className="size-5 md:size-4" />
-        </button>
-        <button
-          type="button"
-          className={button}
-          onClick={() => page(1)}
-          disabled={atEnd}
-          aria-label={`Next: ${label}`}
-        >
-          <ChevronRightIcon className="size-5 md:size-4" />
-        </button>
-      </div>
+      {controls ? (
+        <div className="mx-auto mt-6 flex w-[87.5%] max-w-wide justify-end gap-3">
+          <button
+            type="button"
+            className={button}
+            onClick={() => page(-1)}
+            disabled={atStart}
+            aria-label={`Previous: ${label}`}
+          >
+            <ChevronLeftIcon className="size-5 md:size-4" />
+          </button>
+          <button
+            type="button"
+            className={button}
+            onClick={() => page(1)}
+            disabled={atEnd}
+            aria-label={`Next: ${label}`}
+          >
+            <ChevronRightIcon className="size-5 md:size-4" />
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

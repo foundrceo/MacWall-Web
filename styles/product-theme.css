@@ -46,6 +46,15 @@
   --color-brand: #67edec;
   --color-brand-ink: #0b6d6c;
 
+  /* Incentive accents: one colour per card, icon and key phrase, as on
+     Apple's incentive rows (owner, 2026-12-13). Each passes 3:1 on white
+     at the 24px+ semibold sizes they are used at. */
+  --color-accent-violet: #7b61ff;
+  --color-accent-orange: #e36600;
+  --color-accent-teal: #00919c;
+  --color-accent-green: #1d9a4a;
+  --color-accent-blue: #0071e3;
+
   /* Type scale: size / line-height / tracking / weight */
   --text-hero: 5rem;
   --text-hero--line-height: 1.05;
@@ -99,10 +108,11 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.4375rem;
   --radius-2xl: 0.875rem;
-  --radius-tile: 28px;
+  /* Cards: Apple's rounder squircle edge everywhere (owner, 2026-12-13). */
+  --radius-tile: 44px;
   /* Bento tiles: a squircle needs a bigger radius to read as round (owner, 2026-12-09). */
   --radius-bento: 44px;
-  --radius-tile-sm: 18px;
+  --radius-tile-sm: 28px;
   --radius-media: 20px;
 
   /* Layout widths */
@@ -407,7 +417,7 @@
 
 @theme {
   /* Cards/panels and form controls in tools UI. */
-  --radius-card: 14px;
+  --radius-card: 22px;
   --radius-control: 10px;
 
   /* Floating layers (menus, dialogs, sheets, tooltips). Radix reads
