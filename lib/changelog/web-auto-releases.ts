@@ -11,10 +11,16 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
     date: "2026-12-13T12:00:00.000Z",
     sections: [
       {
+        kind: "features",
+        items: [
+          "New app screenshots across the home page.",
+        ],
+      },
+      {
         kind: "improvements",
         items: [
-          "Smoother animations, rounder cards, clearer plans and buy section.",
           "Public changelog page synced with shipping updates.",
+          "Smoother animations, rounder cards, clearer plans and buy section.",
           "Faster landing page, app recording in the hero, floating buy pill.",
           "MacWall 4.2 site: rebuilt landing page, 3-99 Mac pricing, licensing copy.",
         ],
