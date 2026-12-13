@@ -13,6 +13,7 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
+          "New app recordings on the home and download pages.",
           "New app screenshots across the home page.",
         ],
       },
