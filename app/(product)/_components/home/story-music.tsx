@@ -75,7 +75,7 @@ const ROWS: readonly Row[] = [
         media:
           "A MacBook Pro desktop mid-song: the album cover and word-by-word synced lyrics in the Aura style, in a column clear of the Finder icons, over a dimmed live wallpaper",
         size: "1800×1380",
-        alt: "Desktop lyrics in the Aura style over a mountain-lake wallpaper: the cover of “Midnight Echoes” with its progress, and the lines lighting up word by word as they are sung",
+        alt: "Desktop lyrics in the Swell style over the live Sunset at Mount Fuji wallpaper: the lines of “Aura” by Shubh, the one being sung lit word by word",
         video: `${M}/music-desktop-lyrics.mp4`,
         poster: `${M}/music-desktop-lyrics-poster.avif`,
         // Phones get a square cut on the lyric column, so no line is cut.
@@ -124,7 +124,7 @@ const ROWS: readonly Row[] = [
         media:
           "The Music Studio tab in the MacWall window: Now Playing with large cover art, the scrubber and controls, and the Where your music shows tiles",
         size: "1800×1380",
-        alt: "MacWall’s Music Studio, Now Playing: the cover of “Midnight Echoes” by MacWall Demo, the scrubber and controls, and the Where your music shows tiles",
+        alt: "MacWall’s Music Studio, Now Playing: the cover of “Aura” by Shubh, the scrubber and controls, and the Where your music shows tiles",
         src: `${M}/music-studio.avif`,
       },
       {
@@ -133,7 +133,7 @@ const ROWS: readonly Row[] = [
         media:
           "A dark MacBook Pro screen edged in soft light taken from the album cover in Now Playing",
         size: "870×1380",
-        alt: "Edge Glow: soft orange light from the album cover along the right and bottom edges of a dark Mac screen, over the “Earth in Shadow” wallpaper",
+        alt: "Edge Glow: light in the album’s colours running along the edges of the screen, over the blue Mac OS Tahoe wallpaper",
         video: `${M}/music-edge-glow.mp4`,
         poster: `${M}/music-edge-glow-poster.avif`,
       },
@@ -143,7 +143,7 @@ const ROWS: readonly Row[] = [
         media:
           "The desktop showing a turntable spinning with the album sleeve leaning beside the deck, the title and progress below",
         size: "870×1380",
-        alt: "Desktop Stage: a turntable spinning on the desktop with the sunset sleeve of “Midnight Echoes” beside it, the title and progress below",
+        alt: "Desktop Stage: a turntable spinning on the desktop with the sleeve of “Aura” by Shubh beside it, the title and progress below",
         video: `${M}/music-desktop-stage.mp4`,
         poster: `${M}/music-desktop-stage-poster.avif`,
       },

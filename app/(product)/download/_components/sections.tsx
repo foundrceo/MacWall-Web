@@ -76,6 +76,34 @@ const STEP_MEDIA: readonly string[] = [
   "A wallpaper's page in MacWall, the Set Wallpaper button reading On Your Mac, the desktop behind already playing the loop",
 ]
 
+/**
+ * Real captures for every step (2026-12-13, the same style as the home
+ * page: the app's own windows over a live MacWall wallpaper). A step
+ * without one falls back to its MediaSlot brief.
+ */
+const STEP_STILLS: Readonly<Record<number, { file: string; alt: string }>> = {
+  0: {
+    file: "install-step-1-download",
+    alt: "The MacWall download page: the app icon, MacWall 4.2.0, “Download MacWall for Mac” and the Download for Mac button",
+  },
+  2: {
+    file: "install-step-3-first-open",
+    alt: "MacWall’s first screen after opening it: the app icon, “Your Mac, Alive” and Get Started",
+  },
+  3: {
+    file: "install-step-4-try-free",
+    alt: "MacWall’s last setup screen: Try Free 24h and the license key button above MacWall Pro, “Pay Once. Yours Forever.”",
+  },
+  1: {
+    file: "install-step-2-disk-image",
+    alt: "The opened MacWall disk image: the MacWall icon, an arrow, and the Applications folder, with “Drag and drop MacWall into Applications to install”",
+  },
+  4: {
+    file: "install-step-5-set-wallpaper",
+    alt: "The Sunset at Mount Fuji page in MacWall with its button reading In Use, the same wallpaper playing on the desktop behind",
+  },
+}
+
 export function InstallSteps({ group }: { group: SectionGroup }) {
   const steps = listItems(group, "ol") ?? listItems(group, "ul") ?? []
   const id = `download-${slug(group.title ?? "install")}`
@@ -100,17 +128,35 @@ export function InstallSteps({ group }: { group: SectionGroup }) {
                   <InlineText text={step} />
                 </p>
               </div>
-              <MediaSlot
-                className="mt-auto"
-                shape="none"
-                tone="light"
-                ratio="4 / 3"
-                size="1200×900"
-                label={
-                  STEP_MEDIA[index] ??
-                  `Screenshot of install step ${index + 1} on a Mac`
-                }
-              />
+              {STEP_STILLS[index] ? (
+                <picture className="mt-auto block aspect-[4/3]">
+                  <source
+                    type="image/avif"
+                    srcSet={`/media/download/${STEP_STILLS[index].file}.avif`}
+                  />
+                  <img
+                    src={`/media/download/${STEP_STILLS[index].file}.jpg`}
+                    alt={STEP_STILLS[index].alt}
+                    width={1600}
+                    height={1200}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
+                </picture>
+              ) : (
+                <MediaSlot
+                  className="mt-auto"
+                  shape="none"
+                  tone="light"
+                  ratio="4 / 3"
+                  size="1200×900"
+                  label={
+                    STEP_MEDIA[index] ??
+                    `Screenshot of install step ${index + 1} on a Mac`
+                  }
+                />
+              )}
             </article>
           ))}
         </CardGallery>

@@ -5,6 +5,8 @@ import { Em, StoryHeader } from "@/components/product/story-header"
 import { Tile } from "@/components/product/tile"
 import { cn } from "@/lib/utils"
 
+import { CompareScreen } from "./compare-screen.client"
+
 /**
  * Notch Hub, new in MacWall 4.2.
  *
@@ -101,12 +103,15 @@ export function StoryNotch() {
       </Container>
 
       <Container width="wide" className="mt-12 md:mt-20">
-        <NotchPicture
-          file="notch-hero"
-          alt="The top of a Mac screen with the open Notch Hub hanging from the camera over a wallpaper of a cottage on a calm lake under clouds: the page icons for Now Playing, Calendar, Weather and Timer, the cover of “Midnight Echoes” by MacWall Demo, the line being sung, the scrubber at 1:12 of 3:10 and the playback controls"
-          className="squircle overflow-hidden rounded-media"
-          imgClassName="aspect-[1000/1250] md:aspect-[2200/1320]"
-        />
+        {/* A loop of the real Notch Hub opening over the house wallpaper
+            (Mac OS Tahoe), recorded on a Mac with only MacWall in frame. */}
+        <div
+          role="img"
+          aria-label="The top of a Mac screen: the Notch Hub opens from the camera over the blue Mac OS Tahoe wallpaper, showing the cover, the song, its progress and the controls, then closes again"
+          className="relative aspect-[1000/1250] overflow-hidden rounded-media squircle md:aspect-[1920/1200]"
+        >
+          <CompareScreen file="notch-hub-loop" />
+        </div>
       </Container>
 
       <Container width="wide" className="mt-6 md:mt-8">
