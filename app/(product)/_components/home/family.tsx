@@ -122,9 +122,9 @@ const BLOCKS: readonly Block[] = [
         body: "Play your Favorites, your downloads or everything you’ve saved, at random or in order, changing every 5 minutes to once a week.",
         still: {
           file: "family-shuffle",
-          width: 1280,
-          height: 800,
-          alt: "MacWall's Library › Favorites with the Shuffling Favorites menu open: Random or In Order, change every 5 min to 1 week, and Stop Shuffle, beside favourites such as Mountain Lake Sunrise and Aerial Ocean Waves",
+          width: 1920,
+          height: 1200,
+          alt: "MacWall's Library › Favorites with the player's shuffle menu open: play from Favorites, Downloaded or All Saved, Random or In Order, change every 5 minutes to 1 week, beside Seaside Cottage Garden, Sunlit Forest Meadow and Island Cottage At Dawn",
           focus: "object-right",
         },
         wide: true,
@@ -134,9 +134,9 @@ const BLOCKS: readonly Block[] = [
         body: "In Playlists, give each part of the day its own wallpaper, set like alarms. Mornings can look different from nights.",
         still: {
           file: "family-day-schedule",
-          width: 600,
-          height: 800,
-          alt: "MacWall's Playlists set like alarms: 7:00 Island Cottage At Dawn, 12:00 Sunlit Coastal Village, 6:00 PM Retro Ocean Sunset, 10:00 PM Snowy Cabin At Night",
+          width: 900,
+          height: 1200,
+          alt: "MacWall's Playlists set like alarms: 7:00 AM Island Cottage At Dawn, 12:00 PM Seaside Cottage Garden, 6:00 PM Mountain Lake Sunrise, 10:00 PM Aurora Over the Lake",
           focus: "object-top",
         },
       },
@@ -145,9 +145,9 @@ const BLOCKS: readonly Block[] = [
         body: "Click the heart on any wallpaper and it waits for you in your Library.",
         still: {
           file: "family-favorites",
-          width: 600,
-          height: 800,
-          alt: "The “Aerial Ocean Waves” wallpaper page in MacWall with its heart filled beside Set Wallpaper",
+          width: 900,
+          height: 1200,
+          alt: "The “Mountain Lake Sunrise” wallpaper page in MacWall with its heart filled beside Set Wallpaper",
           focus: "object-bottom",
         },
       },
@@ -156,9 +156,9 @@ const BLOCKS: readonly Block[] = [
         body: "Free up space without losing a thing. The wallpaper stays in your Library, ready to download again.",
         still: {
           file: "family-remove-download",
-          width: 600,
-          height: 800,
-          alt: "Library › Downloaded in MacWall with a card's menu open: View Details, Add to Favorites, Set as Wallpaper and Remove Download (30.4 MB) highlighted",
+          width: 900,
+          height: 1200,
+          alt: "Library › Downloaded in MacWall with a card's menu open: View Details, Remove from Favorites, Set as Wallpaper and Remove Download (89.1 MB) highlighted",
           focus: "object-top",
         },
       },
@@ -174,10 +174,10 @@ const BLOCKS: readonly Block[] = [
         body: `Add ${macwallImportFormatsLabel} clips, or JPEG, PNG and HEIC pictures, as private wallpapers, up to 10 at once. They stay on your Mac.`,
         still: {
           file: "family-import",
-          width: 1280,
-          height: 800,
-          alt: "MacWall's Upload Wallpaper, Private: a personal clip “Beach Sunset.mp4” in the preview, its name and Nature category, “Stays on this Mac”, Add 2 to Library and a queue of two",
-          focus: "object-right",
+          width: 1920,
+          height: 1200,
+          alt: "MacWall's Upload Wallpaper, Private: drop videos or pictures (MP4, MOV, M4V, JPG, PNG or HEIC), any size, up to 10 at once, and “Stays on this Mac”",
+          focus: "object-left",
         },
         wide: true,
         pro: true,
@@ -187,8 +187,8 @@ const BLOCKS: readonly Block[] = [
         body: "Submit a wallpaper for everyone to use. It carries your name as its author, and you can follow it from pending to approved.",
         still: {
           file: "family-community-uploads",
-          width: 600,
-          height: 800,
+          width: 900,
+          height: 1200,
           alt: "MacWall's Upload Wallpaper set to Public: Share with everyone. Choose files, check the details, submit for review",
         },
         pro: true,
@@ -198,9 +198,9 @@ const BLOCKS: readonly Block[] = [
         body: "Some wallpapers come with sound. One switch turns it on, and MacWall remembers your choice for each one.",
         still: {
           file: "family-sound",
-          width: 600,
-          height: 800,
-          alt: "Settings › Sound with Wallpaper sound on for “Sunlit Abandoned Window”, volume at 100%, over that wallpaper's page",
+          width: 900,
+          height: 1200,
+          alt: "Settings › Sound with Wallpaper sound on for “Green Meadow Under Blue Sky”, volume at 100%, over that wallpaper's page",
           focus: "object-top",
         },
       },
@@ -209,9 +209,9 @@ const BLOCKS: readonly Block[] = [
         body: "Every wallpaper has a card with a link and a QR code, ready to send to a friend.",
         still: {
           file: "family-share-card",
-          width: 1280,
-          height: 800,
-          alt: "MacWall's share sheet for “Aurora Over the Lake”: the On a Mac card preview, Poster and Minimal styles, the macwall.app link with Copy and a QR code",
+          width: 1920,
+          height: 1200,
+          alt: "MacWall's share sheet for “Mountain Lake Sunrise”: the On a Mac card preview, Poster and Minimal styles, the macwall.app link with Copy and a QR code",
         },
         wide: true,
       },
@@ -239,20 +239,20 @@ export function Family() {
         />
       </Container>
 
-      {/* The family shot: a frameless crop of one real Explore capture, so
-          the app's own type reads at full size (the window is about 1260px
-          wide at 1440, as on the Mac). Phones zoom into its top-left corner:
-          the title, the category pills and the first wallpapers. */}
+      {/* The family shot: the real MacWall window, active, floating over a
+          live MacWall wallpaper (Mac OS Tahoe), the way Apple shows its Mac
+          apps. Phones show its left part: the window corner, the title and
+          Preview. */}
       <Container width="wide" className="mt-12 md:mt-16">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-night squircle md:aspect-[1260/612]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-night squircle md:aspect-[16/10]">
           <HomePicture
-            file="family-hero-explore"
-            width={2400}
-            height={1558}
-            sizes="(min-width: 768px) min(87.5vw, 1260px), 262vw"
-            alt="MacWall’s Explore tab on a live ocean desktop: Nature with Filter · 2, eight 4K wallpapers with sound such as Flower House, Sunset Ambience and Reef Shark Glide"
-            className="absolute inset-y-0 left-0 w-[300%] max-w-none md:w-full"
-            imgClassName="object-left-top md:object-[50%_16%]"
+            file="family-hero-home"
+            width={2520}
+            height={1575}
+            sizes="(min-width: 768px) min(87.5vw, 1260px), 87.5vw"
+            alt="MacWall’s Home tab floating on a blue desktop: Kazuha Autumn Breeze featured in 4K with Preview, and Recommended for you below"
+            className="absolute inset-0"
+            imgClassName="object-[18%_50%] md:object-center"
           />
         </div>
       </Container>

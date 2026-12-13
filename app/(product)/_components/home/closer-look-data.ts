@@ -3,8 +3,9 @@
  * shipped (MacWall 4.1.1 or earlier). Keep each body short: on wide screens
  * it opens inside the pill.
  *
- * Media (public/media/home): real captures from the capture Mac made on
- * 2026-12-10, 4:3, served as AVIF. The app's windows are the 4.2 build's
+ * Media (public/media/home): real captures of the current app, 4:3, served
+ * as AVIF; the stills were reshot on 2026-12-13 over the "Mac OS Tahoe"
+ * catalog wallpaper (the films are from 2026-12-10). The app's windows are the 4.2 build's
  * (toolbar tabs); nothing in a shot claims a 4.2-only feature in the copy.
  * The viewer is 4:3 on every width, so a shot is never cropped by the box;
  * a close-up is the capture itself zoomed (`focus`), never a second file.
@@ -52,9 +53,9 @@ const m = (name: string) => `/media/home/${name}`
 export const CLOSER_LOOK_OVERVIEW: { media: CloserLookMedia; hint: string } = {
   media: {
     brief:
-      "The whole MacWall window over a live ocean desktop: Explore with a category picked and a grid of bright wallpapers",
-    alt: "The MacWall window over a live ocean desktop: the Explore tab showing Nature, its category chips, Filter and Newest, and a grid of eight wallpapers",
-    src: m("closer-look-explore.avif"),
+      "The whole MacWall window floating over a live desktop: Explore scrolled through a grid of bright nature wallpapers",
+    alt: "The MacWall window floating over a blue desktop: the Explore tab scrolled through nature wallpapers such as Serene Sakura Tree Fantasy House, Winter Snow Street, Evening in Japan and Milky Way Aurora",
+    src: m("closer-look-overview.avif"),
     phoneFocus: { at: "8% 32%", zoom: 1.25 },
   },
   hint: "Choose a feature to see it up close.",
@@ -85,7 +86,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
     media: {
       brief:
         "Explore tab: a category chip selected and the Filter menu set to 4K and With sound, a grid of matching wallpapers below",
-      alt: "MacWall’s Explore tab up close: Nature picked among the category chips, and the matching wallpapers with their sound badges, lengths and likes",
+      alt: "MacWall’s Explore tab up close: Nature picked among the category chips, Filter and Newest, and the matching wallpapers with their lengths and likes",
       src: m("closer-look-explore.avif"),
       focus: { at: "14% 36%", zoom: 1.65 },
       phoneFocus: { at: "4% 30%", zoom: 1.7 },
@@ -125,7 +126,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
     media: {
       brief:
         "Menu bar popover open over a live desktop: the current wallpaper’s name with play/pause, skip, sound and speed controls",
-      alt: "MacWall’s menu bar popover, rendered by the app, hanging from the menu bar over a live desktop: Now Playing with the wallpaper’s name, like, previous, play/pause, next and sound, speed and shortcut buttons",
+      alt: "MacWall’s menu bar popover hanging from the menu bar over the live Sunset at Mount Fuji desktop: Now Playing with the wallpaper’s name, like, previous, play/pause and next, recent wallpapers, and speed and quick-control buttons",
       src: m("closer-look-menu-bar-crop.avif"),
       menuBarIconAt: 0.715,
       phoneFocus: { at: "86% 0%", zoom: 1 },
@@ -138,7 +139,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
     media: {
       brief:
         "Playback settings beside a playing wallpaper: Screen fit set to Fill, with Fit beside it",
-      alt: "MacWall Settings › Playback over the ocean wallpaper: MacWall App selected and Screen fit set to Fill",
+      alt: "MacWall Settings › Playback in front of the Library: Screen fit set to Fill, with Fit beside it, and Change wallpaper automatically below",
       src: m("closer-look-fit-speed.avif"),
       phoneFocus: { at: "84% 45%", zoom: 1 },
     },
