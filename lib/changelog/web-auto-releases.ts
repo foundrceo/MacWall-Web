@@ -13,8 +13,9 @@ export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
-          "Faster landing page, app recording in the hero, floating buy pill.",
+          "Smoother animations, rounder cards, clearer plans and buy section.",
           "Public changelog page synced with shipping updates.",
+          "Faster landing page, app recording in the hero, floating buy pill.",
           "MacWall 4.2 site: rebuilt landing page, 3-99 Mac pricing, licensing copy.",
         ],
       },
