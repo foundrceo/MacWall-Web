@@ -2,6 +2,7 @@
 
 import { useMarketingPricing } from "@/components/pricing/pricing-context.client"
 import { formatUsd, LICENSE_OFFERS } from "@/lib/license/offers.shared"
+import { priceSlot } from "@/lib/pricing/price-slots"
 import { cn } from "@/lib/utils"
 
 /**
@@ -83,38 +84,57 @@ export function Price({
 }) {
   const p = useOfferPrice(offer)
 
+  // Which value each piece of text is, so the Worker can write the
+  // visitor's own price into the HTML (lib/pricing/price-slots.ts).
+  const base = offer === "permanent" ? null : `multi.${offer}`
+  const slots = {
+    price: base ? `${base}.price` : "permanentPrice",
+    perMac: base ? `${base}.perMacPrice` : "permanentPerMacPrice",
+    hint: base ? `${base}.localPriceHint` : "permanentLocalHint",
+    regular: base ? `sale.${base}.price` : "sale.permanentPrice",
+  }
+
   if (format === "per-mac") {
     return p.perMac ? (
-      <span className={cn("tabular-nums price-pending:invisible", className)}>
+      <span
+        {...priceSlot(slots.perMac)}
+        className={cn("tabular-nums", className)}
+      >
         {p.perMac}
       </span>
     ) : null
   }
   if (format === "regular") {
     return (
-      <span className={cn("tabular-nums price-pending:invisible", className)}>
+      <span
+        {...priceSlot(p.regular ? slots.regular : slots.price)}
+        className={cn("tabular-nums", className)}
+      >
         {p.regular ?? p.price}
       </span>
     )
   }
   if (format === "usd-hint") {
-    return p.usdHint ? (
-      <span className={cn("price-pending:invisible", className)}>{p.usdHint}</span>
-    ) : null
+    // Always rendered (empty for US visitors), so the Worker can fill it.
+    return (
+      <span {...priceSlot(slots.hint)} className={className}>
+        {p.usdHint ?? ""}
+      </span>
+    )
   }
 
   return (
-    <span className={cn("tabular-nums price-pending:invisible", className)}>
+    <span className={cn("tabular-nums", className)}>
       {strike && p.regular ? (
         <>
           <s className="font-normal text-ink-faint on-dark:text-night-faint">
             <span className="sr-only">Was </span>
-            {p.regular}
+            <span {...priceSlot(slots.regular)}>{p.regular}</span>
           </s>{" "}
           <span className="sr-only">now </span>
         </>
       ) : null}
-      {p.price}
+      <span {...priceSlot(slots.price)}>{p.price}</span>
     </span>
   )
 }

@@ -1,35 +1,43 @@
+import type { ReactNode } from "react"
+
 import { AppleLogo } from "@/components/brand/apple-logo"
 import { Film } from "@/components/product/film.client"
-import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
+import { FilmGroup } from "@/components/product/film-group.client"
 import { FootnoteRef } from "@/components/product/footnote-ref"
 import { GetMacWall } from "@/components/product/get-macwall"
+import { FloatingBuyPill } from "@/components/product/floating-buy-pill.client"
 import { Container, Section } from "@/components/product/layout"
 import { MacFrame } from "@/components/product/mac-frame"
 import { Price } from "@/components/product/price.client"
 import { PricingAction } from "@/components/product/tracked-action"
 import { WaveText } from "@/components/product/wave-text.client"
 import { licenseOfferCheckoutPath } from "@/lib/license/offers.shared"
+import {
+  MARKETING_HERO_VIDEO_MP4_MOBILE_PATH,
+  MARKETING_HERO_VIDEO_MP4_PATH,
+  MARKETING_HERO_VIDEO_POSTER_PATH,
+  MARKETING_HERO_VIDEO_POSTER_SMALL_PATH,
+} from "@/lib/marketing-assets-urls"
 import { macwallCatalog, macwallTrial } from "@/lib/macwall-site"
 import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
 
 /**
- * The hero film: the catalog's own 4K Nature wallpaper “Autumn Train At
- * Golden Sunset” (from the file MacWall downloads), cut to the capture
- * Mac's screen (3024×1964) and encoded at 1920×1246 as a seamless 16 s
- * loop: one whole crossing of the train, the last second dissolving into
- * the first while the bridge is empty. It starts with the train mid-bridge,
- * so the first frame already reads as a scene. Phones get a 1024px cut of
- * the same loop and a half-size start frame; reduced motion rests on the
- * end frame. Keep `HERO_VIDEO` in app/(product)/page.tsx in step.
+ * The hero film (owner, 2026-12-13: "use our video ... that video of
+ * screenrecord we did of our app ... that bmw"): the screen recording of
+ * MacWall on a Mac, a live wallpaper of a lime-green BMW on a motorway at
+ * night playing on the desktop under the menu bar and Dock, 24 s, 1662×1080
+ * (the drawn Mac's screen ratio). It streams from the catalog CDN
+ * (`lib/marketing-assets-urls.ts`); phones get its 1.4 MB cut. Reduced motion
+ * rests on the poster. Keep `HERO_VIDEO` in app/(product)/page.tsx in step.
  */
 const HERO_FILM = {
-  src: "/media/home/hero-train-screen.mp4",
-  poster: "/media/home/hero-train-screen-poster.avif",
-  srcPhone: "/media/home/hero-train-phone.mp4",
-  posterPhone: "/media/home/hero-train-screen-poster@half.avif",
-  endFrame: "/media/home/hero-train-screen-end.avif",
+  src: MARKETING_HERO_VIDEO_MP4_PATH,
+  poster: MARKETING_HERO_VIDEO_POSTER_PATH,
+  srcPhone: MARKETING_HERO_VIDEO_MP4_MOBILE_PATH,
+  posterPhone: MARKETING_HERO_VIDEO_POSTER_SMALL_PATH,
+  endFrame: MARKETING_HERO_VIDEO_POSTER_PATH,
   label:
-    "MacWall playing the 4K live wallpaper “Autumn Train At Golden Sunset” on a Mac: a little train crosses a stone bridge over a still lake, under an orange sky with autumn trees and leaves drifting down",
+    "A screen recording of MacWall on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, under the menu bar and the Dock",
 } as const
 
 /**
@@ -43,16 +51,46 @@ const HERO_FILM = {
  * On phones the Mac runs past the text column on both sides, so the
  * wallpaper reads at phone size; the section clips the overflow.
  */
-export function Hero() {
+/**
+ * The words the hero carries. Defaults are the home's; /tiktok passes its
+ * ad-matched copy (owner, 2026-12-13: "use same ... change the text").
+ */
+export type HeroCopy = {
+  /** Small line above the headline (none on the home). */
+  eyebrow?: ReactNode
+  /** The headline's first line, run through the blue wave. */
+  lead?: ReactNode
+  /** The headline's second line, white; "Mac" after the Apple logo. */
+  restBefore?: ReactNode
+  /** The paragraph under the headline. */
+  lede?: ReactNode
+  /** Analytics locations for the two buttons. */
+  tryLocation?: string
+  buyLocation?: string
+}
+
+export function Hero({
+  eyebrow,
+  lead = "Live wallpaper.",
+  restBefore = "Made for",
+  lede,
+  tryLocation = "home_hero",
+  buyLocation = "home_hero_buy",
+}: HeroCopy = {}) {
   return (
     <Section
       tone="dark"
       space="none"
       aria-labelledby="home-hero-title"
-      className="overflow-x-clip pt-14 pb-14 md:pt-20 md:pb-20 lg:pt-24 lg:pb-24"
+      className="overflow-x-clip pt-14 pb-12 md:pt-20 md:pb-16 lg:pt-24 lg:pb-16"
     >
       <Container width="wide">
         <header className="mx-auto max-w-[56rem] text-center font-system">
+          {eyebrow ? (
+            <p className="mb-3 text-[17px] leading-[1.18] font-semibold tracking-[-0.022em] text-night-soft md:mb-4 md:text-[21px] md:leading-[1.1] md:tracking-[0.011em]">
+              {eyebrow}
+            </p>
+          ) : null}
           <h1
             id="home-hero-title"
             className="text-[40px] leading-[1.1] font-semibold tracking-[0em] text-balance sm:text-[48px] sm:leading-[1.08] sm:tracking-[-0.003em] md:text-[64px] md:leading-[1.0625] md:tracking-[-0.009em] lg:text-[80px] lg:leading-[1.05] lg:tracking-[-0.015em]"
@@ -63,10 +101,10 @@ export function Hero() {
               className="block"
               rest="linear-gradient(to right, var(--color-brand), var(--color-link-night))"
             >
-              Live wallpaper.
+              {lead}
             </WaveText>{" "}
             <span className="block">
-              Made for{" "}
+              {restBefore}{" "}
               <span className="whitespace-nowrap">
                 <AppleLogo className="mr-[0.14em]" />
                 Mac.
@@ -74,17 +112,24 @@ export function Hero() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-[40rem] text-[19px] md:max-w-[50rem] leading-[1.42] tracking-[0.012em] text-balance text-night-soft md:mt-8 md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
-            {macwallCatalog.liveCountLabel} live wallpapers, most in 4K, on your
-            desktop and Lock Screen
-            <FootnoteRef n={1} />.{" "}
-            <span className="md:block">
-              One price, paid once, for every Mac you own.
-            </span>
+            {lede ?? (
+              <>
+                {macwallCatalog.liveCountLabel} live wallpapers, most in 4K, on
+                your desktop and Lock Screen
+                <FootnoteRef n={1} />.{" "}
+                <span className="md:block">
+                  One price, paid once, for every Mac you own.
+                </span>
+              </>
+            )}
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <div
+            id="hero-cta"
+            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+          >
             <GetMacWall
-              location="home_hero"
+              location={tryLocation}
               size="lg"
               sendLabel="Send to my Mac"
               className="min-w-[11rem] max-sm:w-64 md:h-12 md:px-8"
@@ -93,7 +138,7 @@ export function Hero() {
             </GetMacWall>
             <PricingAction
               href={licenseOfferCheckoutPath("permanent")}
-              location="home_hero_buy"
+              location={buyLocation}
               size="lg"
               className="min-w-[11rem] bg-night-ink text-action hover:bg-paper active:bg-night-ink max-sm:w-64 md:h-12 md:px-8"
             >
@@ -121,7 +166,6 @@ export function Hero() {
             />
             <MacFrame
               finish="dark"
-              glare
               className="relative -ml-[9.25vw] w-[106vw] md:ml-0 md:w-full"
             >
               <Film
@@ -134,16 +178,58 @@ export function Hero() {
                 endFrame={HERO_FILM.endFrame}
                 label={HERO_FILM.label}
               />
-              <div className="pointer-events-none">
-                <FilmGroupButton
-                  label="the film"
-                  className="pointer-events-auto absolute right-3 bottom-3 size-11 bg-paper/75 text-ink-strong backdrop-blur-xl backdrop-saturate-[1.8] hover:bg-paper/90 md:right-4 md:bottom-4"
-                />
-              </div>
             </MacFrame>
           </div>
+
+          {/* No pill in the hero itself (owner, 2026-12-13): the price pill
+              only springs up from the bottom once the hero's buttons have
+              scrolled away, and follows the visitor down the page. */}
+          <FloatingBuyPill anchorId="hero-cta">
+            <BuyPill
+              tryLocation={`${tryLocation}_float`}
+              buyLocation={`${buyLocation}_float`}
+            />
+          </FloatingBuyPill>
         </FilmGroup>
       </Container>
     </Section>
+  )
+}
+
+/**
+ * The compact price pill (owner, 2026-12-13, after an Apple-style reference):
+ * "From {price}, once." and two buttons, hugging its content, a size smaller
+ * on phones. The same pill floats at the bottom once the hero's has scrolled
+ * away (FloatingBuyPill), with its own analytics locations.
+ */
+function BuyPill({
+  tryLocation,
+  buyLocation,
+}: {
+  tryLocation: string
+  buyLocation: string
+}) {
+  return (
+    <div className="flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full bg-night-tile/85 py-1.5 pr-1.5 pl-4 font-system shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-2xl backdrop-saturate-[1.8] sm:py-2 sm:pr-2 sm:pl-6">
+      <p className="mr-1 text-[14px] leading-[1.29] font-semibold tracking-[-0.016em] whitespace-nowrap text-night-ink sm:text-[17px] sm:tracking-[-0.022em]">
+        From <Price offer="permanent" strike={false} />, once.
+      </p>
+      <PricingAction
+        href={licenseOfferCheckoutPath("permanent")}
+        location={`${buyLocation}_pill`}
+        size="md"
+        className="h-9 px-4 text-[14px] sm:h-11 sm:px-6 sm:text-[17px]"
+      >
+        Buy
+      </PricingAction>
+      <GetMacWall
+        location={`${tryLocation}_pill`}
+        size="md"
+        sendLabel="Send to my Mac"
+        className="h-9 bg-night-ink px-4 text-[14px] text-action hover:bg-paper active:bg-night-ink sm:h-11 sm:px-6 sm:text-[17px]"
+      >
+        Download
+      </GetMacWall>
+    </div>
   )
 }

@@ -53,7 +53,7 @@ function AppIcon({
       alt=""
       width={size}
       height={size}
-      loading="eager"
+      loading="lazy"
       className={cn(
         macwallAppIconRadiusClass,
         "shadow-[0_8px_24px_rgb(0_0_0/0.45)]",
@@ -82,7 +82,7 @@ function DockApp({ app }: Readonly<{ app: keyof typeof DOCK_APPS }>) {
       alt=""
       width={64}
       height={64}
-      loading="eager"
+      loading="lazy"
       className="size-8 shrink-0 scale-[1.24]"
     />
   )
@@ -288,7 +288,7 @@ export function InstallGuide() {
                         alt=""
                         width={160}
                         height={160}
-                        loading="eager"
+                        loading="lazy"
                         className="size-[72px] drop-shadow-[0_8px_20px_rgb(0_0_0/0.4)]"
                       />
                     </div>

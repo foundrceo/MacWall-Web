@@ -14,6 +14,10 @@ import vinext from "vinext/server/fetch-handler"
 
 import { MW_RESOLVED_COUNTRY_HEADER } from "../lib/geo/country"
 import {
+  PRICE_SLOT_ATTRIBUTE,
+  resolvePriceSlot,
+} from "../lib/pricing/price-slots"
+import {
   negotiatedMarkdownPath,
   prefersMarkdown,
 } from "../lib/http/markdown-negotiation"
@@ -100,7 +104,51 @@ function workersCache(): EdgeCache | null {
  * sees no price until their own, in their currency, is in. The cached HTML
  * itself stays the same for every visitor.
  */
-function withVisitorCountry(response: Response, country: string | null): Response {
+type VisitorPricing = Parameters<typeof resolvePriceSlot>[0]
+
+/** Per-isolate copy of each country's pricing, so a page view costs no lookup. */
+const PRICING_TTL_MS = 10 * 60 * 1000
+const pricingByCountry = new Map<string, { at: number; pricing: VisitorPricing }>()
+
+/**
+ * The visitor's MarketingPricing, from the app's own `/api/pricing?c=XX`
+ * (itself cached), or null when it can't be had: then the page keeps the US
+ * price in its slots and the client swaps it in, as before.
+ */
+async function pricingForCountry(
+  country: string,
+  origin: string,
+  load: (request: Request) => Promise<Response>
+): Promise<VisitorPricing> {
+  const cached = pricingByCountry.get(country)
+  if (cached && Date.now() - cached.at < PRICING_TTL_MS) return cached.pricing
+  try {
+    const response = await load(
+      new Request(`${origin}/api/pricing?c=${country}`, {
+        headers: { accept: "application/json" },
+      })
+    )
+    if (!response.ok) return null
+    const pricing = (await response.json()) as VisitorPricing
+    pricingByCountry.set(country, { at: Date.now(), pricing })
+    return pricing
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Per request, after vinext's cache (the cached HTML is the same for every
+ * visitor): `<html data-country="IN">` for the head script, and every price
+ * slot (`data-mw-price`, lib/pricing/price-slots.ts) filled with the
+ * visitor's own price in their own currency, so the first paint is right:
+ * no blank, no dollar flash.
+ */
+function withVisitorCountry(
+  response: Response,
+  country: string | null,
+  pricing: VisitorPricing
+): Response {
   // A Workers global; absent under `next start` and in tests.
   const Rewriter = (
     globalThis as unknown as { HTMLRewriter?: typeof WorkersHTMLRewriter }
@@ -109,13 +157,21 @@ function withVisitorCountry(response: Response, country: string | null): Respons
   if (!/^text\/html\b/i.test(response.headers.get("content-type") ?? "")) {
     return response
   }
-  return new Rewriter()
-    .on("html", {
+  let rewriter = new Rewriter().on("html", {
+    element(element) {
+      element.setAttribute("data-country", country)
+    },
+  })
+  if (pricing) {
+    rewriter = rewriter.on(`[${PRICE_SLOT_ATTRIBUTE}]`, {
       element(element) {
-        element.setAttribute("data-country", country)
+        const path = element.getAttribute(PRICE_SLOT_ATTRIBUTE)
+        const value = path ? resolvePriceSlot(pricing, path) : null
+        if (value !== null) element.setInnerContent(value)
       },
     })
-    .transform(response as never) as unknown as Response
+  }
+  return rewriter.transform(response as never) as unknown as Response
 }
 
 export default {
@@ -233,9 +289,23 @@ export default {
       response as unknown as Response
     )
     applyResponseRules(result.headers, result.status, rules)
+    const pageCountry = isPage ? country : null
+    const isHtml = /^text\/html\b/i.test(result.headers.get("content-type") ?? "")
+    // US visitors already get their price in the HTML.
+    const pricing =
+      pageCountry && pageCountry !== "US" && isHtml
+        ? await pricingForCountry(pageCountry, origin, (internal) =>
+            vinext.fetch(
+              internal as unknown as WorkerRequest,
+              env,
+              stageCtx
+            ) as unknown as Promise<Response>
+          )
+        : null
     return withVisitorCountry(
       result,
-      isPage ? country : null
+      pageCountry,
+      pricing
     ) as unknown as VinextResponse
   },
   async scheduled(

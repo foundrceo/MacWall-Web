@@ -16,6 +16,7 @@ import {
   prefersLightweightMedia,
   prefersReducedMotion,
 } from "@/lib/deferred-media"
+import { catalogImageUrlAtWidth } from "@/lib/macwall-catalog-urls"
 import { cn } from "@/lib/utils"
 
 import {
@@ -24,6 +25,16 @@ import {
   SpeakerOffIcon,
   SpeakerOnIcon,
 } from "./icons"
+
+/**
+ * Poster widths for the srcset. Few on purpose: every width is a new
+ * Cloudflare Image Transformation per wallpaper, and the free plan allows
+ * 5,000 unique ones a month (past that, error 9422 and the original is
+ * served). 640 is the catalog grid's width, so most are already made.
+ */
+const POSTER_WIDTHS = [640, 1280] as const
+/** The player spans the wide column: 87.5% of the window, at most 1260px. */
+const POSTER_SIZES = "(min-width: 1440px) 1260px, 87.5vw"
 
 /**
  * The wallpaper's film on its detail page, in the product-page look. The
@@ -418,6 +429,15 @@ function PlayerInner({
     revealControls()
   }
 
+  // The poster is the page's main picture: send resized AVIF/WebP copies, not
+  // the original (up to ~1.5 MB). The player fills the 1260px column.
+  const posterSrcSet = poster
+    ? POSTER_WIDTHS.map(
+        (width) => `${catalogImageUrlAtWidth(poster, width)} ${width}w`
+      ).join(", ")
+    : undefined
+  const posterLarge = poster ? catalogImageUrlAtWidth(poster, 1280) : undefined
+
   return (
     <div
       ref={shellRef}
@@ -435,7 +455,9 @@ function PlayerInner({
       {poster ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={poster}
+          src={posterLarge}
+          srcSet={posterSrcSet}
+          sizes={POSTER_SIZES}
           alt={posterAlt}
           fetchPriority="high"
           decoding="async"
@@ -450,7 +472,7 @@ function PlayerInner({
         <video
           ref={videoRef}
           className="absolute inset-0 h-full w-full object-cover [-webkit-user-drag:none]"
-          poster={poster || undefined}
+          poster={posterLarge || undefined}
           playsInline
           loop
           muted={muted}

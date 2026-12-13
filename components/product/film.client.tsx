@@ -55,7 +55,7 @@ import { cn } from "@/lib/utils"
  *   ratio         CSS aspect ratio of the box, e.g. "16 / 9"
  *   fill          fill a positioned parent instead (MediaSlot uses this)
  *   frame         draw a Mac round the film: MacFrame props (kind, finish,
- *                 screen, notch, shadow, glare, lid). The film fills its screen
+ *                 screen, notch, shadow, lid). The film fills its screen
  *   tone          "light" | "dark": placeholder colour and button contrast
  *   shape         "media" (20px squircle, default) | "tile" | "none"
  *   fit           "cover" (default) | "contain"

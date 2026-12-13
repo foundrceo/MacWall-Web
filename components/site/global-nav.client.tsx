@@ -45,7 +45,7 @@ const focusRing =
  * reads as one piece with the hero under it. The bar scrolls away with the
  * page, so it is only ever seen above that band.
  */
-const DARK_TOP_PATHS = new Set(["/"])
+const DARK_TOP_PATHS = new Set(["/", "/tiktok"])
 
 export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
   const pathname = usePathname()
@@ -182,7 +182,8 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                   alt=""
                   width={18}
                   height={18}
-                  priority
+                  // No priority: an 18px icon must not take a preload slot
+                  // from the page's hero image.
                   className="size-[18px] rounded-[22.37%] squircle"
                 />
               </Link>

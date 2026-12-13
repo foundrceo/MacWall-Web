@@ -20,8 +20,12 @@ gtag('config', '${gaId}');
           `.trim(),
         }}
       />
+      {/* The 181 KB library waits for the page to finish loading: the
+          snippet above already queues every gtag() call in dataLayer, so
+          nothing is lost, and it no longer competes with the first paint. */}
       <Script
         id="_next-ga"
+        strategy="lazyOnload"
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
       />
     </>

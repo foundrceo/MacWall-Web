@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/json-ld"
+import { MARKETING_HERO_VIDEO_MP4_PATH } from "@/lib/marketing-assets-urls"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import { macwall, macwallCatalog, macwallSocialProof } from "@/lib/macwall-site"
 import { macwallHomeFaq, macwallPricingCopy } from "@/lib/macwall-pricing-copy"
@@ -19,22 +20,11 @@ import {
 } from "@/lib/site-url"
 import type { Metadata } from "next"
 
-import { Faq } from "@/components/product/faq"
 import { ProductNav } from "@/components/site/product-nav.client"
 import { Ribbon } from "@/components/site/ribbon"
 
-import { CloserLook } from "./_components/home/closer-look.client"
-import { Compare } from "./_components/home/compare"
-import { Family } from "./_components/home/family"
 import { Hero } from "./_components/home/hero"
-import { Highlights } from "./_components/home/highlights"
-import { Incentives } from "./_components/home/incentives"
-import { StoryBend } from "./_components/home/story-bend"
-import { StoryCatalog } from "./_components/home/story-catalog"
-import { StoryLockScreen } from "./_components/home/story-lock-screen"
-import { StoryMusic } from "./_components/home/story-music"
-import { StoryNotch } from "./_components/home/story-notch"
-import { StoryPerformance } from "./_components/home/story-performance"
+import { LandingSections } from "./_components/home/landing-sections"
 
 
 const PAGE_DESCRIPTION = `The live wallpaper app for Mac: ${macwallCatalog.liveCountLabel} animated wallpapers, most in 4K, a Live Lock Screen, synced lyrics and the Notch Hub. ${macwallSocialProof.downloadsLine}. Free 24-hour trial, pay once.`
@@ -107,14 +97,14 @@ export const metadata: Metadata = {
  * Keep this in step with `HERO_FILM` in hero.tsx.
  */
 const HERO_VIDEO = {
-  name: `${macwall.name} live wallpaper: Autumn Train At Golden Sunset on a Mac`,
-  description: `The 4K live wallpaper “Autumn Train At Golden Sunset” playing on a Mac desktop in ${macwall.name}: a little train crosses a stone bridge over a still lake at sunset, with autumn trees and drifting leaves.`,
-  contentUrl: "/media/home/hero-train-screen.mp4",
-  poster: "/media/home/hero-train-screen-poster.jpg",
-  uploadDate: "2026-12-12",
-  durationSeconds: 16,
-  width: 1920,
-  height: 1246,
+  name: `${macwall.name} on a Mac: a live BMW wallpaper on the desktop`,
+  description: `A screen recording of ${macwall.name} on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, under the menu bar and the Dock.`,
+  contentUrl: MARKETING_HERO_VIDEO_MP4_PATH,
+  poster: "/hero/hero-video-poster.jpg",
+  uploadDate: "2026-10-07",
+  durationSeconds: 24,
+  width: 1662,
+  height: 1080,
 } as const
 
 /**
@@ -171,25 +161,7 @@ export default function Page() {
       <Ribbon tone="dark" />
       <ProductNav />
       <Hero />
-      <Highlights />
-      <StoryCatalog />
-      <CloserLook />
-      <StoryLockScreen />
-      <StoryBend />
-      <StoryMusic />
-      <StoryNotch />
-      <StoryPerformance />
-      <Family />
-      <Incentives />
-      <Compare />
-      <Faq
-        items={macwallHomeFaq}
-        more={{
-          lead: "Still wondering about something?",
-          label: "Read the full FAQ",
-          href: "/faq",
-        }}
-      />
+      <LandingSections />
     </>
   )
 }

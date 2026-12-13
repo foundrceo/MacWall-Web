@@ -79,6 +79,7 @@ export function WallpaperGrid({
           <WallpaperCard
             wallpaper={wallpaper}
             priority={index < priorityCount}
+            leading={index === 0}
             sizes={sizes}
             badges={badgesFor?.(wallpaper)}
             headingAs={headingAs}

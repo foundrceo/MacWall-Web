@@ -673,7 +673,7 @@ export function HighlightsGallery({
                     the way Apple crops through a device. */}
                 <div className="relative hidden flex-1 md:block">
                   <div className="absolute top-11 left-1/2 aspect-[878/593] h-[calc((100%-2.75rem)*1.12)] -translate-x-1/2">
-                    <MacFrame kind="lid" glare>
+                    <MacFrame kind="lid">
                       <SlideShot
                         shot={item.media.screen ?? {}}
                         alt={item.media.alt}

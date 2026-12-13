@@ -106,12 +106,6 @@ function takeEarlyFetch(): Promise<MarketingPricing | null> | null {
   return early
 }
 
-/** Shows every price: PricingStateScript hid them until the visitor's own was in. */
-function revealPrices() {
-  if (typeof document === "undefined") return
-  document.documentElement.setAttribute("data-pricing", "ready")
-}
-
 async function fetchPricing(): Promise<MarketingPricing | null> {
   // Dedupe concurrent mounts (StrictMode, fast remounts) into one request.
   if (!inflightFetch) {
@@ -158,17 +152,12 @@ export function MarketingPricingProvider({
     () => initialPricing ?? buildDefaultMarketingPricing()
   )
 
-  // True once the price in state is the visitor's own (or the fetch gave up).
-  const [resolved, setResolved] = useState(Boolean(initialPricing))
 
   // Apply the cached price before paint so return visitors don't see a flash.
   useIsomorphicLayoutEffect(() => {
     if (initialPricing) return
     const cached = readCachedPricing()
-    if (cached) {
-      setPricing(cached)
-      setResolved(true)
-    }
+    if (cached) setPricing(cached)
   }, [initialPricing])
 
   // No fresh cache: fetch (or pick up the head script's request).
@@ -183,8 +172,6 @@ export function MarketingPricingProvider({
         setPricing(data)
         writeCachedPricing(data)
       }
-      // A failed request keeps the US price; showing it beats hiding it.
-      setResolved(true)
     }
     void load()
     return () => {
@@ -192,10 +179,6 @@ export function MarketingPricingProvider({
     }
   }, [initialPricing])
 
-  // Reveal in the same commit the visitor's price lands in, before paint.
-  useIsomorphicLayoutEffect(() => {
-    if (resolved) revealPrices()
-  }, [resolved, pricing])
 
   // Prices are cached (CDN, localStorage, prerendered HTML), so the sale can
   // outlive its window there. It ends at 12:00am on Dec 1 on this device's

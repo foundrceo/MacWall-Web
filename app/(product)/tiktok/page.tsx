@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 
-import { PurchaseTerms } from "@/components/commerce/purchase-terms"
-import { WalkthroughVideo } from "@/components/commerce/walkthrough-video.client"
-import { Container, Section } from "@/components/product/layout"
+import { ProductNav } from "@/components/site/product-nav.client"
+import { Ribbon } from "@/components/site/ribbon"
 import { macwall, macwallLockScreenMacOSVersion } from "@/lib/macwall-site"
 import { formatPriceCents, proPriceFor } from "@/lib/pricing/sale-aware-price"
 import {
@@ -11,7 +10,8 @@ import {
   openGraphImageSize,
 } from "@/lib/site-url"
 
-import { TikTokBuy } from "./_components/buy.client"
+import { Hero } from "../_components/home/hero"
+import { LandingSections } from "../_components/home/landing-sections"
 
 /** Sale-aware: the sale-boundary cron re-renders every page when a price changes. */
 export function generateMetadata(): Metadata {
@@ -47,45 +47,25 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * Paid-traffic landing (noindex): finishes the ad's conversation in one
- * screen. The eyebrow ties back to the clip, then the headline, one line of
- * proof, the price with Get Pro and Download, the purchase terms, and the
- * app walkthrough film. No closing CTA: this page is the CTA.
+ * Paid-traffic landing (noindex): the home landing page, word for word below
+ * the hero, with the hero's text matched to the TikTok ad (owner,
+ * 2026-12-13: "use same ... change the text as per /tiktok page"). The
+ * eyebrow ties back to the clip; the buttons keep the `tiktok_landing`
+ * analytics location the page has always used.
  */
 export default function TikTokLandingPage() {
   return (
-    <Section
-      tone="light"
-      space="none"
-      aria-labelledby="tiktok-title"
-      className="pt-12 pb-20 md:pt-16 md:pb-28 lg:pt-20"
-    >
-      <Container width="page" className="text-center font-system">
-        <p className="text-[17px] leading-[1.18] font-semibold tracking-[-0.022em] md:text-eyebrow">
-          The clip you watched is the wallpaper
-        </p>
-        <h1
-          id="tiktok-title"
-          className="mx-auto mt-2 max-w-[14ch] text-[40px] leading-[1.1] font-semibold tracking-[0em] text-balance md:mt-3 md:text-[64px] md:leading-[1.0625] md:tracking-[-0.009em] lg:text-[80px] lg:leading-[1.05] lg:tracking-[-0.015em]"
-        >
-          Live wallpapers for Mac
-        </h1>
-        <p className="mx-auto mt-5 max-w-copy text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft md:mt-6 md:text-[21px] md:leading-[1.381] md:tracking-[0.011em]">
-          4K loops on the desktop. Lock Screen on macOS 26. Pay once, keep it.
-        </p>
-
-        <div className="mt-10">
-          <TikTokBuy />
-        </div>
-        <PurchaseTerms className="mx-auto mt-5 max-w-md" />
-      </Container>
-
-      <Container width="wide" className="mt-12 md:mt-16">
-        <WalkthroughVideo
-          endCaption={`Live wallpapers on your Mac with ${macwall.name}.`}
-          label={`${macwall.name} preview`}
-        />
-      </Container>
-    </Section>
+    <>
+      <Ribbon tone="dark" />
+      <ProductNav />
+      <Hero
+        eyebrow="The clip you watched is the wallpaper"
+        lead="Live wallpapers"
+        restBefore="for"
+        tryLocation="tiktok_landing"
+        buyLocation="tiktok_landing"
+      />
+      <LandingSections />
+    </>
   )
 }

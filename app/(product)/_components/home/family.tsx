@@ -19,7 +19,9 @@ import { FamilyRow } from "./family-row.client"
 
 /**
  * A still from `public/media/home`, served as AVIF with a JPEG fallback.
- * `file` is the name without extension; `<file>@half` exists alongside
+ * `file` is the name without extension; `<file>-half` exists alongside
+ * (never `@` in a public file name: Cloudflare's static assets redirect
+ * `%40` names to themselves forever, 2026-12-13)
  * unless `half` is false. Fills its positioned parent (object-cover).
  * Shared with the compare tile (`compare.tsx`).
  */
@@ -53,7 +55,7 @@ export function HomePicture({
   const base = `/media/home/${file}`
   const set = (ext: string) =>
     half
-      ? `${base}@half.${ext} ${Math.round(width / 2)}w, ${base}.${ext} ${width}w`
+      ? `${base}-half.${ext} ${Math.round(width / 2)}w, ${base}.${ext} ${width}w`
       : `${base}.${ext} ${width}w`
   return (
     <picture className={className}>

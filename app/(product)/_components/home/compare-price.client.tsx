@@ -2,6 +2,7 @@
 
 import { FootnoteRef } from "@/components/product/footnote-ref"
 import { Price, useOfferPrice } from "@/components/product/price.client"
+import { priceSlot } from "@/lib/pricing/price-slots"
 
 /**
  * Pro's price in the visitor's region and currency, from the same pricing
@@ -19,8 +20,8 @@ export function ComparePrice() {
         <FootnoteRef n={3} />
       </span>
       {perMac ? (
-        <span className="block text-ink-soft price-pending:invisible">
-          {perMac} per Mac
+        <span className="block text-ink-soft">
+          <span {...priceSlot("permanentPerMacPrice")}>{perMac}</span> per Mac
         </span>
       ) : null}
     </>

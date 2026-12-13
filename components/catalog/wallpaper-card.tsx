@@ -50,6 +50,7 @@ export function is4kWallpaper(resolution: string): boolean {
 export function WallpaperCard({
   wallpaper,
   priority = false,
+  leading = priority,
   sizes = WALLPAPER_GRID_SIZES,
   badges = [],
   auto4k = true,
@@ -59,6 +60,10 @@ export function WallpaperCard({
 }: {
   wallpaper: PublicWallpaper
   priority?: boolean
+  /** The one card that should win the bandwidth race (high fetch priority).
+   * Other priority cards still load eagerly, at normal priority: on a phone
+   * only the first is on screen, and four "high" images slow it down. */
+  leading?: boolean
   sizes?: string
   badges?: readonly string[]
   auto4k?: boolean
@@ -92,6 +97,7 @@ export function WallpaperCard({
             fill
             sizes={sizes}
             priority={priority}
+            fetchPriority={priority ? (leading ? "high" : "auto") : undefined}
             draggable={false}
             className="object-cover transition-transform duration-500 ease-apple [-webkit-user-drag:none] motion-safe:group-hover:scale-[1.03]"
           />

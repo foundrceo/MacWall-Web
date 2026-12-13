@@ -25,7 +25,6 @@ import { cn } from "@/lib/utils"
  *             laptop and lid, off for display, which gets a camera dot in
  *             the bezel instead)
  *   shadow    soft contact shadow under the base or stand (default on)
- *   glare     a faint sheen across the glass (default off)
  *   lid       0 (open, as drawn) → 1 (folded about 80° towards the viewer).
  *             A number, or a CSS expression such as
  *             `stageRange(0.3, 0.8)` from stage-progress.ts. Laptop and lid
@@ -55,7 +54,6 @@ export type MacFrameProps = {
   screen?: string | number
   notch?: boolean
   shadow?: boolean
-  glare?: boolean
   lid?: number | string
   src?: string
   alt?: string
@@ -276,7 +274,6 @@ export function MacFrame({
   screen,
   notch,
   shadow = true,
-  glare = false,
   lid,
   src,
   alt,
@@ -410,8 +407,8 @@ export function MacFrame({
           {children}
         </div>
 
-        {/* Over the screen: the notch (or a camera dot in the bezel), and
-            an optional sheen on the glass. */}
+        {/* Over the screen: the notch (or a camera dot in the bezel). No
+            sheen on the glass (owner, 2026-12-13: no reflections). */}
         <svg
           aria-hidden
           focusable={false}
@@ -419,18 +416,6 @@ export function MacFrame({
           viewBox={`0 0 ${panel.w} ${panel.h}`}
           preserveAspectRatio="none"
         >
-          {glare ? (
-            <>
-              <defs>
-                <linearGradient id={id("glare")} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="white" stopOpacity="0.09" />
-                  <stop offset="0.42" stopColor="white" stopOpacity="0.03" />
-                  <stop offset="0.42" stopColor="white" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path d={roundedRect(s, rt, rb)} fill={`url(#${id("glare")})`} />
-            </>
-          ) : null}
           {hasNotch ? (
             <>
               <path d={notchPath(s)} style={{ fill: BEZEL }} />

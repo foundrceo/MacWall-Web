@@ -1,7 +1,12 @@
 "use client"
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 
+import {
+  afterPageLoadIdle,
+  prefersLightweightMedia,
+  prefersReducedMotion,
+} from "@/lib/deferred-media"
 import { cn } from "@/lib/utils"
 
 /**
@@ -16,9 +21,12 @@ import { cn } from "@/lib/utils"
  *   tokens), painted under the wave; the wave's own edges are transparent,
  *   so before and after the sweep the text looks exactly as it did.
  * - Colours are tokens (`colors`, CSS colours or `var(--color-…)`), never hex.
- * - It plays once per page view, from first paint plus `delay` seconds.
- *   Reduced motion skips it: the text simply rests.
- * - Only `--gi` (a number) changes per frame, for about four seconds.
+ * - It plays once per page view, after the page has loaded and the main
+ *   thread is idle, so it never competes with the first paint (it cost a
+ *   phone 0.7 s of CPU during load when it ran from first paint).
+ * - The band moves by a CSS animation of the registered `--gi` property
+ *   (`wave-sweep` in styles/product-theme.css): no JavaScript per frame.
+ * - Reduced motion, Save-Data and slow connections skip it: the text rests.
  */
 
 /**
@@ -33,17 +41,13 @@ const DEFAULT_COLORS = [
   "var(--color-link-night)",
 ] as const
 
-/** The wave leaves past the text's far corners here. */
-const END = 200
-
 export function WaveText({
   children,
   className,
   rest = "linear-gradient(var(--color-ink-strong), var(--color-ink-strong))",
   colors = DEFAULT_COLORS,
   bandGap = 4,
-  speed = 1,
-  delay = 0.4,
+  duration = 3.75,
 }: {
   children: ReactNode
   className?: string
@@ -53,44 +57,17 @@ export function WaveText({
   colors?: readonly string[]
   /** Percent of the radius between two colour bands. */
   bandGap?: number
-  /** 1 moves the wave about one unit per 60Hz frame (about 3.75 s in all). */
-  speed?: number
-  /** Seconds before the wave starts. */
-  delay?: number
+  /** Seconds the sweep takes. */
+  duration?: number
 }) {
-  const ref = useRef<HTMLSpanElement>(null)
+  const [playing, setPlaying] = useState(false)
   // Start with the whole band below the text, so nothing shows before the wave.
   const start = -(colors.length + 2) * bandGap
 
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.style.setProperty("--gi", String(END))
-      return
-    }
-    let frame = 0
-    let last = 0
-    let at = start
-    const startAt = performance.now() + delay * 1000
-    const tick = (now: number) => {
-      if (now < startAt) {
-        frame = requestAnimationFrame(tick)
-        return
-      }
-      const dt = last ? Math.min(64, now - last) : 16.6667
-      last = now
-      at += (dt * speed) / 16.6667
-      if (at >= END) {
-        node.style.setProperty("--gi", String(END))
-        return
-      }
-      node.style.setProperty("--gi", at.toFixed(2))
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [delay, speed, start])
+    if (prefersReducedMotion() || prefersLightweightMedia()) return
+    return afterPageLoadIdle(() => setPlaying(true))
+  }, [])
 
   // Transparent at both ends, the colours between: outside the band the
   // resting fill underneath shows through.
@@ -104,7 +81,6 @@ export function WaveText({
 
   return (
     <span
-      ref={ref}
       className={cn(
         "bg-clip-text text-transparent [-webkit-text-fill-color:transparent]",
         className
@@ -112,8 +88,12 @@ export function WaveText({
       style={
         {
           "--gi": start,
+          "--wave-from": start,
           // The wave on top, the resting fill under it.
           backgroundImage: `radial-gradient(circle at 50% bottom, ${stops}), ${rest}`,
+          ...(playing
+            ? { animation: `wave-sweep ${duration}s linear forwards` }
+            : null),
         } as CSSProperties
       }
     >

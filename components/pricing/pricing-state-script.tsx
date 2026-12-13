@@ -1,33 +1,22 @@
 import { COUNTRY_COOKIE } from "@/lib/geo/country"
-import {
-  PRICING_CACHE_KEY,
-  PRICING_REVEAL_FALLBACK_MS,
-} from "@/lib/pricing/pricing-cache"
+import { PRICING_CACHE_KEY } from "@/lib/pricing/pricing-cache"
 
 /**
- * Runs before first paint, so no visitor ever sees a price that isn't theirs.
+ * Runs before first paint and starts the visitor's `/api/pricing` request
+ * before React loads, leaving the promise on `window.__mwPricingFetch` for
+ * MarketingPricingProvider. Prices are never hidden: the Cloudflare Worker
+ * writes the visitor's own price into every price slot of the HTML
+ * (lib/pricing/price-slots.ts), and without it the US price shows until the
+ * context swaps in (owner, 2026-12-13: a blank button was worse).
  *
- * The HTML always carries the US price ($12.99), which is what crawlers
- * index. A visitor whose country is known to be the US sees it at once.
- * Everyone else gets `<html data-pricing="pending">`: every price is
- * `price-pending:invisible` (space kept, nothing jumps) until
- * MarketingPricingProvider has put the visitor's own price, in their own
- * currency, into the page and sets `data-pricing="ready"`.
- *
- * The country comes from `<html data-country>` (stamped per request by the
- * Cloudflare Worker from `request.cf.country`) or the `mw_country` cookie.
- * Without a fresh cached price for that country, the script starts the
- * `/api/pricing` request now, before React loads, and leaves the promise on
- * `window.__mwPricingFetch` for the provider. A timer reveals whatever is
- * there after a few seconds, so a failed request never hides prices for good.
+ * The country comes from `<html data-country>` (the Worker) or the
+ * `mw_country` cookie. US visitors and fresh caches skip the request.
  */
 const PRICING_STATE = `(function(){try{
 var d=document.documentElement;
 var c=(d.getAttribute("data-country")||"").toUpperCase();
 if(!/^[A-Z]{2}$/.test(c)){var m=document.cookie.match(/(?:^|; )${COUNTRY_COOKIE}=([A-Za-z]{2})/);c=m?m[1].toUpperCase():""}
-if(c==="US"){d.setAttribute("data-pricing","ready");return}
-d.setAttribute("data-pricing","pending");
-setTimeout(function(){if(d.getAttribute("data-pricing")==="pending")d.setAttribute("data-pricing","ready")},${PRICING_REVEAL_FALLBACK_MS});
+if(c==="US")return;
 var fresh=false;
 try{var e=JSON.parse(localStorage.getItem(${JSON.stringify(PRICING_CACHE_KEY)})||"null");fresh=!!(e&&c&&e.pricing&&e.pricing.country===c&&Date.now()-e.at<864e5)}catch(x){}
 if(!fresh&&window.fetch){window.__mwPricingFetch=fetch("/api/pricing"+(c?"?c="+c:""),{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}

@@ -798,6 +798,7 @@ export function CatalogFeed({
                 <WallpaperCard
                   wallpaper={wallpaper}
                   priority={index < 4}
+                  leading={index === 0}
                   sizes={WALLPAPER_GRID_SIZES}
                 />
               </li>

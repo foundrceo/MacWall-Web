@@ -61,3 +61,27 @@ export function Container({ width, className, ...props }: ContainerProps) {
     <div className={cn(containerVariants({ width }), className)} {...props} />
   )
 }
+
+/**
+ * Lets the browser skip layout and paint for a band until it nears the
+ * screen (`content-visibility: auto`), then remember its real height
+ * (`contain-intrinsic-size: auto …`). For long pages' lower bands only, never
+ * the first screen: on the home it took an 824 ms layout task off a phone's
+ * load. Text stays in the HTML, so search, find-in-page and anchors still
+ * work. The estimate is a typical band height; it only affects the scrollbar
+ * until the band has rendered once.
+ */
+export function RenderWhenNear({
+  className,
+  ...props
+}: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "[content-visibility:auto] [contain-intrinsic-size:auto_1800px]",
+        className
+      )}
+      {...props}
+    />
+  )
+}
