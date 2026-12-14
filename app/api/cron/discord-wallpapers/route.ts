@@ -44,7 +44,7 @@ async function postToDiscord(webhookUrl: string, body: unknown) {
 
 /**
  * Cron (every 3 hours) → post every newly listed wallpaper to the Discord
- * #new-wallpapers channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as one clean
+ * #wallpaper-drops channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as one clean
  * card per drop listing each wallpaper (name linking to its page, category,
  * quality, loop, creator, a small poster), pinging DISCORD_WALLPAPER_DROPS_ROLE_ID.
  * Covers every way a wallpaper goes live (admin bulk upload, approved app and

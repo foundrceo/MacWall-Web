@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic"
 /**
  * One-time bot setup, run by hand with the CRON_SECRET: registers the
  * `/discount` command in the MacWall server and, with `?panel=1`, posts the
- * "Get my code" panel in #discount-code.
+ * "Get my code" panel in #member-discount.
  */
 export async function POST(request: Request) {
   const cronSecret = process.env.CRON_SECRET?.trim()

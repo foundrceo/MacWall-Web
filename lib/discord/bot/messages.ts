@@ -76,7 +76,7 @@ export function memberCodeDm(options: {
   }
 }
 
-/** The pinned panel in #discount-code. */
+/** The pinned panel in #member-discount. */
 export function memberCodePanel() {
   return {
     flags: IS_COMPONENTS_V2,

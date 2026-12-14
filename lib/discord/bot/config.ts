@@ -9,7 +9,7 @@ export const DISCORD_GUILD_ID = "1507354017028640798"
 /** #general, where the welcome DM sends people to say hi. */
 export const DISCORD_GENERAL_CHANNEL_ID = "1520789104865054771"
 /** The channel the "Get my code" panel is posted in (found by name). */
-export const DISCORD_DISCOUNT_CHANNEL_NAME = "discount-code"
+export const DISCORD_DISCOUNT_CHANNEL_NAME = "member-discount"
 
 /** The bot application (Developer Portal › General Information). */
 export const DISCORD_APPLICATION_ID_DEFAULT = "1582051222750498858"
@@ -31,7 +31,7 @@ export function discordBotToken(): string | null {
   return process.env.DISCORD_BOT_TOKEN?.trim() || null
 }
 
-/** The button on the #discount-code panel. */
+/** The button on the #member-discount panel. */
 export const MEMBER_CODE_BUTTON_ID = "macwall:member-code"
 /** The slash command that does the same. */
 export const MEMBER_CODE_COMMAND = "discount"
