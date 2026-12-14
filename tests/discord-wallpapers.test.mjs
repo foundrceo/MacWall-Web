@@ -154,6 +154,9 @@ test("the wallpaper job runs every 3 hours; IndexNow stays once a day", async ()
   for (const hour of [0, 6, 9, 12, 15, 18, 21]) {
     assert.deepEqual(cronPathsAt(cron, at(hour)), ["/api/cron/discord-wallpapers"])
   }
-  assert.deepEqual(cronPathsAt("*/5 * * * *", at(1)), ["/api/cron/checkout-recovery"])
+  assert.deepEqual(cronPathsAt("*/5 * * * *", at(1)), [
+    "/api/cron/checkout-recovery",
+    "/api/cron/discord-welcome",
+  ])
   assert.deepEqual(cronPathsAt("nope", at(1)), [])
 })

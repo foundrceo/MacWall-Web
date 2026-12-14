@@ -1,3 +1,4 @@
+import { isDiscordMemberCode } from "@/lib/discord/bot/member-code"
 import { isFriendCreditCode } from "@/lib/referral/friend-credit"
 
 /** App + email conversion codes that may auto-apply at Checkout. */
@@ -62,6 +63,9 @@ export function normalizeConversionPromo(
   // Issued after a purchase. Stripe is the source of truth for expiry and
   // the one-use limit; a code that isn't live simply doesn't apply.
   if (isFriendCreditCode(code)) return code
+  // A Discord member's personal code (the MacWall bot): Stripe enforces its
+  // 24-hour expiry and one use, like friend codes.
+  if (isDiscordMemberCode(code)) return code
   if (!code || !ALLOWLIST.has(code)) return null
   if (TIMED_PROMOS.has(code) && !timedOfferIsOpen(code, offerUntil, Date.now())) {
     return FLOOR_PROMO

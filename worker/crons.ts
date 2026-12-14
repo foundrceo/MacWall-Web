@@ -12,7 +12,9 @@ export type CronJob = string | { path: string; utcHours: readonly number[] }
  * list instead of adding a sixth.
  */
 export const CRON_ROUTES: Record<string, CronJob | readonly CronJob[]> = {
-  "*/5 * * * *": "/api/cron/checkout-recovery",
+  // The Discord welcome DM (new members' personal code) rides the 5-minute
+  // trigger checkout-recovery already uses: one Discord request a run.
+  "*/5 * * * *": ["/api/cron/checkout-recovery", "/api/cron/discord-welcome"],
   // The Discord post of a new app version rides the same 10-minute trigger.
   "*/10 * * * *": ["/api/cron/trial-ended", "/api/cron/discord-changelog"],
   "7,22,37,52 * * * *": "/api/cron/prune-checkouts",

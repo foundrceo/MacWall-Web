@@ -50,6 +50,15 @@ export async function resolvePromotionCode(
     })
     const promo = listed.data[0]
     if (!promo) return null
+    // Stripe can leave `active` on after a code expires or is used up; such
+    // a code must not reach sessions.create (it would fail the checkout).
+    if (promo.expires_at && promo.expires_at * 1000 <= Date.now()) return null
+    if (
+      promo.max_redemptions != null &&
+      promo.times_redeemed >= promo.max_redemptions
+    ) {
+      return null
+    }
     const coupon = promo.promotion?.coupon
     const percentOff =
       coupon && typeof coupon === "object" ? (coupon.percent_off ?? 0) : 0
