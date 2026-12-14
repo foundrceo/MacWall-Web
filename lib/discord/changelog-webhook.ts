@@ -4,38 +4,33 @@ import {
   type ChangelogSectionKind,
 } from "@/lib/changelog/types"
 
-/** Discord's limit for an embed description. */
-export const DISCORD_EMBED_DESCRIPTION_MAX = 4096
+/** Discord's limit for a message's content. */
+export const DISCORD_CONTENT_MAX = 2000
 
 const CHANGELOG_URL = "https://macwall.app/changelog"
 const AVATAR_URL = "https://macwall.app/MacWall.png"
-const FOOTER_TEXT = "Update from the menu bar: MacWall › Check for Updates"
-/** Apple system blue. */
-const EMBED_COLOR = 0x0a84ff
-const MORE_LINE = `…and more at ${CHANGELOG_URL}`
+/** One bullet stays short enough to read at a glance in a channel. */
+const BULLET_MAX = 180
 
+/** The same headers the team uses when it posts an update by hand. */
 const SECTION_HEADERS: Record<ChangelogSectionKind, string> = {
-  highlights: "Highlights",
-  features: "New",
-  improvements: "Improved",
-  fixes: "Fixed",
+  highlights: "✨ Highlights",
+  features: "🆕 New",
+  improvements: "💎 Improvements",
+  fixes: "🛠️ Fixes",
 }
+
+const FOOTER = [
+  "",
+  "**Update:** MacWall menu bar › Check for Updates",
+  `**Full notes:** <${CHANGELOG_URL}>`,
+].join("\n")
 
 export type DiscordWebhookPayload = {
   username: string
   avatar_url: string
-  content?: string
+  content: string
   allowed_mentions: { parse: []; roles?: string[] }
-  embeds: [
-    {
-      title: string
-      url: string
-      description: string
-      timestamp: string
-      color: number
-      footer: { text: string }
-    },
-  ]
 }
 
 /** A Discord snowflake, so a bad env value never turns into a ping. */
@@ -44,40 +39,74 @@ function roleIdOrNull(roleId: string | null | undefined): string | null {
   return /^\d{17,20}$/.test(id) ? id : null
 }
 
-/** One line of plain text per item, never longer than the embed itself. */
-function bulletLine(item: string): string {
+/**
+ * One release-note item as a short bullet: its first sentence, cut at a word
+ * if that is still long. The full text lives on the changelog page.
+ */
+export function shortBullet(item: string): string {
   const text = item.replace(/\s+/g, " ").trim()
-  const line = `• ${text}`
-  return line.length > DISCORD_EMBED_DESCRIPTION_MAX
-    ? `${line.slice(0, DISCORD_EMBED_DESCRIPTION_MAX - 1)}…`
-    : line
+  const firstSentence = text.split(/(?<=[.!?])\s+(?=[A-Z“"(])/)[0] ?? text
+  if (firstSentence.length <= BULLET_MAX) return `- ${firstSentence}`
+  const cut = firstSentence.slice(0, BULLET_MAX - 1)
+  const atWord = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:]+$/, "")
+  return `- ${atWord}…`
 }
 
 /**
- * The release's sections as short bold headers with bullet lines, cut at a
- * whole line to fit Discord's 4096-character embed description.
+ * The post itself, written like the team's own announcements: a title, the
+ * sections with emoji headers and short bullets, then how to update. Bullets
+ * that don't fit Discord's 2000 characters become a "more in the full notes"
+ * line; highlights come first, so they are the last to be cut.
  */
-export function buildChangelogDescription(release: ChangelogRelease): string {
-  const lines: string[] = []
-  for (const section of sortChangelogSections(release.sections)) {
-    const items = section.items.filter((item) => item.trim().length > 0)
-    if (items.length === 0) continue
-    if (lines.length > 0) lines.push("")
-    lines.push(`**${SECTION_HEADERS[section.kind]}**`)
-    for (const item of items) lines.push(bulletLine(item))
+export function buildChangelogContent(
+  release: ChangelogRelease,
+  options: { roleId?: string | null } = {}
+): string {
+  const roleId = roleIdOrNull(options.roleId)
+  const head = [
+    ...(roleId ? [`<@&${roleId}>`] : []),
+    `# MacWall ${release.version} is here`,
+  ]
+
+  type Block = { header: string; bullets: string[] }
+  const blocks: Block[] = sortChangelogSections(release.sections)
+    .map((section) => ({
+      header: `### ${SECTION_HEADERS[section.kind]}`,
+      bullets: section.items
+        .filter((item) => item.trim().length > 0)
+        .map(shortBullet),
+    }))
+    .filter((block) => block.bullets.length > 0)
+
+  const total = blocks.reduce((sum, block) => sum + block.bullets.length, 0)
+  const lines = [...head]
+  let shown = 0
+
+  const fits = (extra: string[], remaining: number) => {
+    const more =
+      remaining > 0 ? [`-# …and ${remaining} more in the full notes`] : []
+    return (
+      [...lines, ...extra, ...more, FOOTER].join("\n").length <=
+      DISCORD_CONTENT_MAX
+    )
   }
 
-  const full = lines.join("\n")
-  if (full.length <= DISCORD_EMBED_DESCRIPTION_MAX) return full
-
-  const budget = DISCORD_EMBED_DESCRIPTION_MAX - MORE_LINE.length - 2
-  let kept = ""
-  for (const line of lines) {
-    const next = kept ? `${kept}\n${line}` : line
-    if (next.length > budget) break
-    kept = next
+  for (const block of blocks) {
+    const [first, ...rest] = block.bullets
+    if (!first || !fits([block.header, first], total - shown - 1)) break
+    lines.push(block.header, first)
+    shown += 1
+    for (const bullet of rest) {
+      if (!fits([bullet], total - shown - 1)) break
+      lines.push(bullet)
+      shown += 1
+    }
   }
-  return `${kept.trimEnd()}\n\n${MORE_LINE}`
+
+  const remaining = total - shown
+  if (remaining > 0) lines.push(`-# …and ${remaining} more in the full notes`)
+  lines.push(FOOTER)
+  return lines.join("\n")
 }
 
 /** Release → Discord webhook body. Pings nobody unless a role id is given. */
@@ -86,25 +115,11 @@ export function buildChangelogWebhookPayload(
   options: { roleId?: string | null } = {}
 ): DiscordWebhookPayload {
   const roleId = roleIdOrNull(options.roleId)
-  const timestamp = Number.isFinite(Date.parse(release.date))
-    ? new Date(release.date).toISOString()
-    : new Date().toISOString()
-
   return {
     username: "MacWall",
     avatar_url: AVATAR_URL,
-    ...(roleId ? { content: `<@&${roleId}>` } : {}),
+    content: buildChangelogContent(release, { roleId }),
     allowed_mentions: roleId ? { parse: [], roles: [roleId] } : { parse: [] },
-    embeds: [
-      {
-        title: `MacWall ${release.version}`,
-        url: CHANGELOG_URL,
-        description: buildChangelogDescription(release),
-        timestamp,
-        color: EMBED_COLOR,
-        footer: { text: FOOTER_TEXT },
-      },
-    ],
   }
 }
 

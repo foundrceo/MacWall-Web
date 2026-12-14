@@ -16,6 +16,9 @@ const INLINE_DASH_PATTERN = /\s+[—–]\s+/g
 /** Section labels from MacWall `version.json` notes — not changelog bullets. */
 const SECTION_HEADER_PATTERN =
   /^(?:#{1,3}\s*)?(?:\*\*)?(highlights?|what'?s new|new features|features|new|improvements?|polish|fixes?|bug fixes)(?:\*\*)?:?$/i
+/** "Highlights - …" lines: a section label glued to the bullet in updater notes. */
+const SECTION_LABEL_PREFIX_PATTERN =
+  /^(?:highlights?|what'?s new|new features|features|new|improvements?|polish|fixes?|bug fixes)\s*[-–—:]\s+(?=\S)/i
 const FEATURE_PATTERN =
   /\b(new|added|add|launch|introduce[sd]?|support for|now support|enable[sd]?)\b/i
 const FIX_PATTERN =
@@ -46,6 +49,7 @@ export function stripHtml(text: string): string {
 export function sanitizePublicChangelogItem(text: string): string | null {
   const cleaned = stripPlatformPrefix(stripHtml(text))
     .replace(BULLET_PREFIX_PATTERN, "")
+    .replace(SECTION_LABEL_PREFIX_PATTERN, "")
     .replace(INLINE_DASH_PATTERN, ": ")
     .trim()
 
@@ -111,16 +115,38 @@ export function sectionsFromPublicItems(
     .map((kind) => ({ kind, items: buckets[kind] }))
 }
 
+/** Which section keeps a line that the notes list under two kinds. */
+const KIND_RANK: Record<ChangelogSectionKind, number> = {
+  highlights: 0,
+  fixes: 1,
+  features: 2,
+  improvements: 3,
+}
+
+/** Lowercase, single spaces, no closing punctuation: for spotting repeats. */
+function dedupeKey(item: string): string {
+  return item
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[\s.;:,!]+$/, "")
+    .trim()
+}
+
+/**
+ * Merge section lists into one list per kind. An item shows once across the
+ * whole release: an exact repeat keeps its first place, under the more
+ * specific kind (a fix listed as an improvement too stays a fix), and a fragment that sits inside a longer item is dropped,
+ * since updater notes split full bullets into sentences.
+ */
 export function mergeChangelogSections(
   ...lists: readonly (readonly ChangelogSection[])[]
 ): ChangelogSection[] {
-  const buckets: Record<ChangelogSectionKind, string[]> = {
-    highlights: [],
-    features: [],
-    improvements: [],
-    fixes: [],
-  }
-  const seen = new Set<string>()
+  const entries: { kind: ChangelogSectionKind; item: string; key: string }[] =
+    []
+  const seen = new Map<
+    string,
+    { kind: ChangelogSectionKind; item: string; key: string }
+  >()
 
   for (const list of lists) {
     for (const section of list) {
@@ -128,13 +154,40 @@ export function mergeChangelogSections(
       for (const raw of section.items) {
         const item = sanitizePublicChangelogItem(raw)
         if (!item) continue
-        const key = `${section.kind}:${item.toLowerCase()}`
-        if (seen.has(key)) continue
-        seen.add(key)
-        buckets[section.kind].push(item)
+        const key = dedupeKey(item)
+        if (!key) continue
+        const earlier = seen.get(key)
+        if (earlier) {
+          // The same line under two kinds stays under the more specific one.
+          if (KIND_RANK[section.kind] < KIND_RANK[earlier.kind]) {
+            earlier.kind = section.kind
+          }
+          continue
+        }
+        const entry = { kind: section.kind, item, key }
+        seen.set(key, entry)
+        entries.push(entry)
       }
     }
   }
+
+  const kept = entries.filter(
+    (entry) =>
+      !entries.some(
+        (other) =>
+          other !== entry &&
+          other.key.length > entry.key.length &&
+          other.key.includes(entry.key)
+      )
+  )
+
+  const buckets: Record<ChangelogSectionKind, string[]> = {
+    highlights: [],
+    features: [],
+    improvements: [],
+    fixes: [],
+  }
+  for (const entry of kept) buckets[entry.kind].push(entry.item)
 
   return (Object.keys(buckets) as ChangelogSectionKind[])
     .filter((kind) => buckets[kind].length > 0)
