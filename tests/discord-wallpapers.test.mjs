@@ -5,12 +5,16 @@ import test from "node:test"
 
 const {
   CARDS_PER_MESSAGE,
+  IS_COMPONENTS_V2,
   MAX_CARDS_PER_DROP,
+  MAX_COMPONENTS,
   buildWallpaperDropPayloads,
+  countComponents,
   nextPostedMarker,
   parsePostedMarker,
-  wallpaperEmbed,
+  wallpaperCard,
   wallpapersReadyToPost,
+  webhookUrlWithComponents,
 } = await import("../lib/discord/wallpaper-webhook.ts")
 
 const ROLE = "1581994219004760124"
@@ -27,50 +31,70 @@ function wallpaper(n, overrides = {}) {
   }
 }
 
-test("a card links the wallpaper page and shows its poster", () => {
-  const embed = wallpaperEmbed(
+const texts = (components) =>
+  JSON.stringify(components)
+
+test("a card: 16:9 poster, name over credit, a button to its page", () => {
+  const card = wallpaperCard(
     wallpaper(1, {
       id: "2e5181dc-aaa2-4f12-93e4-39a11e827200",
-      name: "Mount Fuji",
+      name: "Mount *Fuji*",
       category: "Nature",
       thumb_key: "thumbs/2e5181dc-aaa2-4f12-93e4-39a11e827200.jpg",
       author_display_name: "jjk",
     })
   )
-  assert.equal(embed.title, "Mount Fuji")
-  assert.equal(
-    embed.url,
-    "https://macwall.app/wallpaper/nature/mount-fuji-2e5181dc-aaa2-4f12-93e4-39a11e827200"
-  )
-  assert.match(embed.image.url, /^https:\/\/cdn\.macwall\.app\/.*\/thumbs\/2e5181dc.*\.jpg$/)
-  assert.match(embed.image.url, /width=1200,height=630.*format=jpeg/)
-  assert.match(embed.description, /Nature/)
-  assert.match(embed.description, /by \*\*jjk\*\*/)
-  assert.ok(embed.description.includes(`(${embed.url})`))
+  assert.equal(card.type, 17)
+  const [gallery, section] = card.components
+  const image = gallery.items[0].media.url
+  assert.match(image, /^https:\/\/cdn\.macwall\.app\/cdn-cgi\/image\/width=1280,height=720,.*format=jpeg.*\/thumbs\/2e5181dc[^/]*\.jpg$/)
+  assert.equal(section.components[0].content, "### Mount \\*Fuji\\*\n-# Nature  ·  by jjk")
+  assert.deepEqual(section.accessory, {
+    type: 2,
+    style: 5,
+    label: "Get wallpaper",
+    url: "https://macwall.app/wallpaper/nature/mount-fuji-2e5181dc-aaa2-4f12-93e4-39a11e827200",
+  })
+  assert.doesNotMatch(texts(wallpaperCard(wallpaper(2))), /by /)
 })
 
-test("one wallpaper: one message with the ping, headline and card", () => {
+test("one wallpaper: headline with the ping, the card, then the buttons", () => {
   const [payload, ...rest] = buildWallpaperDropPayloads([wallpaper(1)], {
     roleId: ROLE,
   })
   assert.equal(rest.length, 0)
   assert.equal(payload.username, "MacWall")
-  assert.equal(payload.embeds.length, 1)
-  assert.match(payload.content, new RegExp(`^<@&${ROLE}>\n# 🎨 New wallpaper just dropped`))
-  assert.match(payload.content, /macwall\.app\/upload/)
+  assert.equal(payload.flags, IS_COMPONENTS_V2)
+  assert.equal("content" in payload || "embeds" in payload, false)
+  const [head, card, , , buttons] = payload.components
+  assert.match(head.content, new RegExp(`^<@&${ROLE}>\n## 🎨 New wallpaper\n`))
+  assert.equal(card.type, 17)
+  assert.deepEqual(
+    buttons.components.map((b) => b.url),
+    ["https://macwall.app/wallpapers", "https://macwall.app/upload"]
+  )
   assert.deepEqual(payload.allowed_mentions, { parse: [], roles: [ROLE] })
 })
 
-test("a bulk drop splits into 10-card messages and links what's left", () => {
+test("a bulk drop stays inside Discord's limits and points to the rest", () => {
   const rows = Array.from({ length: 25 }, (_, i) => wallpaper(i))
   const payloads = buildWallpaperDropPayloads(rows, { roleId: "not-an-id" })
   assert.equal(payloads.length, MAX_CARDS_PER_DROP / CARDS_PER_MESSAGE)
-  assert.ok(payloads.every((p) => p.embeds.length <= 10))
-  assert.match(payloads[0].content, /^# 🎨 25 new wallpapers just dropped/)
-  assert.doesNotMatch(payloads[0].content, /<@&/)
+  for (const payload of payloads) {
+    assert.ok(countComponents(payload.components) <= MAX_COMPONENTS)
+  }
+  assert.match(payloads[0].components[0].content, /^## 🎨 25 new wallpapers/)
+  assert.doesNotMatch(texts(payloads), /<@&/)
   assert.deepEqual(payloads[0].allowed_mentions, { parse: [] })
-  assert.match(payloads.at(-1).content, /\*\*\+5 more\*\*/)
+  assert.match(texts(payloads.at(-1).components), /\*\*\+7 more\*\*/)
   assert.equal(buildWallpaperDropPayloads([]).length, 0)
+})
+
+test("the webhook is asked to lay out components", () => {
+  assert.equal(
+    webhookUrlWithComponents("https://discord.com/api/webhooks/1/abc"),
+    "https://discord.com/api/webhooks/1/abc?with_components=true"
+  )
 })
 
 test("the marker remembers every id at the newest timestamp", () => {

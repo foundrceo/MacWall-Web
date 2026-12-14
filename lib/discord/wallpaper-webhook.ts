@@ -1,18 +1,24 @@
-import {
-  catalogOpenGraphImageUrl,
-  catalogPublicThumbUrlFromKey,
-} from "@/lib/macwall-catalog-urls"
+import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
+import { catalogPublicThumbUrlFromKey } from "@/lib/macwall-catalog-urls"
 import { wallpaperShareUrl } from "@/lib/public-catalog/urls"
 
 const AVATAR_URL = "https://macwall.app/MacWall.png"
 const ALL_WALLPAPERS_URL = "https://macwall.app/wallpapers"
 const UPLOAD_URL = "https://macwall.app/upload"
 /** The Wallpaper Drops role color, so the cards match the ping. */
-const EMBED_COLOR = 0xaa00ff
-/** Discord allows 10 embeds per message. */
-export const CARDS_PER_MESSAGE = 10
+const CARD_ACCENT = 0xaa00ff
+
+/** Discord's "Components V2" message flag: the layout is all components. */
+export const IS_COMPONENTS_V2 = 1 << 15
+/**
+ * Discord allows 40 components per message, nested ones included. A card is
+ * 5 (container, gallery, section, text, button), the headline 1 and the
+ * footer 5, so 6 cards fit.
+ */
+export const CARDS_PER_MESSAGE = 6
+export const MAX_COMPONENTS = 40
 /** One drop shows at most this many cards; the rest are one link away. */
-export const MAX_CARDS_PER_DROP = 20
+export const MAX_CARDS_PER_DROP = 18
 
 /** The columns of a newly listed wallpaper the post needs. */
 export type NewWallpaper = {
@@ -24,20 +30,37 @@ export type NewWallpaper = {
   created_at: string
 }
 
-export type DiscordEmbed = {
-  title: string
+type LinkButton = {
+  type: 2
+  style: 5
+  label: string
   url: string
-  description: string
-  color: number
-  image: { url: string }
-  timestamp: string
+  emoji?: { name: string }
 }
+type TextDisplay = { type: 10; content: string }
+type Section = { type: 9; components: TextDisplay[]; accessory: LinkButton }
+type MediaGallery = {
+  type: 12
+  items: { media: { url: string }; description?: string }[]
+}
+type Separator = { type: 14; divider: boolean; spacing: 1 | 2 }
+type ActionRow = { type: 1; components: LinkButton[] }
+export type Container = {
+  type: 17
+  accent_color: number
+  components: (MediaGallery | Section | TextDisplay)[]
+}
+export type MessageComponent =
+  | TextDisplay
+  | Container
+  | Separator
+  | ActionRow
 
 export type WallpaperWebhookPayload = {
   username: string
   avatar_url: string
-  content?: string
-  embeds: DiscordEmbed[]
+  flags: number
+  components: MessageComponent[]
   allowed_mentions: { parse: []; roles?: string[] }
 }
 
@@ -47,38 +70,118 @@ function roleIdOrNull(roleId: string | null | undefined): string | null {
   return /^\d{17,20}$/.test(id) ? id : null
 }
 
-/** The poster as a 1200×630 JPEG (what link previews use), else the raw JPG. */
-export function wallpaperImageUrl(thumbKey: string): string {
-  const thumb = catalogPublicThumbUrlFromKey(thumbKey)
-  return catalogOpenGraphImageUrl(thumb) ?? thumb
-}
-
-/** One wallpaper as a card: big preview, its name linking to its page. */
-export function wallpaperEmbed(wallpaper: NewWallpaper): DiscordEmbed {
-  const url = wallpaperShareUrl(wallpaper)
-  const facts = [`🏷️ ${wallpaper.category.trim() || "Wallpaper"}`]
-  const author = wallpaper.author_display_name?.trim()
-  if (author) facts.push(`🎨 by **${author}**`)
-  return {
-    title: wallpaper.name.trim().slice(0, 256) || "New wallpaper",
-    url,
-    description: `${facts.join("  ·  ")}\n[Get it on MacWall ↗](${url})`,
-    color: EMBED_COLOR,
-    image: { url: wallpaperImageUrl(wallpaper.thumb_key) },
-    timestamp: new Date(wallpaper.created_at).toISOString(),
-  }
-}
-
-function headline(count: number): string {
-  return count === 1
-    ? "# 🎨 New wallpaper just dropped"
-    : `# 🎨 ${count} new wallpapers just dropped`
+/** Markdown in a name or credit must not restyle the card. */
+function plain(text: string): string {
+  return text.replace(/([\\*_~`|>#[\]()])/g, "\\$1").replace(/\s+/g, " ").trim()
 }
 
 /**
- * The messages for one drop, oldest wallpaper first: the first message pings
- * Wallpaper Drops under a headline, then up to 10 cards per message. A drop
- * bigger than MAX_CARDS_PER_DROP shows the first ones and links the rest.
+ * The poster at 1280×720 as JPEG: the wallpaper's own 16:9 shape, sharp at
+ * the width Discord draws a card, light enough to load at once. Non-CDN
+ * posters (local dev) pass through.
+ */
+export function wallpaperImageUrl(thumbKey: string): string {
+  const thumb = catalogPublicThumbUrlFromKey(thumbKey)
+  const base = getR2PublicBaseUrl()
+  if (!thumb.startsWith(`${base}/`) || !base.startsWith("https://")) return thumb
+  return `${base}/cdn-cgi/image/width=1280,height=720,fit=cover,quality=85,format=jpeg,onerror=redirect${thumb.slice(base.length)}`
+}
+
+function linkButton(label: string, url: string, emoji?: string): LinkButton {
+  return {
+    type: 2,
+    style: 5,
+    label,
+    url,
+    ...(emoji ? { emoji: { name: emoji } } : {}),
+  }
+}
+
+/**
+ * One wallpaper as a card: the poster full width, then its name over
+ * category and creator, with a "Get wallpaper" button that opens its page.
+ */
+export function wallpaperCard(wallpaper: NewWallpaper): Container {
+  const name = plain(wallpaper.name).slice(0, 120) || "New wallpaper"
+  const facts = [plain(wallpaper.category) || "Wallpaper"]
+  const author = plain(wallpaper.author_display_name ?? "")
+  if (author) facts.push(`by ${author}`)
+  return {
+    type: 17,
+    accent_color: CARD_ACCENT,
+    components: [
+      {
+        type: 12,
+        items: [
+          {
+            media: { url: wallpaperImageUrl(wallpaper.thumb_key) },
+            description: name.slice(0, 1024),
+          },
+        ],
+      },
+      {
+        type: 9,
+        components: [
+          { type: 10, content: `### ${name}\n-# ${facts.join("  ·  ")}` },
+        ],
+        accessory: linkButton("Get wallpaper", wallpaperShareUrl(wallpaper)),
+      },
+    ],
+  }
+}
+
+function headline(count: number, roleId: string | null): TextDisplay {
+  const title =
+    count === 1 ? "## 🎨 New wallpaper" : `## 🎨 ${count} new wallpapers`
+  return {
+    type: 10,
+    content: [
+      ...(roleId ? [`<@&${roleId}>`] : []),
+      title,
+      "Live now in MacWall. Tap **Get wallpaper** to open one.",
+    ].join("\n"),
+  }
+}
+
+function footer(hidden: number): MessageComponent[] {
+  const lines = [
+    ...(hidden > 0 ? [`**+${hidden} more** in this drop on macwall.app`] : []),
+    "-# Made a wallpaper? Upload it and get credited on every card.",
+  ]
+  return [
+    { type: 14, divider: true, spacing: 1 },
+    { type: 10, content: lines.join("\n") },
+    {
+      type: 1,
+      components: [
+        linkButton("Browse all", ALL_WALLPAPERS_URL, "🖼️"),
+        linkButton("Upload yours", UPLOAD_URL, "⬆️"),
+      ],
+    },
+  ]
+}
+
+/** Every component in a message, nested ones included (Discord's count). */
+export function countComponents(components: readonly unknown[]): number {
+  let total = 0
+  for (const component of components) {
+    total += 1
+    const value = component as {
+      components?: unknown[]
+      accessory?: unknown
+    }
+    if (Array.isArray(value.components))
+      total += countComponents(value.components)
+    if (value.accessory) total += 1
+  }
+  return total
+}
+
+/**
+ * The messages for one drop, oldest wallpaper first: the first opens with
+ * the headline (and the Wallpaper Drops ping), then up to 6 cards a message;
+ * the last ends with Browse all / Upload yours. A drop bigger than
+ * MAX_CARDS_PER_DROP shows the first ones and points to the rest.
  */
 export function buildWallpaperDropPayloads(
   wallpapers: readonly NewWallpaper[],
@@ -94,29 +197,26 @@ export function buildWallpaperDropPayloads(
     payloads.push({
       username: "MacWall",
       avatar_url: AVATAR_URL,
-      embeds: shown.slice(i, i + CARDS_PER_MESSAGE).map(wallpaperEmbed),
+      flags: IS_COMPONENTS_V2,
+      components: shown.slice(i, i + CARDS_PER_MESSAGE).map(wallpaperCard),
       allowed_mentions: { parse: [] },
     })
   }
-
   const first = payloads[0]!
-  first.content = [
-    ...(roleId ? [`<@&${roleId}>`] : []),
-    headline(wallpapers.length),
-    "Live now in the MacWall app. Tap a name to open it.",
-  ].join("\n")
+  first.components.unshift(headline(wallpapers.length, roleId))
   if (roleId) first.allowed_mentions = { parse: [], roles: [roleId] }
-
-  const last = payloads[payloads.length - 1]!
-  last.content = [
-    ...(last === first ? [first.content] : []),
-    ...(hidden > 0
-      ? [`**+${hidden} more** → <${ALL_WALLPAPERS_URL}>`]
-      : []),
-    `-# Made one? Share it with everyone: <${UPLOAD_URL}>`,
-  ].join("\n")
-
+  payloads[payloads.length - 1]!.components.push(...footer(hidden))
   return payloads
+}
+
+/**
+ * A webhook only lays out components when asked to; link buttons are the
+ * kind a plain (not app-owned) webhook may send.
+ */
+export function webhookUrlWithComponents(webhookUrl: string): string {
+  const url = new URL(webhookUrl)
+  url.searchParams.set("with_components", "true")
+  return url.toString()
 }
 
 /** What has been posted: the newest created_at and every id posted at it. */

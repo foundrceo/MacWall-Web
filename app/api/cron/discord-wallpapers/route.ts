@@ -5,6 +5,7 @@ import {
   nextPostedMarker,
   parsePostedMarker,
   wallpapersReadyToPost,
+  webhookUrlWithComponents,
   type NewWallpaper,
 } from "@/lib/discord/wallpaper-webhook"
 import { appKv } from "@/lib/env/worker-bindings"
@@ -43,8 +44,8 @@ async function postToDiscord(webhookUrl: string, body: unknown) {
 
 /**
  * Cron (every 3 hours) → post every newly listed wallpaper to the Discord
- * #new-wallpapers channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as cards
- * with the poster and a link to its page, pinging DISCORD_WALLPAPER_DROPS_ROLE_ID.
+ * #new-wallpapers channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as app-style
+ * cards (poster, name, credit, a Get wallpaper button), pinging DISCORD_WALLPAPER_DROPS_ROLE_ID.
  * Covers every way a wallpaper goes live (admin bulk upload, approved app and
  * website submissions): all of them insert a listed `wallpapers` row. A bulk
  * upload is posted as one drop once it has finished landing. The first run
@@ -134,7 +135,7 @@ export async function GET(request: Request) {
   let failure: string | null = null
   for (const payload of payloads) {
     try {
-      await postToDiscord(webhookUrl, payload)
+      await postToDiscord(webhookUrlWithComponents(webhookUrl), payload)
       sent += 1
     } catch (error) {
       failure = error instanceof Error ? error.message : "webhook_failed"
