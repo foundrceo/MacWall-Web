@@ -26,7 +26,7 @@ import {
   resolveWallpaperDetailRequest,
 } from "../lib/public-catalog/redirects"
 
-import { CRON_ROUTES } from "./crons"
+import { CRON_ROUTES, cronPathsAt } from "./crons"
 import {
   applyResponseRules,
   canonicalRequestOrigin,
@@ -313,13 +313,13 @@ export default {
     env: CronEnv,
     ctx: ExecutionContext
   ) {
-    const routes = CRON_ROUTES[controller.cron]
-    const paths = typeof routes === "string" ? [routes] : (routes ?? [])
     const secret = env.CRON_SECRET?.trim()
-    if (paths.length === 0 || !secret) {
+    if (!(controller.cron in CRON_ROUTES) || !secret) {
       console.error(`cron ${controller.cron}: no route or CRON_SECRET`)
       return
     }
+    // A job limited to some hours sits out the trigger's other runs.
+    const paths = cronPathsAt(controller.cron, controller.scheduledTime)
     // Every route runs even when an earlier one fails; failures are thrown
     // together at the end so the run still shows as failed.
     const failed: string[] = []
