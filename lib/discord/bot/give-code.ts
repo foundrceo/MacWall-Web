@@ -61,9 +61,29 @@ function codeSecret(): string {
 }
 
 /**
+ * A keyed hash of the Discord user id, stored in Stripe instead of the raw
+ * id: enough to tell a member's own code apart, useless outside MacWall.
+ */
+async function discordUserHash(discordUserId: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  )
+  const digest = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`discord-user:${discordUserId}`))
+  )
+  return Array.from(digest.subarray(0, 16), (b) => b.toString(16).padStart(2, "0")).join("")
+}
+
+/**
  * The Stripe promotion code for this member's current window. The code is
  * fixed per member and window, so a racing request (double click, button +
- * cron) gets Stripe's "already exists" and picks up the same code.
+ * cron) gets Stripe's "already exists" and picks up the same code, with its
+ * real dates: an expired or used one comes back expired, and the caller
+ * treats it like any spent code (wait for the next window).
  */
 async function issueStripeCode(
   discordUserId: string,
@@ -71,7 +91,9 @@ async function issueStripeCode(
 ): Promise<MemberCodeRecord> {
   const stripe = getStripe()
   await ensureCoupon(stripe)
-  const code = await memberCodeFor(discordUserId, now, codeSecret())
+  const secret = codeSecret()
+  const code = await memberCodeFor(discordUserId, now, secret)
+  const userHash = await discordUserHash(discordUserId, secret)
   const expiresAt = now + MEMBER_CODE_VALID_MS
   try {
     const promo = await stripe.promotionCodes.create({
@@ -79,7 +101,7 @@ async function issueStripeCode(
       code,
       max_redemptions: 1,
       expires_at: Math.floor(expiresAt / 1000),
-      metadata: { source: "discord_bot", discord_user_id: discordUserId },
+      metadata: { source: "discord_bot", discord_user_hash: userHash },
     })
     return { code, promotionCodeId: promo.id, issuedAt: now, expiresAt }
   } catch (error) {
@@ -89,12 +111,20 @@ async function issueStripeCode(
       limit: 1,
     })
     const promo = existing.data[0]
-    if (!promo || promo.metadata?.discord_user_id !== discordUserId) throw error
+    const mine =
+      promo &&
+      (promo.metadata?.discord_user_hash === userHash ||
+        // Codes issued before ids were hashed.
+        promo.metadata?.discord_user_id === discordUserId)
+    if (!promo || !mine) throw error
+    const usedUp =
+      promo.max_redemptions != null && promo.times_redeemed >= promo.max_redemptions
+    const promoExpiresAt = (promo.expires_at ?? Math.floor(expiresAt / 1000)) * 1000
     return {
       code,
       promotionCodeId: promo.id,
       issuedAt: promo.created * 1000,
-      expiresAt: (promo.expires_at ?? Math.floor(expiresAt / 1000)) * 1000,
+      expiresAt: usedUp ? Math.min(promoExpiresAt, now) : promoExpiresAt,
     }
   }
 }
@@ -143,7 +173,8 @@ async function saveRecord(
  *   quiet on "wait", and when DMs are closed switches the unseen code off
  *   and forgets it, so their first button press gets one they can see.
  * - `via: "request"` (button, /discount): the code is always shown in the
- *   private reply; the DM is re-sent at most every 10 minutes.
+ *   private reply, whatever happens to the DM; the DM is re-sent at most
+ *   every 10 minutes.
  */
 export async function giveMemberCode(
   kv: KvNamespaceLike,
@@ -169,13 +200,27 @@ export async function giveMemberCode(
     }
   } else {
     record = await issueStripeCode(discordUserId, now)
-    if (via === "request") {
-      // Shown in the private reply whatever happens to the DM.
-      await saveRecord(kv, discordUserId, record)
+    // Stripe already had this window's code, and it is spent or expired.
+    const again = decideMemberCode(record, now)
+    if (again.action === "wait") {
+      await saveRecord(kv, discordUserId, record).catch(() => undefined)
+      return { status: "wait", retryAt: again.retryAt }
     }
   }
 
-  const delivered = await sendDm(discordUserId, record, via === "welcome")
+  let delivered: boolean
+  try {
+    delivered = await sendDm(discordUserId, record, via === "welcome")
+  } catch (error) {
+    // The welcome cron decides what to retry; a member who asked must still
+    // get their code in the private reply.
+    if (via === "welcome") throw error
+    console.error(
+      "[discord/member-code] DM failed:",
+      error instanceof Error ? error.message : error
+    )
+    delivered = false
+  }
 
   if (!delivered && via === "welcome" && decision.action === "issue") {
     // Nobody saw this code: switch it off rather than spend their one code.
@@ -191,17 +236,15 @@ export async function giveMemberCode(
   }
 
   if (delivered) record = { ...record, dmAt: Date.now() }
-  if (delivered || via === "welcome") {
-    try {
-      await saveRecord(kv, discordUserId, record)
-    } catch (error) {
-      // The member already has the code; a missed write must not turn that
-      // into an error.
-      console.error(
-        "[discord/member-code] save:",
-        error instanceof Error ? error.message : error
-      )
-    }
+  // One write per request (KV allows one write a second per key). If it is
+  // lost, the next request still finds the same code in Stripe.
+  try {
+    await saveRecord(kv, discordUserId, record)
+  } catch (error) {
+    console.error(
+      "[discord/member-code] save:",
+      error instanceof Error ? error.message : error
+    )
   }
   return {
     status: delivered ? "sent" : "dm_closed",

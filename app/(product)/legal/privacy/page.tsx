@@ -355,6 +355,34 @@ export default function LegalPrivacyPage() {
           </ul>
         </LegalSection>
 
+        <LegalSection id="discord" title="Our Discord Server">
+          <p>
+            If you join the {macwall.name} Discord server, Discord shares your
+            Discord user ID and the time you joined with our {macwall.name}{" "}
+            bot. The bot doesn&apos;t read or store your messages, username,
+            avatar or roles.
+          </p>
+          <ul>
+            <li>
+              <strong>Member code:</strong> shortly after you join, and when you
+              press &ldquo;Get my code&rdquo; or use /discount, the bot sends you
+              a personal one-time discount code by direct message and keeps your
+              Discord user ID with that code for 31 days, so each account gets
+              one code a month.
+            </li>
+            <li>
+              The code is a {macwall.paymentProcessor} promotion code. It
+              carries a scrambled form of your Discord user ID, never the ID
+              itself, so the code can&apos;t be traced back to your Discord
+              account outside {macwall.name}.
+            </li>
+            <li>
+              Messages you post in the server are handled by Discord under
+              Discord&apos;s own privacy policy.
+            </li>
+          </ul>
+        </LegalSection>
+
         <LegalSection id="how-we-use-data" title="Why We Use It">
           <ul>
             <li>Deliver, activate and enforce licenses and the trial.</li>
@@ -413,7 +441,8 @@ export default function LegalPrivacyPage() {
             (email), PostHog (analytics), OpenAI (title suggestions) and
             Apple (push notifications). Other parties that receive data as
             described above: Google, Meta, TikTok, X and OpenAI (ad measurement),
-            Ahrefs (site analytics), Affonso (affiliate referrals), ipwho.is
+            Ahrefs (site analytics), Affonso (affiliate referrals), Discord (our
+            community server and its bot), ipwho.is
             (country lookup), LRCLIB, Apple&apos;s iTunes Search API and
             Spotify (Music Sync). The full list with what each one does is on
             our <Link href="/legal/subprocessors">Subprocessors</Link> page. We
@@ -450,6 +479,10 @@ export default function LegalPrivacyPage() {
               declaration and its moderation history is kept after removal so
               we can answer copyright notices and enforce our repeat-infringer
               policy.
+            </li>
+            <li>
+              <strong>Discord member codes:</strong> your Discord user ID and
+              code are deleted automatically 31 days after the code is issued.
             </li>
             <li>
               <strong>Support chats, site analytics and App analytics:</strong>{" "}

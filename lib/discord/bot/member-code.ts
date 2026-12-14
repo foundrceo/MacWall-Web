@@ -81,8 +81,11 @@ export function memberCodeKey(discordUserId: string): string {
   return `macwall:discord:member-code:${discordUserId}`
 }
 
-/** Kept past the 30-day wait, so the one-per-account rule holds. */
-export const MEMBER_CODE_RECORD_TTL_SECONDS = 90 * 24 * 60 * 60
+/**
+ * Kept just past the 30-day wait (the only thing it is needed for), then
+ * KV deletes it.
+ */
+export const MEMBER_CODE_RECORD_TTL_SECONDS = 31 * 24 * 60 * 60
 
 export function parseMemberCodeRecord(
   raw: string | null
