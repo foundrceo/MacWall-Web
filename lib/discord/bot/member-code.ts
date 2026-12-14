@@ -1,7 +1,7 @@
 /**
  * Personal Discord member codes: 10% off, one use, valid 24 hours, one per
  * Discord account (a new one only 30 days after the last). Each is a Stripe
- * promotion code on the `macwall_discord_10` coupon, so Stripe enforces the
+ * promotion code on the `DISCORD10` coupon, so Stripe enforces the
  * expiry and the single use; checkout accepts them like any promotion code
  * and auto-applies them from a `?promo=` link (conversion-promos.ts).
  */
@@ -12,7 +12,13 @@ const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const CODE_LENGTH = 8
 
 export const MEMBER_CODE_PERCENT_OFF = 10
-export const MEMBER_CODE_COUPON_ID = "macwall_discord_10"
+/**
+ * The Stripe coupon "Discord member 10% off" (id DISCORD10), the same one the
+ * old shared DISCORD10 promotion code used, so every Discord sale is counted
+ * on one coupon. Retiring the shared code means turning off that promotion
+ * code, never deleting this coupon.
+ */
+export const MEMBER_CODE_COUPON_ID = "DISCORD10"
 export const MEMBER_CODE_VALID_MS = 24 * 60 * 60 * 1000
 /** After a code, the next one for the same account comes this much later. */
 export const MEMBER_CODE_REISSUE_MS = 30 * 24 * 60 * 60 * 1000
