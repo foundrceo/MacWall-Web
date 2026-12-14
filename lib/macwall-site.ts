@@ -315,8 +315,12 @@ export const macwall = {
   /** Full brand title for document titles, OG alt text, and JSON-LD. */
   fullTagline: MACWALL_FULL_TAGLINE,
   website: "https://macwall.app",
-  /** Community invite: matches `discordInviteURLString` in the Mac app. */
-  discordInvite: "https://discord.gg/4tq2Axvg2h",
+  /**
+   * Community invite: opens #general, never expires and gives the Member role.
+   * The Mac app's `discordInviteURLString` still uses the older invite
+   * (discord.gg/4tq2Axvg2h, which opens #rules) until its next release.
+   */
+  discordInvite: "https://discord.gg/EbYkKAhWsG",
   /** Official channel ("MacWall", @MacWallApp), which links back to macwall.app. */
   youtubeChannelURL: "https://www.youtube.com/channel/UC0AggWIjNCI-iCQC1NNHdeA",
   supportEmail: "support@macwall.app",

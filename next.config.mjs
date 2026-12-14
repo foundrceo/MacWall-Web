@@ -263,10 +263,11 @@ const nextConfig = {
         destination: "https://macwall.app/:path*",
         permanent: true,
       },
-      // Same invite as `macwall.discordInvite` and the Mac app.
+      // Same invite as `macwall.discordInvite`: opens #general, never expires
+      // and gives the Member role.
       {
         source: "/discord",
-        destination: "https://discord.gg/4tq2Axvg2h",
+        destination: "https://discord.gg/EbYkKAhWsG",
         permanent: true,
       },
       {
