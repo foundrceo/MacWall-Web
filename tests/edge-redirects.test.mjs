@@ -201,6 +201,61 @@ test("redirect rules: renamed, removed and taken down", () => {
   assert.equal(isCatalogPathsPayload({ byId: {} }), false)
 })
 
+test("deleted duplicates 308 to their kept copy under any old name", () => {
+  const kept = buildCatalogPathsPayload(
+    [
+      { id: "vegeta-ultra-ego", name: "Vegeta Ultra Ego", category: "Anime" },
+      {
+        id: "6d1044ca-61e0-4220-9c86-bf0b6ce41fd0",
+        name: "Goku Ultra Instinct",
+        category: "Anime",
+      },
+    ],
+    []
+  )
+  const goku =
+    "/wallpaper/anime/goku-ultra-instinct-6d1044ca-61e0-4220-9c86-bf0b6ce41fd0"
+  // Deleted community copy, under its current and its pre-audit name.
+  for (const old of [
+    "/wallpaper/anime/goku-ultra-instinct-silhouette-627836a4-9d35-4849-ad0e-7b461da8864f",
+    "/wallpaper/others/goku-saiyan-1-627836a4-9d35-4849-ad0e-7b461da8864f",
+  ]) {
+    assert.deepEqual(resolveWallpaperDetailRequest(old, kept), {
+      kind: "redirect",
+      location: goku,
+    })
+  }
+  // Deleted copy with a plain id; the kept copy is a plain id too.
+  assert.deepEqual(
+    resolveWallpaperDetailRequest(
+      "/wallpaper/anime/ea003bd4-7152-4a0d-b816-f359ff89c4ea",
+      kept
+    ),
+    { kind: "redirect", location: "/wallpaper/anime/vegeta-ultra-ego" }
+  )
+  // Kept copy not live: no rule, the URL falls through to vinext.
+  assert.equal(
+    resolveWallpaperDetailRequest("/wallpaper/anime/levi-ackerman", kept),
+    null
+  )
+  // A deleted id that comes back live renders as itself.
+  const revived = buildCatalogPathsPayload(
+    [
+      { id: "levi-ackerman", name: "Levi Ackerman", category: "Anime" },
+      {
+        id: "8a230a7b-dc9b-4f75-9248-1854aea85dd1",
+        name: "Levi Ackerman Green Glow",
+        category: "Anime",
+      },
+    ],
+    []
+  )
+  assert.equal(
+    resolveWallpaperDetailRequest("/wallpaper/anime/levi-ackerman", revived),
+    null
+  )
+})
+
 test("tracking params leave the cache key; app params stay", () => {
   const url = new URL(
     "https://macwall.app/?utm_source=google&UTM_Campaign=bf&gclid=1&fbclid=2&ttclid=3&ref=x&via=y&atp=z&_gl=g&send=1&q=anime&tag=car&sort=newest"

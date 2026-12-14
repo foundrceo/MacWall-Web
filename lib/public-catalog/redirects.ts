@@ -76,6 +76,32 @@ export const REMOVED_WALLPAPER_ID_RULES: Readonly<
   "rainy-parking-lot": { status: 410, target: null },
 }
 
+/**
+ * Duplicate wallpapers deleted in favour of a better copy (catalog audit,
+ * 2026-12-14: the lower-resolution / lower-bitrate copy went, its likes moved
+ * to the kept one). Deleted id → kept id. Any old URL carrying a deleted id,
+ * under any category or earlier name, 308s to the kept copy's live page.
+ */
+export const MERGED_DUPLICATE_WALLPAPER_IDS: Readonly<Record<string, string>> = {
+  "yuji-itadori-crimson-strike": "yuji-itadori-crimson-strike-live-wallpaper",
+  "ef903b5c-5162-43e2-8139-6e8ef8b2225d":
+    "gojo-sunglasses-monochrome-jujutsu-kaisen-moewalls-com",
+  "627836a4-9d35-4849-ad0e-7b461da8864f":
+    "6d1044ca-61e0-4220-9c86-bf0b6ce41fd0",
+  "levi-ackerman": "8a230a7b-dc9b-4f75-9248-1854aea85dd1",
+  "ea003bd4-7152-4a0d-b816-f359ff89c4ea": "vegeta-ultra-ego",
+  "7b76a066-5811-44ae-8b1c-8ae573bac3da":
+    "fe0b35d9-42d0-471e-aabe-7c85f1e20677",
+  "a33b50db-50f9-4937-89fd-b539a74fc3e9":
+    "c505a2f2-7f9e-4119-ba1d-7b62c54039d4",
+  "9fd4d7db-dd3a-4a95-ab57-2b626f3ff001":
+    "fa7dd6c1-27d1-4cbc-9880-f080069d2872",
+  "mario-pixel-room": "736a8550-14bf-400c-8c4d-08bfae111080",
+  "0c2360ca-40e0-4344-b944-73ec4eff1671":
+    "88a68bfc-64ff-475a-9263-e87c791d2204",
+  "columbina-genshin-impact-live-wallpaper": "columbina-moongoddess",
+}
+
 const DETAIL_PATH_RE = /^\/wallpaper\/([^/]+)\/([^/.]+)\/?$/
 
 /** `{ category, slug }` of a detail path, or null for any other path. */
@@ -138,6 +164,14 @@ export function buildCatalogPathsPayload(
   const removedIds: Record<string, WallpaperRedirect> = {}
   for (const [id, rule] of Object.entries(REMOVED_WALLPAPER_ID_RULES)) {
     if (!(id in byId)) removedIds[id] = rule
+  }
+  // A deleted duplicate goes to its kept copy while that copy is live; if the
+  // copy is gone too, the URL falls through (and 404s) as any unknown id does.
+  for (const [id, keptId] of Object.entries(MERGED_DUPLICATE_WALLPAPER_IDS)) {
+    const target = byId[keptId]
+    if (!(id in byId) && !(id in removedIds) && target) {
+      removedIds[id] = { status: 308, target }
+    }
   }
 
   return { byId, redirects, removedIds }
