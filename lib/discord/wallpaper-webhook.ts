@@ -8,10 +8,17 @@ const UPLOAD_URL = "https://macwall.app/upload"
 /** The Wallpaper Drops role color, so the cards match the ping. */
 const CARD_COLOR = 0xaa00ff
 
-/** Discord allows 10 embeds per message. */
-export const CARDS_PER_MESSAGE = 10
-/** One drop shows at most this many cards; the rest are one link away. */
-export const MAX_CARDS_PER_DROP = 20
+/** Discord's "Components V2" message flag: the layout is all components. */
+export const IS_COMPONENTS_V2 = 1 << 15
+/** Discord's limit on components in one message, nested ones counted. */
+export const MAX_COMPONENTS = 40
+/**
+ * A row is 4 components (section, text, thumbnail, separator); the card,
+ * headline, closing divider, button row and its 2 buttons are 6 more.
+ */
+export const CARDS_PER_MESSAGE = 8
+/** One drop shows at most this many rows; the rest are one link away. */
+export const MAX_CARDS_PER_DROP = 16
 
 /** The columns of a newly listed wallpaper the post needs. */
 export type NewWallpaper = {
@@ -26,16 +33,6 @@ export type NewWallpaper = {
   created_at: string
 }
 
-type EmbedField = { name: string; value: string; inline: true }
-export type WallpaperCard = {
-  title: string
-  url: string
-  color: number
-  fields: EmbedField[]
-  image: { url: string }
-  footer: { text: string; icon_url: string }
-  timestamp: string
-}
 type LinkButton = {
   type: 2
   style: 5
@@ -43,14 +40,26 @@ type LinkButton = {
   url: string
   emoji: { name: string }
 }
+type TextDisplay = { type: 10; content: string }
+type Thumbnail = { type: 11; media: { url: string } }
+export type WallpaperRow = {
+  type: 9
+  components: [TextDisplay]
+  accessory: Thumbnail
+}
+type Separator = { type: 14; divider: boolean; spacing: 1 | 2 }
 type ActionRow = { type: 1; components: LinkButton[] }
+export type DropCard = {
+  type: 17
+  accent_color: number
+  components: (TextDisplay | WallpaperRow | Separator | ActionRow)[]
+}
 
 export type WallpaperWebhookPayload = {
   username: string
   avatar_url: string
-  content?: string
-  embeds: WallpaperCard[]
-  components?: ActionRow[]
+  flags: number
+  components: [DropCard]
   allowed_mentions: { parse: []; roles?: string[] }
 }
 
@@ -66,9 +75,9 @@ function plain(text: string): string {
 }
 
 /**
- * The poster at 1280×720 as JPEG: the wallpaper's own 16:9 shape, sharp at
- * the width Discord draws a card, light enough to load at once. Non-CDN
- * posters (local dev) pass through.
+ * The poster at 1280×720 as JPEG: the wallpaper's own 16:9 shape, sharp
+ * when Discord opens it, light enough to load at once. Non-CDN posters
+ * (local dev) pass through.
  */
 export function wallpaperImageUrl(thumbKey: string): string {
   const thumb = catalogPublicThumbUrlFromKey(thumbKey)
@@ -90,49 +99,38 @@ export function qualityLabel(resolution: string | null | undefined): string | nu
   return "HD"
 }
 
-/** 12.7 → "0:13", 170 → "2:50". */
+/** 12.7 → "13s loop", 170 → "2m 50s loop". */
 export function loopLength(seconds: number | null | undefined): string | null {
   if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return null
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`
-}
-
-/** 19133950 → "18 MB". */
-export function fileSize(bytes: number | null | undefined): string | null {
-  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return null
-  const mb = bytes / (1024 * 1024)
-  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.max(1, Math.round(mb))} MB`
-}
-
-function field(name: string, value: string): EmbedField {
-  return { name, value, inline: true }
+  const total = Math.max(1, Math.round(seconds))
+  const minutes = Math.floor(total / 60)
+  const rest = total % 60
+  if (minutes === 0) return `${rest}s loop`
+  return rest ? `${minutes}m ${rest}s loop` : `${minutes}m loop`
 }
 
 /**
- * One wallpaper as a compact card: its name (linking to its page) over a
- * 3-column grid of what it is, then the poster.
+ * One wallpaper as a list row: its name in bold (opens its page), one line
+ * of what it is, the creator, and a small poster on the right.
  */
-export function wallpaperCard(wallpaper: NewWallpaper): WallpaperCard {
+export function wallpaperRow(wallpaper: NewWallpaper): WallpaperRow {
   const url = wallpaperShareUrl(wallpaper)
-  const fields = [
-    field("🏷️ Category", plain(wallpaper.category) || "Wallpaper"),
-    field("👤 Creator", plain(wallpaper.author_display_name ?? "") || "MacWall"),
-  ]
-  const quality = qualityLabel(wallpaper.resolution)
-  if (quality) fields.push(field("📐 Quality", quality))
-  const loop = loopLength(wallpaper.duration_seconds)
-  if (loop) fields.push(field("⏱️ Loop", loop))
-  const size = fileSize(wallpaper.file_size_bytes)
-  if (size) fields.push(field("💾 Size", size))
-  fields.push(field("🔗 Link", `[Open on web](${url})`))
+  const name = plain(wallpaper.name).slice(0, 120) || "New wallpaper"
+  const facts = [
+    plain(wallpaper.category) || "Wallpaper",
+    qualityLabel(wallpaper.resolution),
+    loopLength(wallpaper.duration_seconds),
+  ].filter(Boolean)
+  const author = plain(wallpaper.author_display_name ?? "")
+  const lines = [`**[${name}](${url})**`, facts.join(" · ")]
+  if (author) lines.push(`-# by ${author}`)
   return {
-    title: plain(wallpaper.name).slice(0, 256) || "New wallpaper",
-    url,
-    color: CARD_COLOR,
-    fields,
-    image: { url: wallpaperImageUrl(wallpaper.thumb_key) },
-    footer: { text: "MacWall · New wallpaper", icon_url: AVATAR_URL },
-    timestamp: new Date(wallpaper.created_at).toISOString(),
+    type: 9,
+    components: [{ type: 10, content: lines.join("\n") }],
+    accessory: {
+      type: 11,
+      media: { url: wallpaperImageUrl(wallpaper.thumb_key) },
+    },
   }
 }
 
@@ -140,11 +138,25 @@ function linkButton(label: string, url: string, emoji: string): LinkButton {
   return { type: 2, style: 5, label, url, emoji: { name: emoji } }
 }
 
+/** Every component in a message, nested ones included (Discord's count). */
+export function countComponents(components: readonly unknown[]): number {
+  let total = 0
+  for (const component of components) {
+    total += 1
+    const value = component as { components?: unknown[]; accessory?: unknown }
+    if (Array.isArray(value.components))
+      total += countComponents(value.components)
+    if (value.accessory) total += 1
+  }
+  return total
+}
+
 /**
- * The messages for one drop, oldest wallpaper first: the first opens with
- * the headline (and the Wallpaper Drops ping), then up to 10 cards a message;
- * the last ends with Browse all / Upload yours buttons. A drop bigger than
- * MAX_CARDS_PER_DROP shows the first ones and points to the rest.
+ * The messages for one drop, oldest wallpaper first. Each is one card: the
+ * first opens with the headline (and the Wallpaper Drops ping), then a row
+ * per wallpaper (8 a card), and the last closes with Browse all / Upload
+ * yours. A drop bigger than MAX_CARDS_PER_DROP lists the first ones and
+ * points to the rest.
  */
 export function buildWallpaperDropPayloads(
   wallpapers: readonly NewWallpaper[],
@@ -154,44 +166,55 @@ export function buildWallpaperDropPayloads(
   const roleId = roleIdOrNull(options.roleId)
   const shown = wallpapers.slice(0, MAX_CARDS_PER_DROP)
   const hidden = wallpapers.length - shown.length
+  const chunks: NewWallpaper[][] = []
+  for (let i = 0; i < shown.length; i += CARDS_PER_MESSAGE)
+    chunks.push(shown.slice(i, i + CARDS_PER_MESSAGE))
 
-  const payloads: WallpaperWebhookPayload[] = []
-  for (let i = 0; i < shown.length; i += CARDS_PER_MESSAGE) {
-    payloads.push({
+  return chunks.map((chunk, index) => {
+    const isFirst = index === 0
+    const isLast = index === chunks.length - 1
+    const card: DropCard = { type: 17, accent_color: CARD_COLOR, components: [] }
+    if (isFirst) {
+      card.components.push({
+        type: 10,
+        content: [
+          ...(roleId ? [`<@&${roleId}>`] : []),
+          wallpapers.length === 1
+            ? "## 🎨 New wallpaper"
+            : `## 🎨 ${wallpapers.length} new wallpapers`,
+          "-# Live now in MacWall · tap a name to open it",
+        ].join("\n"),
+      })
+      card.components.push({ type: 14, divider: true, spacing: 1 })
+    }
+    chunk.forEach((wallpaper, i) => {
+      card.components.push(wallpaperRow(wallpaper))
+      if (i < chunk.length - 1 || isLast)
+        card.components.push({ type: 14, divider: true, spacing: 1 })
+    })
+    if (isLast) {
+      if (hidden > 0)
+        card.components.push({
+          type: 10,
+          content: `**+${hidden} more** in this drop on macwall.app`,
+        })
+      card.components.push({
+        type: 1,
+        components: [
+          linkButton("Browse all", ALL_WALLPAPERS_URL, "🖼️"),
+          linkButton("Upload yours", UPLOAD_URL, "⬆️"),
+        ],
+      })
+    }
+    return {
       username: "MacWall",
       avatar_url: AVATAR_URL,
-      embeds: shown.slice(i, i + CARDS_PER_MESSAGE).map(wallpaperCard),
-      allowed_mentions: { parse: [] },
-    })
-  }
-
-  const first = payloads[0]!
-  first.content = [
-    ...(roleId ? [`<@&${roleId}>`] : []),
-    wallpapers.length === 1
-      ? "## 🎨 New wallpaper"
-      : `## 🎨 ${wallpapers.length} new wallpapers`,
-    "Live now in MacWall.",
-  ].join("\n")
-  if (roleId) first.allowed_mentions = { parse: [], roles: [roleId] }
-
-  const last = payloads[payloads.length - 1]!
-  if (hidden > 0) {
-    last.content = [
-      ...(last === first ? [first.content] : []),
-      `**+${hidden} more** in this drop on macwall.app`,
-    ].join("\n")
-  }
-  last.components = [
-    {
-      type: 1,
-      components: [
-        linkButton("Browse all", ALL_WALLPAPERS_URL, "🖼️"),
-        linkButton("Upload yours", UPLOAD_URL, "⬆️"),
-      ],
-    },
-  ]
-  return payloads
+      flags: IS_COMPONENTS_V2,
+      components: [card],
+      allowed_mentions:
+        isFirst && roleId ? { parse: [], roles: [roleId] } : { parse: [] },
+    }
+  })
 }
 
 /**
