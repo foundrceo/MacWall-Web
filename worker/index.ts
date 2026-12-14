@@ -313,21 +313,28 @@ export default {
     env: CronEnv,
     ctx: ExecutionContext
   ) {
-    const path = CRON_ROUTES[controller.cron]
+    const routes = CRON_ROUTES[controller.cron]
+    const paths = typeof routes === "string" ? [routes] : (routes ?? [])
     const secret = env.CRON_SECRET?.trim()
-    if (!path || !secret) {
+    if (paths.length === 0 || !secret) {
       console.error(`cron ${controller.cron}: no route or CRON_SECRET`)
       return
     }
-    const response = await vinext.fetch(
-      new Request(`https://macwall.app${path}`, {
-        headers: { authorization: `Bearer ${secret}` },
-      }),
-      env,
-      withManualStageRedirects(ctx)
-    )
-    if (!response.ok) {
-      throw new Error(`cron ${path} failed: HTTP ${response.status}`)
+    // Every route runs even when an earlier one fails; failures are thrown
+    // together at the end so the run still shows as failed.
+    const failed: string[] = []
+    for (const path of paths) {
+      const response = await vinext.fetch(
+        new Request(`https://macwall.app${path}`, {
+          headers: { authorization: `Bearer ${secret}` },
+        }),
+        env,
+        withManualStageRedirects(ctx)
+      )
+      if (!response.ok) failed.push(`${path} HTTP ${response.status}`)
+    }
+    if (failed.length > 0) {
+      throw new Error(`cron failed: ${failed.join(", ")}`)
     }
   },
 } satisfies ExportedHandler<CronEnv>

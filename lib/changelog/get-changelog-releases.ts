@@ -34,6 +34,8 @@ type UpdaterMetadata = {
 export type ChangelogPageData = {
   releases: readonly ChangelogRelease[]
   latestVersion: string | null
+  /** The live updater's version (releases/version.json), null when unread. */
+  updaterVersion: string | null
   syncedAt: string
   copy: ChangelogPageCopy
 }
@@ -329,6 +331,7 @@ export async function getChangelogPageData(): Promise<ChangelogPageData> {
   return {
     releases: sorted,
     latestVersion,
+    updaterVersion: updater?.version ?? null,
     syncedAt,
     copy: buildChangelogPageCopy({ latestVersion, syncedAt }),
   }
