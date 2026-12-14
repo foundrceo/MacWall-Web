@@ -52,7 +52,7 @@ Links worth adding if Meta asks for social links:
 - Instagram: https://www.instagram.com/macwallapp_
 - TikTok: https://www.tiktok.com/@macwall.app
 - YouTube: https://www.youtube.com/channel/UC0AggWIjNCI-iCQC1NNHdeA
-- Discord: https://discord.gg/4tq2Axvg2h
+- Discord: https://discord.gg/EbYkKAhWsG
 
 ## When this Page is done
 

@@ -317,8 +317,7 @@ export const macwall = {
   website: "https://macwall.app",
   /**
    * Community invite: opens #general, never expires and gives the Member role.
-   * The Mac app's `discordInviteURLString` still uses the older invite
-   * (discord.gg/4tq2Axvg2h, which opens #rules) until its next release.
+   * Matches `discordInviteURLString` in the Mac app.
    */
   discordInvite: "https://discord.gg/EbYkKAhWsG",
   /** Official channel ("MacWall", @MacWallApp), which links back to macwall.app. */
