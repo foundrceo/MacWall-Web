@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 /**
- * Builds the public changelog on every build. Checks the frozen Mac seed for
- * leaks and date order, turns website commits since the seed into one release
- * per day (lib/changelog/web-auto-releases.ts), and stamps
- * lib/changelog/entries.ts. Commit subjects that leak internals are dropped or
- * rewritten.
+ * Checks the public changelog's hand-kept Mac releases (before 3.0) on every
+ * build: dates in order, and no line that names how MacWall works or sells
+ * (prices, offers, checkout, website pages, internal names). Stamps
+ * lib/changelog/entries.ts. 3.0 and later come from the app's own release
+ * notes in R2; website changes are not part of the changelog.
  */
-import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
@@ -16,29 +15,11 @@ const root = join(__dirname, "..")
 
 /** Keep in sync with lib/changelog/public-sanitize.ts (plus generator-only ops terms). */
 const BLOCKED_PATTERN =
-  /\b(14-day\s+money-back|regional\s+pric\w*|per-country|ppp\b|price\s+flash|purchasing.power|datafast|affonso|ahrefs|posthog|analytics|pixel|admin\s*portal|admin\s*panel|admin\b|open.?source|\.env\b|github\b|stripe\b|vercel\b|npm\s*audit|devlog|r2\b|supabase|middleware|proxy\b|diagnostics|sentry|webhook|api\s*key|secret|token|ticket|commit\b|pr\s*#|pull\s*request|ci\/cd|turbopack|webpack|eslint|typescript|refactor|harden|wip\b|todo\b|fixme|hack\b|whop|coupon|conversion\s+codes?|price_data|horizons|license\.md|readme|india|inr|regional\s+discount|charm\s+pricing|india50|india60|local\s+india|india\s+pricing|india\s+visitors|india\s+coupon|india\s+promo|pro\s+now\s+\$|pro\+\s+\$|drop\s+global\s+pro|og\s*apps|legal\s+owner)\b|₹|\$\d+\.\d{2}|sale\s+banner.*(?:india|inr|pricing)|(?:india|inr).*sale\s+banner/i
+  /\b(14-day\s+money-back|regional\s+pric\w*|per-country|ppp\b|price\s+flash|purchasing.power|datafast|affonso|ahrefs|posthog|analytics|pixel|admin\s*portal|admin\s*panel|admin\b|open.?source|\.env\b|github\b|stripe\b|vercel\b|npm\s*audit|devlog|r2\b|supabase|middleware|proxy\b|diagnostics|sentry|webhook|api\s*key|secret|token|ticket|commit\b|pr\s*#|pull\s*request|ci\/cd|turbopack|webpack|eslint|typescript|refactor|harden|wip\b|todo\b|fixme|hack\b|whop|coupon|conversion\s+codes?|price_data|horizons|license\.md|readme|india|inr|regional\s+discount|charm\s+pricing|india50|india60|local\s+india|india\s+pricing|india\s+visitors|india\s+coupon|india\s+promo|pro\s+now\s+\$|pro\+\s+\$|drop\s+global\s+pro|og\s*apps|legal\s+owner|checkout|paywall|upsell|sale|offers?|\d+%\s*off|discount\w*|pricing|plans\s+page|marketing|seo|homepage|blog|affiliate\w*|refund|social\s+(proof|sharing|preview)|page\s+titles?|tagline|coverflow|chrome|handoff|tickets?|macwallextension|extension|attestation|codecs?|prefs)\b|₹|\$\d+\.\d{2}|sale\s+banner.*(?:india|inr|pricing)|(?:india|inr).*sale\s+banner/i
 
 function isPublicSafe(text) {
   return !BLOCKED_PATTERN.test(text)
 }
-
-/** Commit subject → public bullet. First match wins; anything else is dropped. */
-const PUBLIC_REWRITES = [
-  [/command palette/i, "Command palette to jump anywhere on macwall.app."],
-  [/wallpaper gallery|public wallpapers/i, "Public wallpaper gallery with search, SEO, and app deep links."],
-  [/sale banner|announcement banner/i, "Limited-time sale banner with responsive layout."],
-  [/discord.*10%|10%.*discord|discord 10/i, "Discord members get 10% off on the pricing page."],
-  [/discord.*invite|discord entry|community invite/i, "Discord community links restored across macwall.app."],
-  [/pro\+.*10\/15\/20|10\/15\/20 mac|mac packs|sliding pill|mac picker/i, "Pro+ licenses for 10, 15, or 20 Macs with clearer pack picking."],
-  [/checkout.*prefetch|checkout.*instant|checkout redirect|faster checkout/i, "Faster checkout when upgrading to Pro."],
-  [/pricing cards|conversion-focused pricing|pricing chrome|pricing ui|rotating pro badge|strike prices|local fx|benefits/i, "Clearer pricing cards, benefits, and upgrade prompts."],
-  [/live support|assist|handoff|human support|support chat/i, "MacWall Assist live support chat improvements."],
-  [/affiliate/i, "Affiliate partner entry points in navigation and footer."],
-  [/mobile marketing|side-by-side ctas|blurred nav/i, "Polished mobile marketing layout and navigation."],
-  [/annual billing|permanent/i, "Simpler pricing — permanent licenses only."],
-  [/changelog/i, "Public changelog page synced with shipping updates."],
-  [/marketing layout|marketing ui|nav aligned|spacing|padding/i, "Clearer spacing and alignment across marketing pages."],
-]
 
 const curatedPath = join(root, "lib/changelog/curated-releases.ts")
 const curatedSource = readFileSync(curatedPath, "utf8")
@@ -107,178 +88,20 @@ for (let index = 1; index < oldestFirst.length; index += 1) {
   }
 }
 
-const latestSeed = [...seedReleases].sort((a, b) => b.time - a.time)[0]
-const sinceDate = latestSeed.date.slice(0, 10)
-
-// Publicify helpers
-function publicifySubject(subject) {
-  const cleaned = subject.replace(/\s+/g, " ").trim()
-  if (!cleaned) return null
-
-  for (const [pattern, replacement] of PUBLIC_REWRITES) {
-    if (pattern.test(cleaned) && isPublicSafe(replacement)) return replacement
-  }
-
-  if (!isPublicSafe(cleaned)) return null
-
-  // Keep short, user-facing subjects that survived the filter.
-  const sentence = /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`
-  if (sentence.length < 12 || sentence.length > 140) return null
-  const publicItem = sentence.charAt(0).toUpperCase() + sentence.slice(1)
-  return isPublicSafe(publicItem) ? publicItem : null
-}
-
-function classifyItem(text) {
-  if (/\b(fix(?:es|ed)?|bug|crash)\b/i.test(text)) return "fixes"
-  if (/\b(new|added|add|launch|introduce|command palette|gallery|affiliate|pro\+)\b/i.test(text))
-    return "features"
-  if (/\b(major|highlight|now available)\b/i.test(text)) return "highlights"
-  return "improvements"
-}
-
-function calverFromDay(day) {
-  const [y, m, d] = day.split("-").map((part) => Number.parseInt(part, 10))
-  return `${y}.${m}.${d}`
-}
-
-function sectionsFromItems(items) {
-  const buckets = {
-    highlights: [],
-    features: [],
-    improvements: [],
-    fixes: [],
-  }
-  for (const item of items) {
-    buckets[classifyItem(item)].push(item)
-  }
-  return ["highlights", "features", "improvements", "fixes"]
-    .filter((kind) => buckets[kind].length > 0)
-    .map((kind) => ({ kind, items: buckets[kind] }))
-}
-
-// Git → daily web releases
-let gitLog = ""
-try {
-  gitLog = execFileSync(
-    "git",
-    [
-      "log",
-      `--since=${sinceDate}`,
-      "--pretty=format:%ad%x09%s",
-      "--date=short",
-      "--no-merges",
-    ],
-    { cwd: root, encoding: "utf8" }
-  )
-} catch {
-  console.warn("git log unavailable — skipping web auto releases.")
-}
-
-const byDay = new Map()
-
-for (const line of gitLog.split("\n")) {
-  if (!line.trim()) continue
-  const tab = line.indexOf("\t")
-  if (tab === -1) continue
-  const day = line.slice(0, tab).trim()
-  const subject = line.slice(tab + 1).trim()
-  if (!day || day <= sinceDate) continue
-
-  const publicItem = publicifySubject(subject)
-  if (!publicItem) continue
-
-  const list = byDay.get(day) ?? []
-  if (!list.some((item) => item.toLowerCase() === publicItem.toLowerCase())) {
-    list.push(publicItem)
-  }
-  byDay.set(day, list)
-}
-
-const webReleases = [...byDay.entries()]
-  .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
-  .map(([day, items]) => {
-    const version = calverFromDay(day)
-    return {
-      id: `web-${day}`,
-      version,
-      date: `${day}T12:00:00.000Z`,
-      sections: sectionsFromItems(items),
-    }
-  })
-  .filter((release) => release.sections.length > 0)
-
-function serializeRelease(release) {
-  const sections = release.sections
-    .map((section) => {
-      const items = section.items
-        .map((item) => `          ${JSON.stringify(item)},`)
-        .join("\n")
-      return `      {
-        kind: ${JSON.stringify(section.kind)},
-        items: [
-${items}
-        ],
-      },`
-    })
-    .join("\n")
-
-  return `  {
-    id: ${JSON.stringify(release.id)},
-    version: ${JSON.stringify(release.version)},
-    date: ${JSON.stringify(release.date)},
-    sections: [
-${sections}
-    ],
-  },`
-}
-
-const webFile = `/**
- * AUTO-GENERATED — do not edit.
- * Built from public-safe website git commits by scripts/generate-changelog.mjs
- */
-import type { ChangelogRelease } from "@/lib/changelog/types"
-
-export const webAutoChangelogReleases: readonly ChangelogRelease[] = [
-${webReleases.map(serializeRelease).join("\n")}
-]
-`
-
-writeFileSync(join(root, "lib/changelog/web-auto-releases.ts"), webFile, "utf8")
-
 const generatedAt = new Date().toISOString()
-const entriesFile = `/** Auto-stamped — do not edit. Public page is feed-driven. */
+const entriesFile = `/** Auto-stamped — do not edit. */
 import {
   CHANGELOG_TOTAL_PUBLIC_ENTRIES,
   curatedChangelogReleases,
 } from "@/lib/changelog/curated-releases"
-import { webAutoChangelogReleases } from "@/lib/changelog/web-auto-releases"
 
 export const CHANGELOG_GENERATED_AT = ${JSON.stringify(generatedAt)}
 
-export const CHANGELOG_TOTAL_ENTRIES =
-  CHANGELOG_TOTAL_PUBLIC_ENTRIES +
-  webAutoChangelogReleases.reduce(
-    (sum, release) =>
-      sum +
-      release.sections.reduce(
-        (sectionSum, section) => sectionSum + section.items.length,
-        0
-      ),
-    0
-  )
+export const CHANGELOG_TOTAL_ENTRIES = CHANGELOG_TOTAL_PUBLIC_ENTRIES
 
-export const changelogReleases = [
-  ...webAutoChangelogReleases,
-  ...curatedChangelogReleases,
-] as const
+export const changelogReleases = curatedChangelogReleases
 `
 
 writeFileSync(join(root, "lib/changelog/entries.ts"), entriesFile, "utf8")
 
-console.log(
-  `Changelog OK — seed ${seedReleases.length} + web days ${webReleases.length} (since ${sinceDate}), leak filter clean.`
-)
-for (const release of webReleases.slice(0, 5)) {
-  const count = release.sections.reduce((n, s) => n + s.items.length, 0)
-  console.log(`  web v${release.version} (${release.date.slice(0, 10)}): ${count} public items`)
-}
+console.log(`Changelog OK — ${seedReleases.length} hand-kept Mac releases, leak check clean.`)

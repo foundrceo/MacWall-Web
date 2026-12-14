@@ -14,9 +14,9 @@ export type ChangelogPageCopy = {
   syncedLabel: string | null
 }
 
-/** Static intro — page is fully automated from updater + website shipping. */
+/** The page's intro: what it is, for people using MacWall. */
 export const CHANGELOG_PAGE_LEAD =
-  "Every shipped release, newest first. Mac updates sync from the in-app updater feed; website changes publish automatically when they ship, so there is nothing to maintain by hand."
+  "What's new in every MacWall release, newest first."
 
 export function buildChangelogPageCopy(input: {
   latestVersion: string | null
@@ -32,9 +32,8 @@ export function buildChangelogPageCopy(input: {
     ? `Auto-update is on by default. Already running ${macwall.name}? You're up to date on ${latestLabel}.`
     : `Auto-update is on by default. Already running ${macwall.name}? You're up to date.`
 
-  const syncedLabel = input.syncedAt
-    ? `Updater feed synced ${formatSyncedAt(input.syncedAt)}.`
-    : null
+  // No "synced" line: how the page is made is not for people reading it.
+  const syncedLabel = null
 
   return {
     lead: CHANGELOG_PAGE_LEAD,
@@ -44,21 +43,9 @@ export function buildChangelogPageCopy(input: {
   }
 }
 
-function formatSyncedAt(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  })
-}
-
 /** SEO metadata description — static fallback for crawlers. */
 export const CHANGELOG_SEO_DESCRIPTION =
-  "Every MacWall release, newest first: new features, fixes and performance changes in the Mac app and on the website, with dates and version numbers."
+  "Every MacWall release, newest first: new features, improvements and fixes, with dates and version numbers."
 
 export function isChangelogSectionKind(
   value: string

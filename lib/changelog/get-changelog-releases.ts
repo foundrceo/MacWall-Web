@@ -1,7 +1,6 @@
 import "server-only"
 
 import { curatedChangelogReleases } from "@/lib/changelog/curated-releases"
-import { webAutoChangelogReleases } from "@/lib/changelog/web-auto-releases"
 import {
   buildChangelogPageCopy,
   isChangelogSectionKind,
@@ -305,9 +304,9 @@ function applyUpdaterMetadata(
 }
 
 /**
- * Fully automated changelog:
- * website git day-releases + frozen Mac seed + R2 changelog.json + updater.
- * Leaky / internal lines are dropped automatically — no manual review.
+ * The Mac app's releases: the hand-kept ones before 3.0, the app's own
+ * release notes from R2 (`releases/changelog.json`, checked for internal
+ * words where they are written), and the live updater's version.
  */
 export async function getChangelogPageData(): Promise<ChangelogPageData> {
   const syncedAt = new Date().toISOString()
@@ -318,11 +317,7 @@ export async function getChangelogPageData(): Promise<ChangelogPageData> {
   ])
 
   const feedReleases = feedRaw ? parseChangelogFeed(feedRaw) : []
-  const baseline = mergeReleaseLists(
-    curatedChangelogReleases,
-    webAutoChangelogReleases
-  )
-  let releases = mergeReleaseLists(baseline, feedReleases)
+  let releases = mergeReleaseLists(curatedChangelogReleases, feedReleases)
 
   if (updater) {
     releases = applyUpdaterMetadata(releases, updater)

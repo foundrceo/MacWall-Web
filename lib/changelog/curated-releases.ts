@@ -1,64 +1,13 @@
 import type { ChangelogRelease } from "@/lib/changelog/types"
 
 /**
- * FROZEN historical seed for /changelog (v1.3 → last hand-shipped window).
- *
- * Do NOT edit this for new releases. Shipping is fully automated:
- *   1. Publish Mac build → update R2 `releases/version.json` (version + notes)
- *   2. Optional: append structured releases to R2 `releases/changelog.json`
- *   3. /changelog merges seed + feed + live updater on every request
- *   4. Leak filter drops internal lines automatically
+ * The Mac releases before 3.0, written for people using MacWall: what changed
+ * in the app, in plain words. 3.0 and later come from the app's own release
+ * notes (R2 `releases/changelog.json`, the same file the app shows). Never
+ * add website changes, prices, offers, checkout or how anything works inside
+ * (`scripts/generate-changelog.mjs` fails the build on those words).
  */
 export const curatedChangelogReleases: readonly ChangelogRelease[] = [
-  {
-    id: "v3.0",
-    version: "3.0",
-    build: 1,
-    date: "2026-08-02T18:30:00.000Z",
-    sections: [
-      {
-        kind: "highlights",
-        items: [
-          "MacWall 3.0 brings a redesigned Home with Liquid Glass chrome and a cleaner everyday workflow.",
-          "Heart any wallpaper to bookmark it in Library Favorites without downloading.",
-          "Save wallpapers to your Library, then auto-cycle them as a slideshow.",
-        ],
-      },
-      {
-        kind: "features",
-        items: [
-          "Home rebuilt around Top Charts and Categories for faster browsing.",
-          "Spotlight-style search to find wallpapers instantly (⌘K / ⌘F).",
-          "One Add Wallpaper flow for private Library imports and community submissions.",
-          "Save-only Library actions let you keep a wallpaper without setting it on the desktop.",
-          "Auto-cycle slideshow through saved Library wallpapers.",
-          "Open wallpapers from macwall.app share links directly in the app.",
-          "Pro+ licenses now support 10, 15, or 20 Macs.",
-        ],
-      },
-      {
-        kind: "improvements",
-        items: [
-          "Liquid Glass navigation, Cause brand type, and tighter Home composition.",
-          "Pro unlock sheet with glass chrome and smooth open / close motion.",
-          "Escape closes overlays reliably, with no blue focus ring around the window.",
-          "Native Settings sidebar Forms and simpler window chrome.",
-          "App icon refreshed to match macwall.app.",
-          "Instagram handle updated to @macwallapp_.",
-          "Discord community invite pointed at the new server link.",
-        ],
-      },
-      {
-        kind: "fixes",
-        items: [
-          "More reliable native wallpaper apply, repair, and extension playback.",
-          "Favorites correctly appear in Library without a silent full download.",
-          "Stronger app lifecycle, liveness, and desktop wallpaper stability.",
-          "Smoother Live Support handoff with fewer stuck tickets.",
-        ],
-      },
-    ],
-  },
   {
     id: "v2.9",
     version: "2.9",
@@ -68,37 +17,31 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "highlights",
         items: [
-          "Major stability update with bug fixes across the board.",
-          "Browse the full wallpaper gallery and set wallpapers from macwall.app.",
-          "MacWall Assist live support chat.",
+          "A major stability update with fixes across the board.",
+          "MacWall Assist: live support chat inside the app.",
         ],
       },
       {
         kind: "features",
         items: [
           "Open wallpapers from macwall.app links directly in MacWall.",
-          "Pro+ licenses now support 10, 15, or 20 Macs.",
-          "Redesigned Settings with a native sidebar layout.",
-          "In-app Release Notes sheet when updates are available.",
-          "Command palette to jump anywhere instantly (⌘K).",
+          "Settings redesigned with a native sidebar.",
+          "Release notes show in the app when an update is available.",
+          "A command palette to jump anywhere (⌘K).",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Refreshed app icon to match macwall.app.",
-          "Simplified Settings rows and window layout.",
-          "Paywall and upgrade flow polish in Settings.",
-          "Limited-time sale banner with responsive layout.",
-          "Faster checkout when upgrading to Pro.",
-          "Discord members get 10% off on the pricing page.",
+          "A refreshed app icon.",
+          "Simpler Settings rows and window layout.",
           "Live Support can share images in conversations.",
         ],
       },
       {
         kind: "fixes",
         items: [
-          "Smoother Assist chat handoff with fewer duplicate tickets.",
+          "Live Support hands a chat to a person more smoothly.",
         ],
       },
     ],
@@ -109,19 +52,10 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
     date: "2026-07-20T17:18:40.000Z",
     sections: [
       {
-        kind: "features",
-        items: [
-          "Affiliate partner program page for creators.",
-          "Animated pricing amounts on the plans page.",
-        ],
-      },
-      {
         kind: "improvements",
         items: [
-          "Faster wallpaper browsing and extension performance.",
-          "Smoother video wallpaper playback and system integration.",
-          "Refreshed homepage, blog, pricing, and submit flows.",
-          "Discord community link restored across macwall.app.",
+          "Faster wallpaper browsing.",
+          "Smoother video wallpaper playback.",
         ],
       },
     ],
@@ -134,22 +68,14 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Three clear tiers: Free, Pro, and Pro+.",
-          "Dedicated Reel Refund page with step-by-step instructions.",
+          "Three plans: Free, Pro and Pro+.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Improved wallpaper management and catalog performance.",
-          "Pricing page redesigned with cleaner plan cards.",
-          "All paid plans are now permanent. No annual subscriptions.",
-        ],
-      },
-      {
-        kind: "fixes",
-        items: [
-          "Reel Refund steps now show complete instructions.",
+          "Faster wallpaper management and catalog.",
+          "Every paid plan is a one-time purchase, with no subscription.",
         ],
       },
     ],
@@ -162,22 +88,15 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Pro plan covers 1 Mac; Pro+ adds multi-Mac licensing.",
+          "Pro covers one Mac; Pro+ covers several.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Onboarding resumes at the paywall after relaunch.",
-          "Updated onboarding video playback.",
-          "Renamed Pro Max to Pro+ across plans and license copy.",
-          "Paywall footer links moved below the buy button.",
-        ],
-      },
-      {
-        kind: "fixes",
-        items: [
-          "Pricing page layout fixed on smaller screens.",
+          "Setup picks up where you left off after a relaunch.",
+          "Smoother setup video playback.",
+          "Pro Max is now called Pro+.",
         ],
       },
     ],
@@ -190,31 +109,29 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "highlights",
         items: [
-          "In-app support chat with image attachments.",
-          "Web support center for help without leaving macwall.app.",
+          "Support chat inside the app, with image attachments.",
         ],
       },
       {
         kind: "features",
         items: [
-          "Submit feedback and report wallpaper issues from inside MacWall.",
+          "Send feedback and report a wallpaper problem from inside MacWall.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Onboarding polish and clearer apply progress HUD.",
-          "More reliable wallpaper extension after sleep and wake.",
-          "Menu bar preview stays in sync with your wallpaper.",
-          "App updates moved to a capsule in the title bar.",
-          "Checkout supports more payment methods.",
-          "License keys arrive faster after purchase.",
+          "Clearer first-launch setup, and clearer progress while a wallpaper is set.",
+          "Wallpapers keep playing reliably after sleep and wake.",
+          "The menu bar preview stays in sync with your wallpaper.",
+          "App updates show in the title bar.",
+          "License keys arrive faster after you buy.",
         ],
       },
       {
         kind: "fixes",
         items: [
-          "Extension reliability fixes across apply and restart.",
+          "More reliable wallpapers when setting them and after a restart.",
         ],
       },
     ],
@@ -227,25 +144,25 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Smoother wallpaper apply and caching with MacWallExtension.",
-          "Submit your own wallpapers for the MacWall catalog.",
+          "Smoother wallpaper setting and caching.",
+          "Submit your own wallpapers to the MacWall catalog.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Premium browse grid and hero typography.",
+          "A richer browse grid and type.",
           "Faster caching for wallpapers and thumbnails.",
-          "Faster wallpaper video loading across the catalog.",
-          "Copy updated for macOS 26 Tahoe compatibility.",
+          "Wallpaper videos load faster.",
+          "Ready for macOS 26 Tahoe.",
         ],
       },
       {
         kind: "fixes",
         items: [
-          "Fixed live wallpaper freezes and black desktop after sleep.",
-          "Wallpaper apply sync with System Settings improved.",
-          "Reduced black flashes when switching wallpapers.",
+          "Live wallpapers no longer freeze or leave a black desktop after sleep.",
+          "Wallpapers stay in sync with System Settings.",
+          "Fewer black flashes when switching wallpapers.",
         ],
       },
     ],
@@ -258,16 +175,7 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
-          "Lock Screen wallpaper support enhanced for latest macOS.",
-          "Clearer refund policy and footer links.",
-          "Sharper homepage tagline and social sharing cards.",
-          "More guides for live wallpapers on Mac.",
-        ],
-      },
-      {
-        kind: "fixes",
-        items: [
-          "Social preview images show the correct title and artwork.",
+          "Better Lock Screen wallpaper support on the latest macOS.",
         ],
       },
     ],
@@ -278,19 +186,10 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
     date: "2026-06-13T12:24:30.000Z",
     sections: [
       {
-        kind: "features",
-        items: [
-          "New blog with Mac wallpaper guides.",
-          "Homepage walkthrough showing how MacWall works.",
-        ],
-      },
-      {
         kind: "improvements",
         items: [
-          "Improved playback sync and pause handling.",
-          "Enhanced video controls and tooltips.",
-          "Smoother hero and lock-screen demo videos.",
-          "Purchase confirmation page after buying a license.",
+          "Better playback sync and pausing.",
+          "Clearer video controls and tooltips.",
         ],
       },
     ],
@@ -303,9 +202,8 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "improvements",
         items: [
-          "Improved trial and license storage reliability.",
-          "Gallery previews load faster with sharper thumbnails.",
-          "Updated homepage, pricing copy, and navigation.",
+          "More reliable trial and license storage.",
+          "Previews load faster with sharper thumbnails.",
         ],
       },
     ],
@@ -318,22 +216,7 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "highlights",
         items: [
-          "Buy and activate Pro with checkout built into MacWall.",
-          "macwall.app launches with wallpaper previews and download.",
-        ],
-      },
-      {
-        kind: "features",
-        items: [
-          "Pro upsell modal after trial ends.",
-        ],
-      },
-      {
-        kind: "improvements",
-        items: [
-          "Polished onboarding paywall layout.",
-          "Cleaner marketing layout and updated branding.",
-          "Improved page titles and descriptions for sharing.",
+          "Buy and activate Pro right inside MacWall.",
         ],
       },
     ],
@@ -346,14 +229,14 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Free tier with curated wallpaper access.",
-          "24-hour Pro trial to explore the full catalog.",
+          "A free tier with curated wallpapers.",
+          "A 24-hour Pro trial to explore the full catalog.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Redesigned onboarding and conversion flow.",
+          "A redesigned first-launch setup.",
         ],
       },
     ],
@@ -366,17 +249,17 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Menu bar popover to preview and control wallpapers.",
-          "Lock Screen wallpaper integration.",
-          "Multi-display audio routing.",
+          "A menu bar popover to preview and control wallpapers.",
+          "Lock Screen wallpapers.",
+          "Wallpaper sound works with several displays.",
         ],
       },
       {
         kind: "improvements",
         items: [
-          "Battery-aware pause on low power.",
+          "Wallpapers pause on low battery.",
           "Better playback sync across displays.",
-          "Display picker for choosing which screen to wallpaper.",
+          "Pick which screen gets the wallpaper.",
         ],
       },
     ],
@@ -389,16 +272,16 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "features",
         items: [
-          "Community wallpaper uploads with video submission.",
+          "Community wallpaper uploads.",
         ],
       },
       {
         kind: "improvements",
         items: [
           "Smoother video playback and lower memory use.",
-          "Custom window chrome and cleaner layout.",
+          "A custom window and cleaner layout.",
           "Optional 120 FPS playback on supported displays.",
-          "Factory reset option in Settings.",
+          "A factory reset option in Settings.",
         ],
       },
     ],
@@ -411,22 +294,22 @@ export const curatedChangelogReleases: readonly ChangelogRelease[] = [
       {
         kind: "highlights",
         items: [
-          "MacWall launches on macOS with a live 4K wallpaper engine.",
+          "MacWall launches on macOS with live 4K wallpapers.",
         ],
       },
       {
         kind: "features",
         items: [
-          "Onboarding walkthrough for first-time setup.",
-          "Built-in updater for one-click app updates.",
+          "A first-launch walkthrough.",
+          "A built-in updater for one-click updates.",
         ],
       },
       {
         kind: "improvements",
         items: [
           "Video quality and frame rate controls in Settings.",
-          "Wallpapers cache locally for faster replay.",
-          "Transition effects when switching wallpapers.",
+          "Wallpapers are kept on your Mac for faster replay.",
+          "Transitions when switching wallpapers.",
         ],
       },
     ],

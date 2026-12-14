@@ -2,7 +2,6 @@ import { siteMarkdownDocuments } from "@/lib/ai/site-content"
 import { blogArticles } from "@/lib/blog"
 import { blogTilePoster } from "@/lib/blog/tile-media"
 import { curatedChangelogReleases } from "@/lib/changelog/curated-releases"
-import { webAutoChangelogReleases } from "@/lib/changelog/web-auto-releases"
 import { docsPages } from "@/lib/docs/pages"
 import { macwall } from "@/lib/macwall-site"
 import {
@@ -220,7 +219,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/changelog",
     newestDate([
       releaseDate,
-      ...[...webAutoChangelogReleases, ...curatedChangelogReleases].map(
+      ...curatedChangelogReleases.map(
         (release) => parseContentDate(release.date)
       ),
     ])
