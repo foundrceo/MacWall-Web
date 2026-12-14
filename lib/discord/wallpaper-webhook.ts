@@ -6,19 +6,12 @@ const AVATAR_URL = "https://macwall.app/MacWall.png"
 const ALL_WALLPAPERS_URL = "https://macwall.app/wallpapers"
 const UPLOAD_URL = "https://macwall.app/upload"
 /** The Wallpaper Drops role color, so the cards match the ping. */
-const CARD_ACCENT = 0xaa00ff
+const CARD_COLOR = 0xaa00ff
 
-/** Discord's "Components V2" message flag: the layout is all components. */
-export const IS_COMPONENTS_V2 = 1 << 15
-/**
- * Discord allows 40 components per message, nested ones included. A card is
- * 5 (container, gallery, section, text, button), the headline 1 and the
- * footer 5, so 6 cards fit.
- */
-export const CARDS_PER_MESSAGE = 6
-export const MAX_COMPONENTS = 40
+/** Discord allows 10 embeds per message. */
+export const CARDS_PER_MESSAGE = 10
 /** One drop shows at most this many cards; the rest are one link away. */
-export const MAX_CARDS_PER_DROP = 18
+export const MAX_CARDS_PER_DROP = 20
 
 /** The columns of a newly listed wallpaper the post needs. */
 export type NewWallpaper = {
@@ -27,40 +20,37 @@ export type NewWallpaper = {
   category: string
   thumb_key: string
   author_display_name: string | null
+  resolution?: string | null
+  duration_seconds?: number | null
+  file_size_bytes?: number | null
   created_at: string
 }
 
+type EmbedField = { name: string; value: string; inline: true }
+export type WallpaperCard = {
+  title: string
+  url: string
+  color: number
+  fields: EmbedField[]
+  image: { url: string }
+  footer: { text: string; icon_url: string }
+  timestamp: string
+}
 type LinkButton = {
   type: 2
   style: 5
   label: string
   url: string
-  emoji?: { name: string }
+  emoji: { name: string }
 }
-type TextDisplay = { type: 10; content: string }
-type Section = { type: 9; components: TextDisplay[]; accessory: LinkButton }
-type MediaGallery = {
-  type: 12
-  items: { media: { url: string }; description?: string }[]
-}
-type Separator = { type: 14; divider: boolean; spacing: 1 | 2 }
 type ActionRow = { type: 1; components: LinkButton[] }
-export type Container = {
-  type: 17
-  accent_color: number
-  components: (MediaGallery | Section | TextDisplay)[]
-}
-export type MessageComponent =
-  | TextDisplay
-  | Container
-  | Separator
-  | ActionRow
 
 export type WallpaperWebhookPayload = {
   username: string
   avatar_url: string
-  flags: number
-  components: MessageComponent[]
+  content?: string
+  embeds: WallpaperCard[]
+  components?: ActionRow[]
   allowed_mentions: { parse: []; roles?: string[] }
 }
 
@@ -87,97 +77,73 @@ export function wallpaperImageUrl(thumbKey: string): string {
   return `${base}/cdn-cgi/image/width=1280,height=720,fit=cover,quality=85,format=jpeg,onerror=redirect${thumb.slice(base.length)}`
 }
 
-function linkButton(label: string, url: string, emoji?: string): LinkButton {
-  return {
-    type: 2,
-    style: 5,
-    label,
-    url,
-    ...(emoji ? { emoji: { name: emoji } } : {}),
-  }
+/** "3840x2160" or "3840×2160" → "4K", "1080p"…; null when unreadable. */
+export function qualityLabel(resolution: string | null | undefined): string | null {
+  const match = resolution?.match(/(\d{3,5})\s*[x×]\s*(\d{3,5})/i)
+  if (!match) return null
+  const long = Math.max(Number(match[1]), Number(match[2]))
+  if (long >= 7680) return "8K"
+  if (long >= 5120) return "5K"
+  if (long >= 3840) return "4K"
+  if (long >= 2560) return "1440p"
+  if (long >= 1920) return "1080p"
+  return "HD"
+}
+
+/** 12.7 → "0:13", 170 → "2:50". */
+export function loopLength(seconds: number | null | undefined): string | null {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return null
+  const total = Math.round(seconds)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`
+}
+
+/** 19133950 → "18 MB". */
+export function fileSize(bytes: number | null | undefined): string | null {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return null
+  const mb = bytes / (1024 * 1024)
+  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.max(1, Math.round(mb))} MB`
+}
+
+function field(name: string, value: string): EmbedField {
+  return { name, value, inline: true }
 }
 
 /**
- * One wallpaper as a card: the poster full width, then its name over
- * category and creator, with a "Get wallpaper" button that opens its page.
+ * One wallpaper as a compact card: its name (linking to its page) over a
+ * 3-column grid of what it is, then the poster.
  */
-export function wallpaperCard(wallpaper: NewWallpaper): Container {
-  const name = plain(wallpaper.name).slice(0, 120) || "New wallpaper"
-  const facts = [plain(wallpaper.category) || "Wallpaper"]
-  const author = plain(wallpaper.author_display_name ?? "")
-  if (author) facts.push(`by ${author}`)
-  return {
-    type: 17,
-    accent_color: CARD_ACCENT,
-    components: [
-      {
-        type: 12,
-        // No alt text: Discord badges it "ALT" on the image, and the name
-        // sits right under it.
-        items: [{ media: { url: wallpaperImageUrl(wallpaper.thumb_key) } }],
-      },
-      {
-        type: 9,
-        components: [
-          { type: 10, content: `### ${name}\n-# ${facts.join("  ·  ")}` },
-        ],
-        accessory: linkButton("Get wallpaper", wallpaperShareUrl(wallpaper)),
-      },
-    ],
-  }
-}
-
-function headline(count: number, roleId: string | null): TextDisplay {
-  const title =
-    count === 1 ? "## 🎨 New wallpaper" : `## 🎨 ${count} new wallpapers`
-  return {
-    type: 10,
-    content: [
-      ...(roleId ? [`<@&${roleId}>`] : []),
-      title,
-      "Live now in MacWall. Tap **Get wallpaper** to open one.",
-    ].join("\n"),
-  }
-}
-
-function footer(hidden: number): MessageComponent[] {
-  const lines = [
-    ...(hidden > 0 ? [`**+${hidden} more** in this drop on macwall.app`] : []),
-    "-# Made a wallpaper? Upload it and get credited on every card.",
+export function wallpaperCard(wallpaper: NewWallpaper): WallpaperCard {
+  const url = wallpaperShareUrl(wallpaper)
+  const fields = [
+    field("🏷️ Category", plain(wallpaper.category) || "Wallpaper"),
+    field("👤 Creator", plain(wallpaper.author_display_name ?? "") || "MacWall"),
   ]
-  return [
-    { type: 14, divider: true, spacing: 1 },
-    { type: 10, content: lines.join("\n") },
-    {
-      type: 1,
-      components: [
-        linkButton("Browse all", ALL_WALLPAPERS_URL, "🖼️"),
-        linkButton("Upload yours", UPLOAD_URL, "⬆️"),
-      ],
-    },
-  ]
+  const quality = qualityLabel(wallpaper.resolution)
+  if (quality) fields.push(field("📐 Quality", quality))
+  const loop = loopLength(wallpaper.duration_seconds)
+  if (loop) fields.push(field("⏱️ Loop", loop))
+  const size = fileSize(wallpaper.file_size_bytes)
+  if (size) fields.push(field("💾 Size", size))
+  fields.push(field("🔗 Link", `[Open on web](${url})`))
+  return {
+    title: plain(wallpaper.name).slice(0, 256) || "New wallpaper",
+    url,
+    color: CARD_COLOR,
+    fields,
+    image: { url: wallpaperImageUrl(wallpaper.thumb_key) },
+    footer: { text: "MacWall · New wallpaper", icon_url: AVATAR_URL },
+    timestamp: new Date(wallpaper.created_at).toISOString(),
+  }
 }
 
-/** Every component in a message, nested ones included (Discord's count). */
-export function countComponents(components: readonly unknown[]): number {
-  let total = 0
-  for (const component of components) {
-    total += 1
-    const value = component as {
-      components?: unknown[]
-      accessory?: unknown
-    }
-    if (Array.isArray(value.components))
-      total += countComponents(value.components)
-    if (value.accessory) total += 1
-  }
-  return total
+function linkButton(label: string, url: string, emoji: string): LinkButton {
+  return { type: 2, style: 5, label, url, emoji: { name: emoji } }
 }
 
 /**
  * The messages for one drop, oldest wallpaper first: the first opens with
- * the headline (and the Wallpaper Drops ping), then up to 6 cards a message;
- * the last ends with Browse all / Upload yours. A drop bigger than
+ * the headline (and the Wallpaper Drops ping), then up to 10 cards a message;
+ * the last ends with Browse all / Upload yours buttons. A drop bigger than
  * MAX_CARDS_PER_DROP shows the first ones and points to the rest.
  */
 export function buildWallpaperDropPayloads(
@@ -194,21 +160,43 @@ export function buildWallpaperDropPayloads(
     payloads.push({
       username: "MacWall",
       avatar_url: AVATAR_URL,
-      flags: IS_COMPONENTS_V2,
-      components: shown.slice(i, i + CARDS_PER_MESSAGE).map(wallpaperCard),
+      embeds: shown.slice(i, i + CARDS_PER_MESSAGE).map(wallpaperCard),
       allowed_mentions: { parse: [] },
     })
   }
+
   const first = payloads[0]!
-  first.components.unshift(headline(wallpapers.length, roleId))
+  first.content = [
+    ...(roleId ? [`<@&${roleId}>`] : []),
+    wallpapers.length === 1
+      ? "## 🎨 New wallpaper"
+      : `## 🎨 ${wallpapers.length} new wallpapers`,
+    "Live now in MacWall.",
+  ].join("\n")
   if (roleId) first.allowed_mentions = { parse: [], roles: [roleId] }
-  payloads[payloads.length - 1]!.components.push(...footer(hidden))
+
+  const last = payloads[payloads.length - 1]!
+  if (hidden > 0) {
+    last.content = [
+      ...(last === first ? [first.content] : []),
+      `**+${hidden} more** in this drop on macwall.app`,
+    ].join("\n")
+  }
+  last.components = [
+    {
+      type: 1,
+      components: [
+        linkButton("Browse all", ALL_WALLPAPERS_URL, "🖼️"),
+        linkButton("Upload yours", UPLOAD_URL, "⬆️"),
+      ],
+    },
+  ]
   return payloads
 }
 
 /**
- * A webhook only lays out components when asked to; link buttons are the
- * kind a plain (not app-owned) webhook may send.
+ * A webhook only sends components (the link buttons) when asked to; link
+ * buttons are the kind a plain (not app-owned) webhook may send.
  */
 export function webhookUrlWithComponents(webhookUrl: string): string {
   const url = new URL(webhookUrl)

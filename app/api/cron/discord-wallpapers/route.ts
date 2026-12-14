@@ -44,8 +44,9 @@ async function postToDiscord(webhookUrl: string, body: unknown) {
 
 /**
  * Cron (every 3 hours) → post every newly listed wallpaper to the Discord
- * #new-wallpapers channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as app-style
- * cards (poster, name, credit, a Get wallpaper button), pinging DISCORD_WALLPAPER_DROPS_ROLE_ID.
+ * #new-wallpapers channel through DISCORD_WALLPAPERS_WEBHOOK_URL, as compact
+ * cards (name linking to its page, a grid of category, creator, quality,
+ * loop, size and link, then the poster), pinging DISCORD_WALLPAPER_DROPS_ROLE_ID.
  * Covers every way a wallpaper goes live (admin bulk upload, approved app and
  * website submissions): all of them insert a listed `wallpapers` row. A bulk
  * upload is posted as one drop once it has finished landing. The first run
@@ -96,7 +97,9 @@ export async function GET(request: Request) {
 
   let query = getSupabaseAdmin()
     .from("wallpapers")
-    .select("id,name,category,thumb_key,author_display_name,created_at")
+    .select(
+      "id,name,category,thumb_key,author_display_name,resolution,duration_seconds,file_size_bytes,created_at"
+    )
     .eq("is_publicly_listed", true)
   query = marker
     ? query.gte("created_at", marker.at).order("created_at", { ascending: true })
