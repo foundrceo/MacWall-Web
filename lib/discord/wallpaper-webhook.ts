@@ -112,12 +112,9 @@ export function wallpaperCard(wallpaper: NewWallpaper): Container {
     components: [
       {
         type: 12,
-        items: [
-          {
-            media: { url: wallpaperImageUrl(wallpaper.thumb_key) },
-            description: name.slice(0, 1024),
-          },
-        ],
+        // No alt text: Discord badges it "ALT" on the image, and the name
+        // sits right under it.
+        items: [{ media: { url: wallpaperImageUrl(wallpaper.thumb_key) } }],
       },
       {
         type: 9,
