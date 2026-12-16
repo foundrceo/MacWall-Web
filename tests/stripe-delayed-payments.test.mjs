@@ -146,6 +146,7 @@ function invoiceFixture(options = {}) {
       "parseDeviceCount",
       "generateLicenseKey",
       "invoicePaymentIntentId",
+      "licenseKeyFromSession",
       "handleInvoicePaid",
     ],
     {
@@ -236,6 +237,15 @@ function invoiceFixture(options = {}) {
       retrieve: async (id) => {
         stripeCalls.push(["invoices.retrieve", id])
         return options.retrievedInvoice ?? { id }
+      },
+    },
+    checkout: {
+      sessions: {
+        list: async (params) => {
+          stripeCalls.push(["checkout.sessions.list", params.payment_intent])
+          if (options.sessionLookupFailure) throw new Error("offline")
+          return { data: options.session ? [options.session] : [] }
+        },
       },
     },
     paymentIntents: {
@@ -340,6 +350,47 @@ test("invoices that are not a new license never mint one", async () => {
   }
 })
 
+test("the invoice Checkout makes for its own sale never mints a second license", async () => {
+  for (const session of [
+    { id: "cs_1", metadata: { license_key: "MW-AAAA-BBBB-CCCC" } },
+    { id: "cs_1", metadata: {}, client_reference_id: "MW-AAAA-BBBB-CCCC" },
+  ]) {
+    const f = invoiceFixture({ session })
+    assert.deepEqual(await f.run(), {
+      ok: true,
+      skipped: "paid_through_checkout",
+    })
+    assert.deepEqual(f.stripeCalls[0], ["checkout.sessions.list", "pi_invoice"])
+    assert.equal(f.calls.length, 0)
+    assert.equal(f.emails.length, 0)
+  }
+
+  // Also when an earlier delivery stopped half way, before this check existed.
+  const halfway = invoiceFixture({
+    session: { id: "cs_1", metadata: { license_key: "MW-AAAA-BBBB-CCCC" } },
+    ledger: { license_key: "MW-OLD1-OLD1-OLD1", delivery_status: "failed" },
+  })
+  assert.equal((await halfway.run()).skipped, "paid_through_checkout")
+  assert.equal(halfway.emails.length, 0)
+})
+
+test("a Checkout with no license key still gets one from its invoice", async () => {
+  // A payment link made by hand: checkout.session.completed has no key to send.
+  const f = invoiceFixture({ session: { id: "cs_1", metadata: {} } })
+  assert.equal((await f.run()).emailed_to, "buyer@example.test")
+  assert.equal(f.emails.length, 1)
+})
+
+test("an unanswered Checkout lookup mints nothing, so Stripe retries", async () => {
+  const f = invoiceFixture({ sessionLookupFailure: true })
+  assert.deepEqual(await f.run(), {
+    ok: false,
+    error: "invoice_checkout_lookup_failed",
+  })
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.emails.length, 0)
+})
+
 test("a failed key email is recorded and retried", async () => {
   const f = invoiceFixture({ emailFailure: true })
   const res = await f.run()
@@ -372,7 +423,10 @@ test("a basil invoice with no payment_intent still records the PaymentIntent", a
     },
   })
   await expanded.run()
-  assert.equal(expanded.stripeCalls[0][0], "paymentIntents.retrieve")
+  assert.deepEqual(expanded.stripeCalls[0], [
+    "checkout.sessions.list",
+    "pi_paid",
+  ])
   assert.equal(expanded.calls[1][2].stripe_payment_intent_id, "pi_paid")
 })
 

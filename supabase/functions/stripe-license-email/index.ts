@@ -1477,8 +1477,10 @@ async function invoicePaymentIntentId(
 /**
  * A hand-made invoice (Dashboard, billing_reason "manual") was paid. It has
  * no Checkout session and no license key, so mint a license for the
- * invoice's email and send it. Invoice metadata can set `max_devices`, or
- * `macwall_license: "none"` for an invoice that is not a license. Someone
+ * invoice's email and send it. The invoice Checkout makes for its own sale
+ * looks the same and is skipped: the session says which is which. Invoice
+ * metadata can set `max_devices`, or `macwall_license: "none"` for an invoice
+ * that is not a license. Someone
  * who already owns an active license gets no second key; the log says so,
  * for a refund.
  *
@@ -1601,6 +1603,34 @@ async function handleInvoicePaid(args: {
     )
   }
   if (paymentIntentId) {
+    // Checkout makes an invoice of its own for each sale, and Stripe calls it
+    // "manual" too. Its license is minted and emailed by
+    // checkout.session.completed: a second key here would be a duplicate. A
+    // Checkout without a license key gets none there, so it goes on below.
+    let checkoutLicenseKey: string
+    try {
+      const sessions = await stripe.checkout.sessions.list({
+        payment_intent: paymentIntentId,
+        limit: 1,
+      })
+      const session = sessions.data[0]
+      checkoutLicenseKey = session ? licenseKeyFromSession(session) : ""
+    } catch (error) {
+      console.error(
+        "[stripe-license-email] invoice_checkout_lookup_failed",
+        invoice.id,
+        error instanceof Error ? error.message : "error"
+      )
+      // Never guess: a 500 makes Stripe deliver the event again.
+      return Response.json(
+        { ok: false, error: "invoice_checkout_lookup_failed" },
+        { status: 500 }
+      )
+    }
+    if (checkoutLicenseKey) {
+      return Response.json({ ok: true, skipped: "paid_through_checkout" })
+    }
+
     // Refunded before this event arrived: never grant access.
     const payment = await stripe.paymentIntents.retrieve(paymentIntentId, {
       expand: ["latest_charge"],
