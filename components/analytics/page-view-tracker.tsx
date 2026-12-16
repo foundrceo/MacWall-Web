@@ -14,6 +14,7 @@ import {
   syncTikTokClickIdCookie,
   trackTikTokViewContent,
 } from "@/lib/analytics/tiktok-client"
+import { syncCrispstatsVisitConsent } from "@/lib/analytics/crispstats-visit"
 import { subscribeConsent } from "@/lib/consent/consent-client"
 import {
   captureMarketingAttributionFromUrl,
@@ -45,6 +46,7 @@ export function PageViewTracker() {
     // click id in Stripe metadata and the webhook can attribute the sale.
     const unsubscribeConsent = subscribeConsent(() => {
       syncTikTokClickIdCookie()
+      syncCrispstatsVisitConsent()
     })
     // The stored page path drops the query string, so campaign tags from the
     // landing URL ride along here. Without them paid and organic Instagram

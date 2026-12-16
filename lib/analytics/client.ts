@@ -6,6 +6,7 @@ import type {
 } from "@/lib/analytics/events"
 import { capturePostHogEvent } from "@/components/analytics/posthog-analytics"
 import { trackCrispstatsEvent } from "@/lib/analytics/crispstats"
+import { rememberCrispstatsVisit } from "@/lib/analytics/crispstats-visit"
 import { getVisitorCountry, isVisitorFromIndia } from "@/lib/geo/country-client"
 import { markInstallerDownloaded } from "@/lib/installer-seen"
 
@@ -124,6 +125,7 @@ function sendSiteEvent(
     metadata?.location !== "wallpaper_detail_set_on_mac"
   ) {
     markInstallerDownloaded()
+    void rememberCrispstatsVisit()
   }
 
   const country = getVisitorCountry()

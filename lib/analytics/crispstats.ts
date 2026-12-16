@@ -103,24 +103,36 @@ async function fetchVisitorId(): Promise<string | null> {
   }
 }
 
-/**
- * The visitor's anonymous CrispStats id for Stripe revenue attribution, or
- * null. Memoised per page load (the id only rotates daily) and capped at
- * ~700 ms so it never holds up the redirect to Checkout.
- */
-export function getCrispstatsVisitorId(): Promise<string | null> {
-  if (typeof window === "undefined") return Promise.resolve(null)
+/** The visitor's anonymous CrispStats id, or null. Memoised per page load (the id only rotates daily). */
+export function loadCrispstatsVisitorId(): Promise<string | null> {
   if (!visitorIdPromise) {
     visitorIdPromise = fetchVisitorId().then((id) => {
-      if (!id) visitorIdPromise = null // Retry on the next checkout attempt.
+      if (!id) visitorIdPromise = null // Retry on the next attempt.
       return id
     })
   }
+  return visitorIdPromise
+}
+
+/**
+ * The id for Stripe revenue attribution, capped at ~700 ms so it never holds
+ * up the redirect to Checkout. Without one, the create-session route looks
+ * the visitor up itself (lib/analytics/crispstats-server.ts).
+ */
+export function getCrispstatsVisitorId(): Promise<string | null> {
+  if (typeof window === "undefined") return Promise.resolve(null)
   const timeout = new Promise<null>((resolve) => {
     window.setTimeout(() => resolve(null), VISITOR_ID_TIMEOUT_MS)
   })
-  return Promise.race([visitorIdPromise, timeout])
+  return Promise.race([loadCrispstatsVisitorId(), timeout])
 }
+
+/**
+ * Cookie with the visit a download came from, as CrispStats' anonymous id.
+ * Written by lib/analytics/crispstats-visit.ts with consent only, read by
+ * app/api/checkout/create-session.
+ */
+export const CRISPSTATS_VISIT_COOKIE = "mw_cs_visit"
 
 /** Server side: accept only the 32-char lowercase hex id CrispStats issues. */
 export function normalizeCrispstatsVisitorId(

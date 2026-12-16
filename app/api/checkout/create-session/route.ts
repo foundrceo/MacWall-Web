@@ -39,7 +39,11 @@ import {
   checkoutUtmFromParams,
   createMacWallCheckoutSession,
 } from "@/lib/stripe/create-macwall-checkout-session"
-import { normalizeCrispstatsVisitorId } from "@/lib/analytics/crispstats"
+import {
+  CRISPSTATS_VISIT_COOKIE,
+  normalizeCrispstatsVisitorId,
+} from "@/lib/analytics/crispstats"
+import { lookUpCrispstatsVisitorId } from "@/lib/analytics/crispstats-server"
 import { SALE_TIME_ZONE_COOKIE } from "@/lib/sale.shared"
 
 export const runtime = "nodejs"
@@ -59,7 +63,7 @@ const CHECKOUT_CONTINUE_PATH = "/checkout/continue"
 type CheckoutLeadInput = {
   email: string | null
   visitorId: string | null
-  /** CrispStats anonymous visitor id, for revenue attribution (POST only). */
+  /** CrispStats anonymous visitor id from the page itself, when it had one. */
   crispstatsVisitorId?: string | null
 }
 
@@ -146,6 +150,16 @@ async function startCheckout(
   }
 
   const cookieStore = await cookies()
+  // Who CrispStats credits the sale to: the visitor the page named, else the
+  // visit this browser downloaded the App in, else whoever was on the site
+  // from this address today. Started here, so it runs beside the checks below.
+  const crispstatsVisitor = Promise.resolve(
+    normalizeCrispstatsVisitorId(lead.crispstatsVisitorId) ||
+      normalizeCrispstatsVisitorId(
+        cookieStore.get(CRISPSTATS_VISIT_COOKIE)?.value
+      ) ||
+      lookUpCrispstatsVisitorId(request)
+  )
   const visitorId =
     lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
 
@@ -240,7 +254,7 @@ async function startCheckout(
     // Email buttons carry utm_*; keep them on the sale.
     utm: checkoutUtmFromParams(new URL(request.url).searchParams),
     browserBindingHash: binding ? checkoutBindingHash(binding) : null,
-    crispstatsVisitorId: normalizeCrispstatsVisitorId(lead.crispstatsVisitorId),
+    crispstatsVisitorId: await crispstatsVisitor,
   })
 }
 

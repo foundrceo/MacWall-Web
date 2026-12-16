@@ -105,6 +105,13 @@ export default function LegalCookiesPage() {
               checkout so Meta can match the purchase to the ad.
             </li>
             <li>
+              <code>mw_cs_visit</code> (analytics, 30 days, only with
+              consent): set when you download MacWall. It holds the random
+              visit ID from CrispStats, our website analytics, so a later
+              purchase from the App can be counted for the page or ad that
+              brought you here.
+            </li>
+            <li>
               <code>affonso_referral</code> (affiliate, 30 days, only with
               consent): records which affiliate referred you, so the right
               partner is credited.
