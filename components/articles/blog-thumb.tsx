@@ -1,12 +1,12 @@
 import { blogThumbAvifSrc, blogThumbSrcSets } from "@/lib/blog/tile-media"
 import { cn } from "@/lib/utils"
 
-/** The mockups are 1200×800 (3:2); the 640 copy has the same shape. */
-const MOCKUP_WIDTH = 1200
-const MOCKUP_HEIGHT = 800
+/** The covers are 1200×800 (3:2); the 640 copy has the same shape. */
+const COVER_WIDTH = 1200
+const COVER_HEIGHT = 800
 
 /**
- * A blog post's MacBook mockup (public/blog/thumbs, from
+ * A blog post's editorial cover (public/blog/thumbs, from
  * `npm run blog-thumbs:generate`) as a <picture>: AVIF first, JPEG
  * fallback, each with the 640 and 1200 widths so small tiles download the
  * small copy. Same files and srcsets as the legacy BlogTilePicture; it fills
@@ -47,8 +47,8 @@ export function BlogThumb({
           srcSet={srcSets?.jpeg}
           sizes={srcSets ? sizes : undefined}
           alt={alt}
-          width={MOCKUP_WIDTH}
-          height={MOCKUP_HEIGHT}
+          width={COVER_WIDTH}
+          height={COVER_HEIGHT}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           decoding={priority ? "sync" : "async"}

@@ -204,7 +204,7 @@ export function wallpaperDetailMetadata(wallpaper: PublicWallpaper): Metadata {
   return {
     title: { absolute: title },
     description,
-    ...(content.thin ? { robots: { index: false, follow: true } } : {}),
+    ...(!content.indexable ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical,
       types: {

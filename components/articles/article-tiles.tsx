@@ -9,6 +9,18 @@ import { cn } from "@/lib/utils"
 
 import { BlogThumb } from "./blog-thumb"
 
+export type BlogTileArticle = Pick<
+  BlogArticle,
+  | "slug"
+  | "category"
+  | "publishedAt"
+  | "title"
+  | "headline"
+  | "excerpt"
+  | "description"
+  | "readMinutes"
+>
+
 type HeadingLevel = "h2" | "h3" | "h4"
 
 /** Grid tiles: a third of the row on desktop, half on tablets, full on phones. */
@@ -45,7 +57,7 @@ export function TileGrid({
 }
 
 /**
- * A blog post as a newsroom tile: mockup on top, category eyebrow, headline,
+ * A blog post as a newsroom tile: cover on top, category eyebrow, headline,
  * date. `lead` makes the big opening tile of the blog index (picture left,
  * text right from 1068px, with the excerpt).
  */
@@ -58,7 +70,7 @@ export function BlogTile({
   titleField = "title",
   excerpt = lead,
 }: {
-  article: BlogArticle
+  article: BlogTileArticle
   /** Which title to show: the short `title` (index) or the `headline`. */
   titleField?: "title" | "headline"
   headingAs?: HeadingLevel
@@ -93,7 +105,7 @@ export function BlogTile({
           )}
         >
           <p className="text-[12px] leading-[1.34] font-semibold tracking-[0.04em] text-ink-soft uppercase">
-            {category}
+            {category} · {article.readMinutes} min read
           </p>
           <Heading
             className={cn(

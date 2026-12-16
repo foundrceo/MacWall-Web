@@ -10,7 +10,9 @@ import {
 } from "@/lib/public-catalog/attribution"
 import { aspectRatioLabel } from "@/lib/public-catalog/format"
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
+import { wallpaperDetailSlug } from "@/lib/public-catalog/urls"
 import { wallpaperCategoryAltLabel } from "@/lib/public-catalog/wallpaper-alt"
+import { wallpaperSlugHold } from "@/lib/seo/wallpaper-indexing"
 import {
   collectionsForWallpaper,
   wallpaperCollections,
@@ -91,12 +93,8 @@ export type WallpaperDetailContent = {
   pageTitle: string
   /** `<title>`: with " | MacWall" when it fits in 60 characters. */
   documentTitle: string
-  /**
-   * Nothing on the page beyond the template: no themes and no collection.
-   * These stay out of the index and the sitemap until they get tags, so a
-   * thousand near-identical pages don't read as scaled content.
-   */
-  thin: boolean
+  /** Also used by the sitemap and the related wallpaper links. */
+  indexable: boolean
 }
 
 /** Human tag list: dedupes case variants and drops the generic ones. */
@@ -126,13 +124,14 @@ export function displayTags(
   return out
 }
 
-/** No themes and no collection: nothing on the page beyond the template. */
-export function isThinWallpaper(
-  wallpaper: Pick<PublicWallpaper, "name" | "tags" | "category">
+/** No review hold, and at least one theme or collection beyond the template. */
+export function isIndexableWallpaper(
+  wallpaper: Pick<PublicWallpaper, "id" | "name" | "tags" | "category">
 ): boolean {
+  if (wallpaperSlugHold(wallpaperDetailSlug(wallpaper))) return false
   return (
-    displayTags(wallpaper).length === 0 &&
-    collectionsForWallpaper(wallpaper).length === 0
+    displayTags(wallpaper).length > 0 ||
+    collectionsForWallpaper(wallpaper).length > 0
   )
 }
 
@@ -321,6 +320,6 @@ export function buildWallpaperDetailContent(
     }),
     pageTitle,
     documentTitle,
-    thin: isThinWallpaper(wallpaper),
+    indexable: isIndexableWallpaper(wallpaper),
   }
 }

@@ -192,7 +192,7 @@ export const macwallMarketingCopy = {
         {
           icon: "upload",
           title: "Bring your own",
-          body: "Add your own videos and pictures with Pro, or share them with the community.",
+          body: "Try your own videos and pictures privately. With Pro, submit a video to the community.",
         },
         {
           icon: "share",

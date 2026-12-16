@@ -176,3 +176,93 @@ test("structured-data crops and srcset siblings follow the thumbs script", () =>
     "/blog/thumbs/macos-wallpapers-list.avif"
   )
 })
+
+test("every guide has unique metadata, stable section destinations and a cited source", () => {
+  const titles = new Set()
+  const descriptions = new Set()
+  for (const article of blogArticles) {
+    const title = /\bMacWall\b/.test(article.title)
+      ? article.title
+      : `${article.title} | MacWall`
+    assert.ok(title.length <= 60 && !titles.has(title), title)
+    titles.add(title)
+    const description = article.description
+    assert.ok(description.length >= 110 && description.length <= 160, article.slug)
+    assert.ok(!descriptions.has(description), article.slug)
+    descriptions.add(description)
+    assert.equal(article.pathname, `/blog/${article.slug}`)
+    const headings = article.sections.filter(block => block.type === "h2")
+    const ids = headings.map(block => block.id)
+    assert.equal(new Set(ids).size, ids.length, article.slug)
+    for (const id of ids) assert.match(id, /^[a-z0-9-]+$/, article.slug)
+    const sources = headings.find(block => block.text === "Sources")
+    assert.ok(sources, article.slug)
+    const list = article.sections[article.sections.indexOf(sources) + 1]
+    assert.equal(list?.type, "ul", article.slug)
+    assert.ok(list.items.some(item => /\]\(https:\/\//.test(item)), article.slug)
+  }
+})
+
+test("all articles have contextual inbound links and referenced sections exist", () => {
+  const linked = new Set()
+  for (const article of blogArticles) {
+    const body = JSON.stringify([article.sections, article.faq])
+    for (const [, slug, hash] of body.matchAll(/\]\(\/blog\/([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g)) {
+      if (slug !== article.slug) linked.add(slug)
+      const target = blogArticles.find(post => post.slug === slug)
+      assert.ok(target, slug)
+      if (hash) {
+        assert.ok(target.sections.some(block => block.type === "h2" && block.id === hash), slug + "#" + hash)
+      }
+    }
+  }
+  for (const article of blogArticles) assert.ok(linked.has(article.slug), article.slug)
+})
+
+test("each article has an editorial topic, its own cover and responsive artwork", async () => {
+  const { createHash } = await import("node:crypto")
+  const { blogTopic } = await import("../lib/blog/topics.ts")
+  const { blogCoverAlt } = await import("../lib/blog/cover-alt.ts")
+  const { default: sharp } = await import("sharp")
+  const seen = new Set()
+  const sizes = {
+    ".jpg": [1200, 800],
+    ".avif": [1200, 800],
+    "-640.jpg": [640, 427],
+    "-640.avif": [640, 427],
+    "-list.jpg": [480, 480],
+    "-list.avif": [480, 480],
+    "-og.jpg": [1200, 630],
+    "-16x9.jpg": [1424, 801],
+    "-4x3.jpg": [1200, 900],
+    "-1x1.jpg": [1200, 1200],
+  }
+  for (const { slug } of blogArticles) {
+    assert.notEqual(blogTopic(slug), "More guides", slug)
+    assert.ok(blogCoverAlt[slug]?.length > 12, slug)
+    for (const [suffix, dimensions] of Object.entries(sizes)) {
+      const path = slug + suffix
+      const file = fs.readFileSync(new URL("public/blog/thumbs/" + path, root))
+      const { width, height } = await sharp(file).metadata()
+      assert.deepEqual([width, height], dimensions, path)
+      if (suffix === ".jpg") {
+        const digest = createHash("sha256").update(file).digest("hex")
+        assert.ok(!seen.has(digest), "Duplicate blog artwork for " + slug)
+        seen.add(digest)
+      }
+    }
+  }
+})
+
+test("blog search combines topics and words, and resetting restores the archive", async () => {
+  const { filterArticles } = await import("../lib/blog/search.ts")
+  const { blogTopic } = await import("../lib/blog/topics.ts")
+  const posts = blogArticles.map((article) => ({
+    ...article, topic: blogTopic(article.slug),
+  }))
+  assert.equal(filterArticles(posts, "", "").length, posts.length)
+  const matches = filterArticles(posts, "Music & lyrics", "Spotify + lyrics")
+  assert.ok(matches.some((post) => post.slug === "spotify-apple-music-lyrics-mac"))
+  assert.ok(matches.every((post) => post.topic === "Music & lyrics"))
+  assert.equal(filterArticles(posts, "Displays", "nonexistent-search-term").length, 0)
+})

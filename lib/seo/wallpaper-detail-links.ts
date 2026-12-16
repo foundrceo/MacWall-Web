@@ -8,7 +8,7 @@ import {
   type WallpaperCollection,
 } from "@/lib/seo/wallpaper-collections"
 import {
-  isThinWallpaper,
+  isIndexableWallpaper,
   type WallpaperDetailContent,
 } from "@/lib/seo/wallpaper-detail-content"
 import type { WallpaperColor } from "@/lib/seo/wallpaper-palette"
@@ -147,7 +147,7 @@ function alsoInStrip(
     for (const item of catalog) {
       if (skip.has(item.id) || !wallpaperMatchesCollection(item, collection))
         continue
-      if (isThinWallpaper(item)) continue
+      if (!isIndexableWallpaper(item)) continue
       wallpapers.push(item)
       if (wallpapers.length >= ALSO_IN_COLLECTION_LIMIT) break
     }

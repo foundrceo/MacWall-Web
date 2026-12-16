@@ -115,7 +115,7 @@ function listPhrase(items: readonly string[], conjunction = "and"): string {
 
 /*
  * Product facts, single-sourced. Each one is checked against the shipped Mac
- * app (MacWall-App, 4.1.0) before it changes; copy everywhere builds on these
+ * app (MacWall-App, 4.2.1) before it changes; copy everywhere builds on these
  * instead of restating them, so docs, FAQs, JSON-LD and llms.txt can't drift.
  */
 
@@ -160,39 +160,44 @@ export const macwallPlaybackModes = {
     minimumMacOS: "macOS 15",
     keepsPlayingAfterQuit: false,
     summary:
-      "MacWall plays the desktop itself while it's open, and the Lock Screen can have a different wallpaper. After you quit, the desktop holds a still frame until MacWall opens again.",
+      "MacWall plays the desktop while it's open. On macOS 26 or later, the Lock Screen can have its own video. After you quit, the desktop holds a still frame until MacWall opens again.",
   },
 } as const
 
-/**
- * The free trial as the app runs it: 24 hours, once per Mac, started with an
- * email address (required since 2026-10-24) and never a card. It covers the
- * catalog, Set Wallpaper and the Lock Screen; imports and uploads need Pro.
- */
+// EntitlementPolicy allows private imports during a trial. The Mac app
+// requires Pro to submit a wallpaper to the public catalog.
 const TRIAL_INCLUDES = [
   "the full catalog",
   "Set Wallpaper",
-  "the Lock Screen",
+  "the Live Lock Screen on macOS 26+",
+  "private imports",
 ] as const
 
 export const macwallTrial = {
   hours: 24,
-  /** "free 24-hour trial" (never "Pro trial": imports aren't part of it). */
   name: "free 24-hour trial",
   includes: TRIAL_INCLUDES,
-  /** "the full catalog, Set Wallpaper and the Lock Screen" */
   includesLabel: listPhrase(TRIAL_INCLUDES),
-  excludes: ["importing your own videos", "community uploads"],
+  excludes: ["public submissions from the Mac app"],
   requiresEmail: true,
   requiresCard: false,
   oncePerMac: true,
-  /** Pricing tile and short lines. */
-  short: "Catalog and Lock Screen free for 24 hours",
-  summary: `Every Mac gets one free 24-hour trial of ${listPhrase(TRIAL_INCLUDES)}. It asks for your email address and an internet connection to start, but never a card. Importing your own videos needs Pro.`,
+  short: "Try the catalog and private imports free for 24 hours",
+  summary: `Each Mac gets one free 24-hour trial covering ${listPhrase(TRIAL_INCLUDES)}. You need an email address and an internet connection to start. No card is required. Submitting wallpapers to the public catalog from the Mac app requires Pro.`,
+  imports: "Private imports are included in the free 24-hour trial. After the trial, importing your own files requires Pro.",
+} as const
+
+// AutoChangeService.swift and AutoChangeMode.swift in the Mac app.
+const SHUFFLE_INTERVALS = "5, 15 or 30 minutes, 1, 4 or 12 hours, 1 day or 1 week"
+const SHUFFLE_SOURCES = "Favorites, Downloaded or All Saved"
+export const macwallRotation = {
+  intervals: SHUFFLE_INTERVALS,
+  sources: SHUFFLE_SOURCES,
+  summary: `Shuffle rotates wallpapers from ${SHUFFLE_SOURCES} at intervals from 5 minutes to 1 week. Playlists lets you schedule up to eight changes by time of day. Choose one mode at a time in Settings → Auto Change.`,
 } as const
 
 /**
- * Pause and power settings (Settings → Battery & Performance), as of 4.1.0.
+ * Pause and power settings (Settings → Battery & Performance).
  * Only "Pause behind full-screen apps" is on by default. Through 4.0.9 Pause
  * on battery only acted in Low Power Mode or at the low-battery warning; it
  * now holds the frame whenever the Mac is unplugged, even with MacWall closed.
@@ -215,6 +220,10 @@ export const macwallBatteryPolicy = {
     detail:
       "decodes less while your Mac runs on battery, never on the Lock Screen",
   },
+  pauseWhenDesktopCovered: {
+    label: "Pause when windows cover the desktop",
+    onByDefault: false,
+  },
   pauseWhenBusy: {
     label: "Pause when your Mac is busy",
     onByDefault: false,
@@ -225,8 +234,8 @@ export const macwallBatteryPolicy = {
 } as const
 
 /**
- * Video files you can add as your own wallpapers (Upload Wallpaper → Private,
- * Pro). No GIF or still images; WebM exists only for server-side community
+ * The video formats advertised in Add Wallpaper → Private. Private also
+ * accepts JPG, PNG and HEIC pictures. WebM exists only for server-side community
  * uploads. H.264 or HEVC inside plays best; ProRes, AV1 and VP9 are converted
  * when set.
  */
@@ -239,18 +248,17 @@ export const macwallImportFormatsOrLabel = listPhrase(
   "or"
 )
 
-/**
- * What MacWall asks macOS for. Setting a wallpaper needs no permission, and
- * Bend draws without capturing the screen. Only Music Sync asks: Automation
- * (the current track) and System Audio Recording (the beat; nothing is
- * recorded or stored).
- */
+// "never" applies only to setting a wallpaper. Optional features have
+// their own prompts, listed in the Mac app's SettingsPermissionsPane.
 export const macwallPermissions = {
   never: ["Full Disk Access", "Accessibility", "Screen Recording"],
   musicSync: ["Automation", "System Audio Recording"],
-  optional: ["Notifications", "Open at login"],
+  optional: [
+    "Notifications", "Calendars", "Focus", "Location Services",
+    "Camera", "Downloads Folder", "Accessibility", "Speech Recognition",
+  ],
   summary:
-    "MacWall never asks for Full Disk Access, Accessibility or Screen Recording. Only Music Sync asks for anything: Automation, to read the track playing in Apple Music or Spotify, and System Audio Recording, to move with the beat. Nothing is recorded or stored.",
+    "Setting a wallpaper needs no Full Disk Access, Accessibility or Screen Recording permission. Optional features can ask for access. For example, Automation lets MacWall follow Apple Music or Spotify, System Audio Recording lets visuals react to the beat, and Accessibility enables volume popups in the Notch Hub. Mirror uses the camera. Review access in MacWall → Settings → Permissions.",
 } as const
 
 /**
@@ -291,16 +299,16 @@ export const macwall = {
   /** Public app identity: verified against the shipping macOS target. */
   bundleIdentifier: "com.macwall.ogapps",
   /** Keep in sync with the updater feed; `/changelog` remains the live source of truth. */
-  currentVersion: "4.2.0",
-  currentVersionReleasedIso: "2026-12-13",
-  currentVersionReleasedLabel: "December 13, 2026",
+  currentVersion: "4.2.1",
+  currentVersionReleasedIso: "2026-12-14",
+  currentVersionReleasedLabel: "December 14, 2026",
   /**
    * Review stamp for the canonical `/ai-info` product reference: the day the
    * product facts above were last checked against the shipped app. Never
    * older than `currentVersionReleasedIso`; bump it with every release.
    */
-  productInfoLastReviewedIso: "2026-12-13",
-  productInfoLastReviewedLabel: "December 12, 2026",
+  productInfoLastReviewedIso: "2026-12-14",
+  productInfoLastReviewedLabel: "December 14, 2026",
   /**
    * Legal entity that owns and operates MacWall. Must match the payment
    * account's legal entity. Public pages show only this name, as plain text

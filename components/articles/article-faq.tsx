@@ -1,3 +1,4 @@
+import { renderInline } from "./inline"
 import { Faq } from "@/components/product/faq"
 import type { ContentFaq } from "@/lib/content/types"
 
@@ -11,7 +12,10 @@ export function ArticleFaq({ faq }: { faq: readonly ContentFaq[] }) {
       id="article-faq"
       title="Frequently asked questions"
       tone="alt"
-      items={faq.map((item) => ({ q: item.question, a: item.answer }))}
+      items={faq.map((item) => ({
+        q: item.question,
+        a: <p>{renderInline(item.answer)}</p>,
+      }))}
     />
   )
 }

@@ -2,6 +2,8 @@ import {
   macwall,
   macwallCatalog,
   macwallLockScreenMacOSVersion,
+  macwallRotation,
+  macwallTrial,
 } from "@/lib/macwall-site"
 import {
   livelyWallpaperMacPage,
@@ -98,7 +100,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         [
           "Rotation",
           "Shuffle on an interval you set",
-          "Shuffle every 15 minutes to once a day, plus a time-of-day Day Schedule",
+          "Shuffle every 5 minutes to 1 week, or schedule up to eight times a day in Playlists",
         ],
         [
           "Resolution",
@@ -140,7 +142,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         "You want motion: every wallpaper is a looping video.",
         `You want a live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
         `You want the whole catalog for one price: ${price.proText} once for up to ${price.proMacs} Macs, against $29.99 or $69.99 for 24 Hour Wallpaper's lifetime options.`,
-        "You want to import your own MP4, MOV and M4V clips (with Pro).",
+        "You want to import your own MP4, MOV and M4V clips during the trial or with Pro.",
         "You want Music Sync visuals from Apple Music and Spotify, or Bend on an Apple silicon MacBook.",
       ],
     },
@@ -250,7 +252,7 @@ export const plashAlternativePage = salePricedPage((price) => ({
         [
           "Customizing",
           "Custom CSS and JavaScript, auto-reload on an interval, Browsing Mode",
-          "Import your own MP4, MOV and M4V clips with Pro",
+          "Import your own MP4, MOV and M4V clips during the trial or with Pro",
         ],
         ["Automation", "Shortcuts and a URL scheme", "Menu bar controls"],
         [
@@ -388,7 +390,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
         [
           "Make your own",
           "Free creator with Sun Mode and Time Mode",
-          "Import your own MP4, MOV and M4V clips with Pro",
+          "Import your own MP4, MOV and M4V clips during the trial or with Pro",
         ],
         ["Resolution", "Up to 5K", "4K catalog"],
         [
@@ -441,7 +443,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     { type: "h2", text: "Adding a downloaded wallpaper" },
     {
       type: "p",
-      text: `Apple's steps for using your own image: open System Settings, click Wallpaper, then under Your Photos click Add Photo and choose Choose File ([Apple Support](${S.appleChangeWallpaper})). The Appearance menu offers Automatic, Dynamic, Light (Still) and Dark (Still) for dynamic wallpapers ([Apple Support](${S.appleWallpaperSettings})). MacWall cannot open these files; it imports video only.`,
+      text: `Apple's steps for using your own image: open System Settings, click Wallpaper, then under Your Photos click Add Photo and choose Choose File ([Apple Support](${S.appleChangeWallpaper})). The Appearance menu offers Automatic, Dynamic, Light (Still) and Dark (Still) for dynamic wallpapers ([Apple Support](${S.appleWallpaperSettings})). You can import a HEIC picture into MacWall as a still loop. For dynamic changes throughout the day, use the original file in System Settings.`,
     },
     { type: "h2", text: "Sources" },
     {
@@ -489,7 +491,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
       question:
         "Can MacWall play dynamic wallpapers from Dynamic Wallpaper Club?",
       answer:
-        "No. MacWall imports video files (MP4, MOV and M4V), not dynamic wallpaper image files. Set those in System Settings > Wallpaper instead.",
+        "MacWall can import a HEIC picture as a still loop. To keep the original Dynamic Wallpaper timing, use System Settings > Wallpaper.",
     },
     {
       question: "Who runs Dynamic Wallpaper Club?",
@@ -558,7 +560,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
           "Wallpapers shared by its users, ranked by popularity and date; new ones every day, per the listing",
           `${macwallCatalog.liveCountLabel} curated loops, most in 4K, in 9 categories`,
         ],
-        ["Your own videos", "Not stated", "MP4, MOV and M4V with Pro"],
+        ["Your own videos", "Not stated", "MP4, MOV and M4V during the trial or with Pro"],
         [
           "Multiple displays",
           "Separate settings for each monitor; standard, vertical, 21:9 and 32:9 ratios",
@@ -1028,18 +1030,18 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
         "**Music Sync**: visuals from the album cover in Apple Music and Spotify.",
         "**Per-display wallpapers**: a different loop on each screen, or the same loop on all of them.",
         `**Live Lock Screen and Screen Saver** on ${macwallLockScreenMacOSVersion} and later; see [live video screen savers](/screen-saver-mac).`,
-        "**Rotation**: Shuffle every 15 minutes to once a day, and a Day Schedule that picks a wallpaper by time of day.",
+        `**[Wallpaper rotation](/blog/schedule-wallpaper-mac)**. ${macwallRotation.summary}`,
       ],
     },
     { type: "h2", text: "Where MacWall is weaker" },
     {
       type: "ul",
       items: [
-        "The free trial lasts 24 hours, and after it the app is browse-only until you buy.",
+        "When the 24-hour trial ends, you can browse the catalog but need Pro to set wallpapers.",
         "It needs macOS 15 Sequoia or later, while several apps above run on macOS 10.13 to 14.",
-        "Importing your own videos is a paid feature, not part of the trial.",
+        macwallTrial.imports,
         "Its library is smaller than the figures Hanami, Dynamic Wallpaper Studio, Paper, Backdrop and Wallper publish.",
-        "It has no clock, weather or interactive widgets, which Live Wallpaper Engine HD and Wallux list.",
+        "MacWall shows weather and timers in the [Notch Hub](/blog/macbook-notch-external-monitor). It has no interactive clock widget built into the wallpaper.",
         "It can't play Wallpaper Engine scenes; WallpaperMachine can.",
       ],
     },

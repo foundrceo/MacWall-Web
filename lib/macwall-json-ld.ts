@@ -5,6 +5,8 @@ import {
   macwall,
   macwallAppIconPath,
   macwallCatalog,
+  macwallImportFormatsLabel,
+  macwallTrial,
   macwallLockScreenMacOSVersion,
   macwallMinimumMacOSVersion,
   macwallMinimumMacOSRequirementOrLater,
@@ -54,18 +56,20 @@ const MAX_SOLD_EXTRA_MACS = maxExtraSeats(1)
 const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
 
 /**
- * What the app does, checked against the 4.2 app: the trial (24 hours, once
+ * What the app does, checked against the 4.2.1 app: the trial (24 hours, once
  * per Mac, no card), Live Lock Screen (macOS 26), synced lyrics and the
- * Notch Hub, which work without Pro, and imports (movie types only).
+ * Notch Hub, which work without Pro, and private video and picture imports.
  */
 const MACWALL_FEATURE_LIST = [
   `${macwallCatalog.liveCountLabel} live video wallpapers for the Mac desktop, most in 4K`,
   `Curated cloud catalog with search, filters and ${macwall.categories.length} categories`,
   `Live Lock Screen on ${macwallLockScreenMacOSVersion} or later`,
-  "Synced lyrics in Music, included for everyone",
-  "The Notch Hub, included for everyone",
-  "Import your own MP4 and MOV videos with Pro",
-  "Free 24-hour trial of Pro, once per Mac, with no card",
+  "Synced lyrics for Apple Music and Spotify on the desktop, over apps or in the menu bar",
+  "Music visualizer with Edge Glow and Desktop Stage",
+  "Notch Hub with music controls, file shelf and floating pill on displays without a notch",
+  `Private imports of ${macwallImportFormatsLabel} videos and JPG, PNG or HEIC pictures`,
+  "Wallpaper rotation with Shuffle or a daily schedule in Playlists",
+  "Free 24-hour trial with private imports, once per Mac, no card required",
   "Multi-display playback: the same wallpaper on every display, or a different one on each",
   "Menu bar control to pause, resume and switch wallpapers",
   "Pauses behind full-screen apps by default; optional pause on battery and when the Mac is busy",
@@ -193,8 +197,7 @@ export function macwallSchemaGraph(
           {
             "@type": "Offer",
             name: `${macwall.name} 24-hour free trial`,
-            description:
-              "Pro free for 24 hours, once per Mac, with no card: the full catalog and the Live Lock Screen. Starting it needs an internet connection. Importing your own videos needs Pro.",
+            description: macwallTrial.summary,
             price: "0",
             priceCurrency: "USD",
             availability: "https://schema.org/OnlineOnly",

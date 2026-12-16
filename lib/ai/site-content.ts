@@ -196,7 +196,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
       },
       {
         type: "p",
-        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos with Pro. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro, and every update is free. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${LICENSE_MIN_MACS} Macs, or one license for up to ${LICENSE_MAX_MACS} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
+        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos during the trial or with Pro. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro, and every update is free. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${LICENSE_MIN_MACS} Macs, or one license for up to ${LICENSE_MAX_MACS} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
       },
       { type: "h2", text: home.showcase.title },
       { type: "p", text: home.showcase.lead },
@@ -248,7 +248,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
       { type: "h2", text: "Catalog" },
       {
         type: "p",
-        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Pro users can add their own ${macwallImportFormatsLabel} videos, or share a loop from the Mac app or [the website](/upload). A person reviews each upload before it appears in the catalog.`,
+        text: `${macwallCatalog.liveCountLabel} curated loops across ${macwall.categories.length} categories (${macwall.categories.join(", ")}), browsable in the app or on the web at [macwall.app/wallpapers](/wallpapers). Add your own ${macwallImportFormatsLabel} videos privately during the trial or with Pro. Submit public loops through [the website](/upload) or with Pro in the Mac app. A person reviews each upload before it appears in the catalog.`,
       },
       { type: "h2", text: "Where to start" },
       {
@@ -698,7 +698,7 @@ async function collectionMarkdown(entry: WallpaperCollection): Promise<string> {
         items: [
           `[Download ${macwall.name}](/download) (macOS 15 or later).`,
           `Open any ${entry.name} wallpaper above and choose **Set on Mac**, or search "${entry.name}" in the app.`,
-          `Optional: with Pro on ${macwallLockScreenMacOSVersion} or later, use it on the Lock Screen and as a Screen Saver.`,
+          `During the trial or with Pro, use it on the Lock Screen and as a screen saver on ${macwallLockScreenMacOSVersion} or later.`,
         ],
       },
     ],
@@ -814,7 +814,7 @@ export function siteMarkdownDocuments(): MarkdownDocument[] {
     {
       path: "/blog",
       title: "MacWall Blog",
-      summary: `All ${blogArticles.length} articles: guides, comparisons, and macOS news about live wallpapers.`,
+      summary: `Browse ${blogArticles.length} guides and comparisons covering live wallpapers, lyrics, music controls, the Notch Hub and macOS.`,
       group: "blog",
       includeInFullText: false,
       render: blogIndexMarkdown,

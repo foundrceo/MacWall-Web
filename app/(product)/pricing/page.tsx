@@ -28,7 +28,7 @@ import { PricingUnlocks } from "./_components/unlocks"
 
 const MAX_MACS = MACS_PER_KEY + maxExtraSeats(1)
 
-const PAGE_DESCRIPTION = `${macwall.name} Pro is one payment, not a subscription: one license for ${MACS_PER_KEY} to ${MAX_MACS} Macs, ${macwallCatalog.liveCountLabel} live wallpapers, a live Lock Screen on macOS 26+ and free updates. Free for ${macwallTrial.hours} hours.`
+const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try ${macwallCatalog.liveCountLabel} live wallpapers and your own videos free for ${macwallTrial.hours} hours. All updates are included.`
 
 export const metadata: Metadata = createSimplePageMetadata({
   title: macwallPricingCopy.pageTitle,

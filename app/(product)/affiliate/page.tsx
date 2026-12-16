@@ -24,7 +24,7 @@ import { AffiliateEstimate } from "./_components/estimate.client"
 import { CompanyNav } from "@/components/company/company-nav"
 
 const PAGE_TITLE = copy.pageTitle
-const PAGE_DESCRIPTION = `${copy.metaLead} Share one link in a Reel, your bio or with a friend and get paid for each purchase it brings.`
+const PAGE_DESCRIPTION = `${copy.metaLead} Share your link in a Reel, on your website or with a friend.`
 
 export const metadata: Metadata = createSimplePageMetadata({
   title: PAGE_TITLE,

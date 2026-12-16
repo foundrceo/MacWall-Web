@@ -15,7 +15,7 @@ export const macosArticles: BlogArticleInput[] = [
   {
     slug: "macos-wallpapers",
     pathname: "/blog/macos-wallpapers",
-    title: "macOS Wallpapers: macOS 27, Tahoe, Sequoia and Sonoma",
+    title: "macOS Wallpapers from Sonoma to Golden Gate",
     headline: "macOS wallpapers: Golden Gate, Tahoe, Sequoia and Sonoma",
     description:
       "Where to find the wallpapers in macOS 27 Golden Gate, Tahoe, Sequoia and Sonoma, what each version includes, where the files live, and which ones run MacWall.",
@@ -23,7 +23,7 @@ export const macosArticles: BlogArticleInput[] = [
       "Every wallpaper category in macOS 27, Tahoe, Sequoia and Sonoma, where the files live, how they changed, and how to add motion.",
     category: "macos",
     publishedAt: "2026-11-06",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-15",
     keywords: [
       "macos wallpapers",
       "macos 27 wallpaper",
@@ -105,7 +105,7 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 24-hour trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and MacWall's MacWall App playback mode can show a different one. Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
+        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 24-hour trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and both MacWall playback modes support a separate Lock Screen video. Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
       },
       { type: "h3", text: "Wallpapers that suit Liquid Glass" },
       {
@@ -231,7 +231,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Can I set a different Lock Screen wallpaper on macOS Tahoe?",
         answer:
-          "Apple's help pages don't describe a separate Lock Screen picture: the Lock Screen shows your wallpaper. MacWall Pro on macOS 26 or later can put a moving video on the Lock Screen and screen saver, and in its MacWall App playback mode a different one from the desktop.",
+          "Apple's help pages don't describe a separate Lock Screen picture: the Lock Screen shows your wallpaper. MacWall Pro on macOS 26 or later can put a moving video on the Lock Screen and screen saver, and either playback mode supports a separate video after you set a desktop wallpaper.",
       },
       {
         question: "Does MacWall work on macOS Sonoma?",
@@ -254,7 +254,7 @@ export const macosArticles: BlogArticleInput[] = [
   {
     slug: "macos-27-lock-screen-live-wallpaper",
     pathname: "/blog/macos-27-lock-screen-live-wallpaper",
-    title: "MacWall on macOS 27: Lock Screen Live Wallpaper and Beta Fixes",
+    title: "macOS 27 Live Lock Screen Setup and Fixes",
     headline: "MacWall on macOS 27: Lock Screen Video, Setup and Fixes",
     description:
       "Live wallpaper on the macOS 27 Golden Gate Lock Screen and screen saver: MacWall's two playback modes, setup, battery, and fixes if it stops after an update.",
@@ -262,7 +262,7 @@ export const macosArticles: BlogArticleInput[] = [
       "What macOS 27 does on its own, how to put your own video on the Lock Screen and screen saver with MacWall, and what to do if it stops after a macOS update.",
     category: "macos",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-15",
     keywords: [
       "macos 27 lock screen live wallpaper",
       "macos 27 live wallpaper",
@@ -298,7 +298,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          `Any of the ${macwallCatalog.liveCountLabel} catalog loops, or your own ${macwallImportFormatsLabel} video with Pro, on the Lock Screen.`,
+          `Any of the ${macwallCatalog.liveCountLabel} catalog loops, or your own ${macwallImportFormatsLabel} video during the trial or with Pro, on the Lock Screen.`,
           "The same video as the screen saver: one setting covers both.",
           "Playback by macOS itself, the way it plays Apple's aerials, not a window drawn over the Lock Screen.",
           "Sound on the Lock Screen with System Wallpaper playback, if the wallpaper has sound and you turned it on.",
@@ -327,7 +327,7 @@ export const macosArticles: BlogArticleInput[] = [
         items: [
           "Open a wallpaper in MacWall and click **Set Wallpaper**.",
           "Lock your Mac with **Control-Command-Q**. The Lock Screen and the screen saver play the same wallpaper as the desktop, even while MacWall is closed.",
-          "Optional: in MacWall's Settings → Lock Screen, turn on **Play only on the Lock Screen**. The desktop then rests on a still frame, and the wallpaper moves when you lock your Mac or the screen saver starts, then slows to a stop when you unlock, like Apple's aerials.",
+          "Optional: in MacWall's Settings → Lock Screen, choose **Wallpaper moves → Only when locked**. The desktop then rests on a still frame, and the wallpaper moves when you lock your Mac or the screen saver starts, then slows to a stop when you unlock, like Apple's aerials.",
         ],
       },
       { type: "h3", text: `With ${macwallPlaybackModes.app.setting}` },
@@ -342,12 +342,12 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Which to choose: System Wallpaper keeps playing after you quit MacWall and adds sound on the Lock Screen; MacWall App lets the Lock Screen and desktop show different wallpapers. The full setup reference is [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver), and [how Lock Screen video works](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works) explains what macOS does behind it.",
+        text: "System Wallpaper keeps playing after you quit MacWall and supports sound on the Lock Screen. In either mode, set a desktop first, then use Lock Screen Only for a different video. The full setup reference is [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver), and [how Lock Screen video works](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works) explains what macOS does behind it.",
       },
       { type: "h2", text: "Battery while locked" },
       {
         type: "p",
-        text: `With ${macwallPlaybackModes.systemWallpaper.setting}, the Lock Screen keeps playing unless you turn off **Play the wallpaper while locked** in Settings → Lock Screen; off, it holds the frame it was on, which saves battery. With ${macwallPlaybackModes.app.setting} the desktop stops while the Mac is locked. Either way, once the display sleeps nothing is decoded, and how soon that happens is set in System Settings > Lock Screen with **Turn display off on battery when inactive** and **on power adapter when inactive**.`,
+        text: `With ${macwallPlaybackModes.systemWallpaper.setting}, the Lock Screen keeps playing unless you choose **Settings → Lock Screen → Wallpaper moves → Desktop only** to hold a still frame. With ${macwallPlaybackModes.app.setting} the desktop stops while the Mac is locked. Either way, once the display sleeps nothing is decoded, and how soon that happens is set in System Settings > Lock Screen with **Turn display off on battery when inactive** and **on power adapter when inactive**.`,
       },
       {
         type: "h2",
@@ -385,8 +385,8 @@ export const macosArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           `**Check your macOS version and license**: Lock Screen video needs ${macwallLockScreenMacOSVersion} or later (on macOS 15 the Lock Screen shows a still from your wallpaper) and Pro or the trial, shown in MacWall's Settings → MacWall Pro.`,
-          `**Check the playback mode** in ${macwallPlaybackModes.settingsPath}. With ${macwallPlaybackModes.systemWallpaper.setting}, the Lock Screen plays the desktop's wallpaper on its own. With ${macwallPlaybackModes.app.setting}, **Show on Lock Screen and screen saver** must be on in Settings → Lock Screen.`,
-          "**Frozen on purpose?** With System Wallpaper, turning off **Play the wallpaper while locked** makes the Lock Screen hold its frame to save battery.",
+          `**Check the playback mode** in ${macwallPlaybackModes.settingsPath}. With ${macwallPlaybackModes.systemWallpaper.setting}, the Lock Screen shares the desktop wallpaper by default. With ${macwallPlaybackModes.app.setting}, **Show on Lock Screen and screen saver** must be on in Settings → Lock Screen.`,
+          "**Frozen on purpose?** With System Wallpaper, choosing **Desktop only** under **Wallpaper moves** makes the Lock Screen hold its frame to save battery.",
           "**The screen goes dark after a few seconds**: that is macOS turning the display off on the Lock Screen. Lengthen **Turn display off on battery when inactive** and **on power adapter when inactive** in System Settings > Lock Screen.",
         ],
       },
@@ -439,7 +439,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question:
           "Can the macOS 27 Lock Screen show a different wallpaper than the desktop?",
-        answer: `Not with Apple's settings. With MacWall's ${macwallPlaybackModes.app.setting} playback, choose Lock Screen Only from the menu next to Set Wallpaper.`,
+        answer: `Not with Apple's settings. In either MacWall playback mode, set your desktop first, then select Lock Screen Only for your second video.`,
       },
       {
         question: "Does macOS 27 run on Intel Macs?",

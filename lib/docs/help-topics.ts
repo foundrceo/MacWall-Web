@@ -56,7 +56,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
   {
     title: "Your own videos",
-    description: `Turn your own ${macwallImportFormatsOrLabel} videos into live wallpapers with Pro.`,
+    description: `Turn your own ${macwallImportFormatsOrLabel} videos into live wallpapers during the trial or with Pro.`,
     linkLabel: "Import",
     href: "/docs/import-your-own-videos",
     icon: Video01Icon,

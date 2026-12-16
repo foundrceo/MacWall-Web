@@ -12,6 +12,7 @@ import {
   macwallMinimumMacOSVersion,
   macwallPermissions,
   macwallPlaybackModes,
+  macwallRotation,
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
@@ -45,15 +46,15 @@ export const guideArticles: BlogArticleInput[] = [
   {
     slug: "how-to-set-live-wallpaper-mac",
     pathname: "/blog/how-to-set-live-wallpaper-mac",
-    title: "How to Change Wallpaper on Mac and Set a Live Wallpaper",
-    headline: "How to Change Your Mac Wallpaper, Live Wallpapers Included",
+    title: "How to Set a Live Wallpaper on Mac",
+    headline: "How to Set a Live Wallpaper or Photo on Your Mac",
     description:
       "Change your Mac or MacBook wallpaper in System Settings, Photos, Finder or Safari, rotate it, customize the desktop, and set a moving live wallpaper.",
     excerpt:
       "Apple's steps for changing and rotating the wallpaper on macOS 27 and Tahoe, a live video wallpaper with MacWall, and the rest of a custom desktop.",
     category: "guides",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-15",
     keywords: [
       "how to change wallpaper on mac",
       "how to change macbook wallpaper",
@@ -197,7 +198,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h3", text: "Step 1: Install MacWall" },
       {
         type: "p",
-        text: `[Download MacWall](/download), open the DMG and drag MacWall to Applications, then open it from Applications rather than from the DMG (running it from the disk image is a common cause of black flashes). At the end of setup, choose **Try Free**, then **Start Free Trial**, for the ${macwallTrial.name}: ${macwallTrial.includesLabel}, once per Mac. It asks for your email address, never a card. Importing your own videos needs Pro.`,
+        text: `[Download MacWall](/download), open the DMG and drag MacWall to Applications, then open it from Applications rather than from the DMG (running it from the disk image is a common cause of black flashes). At the end of setup, choose **Try Free**, then **Start Free Trial**, for the ${macwallTrial.name}: ${macwallTrial.includesLabel}, once per Mac. It asks for your email address, never a card. You can [compare the free wallpaper options](/blog/animated-desktop-background-mac-free) before choosing an app.`,
       },
       { type: "h3", text: "Step 2: Pick a wallpaper" },
       {
@@ -233,7 +234,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h3", text: "Rotate live wallpapers" },
       {
         type: "p",
-        text: "MacWall has its own rotation. Shuffle changes the wallpaper every 15 minutes, 1, 4 or 12 hours, or once a day, drawing from your favorites, your downloads, or the whole catalog. Day Schedule picks a wallpaper by time of day, set like alarms.",
+        text: `${macwallRotation.summary} To switch to a particular video every evening, [schedule your wallpaper by time of day](/blog/schedule-wallpaper-mac).`,
       },
       {
         type: "table",
@@ -262,9 +263,9 @@ export const guideArticles: BlogArticleInput[] = [
           [
             "MacWall Shuffle",
             "Video wallpapers",
-            "Every 15 minutes, 1, 4 or 12 hours, or once a day",
+            macwallRotation.intervals,
           ],
-          ["MacWall Day Schedule", "Video wallpapers", "By time of day"],
+          ["MacWall Playlists", "Video wallpapers", "By time of day"],
         ],
         caption:
           "macOS rows from Apple Support; MacWall rows from the MacWall docs.",
@@ -290,7 +291,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Use your own video" },
       {
         type: "p",
-        text: `With Pro, click **Upload Wallpaper** (Command-N), choose **Private** and drop in up to 10 ${macwallImportFormatsLabel} files. They stay on your Mac and play like any catalog wallpaper. GIFs aren't supported, so convert them to MP4 first. Encoding settings and the GIF conversion are in [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac).`,
+        text: `During the trial or with Pro, click **Add Wallpaper** (Command-O), choose **Private** and drop in up to 10 ${macwallImportFormatsLabel} files. They stay on your Mac and play like any catalog wallpaper. GIFs aren't supported, so convert them to MP4 first. Encoding settings and the GIF conversion are in [how to use a video as your wallpaper](/blog/how-to-use-video-as-wallpaper-mac).`,
       },
       {
         type: "h2",
@@ -305,6 +306,7 @@ export const guideArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           "**Appearance and Liquid Glass**: System Settings > Appearance chooses Light, Dark or Auto, plus an accent color and a highlight color. On macOS 27, Apple says you can also customize how Liquid Glass looks, from ultraclear to fully tinted, in the same settings. An accent that matches the wallpaper, purple with a purple loop for example, ties the system together.",
+          "To follow a song while you work, [float synced lyrics over your apps](/blog/spotify-apple-music-lyrics-mac) or try a [music visualizer around the screen](/blog/music-visualizer-mac).",
           "**Desktop widgets**: Control-click an empty part of the desktop, choose **Edit Widgets**, and drag widgets such as Calendar, Weather, Reminders or Clock onto it. This works on macOS Sonoma and later, and widgets from iPhone apps work too when your iPhone is nearby or on the same network.",
           "**Hide desktop icons**: in Finder > Settings > General, uncheck hard disks, external disks and connected servers under **Show these items on the desktop**, or turn on **Use Stacks** (Control-click the desktop) to group files. To hide every icon, run `defaults write com.apple.finder CreateDesktop false; killall Finder` in Terminal; replace `false` with `true` to bring them back.",
           "**The Dock**: in System Settings > Desktop & Dock, turn on **Automatically hide and show the Dock**, which also gives a 13-inch screen more room, and turn off **Show suggested and recent apps in Dock**. Drag apps you rarely use out of the Dock until you see Remove.",
@@ -346,7 +348,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "How do I make my Mac wallpaper rotate automatically?",
         answer:
-          "In System Settings > Wallpaper, choose Shuffle Aerials or let Your Photos shuffle, then set the interval in the pop-up menu next to Shuffle. On macOS Ventura the options are called Auto-Rotate, Change picture, and Randomly. MacWall's own Shuffle rotates live wallpapers every 15 minutes, 1, 4 or 12 hours, or once a day.",
+          "In System Settings > Wallpaper, choose Shuffle Aerials or let Your Photos shuffle, then set the interval in the pop-up menu next to Shuffle. On macOS Ventura the options are called Auto-Rotate, Change picture, and Randomly. MacWall’s Shuffle rotates saved live wallpapers at intervals from five minutes to one week.",
       },
       {
         question: "Can you have a live wallpaper on a Mac?",
@@ -399,7 +401,7 @@ export const guideArticles: BlogArticleInput[] = [
       "Which video files work, how to turn a GIF into an MP4, export settings for clean loops, and the steps to set your clip in MacWall.",
     category: "guides",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-15",
     keywords: [
       "video as wallpaper mac",
       "mp4 wallpaper mac",
@@ -411,7 +413,7 @@ export const guideArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: `**To use a video as your Mac wallpaper, open MacWall, click Upload Wallpaper, choose Private, drop in an ${macwallImportFormatsOrLabel} file, add it to your Library and click Set Wallpaper.** System Settings only takes still images, Dynamic Wallpapers and Apple's aerials, so a clip of your own needs an app. In MacWall, adding your own videos needs Pro; it isn't part of the ${macwallTrial.name}.`,
+        text: `**To use a video as your Mac wallpaper, open MacWall, click Add Wallpaper, choose Private, drop in an ${macwallImportFormatsOrLabel} file, add it to your Library and click Set Wallpaper.** System Settings only takes still images, Dynamic Wallpapers and Apple's aerials, so a clip of your own needs an app. ${macwallTrial.imports}`,
       },
       {
         type: "p",
@@ -508,8 +510,8 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "[Download MacWall](/download), install it and activate Pro. See [license and activation](/docs/license-and-activation).",
-          "Click **Upload Wallpaper** in the toolbar, or press Command-N.",
+          "[Download MacWall](/download), install it and start the trial or activate Pro. See [license and activation](/docs/license-and-activation).",
+          "Click **Add Wallpaper** in the toolbar, or press Command-O.",
           "Choose **Private**. Videos added here stay on your Mac and only you see them.",
           "Drop up to 10 videos onto the page, or click **Choose Videos**.",
           "Check the name and category MacWall suggests for each file, then click **Add to Library**.",
@@ -527,7 +529,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "To share a loop you made with every MacWall user, submit it under **Public** instead. The rules and the review process are on [upload a wallpaper](/upload).",
+        text: "To submit your own work to the catalog from the app, activate Pro and choose **Public**. The rules and the review process are on [upload a wallpaper](/upload).",
       },
       { type: "h2", text: "If the video doesn't play" },
       {
@@ -536,19 +538,20 @@ export const guideArticles: BlogArticleInput[] = [
           "**Black wallpaper right after setting it**: the clip is probably ProRes, AV1 or VP9 and is still being converted. Wait, or re-export it as H.264 or HEVC.",
           "**\"MacWall can't open this video\"**: the container isn't one macOS reads (MKV, AVI, WMV). Re-export as MP4 or MOV.",
           "**A jump at the loop point**: trim or crossfade the ends; see above.",
-          "**Soft or blurry**: the source is smaller than your display. Use a larger original rather than upscaling.",
+          "If the image looks soft, compare the source resolution with the display. Check the [video formats and codecs guide](/blog/video-formats-and-codecs) before exporting again.",
         ],
       },
+      ...sourcesBlocks([blogSources.appleWallpaperSettings, {name: "Using HEIF or HEVC media on Apple devices", url:"https://support.apple.com/en-us/116944", publisher: "Apple Support", accessed: "2026-12-15"}, {name:"MacWall release notes", url:"https://macwall.app/changelog",publisher:"MacWall",accessed:"2026-12-15"}]),
     ],
     faq: [
       {
         question: "Can I set a video as my wallpaper on Mac?",
-        answer: `Not with System Settings, which takes still images, Dynamic Wallpapers and Apple's aerials. With MacWall Pro you can add ${macwallImportFormatsLabel} videos and set them as live wallpapers.`,
+        answer: `Not with System Settings, which takes still images, Dynamic Wallpapers and Apple's aerials. During the MacWall trial or with Pro you can add ${macwallImportFormatsLabel} videos and set them as live wallpapers.`,
       },
       {
         question: "How do I make a GIF my wallpaper on Mac?",
         answer:
-          "Convert it to an H.264 MP4 first, for example with ffmpeg, then add the MP4 to MacWall under Upload Wallpaper > Private. MacWall doesn't play GIF files directly.",
+          "Convert it to an H.264 MP4 first, for example with ffmpeg, then add the MP4 to MacWall under Add Wallpaper → Private. MacWall doesn't play GIF files directly.",
       },
       {
         question: "What video format is best for a Mac wallpaper?",
@@ -562,7 +565,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         question: "Do I need MacWall Pro to use my own video?",
-        answer: `Yes. Adding your own videos needs Pro; the ${macwallTrial.name} covers ${macwallTrial.includesLabel}.`,
+        answer: macwallTrial.imports,
       },
     ],
   },
@@ -577,7 +580,7 @@ export const guideArticles: BlogArticleInput[] = [
       "Apple's aerials and Dynamic Wallpapers, free live wallpaper apps and their catches, and an honest note on MacWall, which is paid after a trial.",
     category: "guides",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-11-06",
+    updatedAt: "2026-12-15",
     keywords: [
       "free animated wallpaper mac",
       "animated wallpaper mac",
@@ -649,7 +652,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Where MacWall fits" },
       {
         type: "p",
-        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription, and the catalog stays browsable without it; the current price is on the [pricing page](/pricing). What you pay for is a native app with ${macwallCatalog.liveCountLabel} 4K loops, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
+        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription, and the catalog stays browsable without it; the current price is on the [pricing page](/pricing). Synced lyrics and Notch Hub stay free. Pro gives you a native app with ${macwallCatalog.liveCountLabel} 4K loops, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
       },
       { type: "h2", text: "How to choose" },
       {
@@ -679,7 +682,7 @@ export const guideArticles: BlogArticleInput[] = [
     faq: [
       {
         question: "Is MacWall free?",
-        answer: `No. MacWall is a paid app with a ${macwallTrial.name}, once per Mac and with no card. After the trial, Pro is a one-time purchase; the catalog stays browsable without it.`,
+        answer: `Setting live wallpapers is free during the 24-hour trial. Afterward it requires a one-time Pro purchase. Browsing, synced lyrics and Notch Hub stay free.`,
       },
       {
         question: "Can I get a live wallpaper on Mac for free?",
@@ -701,15 +704,15 @@ export const guideArticles: BlogArticleInput[] = [
   {
     slug: "macbook-wallpaper-size",
     pathname: "/blog/macbook-wallpaper-size",
-    title: "MacBook Wallpaper Size: Resolution for Every Mac",
-    headline: "MacBook Wallpaper Size for Every Model",
+    title: "MacBook Wallpaper Size by Model (Air, Pro, Neo)",
+    headline: "MacBook Wallpaper Size by Model",
     description:
-      "Wallpaper size for every MacBook Air, MacBook Pro, iMac and Apple display, from Apple's native resolutions, plus how to size one image for all of them.",
+      "Use 2560 × 1664 pixels for a 13-inch M4 or M5 MacBook Air and 2560 × 1600 for the M1 Air. Find your MacBook Pro or Neo size and see how a 4K image crops.",
     excerpt:
-      "Apple's native resolution for every current Mac, and how to pick an image size that stays sharp.",
+      "Find the pixel dimensions for your Mac and see how much of a 4K photo will fit on screen.",
     category: "guides",
     publishedAt: "2026-09-28",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-15",
     keywords: [
       "macbook wallpaper size",
       "mac wallpaper size",
@@ -727,11 +730,11 @@ export const guideArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**The best wallpaper size for a 14-inch MacBook Pro is its native resolution, 3024 by 1964 pixels, and for a 13-inch MacBook Air with M4 or M5 it is 2560 by 1664 pixels (Apple tech specs).** Every Mac has its own figure, listed in the table below, and an image at or above that size will look sharp on it.",
+        text: "**Open the Apple menu → About This Mac** and check the model, chip and year. Three laptops sold as 13-inch Macs take different wallpaper sizes. The M4 and M5 Air use 2560 × 1664, the M2 MacBook Pro uses 2560 × 1600 and the Neo uses 2408 × 1506.",
       },
       {
         type: "p",
-        text: "All resolutions and pixel densities on this page come from Apple's tech specs and support pages, read on 27 October 2026. The aspect ratios are worked out from Apple's pixel counts; Apple states a ratio only for Pro Display XDR (16:9).",
+        text: "Find your model in the table, then select the matching screen in the [wallpaper resizer](/tools/wallpaper-resizer). If the [screen resolution checker](/tools/screen-resolution) shows a smaller desktop, macOS may be scaling the interface. Use the panel dimensions below for your image.",
       },
       { type: "h2", text: "Wallpaper size for every current Mac" },
       {
@@ -825,7 +828,7 @@ export const guideArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "Source: Apple tech specs and Apple Support, accessed 27 October 2026. Aspect ratios are derived from Apple's pixel counts unless marked.",
+          "Screen dimensions and pixel density come from Apple. Aspect ratios are calculated from native pixel counts unless marked.",
       },
       { type: "h2", text: "MacBook Air wallpaper size" },
       {
@@ -850,6 +853,27 @@ export const guideArticles: BlogArticleInput[] = [
           "**Studio Display and Studio Display XDR**: both 5120 × 2880 at 218 ppi, so a 5K image (5120 × 2880) is the right size. Apple lists an Apple silicon Mac on macOS Tahoe 26.3.1 or later as a requirement for both.",
           "**Pro Display XDR**: 6016 × 3384 at 218 ppi, and the only display in the table where Apple states the 16:9 ratio itself.",
         ],
+      },
+      { type: "h2", text: "How much of a 4K photo gets cropped on a MacBook?" },
+      {
+        type: "p",
+        text: "Start with a 3840 × 2160 photo. A centered crop that fills a 13-inch M4 or M5 Air keeps about 3323 pixels across the middle. You lose about 258 pixels from each side. A face 200 pixels from the left edge will be cut off, even though the file has more than enough resolution.",
+      },
+      {
+        type: "table",
+        columns: ["MacBook", "Visible width in the original photo", "Lost at each edge"],
+        rows: [
+          ["13-inch Air (M4 or M5)", "3323 px", "258 px"],
+          ["M1 Air or 13-inch Pro (M2)", "3456 px", "192 px"],
+          ["14-inch Pro (M5)", "3326 px", "257 px"],
+          ["13-inch Neo", "3454 px", "193 px"],
+        ],
+        caption:
+          "For a centered fill, multiply 2160 by the screen width and divide by the screen height. Subtract that result from 3840 and halve the difference for each side. Values are rounded independently.",
+      },
+      {
+        type: "p",
+        text: "If the subject falls outside that area, drag the image to reframe it or choose Fit in the resizer to keep the entire photo. For one photo shared between an Air and an external 4K monitor, keep the original for the monitor and export a second crop for the Air.",
       },
       { type: "h2", text: "How to pick the right image size" },
       {
@@ -897,7 +921,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Live wallpaper sizes" },
       {
         type: "p",
-        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain: an 8K file on a 5K display costs far more to decode and shows no extra detail. On several displays, one loop shown on all of them is the cheapest setup, while a different loop per display is decoded once per unique video, so three 4K loops mean three times the decode work. The MacWall catalog holds ${macwallCatalog.liveCountLabel} 4K live wallpapers, with an Ultrawide filter in the app. Browse them in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
+        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain: an 8K file on a 5K display costs far more to decode and shows no extra detail. On several displays, one loop shown on all of them is the cheapest setup, while a different loop per display is decoded once per unique video, so three different 4K loops need three decoders. The MacWall catalog holds ${macwallCatalog.liveCountLabel} 4K live wallpapers, with an Ultrawide filter in the app. Browse them in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
       },
       { type: "h2", text: "Sources" },
       {
@@ -919,7 +943,7 @@ export const guideArticles: BlogArticleInput[] = [
     ],
     faq: [
       {
-        question: "What size should a MacBook Air wallpaper be?",
+        question: "How many pixels is a MacBook Air background?",
         answer:
           "2560 × 1664 pixels for the 13-inch MacBook Air with M4 or M5, 2880 × 1864 for the 15-inch M5 model, and 2560 × 1600 for the MacBook Air (M1, 2020).",
       },
@@ -927,6 +951,11 @@ export const guideArticles: BlogArticleInput[] = [
         question: "What size should a MacBook Pro wallpaper be?",
         answer:
           "3024 × 1964 pixels for the 14-inch MacBook Pro (M4 Pro, M4 Max, and M5 family) and 3456 × 2234 for the 16-inch M5 Pro and M5 Max. The 13-inch MacBook Pro (M2, 2022) uses 2560 × 1600.",
+      },
+      {
+        question: "What size wallpaper fits a 13-inch Retina MacBook Pro?",
+        answer:
+          "Use 2560 × 1600 pixels for the 13-inch MacBook Pro with M2 (2022). A 16:10 photo fits edge to edge. If yours is a different model, check the year in About This Mac before cropping.",
       },
       {
         question: "What wallpaper size fits the Studio Display?",
@@ -963,15 +992,15 @@ export const guideArticles: BlogArticleInput[] = [
   {
     slug: "how-to-change-lock-screen-on-mac",
     pathname: "/blog/how-to-change-lock-screen-on-mac",
-    title: "How to Change the Lock Screen and Screen Saver on Mac",
+    title: "Change Your Mac Lock Screen and Screen Saver",
     headline: "How to Change the Lock Screen and Screen Saver on a Mac",
     description:
-      "Change the Mac Lock Screen wallpaper, clock, login picture and message, choose or turn off the screen saver on macOS 27, Tahoe and Sequoia, and play a video on both.",
+      "Change your Mac Lock Screen wallpaper, clock, login photo and message. Set a screen saver or play a video when you lock your Mac on macOS 26 or later.",
     excerpt:
       "The Lock Screen picture, clock, login picture and message, the screen saver and its timer, from Apple's help pages, plus a moving Lock Screen and how it works.",
     category: "guides",
     publishedAt: "2026-11-06",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-15",
     keywords: [
       "how to change lock screen on mac",
       "how to change lock screen wallpaper on mac",
@@ -1066,7 +1095,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `Not with Apple's settings. The Wallpaper pages for macOS 26 and 27 describe one current wallpaper, with no separate Lock Screen picture, and macOS uses that one wallpaper for both places. MacWall can split them in its ${macwallPlaybackModes.app.setting} playback mode, where MacWall draws the desktop itself: open a wallpaper, click the arrow next to **Set Wallpaper** and choose **Lock Screen Only**, and the Lock Screen plays that one while the desktop keeps its own.`,
+        text: "Apple’s Wallpaper settings use one picture for both. In MacWall on macOS 26 or later, set your desktop first. Open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**. This works in both playback modes. With System Wallpaper, skipping the first step can put the same clip on both screens.",
       },
       { type: "h2", text: "Change the clock on the Lock Screen" },
       {
@@ -1198,7 +1227,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          `**${macwallPlaybackModes.systemWallpaper.setting}** (new installs on macOS 26 and later start here): set a wallpaper as usual and the Lock Screen and screen saver play it too, sound included, even while MacWall is closed. Turn on **Play only on the Lock Screen** in Settings → Lock Screen and the desktop rests on a still frame while the wallpaper moves when you lock, like Apple's aerials. Turn off **Play the wallpaper while locked** and the Lock Screen holds its frame, which saves battery.`,
+          `**${macwallPlaybackModes.systemWallpaper.setting}** is the default for new installations on macOS 26 and later. In **Settings → Lock Screen → Wallpaper moves**, select **Everywhere** to animate both screens, **Only when locked** for a still desktop or **Desktop only** for a still Lock Screen.`,
           `**${macwallPlaybackModes.app.setting}**: in Settings → Lock Screen, turn on **Show on Lock Screen and screen saver**. Then the menu next to **Set Wallpaper** picks Desktop & Lock Screen, Desktop Only or Lock Screen Only.`,
         ],
       },
@@ -1213,12 +1242,12 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The Lock Screen is drawn by macOS before you unlock, so no app window can appear on it. It shows the wallpaper chosen in System Settings > Wallpaper, and macOS plays it rather than the app that installed it. That is why a desktop video on its own never reaches the Lock Screen: a window behind your icons works while you are signed in, but the video has to be handed to the system. An app does that in one of two ways:",
+        text: "macOS handles the Lock Screen background. The [Lock Screen music player](/blog/mac-lock-screen-music-player) has its own separate controls. It shows the wallpaper chosen in System Settings > Wallpaper, and macOS plays it rather than the app that installed it. That is why a desktop video on its own never reaches the Lock Screen: a window behind your icons works while you are signed in, but the video has to be handed to the system. An app does that in one of two ways:",
       },
       {
         type: "ol",
         items: [
-          `**A wallpaper extension.** macOS loads the app's extension and gives it the desktop, Lock Screen and screen saver to draw on. One video plays on all three with the same frame, sound included, and keeps playing after the app quits or the Mac restarts. This is MacWall's **${macwallPlaybackModes.systemWallpaper.setting}** mode.`,
+          `**A wallpaper extension.** macOS loads the app's extension and gives it the desktop, Lock Screen and screen saver to draw on. By default they share one video, which can keep playing after you quit the app. The Lock Screen can also use a separate clip. This is MacWall's **${macwallPlaybackModes.systemWallpaper.setting}** mode.`,
           `**A custom aerial.** The app converts the video into the format Apple's aerials use, 10-bit HEVC with no audio, and adds it to the system's list of aerials, so Apple's own player shows it on the Lock Screen and as the screen saver. The app can still play something else on the desktop in its own window. This is MacWall's **${macwallPlaybackModes.app.setting}** mode, so its Lock Screen is silent.`,
         ],
       },
@@ -1259,7 +1288,7 @@ export const guideArticles: BlogArticleInput[] = [
           "**The screen saver never starts**: check Start Screen Saver isn't set to Never, and that the display isn't set to turn off sooner in Lock Screen settings. Apps that play video or keep the display awake, such as a call, also hold it off while they run.",
           "**An aerial shows black**: aerials marked for download need a network connection the first time; pick it again once you're online.",
           "**The screen goes dark too soon**: lengthen the two Turn display off settings in System Settings > Lock Screen. MacWall can't keep the display on.",
-          `**A still frame where you expected motion**: with ${macwallPlaybackModes.systemWallpaper.setting}, turning off **Play the wallpaper while locked**, or **${macwallBatteryPolicy.pauseOnBattery.label}** while the Mac is unplugged, holds the frame on the Lock Screen too.`,
+          `**A still frame where you expected motion**: with ${macwallPlaybackModes.systemWallpaper.setting}, choosing **Desktop only** under **Wallpaper moves**, or **${macwallBatteryPolicy.pauseOnBattery.label}** while the Mac is unplugged, holds the frame on the Lock Screen too.`,
         ],
       },
       {
@@ -1309,7 +1338,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question:
           "Can I have a different Lock Screen and desktop wallpaper on a Mac?",
-        answer: `Not with Apple's settings: macOS uses one wallpaper for both. MacWall can, in its ${macwallPlaybackModes.app.setting} playback mode: open a wallpaper, click the arrow next to Set Wallpaper and choose Lock Screen Only. With ${macwallPlaybackModes.systemWallpaper.setting} the Lock Screen always shows the desktop's wallpaper.`,
+        answer: "Yes. In either MacWall playback mode on macOS 26 or later, set the desktop wallpaper first. Open a second wallpaper and choose Lock Screen Only from the menu beside Set Wallpaper.",
       },
       {
         question: "How do I change the clock on the Mac Lock Screen?",

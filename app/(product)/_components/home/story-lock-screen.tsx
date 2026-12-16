@@ -84,8 +84,8 @@ export function StoryLockScreen() {
           </Em>{" "}
           In System Wallpaper mode, macOS keeps it playing even after you quit
           MacWall or restart. Give the Lock Screen{" "}
-          <Em>a wallpaper of its own,</Em> or keep the desktop still and choose
-          Play only on the Lock Screen, so it comes alive only when you lock.
+          <Em>a wallpaper of its own,</Em> or choose Only when locked under
+          Wallpaper moves to keep the desktop still.
         </p>
 
         <div className="grid grid-cols-2 gap-8 md:grid-cols-1 md:gap-12">

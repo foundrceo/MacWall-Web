@@ -25,6 +25,8 @@ const {
   resolveWallpaperDetailRequest,
   wallpaperRedirectFromRow,
 } = await import("../lib/public-catalog/redirects.ts")
+const { negotiatedMarkdownPath } =
+  await import("../lib/http/markdown-negotiation.ts")
 const {
   applyResponseRules,
   canonicalRequestOrigin,
@@ -395,6 +397,32 @@ test("static asset caching", () => {
     "/MacWall.png/x",
   ]) {
     assert.equal(staticAssetCacheControl(path), null, path)
+  }
+})
+
+test("the HTML-only upload form never rewrites to a missing Markdown route", () => {
+  for (const path of ["/upload", "/upload/"]) {
+    assert.equal(negotiatedMarkdownPath(path), null)
+    assert.equal(isPageRequest("GET", path), true)
+  }
+  assert.equal(negotiatedMarkdownPath("/docs/upload"), "/docs/upload.md")
+})
+
+test("negotiating Markdown respects a wallpaper's review hold", () => {
+  for (const [slug, expected] of [
+    ["sky-wallhaven-com", "noindex, follow"],
+    ["cr7-celebration", "noindex, follow"],
+    ["football-stadium", null],
+  ]) {
+    const pathname = `/wallpaper/others/${slug}`
+    const headers = new Headers({ "x-robots-tag": "noindex" })
+    applyResponseRules(headers, 200, {
+      pathname,
+      markdownPath: `${pathname}.md`,
+      negotiated: true,
+    })
+    assert.equal(headers.get("x-robots-tag"), expected, slug)
+    assert.equal(headers.get("content-location"), `${pathname}.md`)
   }
 })
 

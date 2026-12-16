@@ -100,8 +100,8 @@ export default function UploadWallpaperPage() {
           <h2 id="upload-mac-app">Or upload from the Mac app</h2>
           <p>
             With {macwall.name} Pro you can also share a loop from the app.
-            Click <strong>Upload Wallpaper</strong> in the toolbar (or press
-            Command-N), choose <strong>Public</strong>, and drop in up to 10
+            Click <strong>Add Wallpaper</strong> in the toolbar, choose{" "}
+            <strong>Public</strong>, and drop in up to 10
             videos. Give each one a title of up to 50 characters, check the
             category and the thumbnail, complete the rights declaration, then
             click <strong>Submit for Review</strong>. A video already in your
@@ -133,8 +133,9 @@ export default function UploadWallpaperPage() {
             <li>
               <strong>Private instead</strong>: choose <strong>Private</strong>{" "}
               to keep a video on your Mac only. It skips review and has no
-              resolution or size limit. Both need Pro; the free trial
-              doesn&rsquo;t include uploads.
+              resolution or size limit. The 24-hour trial includes private imports.
+              After the trial, private imports require Pro. Public submissions
+              from the Mac app always require Pro.
             </li>
           </ul>
         </Prose>

@@ -13,6 +13,7 @@ import {
   macwallMinimumMacOSVersionLabel,
   macwallPermissions,
   macwallPlaybackModes,
+  macwallRotation,
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
@@ -29,7 +30,7 @@ import {
  * `/docs` answers *how to use MacWall*; `/blog` explains concepts and
  * covers comparisons and news.
  *
- * Every product fact here matches the shipped app (4.1.0) and comes from the
+ * Every product fact here matches the shipped app (4.2.1) and comes from the
  * constants in lib/macwall-site.ts where one exists. Give a page a new
  * `updatedAt` only when its own text changes.
  */
@@ -117,7 +118,7 @@ export const docsPages: DocsPage[] = [
           "Open the downloaded `.dmg` and drag **MacWall** into your Applications folder.",
           "Eject the disk image, then open MacWall from Applications or Spotlight. Running it from the disk image is a common cause of setup problems.",
           "On first launch macOS asks you to confirm an app downloaded from the internet: click **Open**. The build is Developer ID signed and notarized by Apple.",
-          "MacWall lives in the menu bar: look for its mountain icon on the right. The Dock icon shows only while a MacWall window is open.",
+          "Look for MacWall on the right side of the menu bar. You can change its icon and Dock behavior in **Settings → General**.",
         ],
       },
       { type: "h2", text: "First wallpaper" },
@@ -131,21 +132,22 @@ export const docsPages: DocsPage[] = [
       },
       {
         type: "p",
-        text: `Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}. It asks for your email address but never a card, needs an internet connection to start, and importing your own videos needs Pro. It is the easiest window to evaluate MacWall. Synced lyrics in Music and the Notch Hub are not part of Pro: they work with or without it.`,
+        text: `${macwallTrial.summary} You can keep using synced lyrics and the Notch Hub without Pro.`,
       },
       { type: "h2", text: "Permissions" },
       {
         type: "ul",
         items: [
-          `**No ${macwallPermissions.never.join(", no ")}.** Setting a wallpaper needs none of them. If an app asks for those to set a wallpaper, it is not MacWall.`,
-          `**Music Sync (optional)**: asks for ${macwallPermissions.musicSync.join(" and ")}, to read the track playing in Apple Music or Spotify and to move with the beat. Nothing is recorded or stored.`,
+          `**Setting a wallpaper** requires no ${macwallPermissions.never.join(", no ")}. Review optional access in **Settings → Permissions**.`,
+          "**Music** uses Automation to read and control Apple Music or Spotify. System Audio Recording lets the [music visualizer](/blog/music-visualizer-mac) react to sound. It does not save audio or capture your screen.",
+          "The [Notch Hub](/blog/macbook-notch-external-monitor) uses Accessibility for system popups. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt.",
           "**Notifications and Open at login (optional)**: offered during setup. Change them later in System Settings → Notifications and in MacWall → Settings → General.",
         ],
       },
       { type: "h2", text: "Updates" },
       {
         type: "p",
-        text: "MacWall updates itself while it's open and restarts when the update is ready; **Settings → About → Check Now** looks right away. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
+        text: "MacWall can download updates in the background and install them when you quit. Use **Settings → About → Check Now** to check for updates. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
       },
     ],
     faq: [
@@ -191,7 +193,7 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: "MacWall lives in the menu bar. Click its mountain icon for the wallpaper that's playing and the controls you need during a workday, like pausing before a call or switching wallpapers, while the main window stays closed.",
+        text: "Click the MacWall icon in the menu bar to pause a wallpaper before a call, switch loops or adjust playback without opening the main window.",
       },
       { type: "h2", text: "What the menu offers" },
       {
@@ -204,6 +206,11 @@ export const docsPages: DocsPage[] = [
           "**Shuffle** and **Music Sync** switches, and a **Displays** menu showing what plays on each display.",
           "**Open MacWall** and the **⋯** menu: Keyboard Shortcuts, Settings, Stop Wallpaper and Quit MacWall.",
         ],
+      },
+      { type: "h2", text: "Music and lyrics" },
+      {
+        type: "p",
+        text: "While music plays, use **Desktop lyrics** to show words behind your windows. To see [synced lyrics over apps or in the menu bar](/blog/spotify-apple-music-lyrics-mac), open **Music → Lyrics → Where**. For songs without a timed match, you can [create an LRC file](/blog/create-lrc-file-mac) in the Lyrics Editor.",
       },
       { type: "h2", text: "Good to know" },
       {
@@ -296,9 +303,9 @@ export const docsPages: DocsPage[] = [
       {
         type: "ul",
         items: [
-          "**Every display**: Set Wallpaper applies to all displays, and the same wallpaper stays in sync across them.",
+          "Choose **All Displays** from the Set Wallpaper menu to use the same loop across your screens.",
           "**One display**: open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display under Display.",
-          "**Settings → Displays** shows what plays on each display.",
+          "**Settings → Displays** lets you choose whether Set Wallpaper changes all displays or just the display with the MacWall window.",
           "MacWall remembers each display's wallpaper for each monitor setup, so unplugging and reconnecting a display brings its wallpaper back.",
           "**Fill screen** crops the edges and **Fit to screen** shows the whole wallpaper (Settings → Wallpaper).",
         ],
@@ -306,7 +313,15 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Shuffle and Day Schedule" },
       {
         type: "p",
-        text: `Shuffle changes the wallpaper every 15 minutes, 1, 4 or 12 hours, or once a day, choosing from your favorites, your downloads or everything you've saved. Day Schedule, in Playlists, changes the wallpaper at times of day you set, like alarms; turning on Shuffle turns it off. Shuffle waits while your Mac is locked, its displays sleep or ${power.pauseOnBattery.label} holds the wallpaper. Switching wallpapers never moves your windows or desktop icons.`,
+        text: `${macwallRotation.summary} Both modes update all displays, even if you normally set wallpapers on one display at a time.`,
+      },
+      {
+        type: "ul",
+        items: [
+          `**Shuffle** offers ${macwallRotation.intervals}. With fewer than two Favorites, Shuffle plays All Saved. Turn on Change on wake for a new wallpaper after you wake and unlock your Mac.`,
+          `Shuffle waits while the Mac is locked, the displays sleep or ${power.pauseOnBattery.label} holds the wallpaper.`,
+          "For a [daily wallpaper schedule](/blog/schedule-wallpaper-mac), open **Playlists**, choose a wallpaper for each time and check **Change on schedule**. Click a time to edit it.",
+        ],
       },
     ],
     faq: [
@@ -321,11 +336,11 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "How many wallpapers are in the catalog?",
-        answer: `${macwallCatalog.liveCountLabel} curated loops, most in 4K, with new ones added regularly. Every Mac gets a ${macwallTrial.name} of ${macwallTrial.includesLabel}; after that, Pro keeps them unlocked.`,
+        answer: `${macwallCatalog.liveCountLabel} curated loops, most in 4K. You can set them during the ${macwallTrial.name} or with Pro.`,
       },
       {
         question: "Which playback mode should I use?",
-        answer: `On macOS 26 or later, ${systemPlayback.setting} if you want the wallpaper to keep playing with MacWall closed and the same wallpaper on the Lock Screen. ${appPlayback.setting} if you want a different Lock Screen wallpaper. On macOS 15, MacWall always uses ${appPlayback.setting}.`,
+        answer: `Choose ${systemPlayback.setting} on macOS 26 or later to keep the desktop moving when MacWall closes. Both modes support a separate Lock Screen wallpaper on those systems. On macOS 15, desktop playback uses ${appPlayback.setting}.`,
       },
     ],
     sources: [appleSources.wallpaperSettings],
@@ -338,7 +353,7 @@ export const docsPages: DocsPage[] = [
     pathname: "/docs/import-your-own-videos",
     title: "Import Your Own Video as a Mac Wallpaper",
     headline: "Use your own video as a live wallpaper",
-    description: `Add your own ${macwallImportFormatsLabel} videos to MacWall as private live wallpapers with Pro, plus the export settings that keep playback smooth and efficient.`,
+    description: `Import ${macwallImportFormatsLabel} videos during the free trial or with Pro. Learn how to keep a clip private and choose a resolution, frame rate and codec.`,
     keywords: [
       "custom live wallpaper mac",
       "mp4 wallpaper mac",
@@ -350,15 +365,15 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: "MacWall isn't limited to the catalog. With Pro, your own videos can become wallpapers. Added privately, they stay on your Mac and only you see them.",
+        text: `Use **Add Wallpaper → Private** to turn a video on your Mac into a live wallpaper. The file stays on your Mac. ${macwallTrial.imports}`,
       },
       { type: "h2", text: "Add a video" },
       {
         type: "ol",
         items: [
-          "In MacWall, choose **Upload Wallpaper** (⌘N).",
+          "Click **Add Wallpaper** in the MacWall toolbar or press **⌘O**.",
           "Pick **Private**, then drag your videos in or click **Choose Videos**. You can add up to 10 at a time.",
-          "Add them to your Library, then open one and click **Set Wallpaper**.",
+          "Click **Add to Library**, then open a video in Library and click **Set Wallpaper**.",
         ],
       },
       { type: "h2", text: "Supported formats" },
@@ -367,7 +382,7 @@ export const docsPages: DocsPage[] = [
         items: [
           `**${macwallImportFormatsLabel}** with H.264 or HEVC inside, the best choice: both decode on Apple's media hardware.`,
           "**ProRes, AV1 or VP9 inside**: MacWall converts these when you set them, and the wallpaper can look black until that finishes. Export H.264 or HEVC instead.",
-          "**GIFs and still images** can't be added as private wallpapers. Convert a GIF to an MP4 first.",
+          "**JPG, PNG and HEIC** pictures work under Private. MacWall turns each into a three-second loop of the same frame. To preserve motion in an animated GIF, convert it to MP4 first.",
         ],
       },
       { type: "h2", text: "Encoding settings that look and run best" },
@@ -389,7 +404,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Share a wallpaper with everyone" },
       {
         type: "p",
-        text: "To submit a video to the public catalog, choose **Upload Wallpaper** → **Public**. Every upload is reviewed before it appears in Community, and **Submissions** shows whether each one is pending, approved or rejected. Public uploads need at least 1920×1080 and at most 300 MB.",
+        text: "To submit a video from the app with Pro, choose **Add Wallpaper → Public**. You can also use the [website submission form](/upload). Every upload is reviewed before it appears in Community, and **Submissions** shows whether each one is pending, approved or rejected. Public uploads need at least 1920×1080 and at most 300 MB.",
       },
     ],
     faq: [
@@ -405,11 +420,11 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Can I import videos without Pro?",
-        answer: `No. Adding your own videos needs Pro; it isn't part of the ${macwallTrial.name}, which covers ${macwallTrial.includesLabel}.`,
+        answer: `Yes. ${macwallTrial.imports}`,
       },
       {
         question: "Can I use a GIF as a live wallpaper?",
-        answer: `Not directly. MacWall adds video files (${macwallImportFormatsLabel}). Convert the GIF to an H.264 or HEVC MP4 first, which also makes it smaller and smoother.`,
+        answer: `Convert the animated GIF to an H.264 or HEVC MP4 to keep its motion. Adding an image as a picture produces a still loop.`,
       },
     ],
   }),
@@ -440,17 +455,17 @@ export const docsPages: DocsPage[] = [
       {
         type: "ul",
         items: [
-          "Set a wallpaper as usual. The Lock Screen and screen saver show the same wallpaper as the desktop, sound included, even while MacWall is closed.",
-          "**Play only on the Lock Screen** (Settings → Lock Screen): your desktop rests on a still frame, and the wallpaper moves when you lock your Mac or the screen saver starts, then slows to a stop when you unlock, like Apple's Aerials.",
-          "**Play the wallpaper while locked**: turn it off and the Lock Screen holds the frame it was on, which saves battery.",
-          `For a different wallpaper on the Lock Screen, switch to ${appPlayback.setting} playback.`,
+          "Set a desktop wallpaper first. By default the Lock Screen and screen saver share it, even when MacWall is closed.",
+          "In **Settings → Lock Screen → Wallpaper moves**, choose **Everywhere**, **Only when locked** to keep the desktop still, or **Desktop only** to hold a still frame when locked.",
+          "For a separate loop, open a second wallpaper and choose **Lock Screen Only** from the menu beside **Set Wallpaper**. Choosing **Desktop & Lock Screen** replaces both.",
+          "To rotate the Lock Screen, turn on **A different wallpaper each lock**. It needs at least two wallpapers in your Shuffle collection.",
         ],
       },
       { type: "h2", text: `With ${appPlayback.setting} playback` },
       {
         type: "ol",
         items: [
-          "Activate Pro. See [License and activation](/docs/license-and-activation).",
+          "Start the trial or [activate Pro](/docs/license-and-activation).",
           "Open MacWall → **Settings** → **Lock Screen** and turn on **Show on Lock Screen and screen saver**.",
           "Set a wallpaper as usual. The menu next to **Set Wallpaper** picks Desktop & Lock Screen, Desktop Only or Lock Screen Only.",
           "For a different Lock Screen wallpaper, open it, click the arrow next to **Set Wallpaper** and choose **Lock Screen Only**.",
@@ -460,6 +475,11 @@ export const docsPages: DocsPage[] = [
       {
         type: "p",
         text: "**Lock Screen only** in Settings → Lock Screen makes Set Wallpaper change only the Lock Screen. macOS then shows a still of that wallpaper on the desktop, because it uses one picture for both.",
+      },
+      { type: "h2", text: "Music controls on the Lock Screen" },
+      {
+        type: "p",
+        text: "The [Lock Screen music player](/blog/mac-lock-screen-music-player) works independently of wallpaper video. While MacWall is running, the clickable player can appear on supported Macs running macOS 15 or later. Choose a player style in **Settings → Lock Screen**. A macOS update can affect availability.",
       },
       { type: "h2", text: "How macOS handles it" },
       {
@@ -490,7 +510,7 @@ export const docsPages: DocsPage[] = [
     faq: [
       {
         question: "Does the Lock Screen video drain battery while locked?",
-        answer: `With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you turn off Play the wallpaper while locked, which holds the frame and saves battery. Once the display sleeps nothing is decoded. With ${appPlayback.setting} playback the desktop stops while the Mac is locked.`,
+        answer: `With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you choose Desktop only in Settings → Lock Screen → Wallpaper moves. Once the display sleeps nothing is decoded. With ${appPlayback.setting} playback the desktop stops while the Mac is locked.`,
       },
       {
         question: "Can I get a live Lock Screen on macOS 15?",
@@ -503,7 +523,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Can the Lock Screen and desktop use different wallpapers?",
-        answer: `Yes, with ${appPlayback.setting} playback: open a wallpaper, click the arrow next to Set Wallpaper and choose Lock Screen Only. With ${systemPlayback.setting} playback the Lock Screen always shows the desktop's wallpaper.`,
+        answer: `Yes. On macOS 26 or later, set the desktop first. Open a second wallpaper, click the arrow beside Set Wallpaper and choose Lock Screen Only. This works with both ${systemPlayback.setting} and ${appPlayback.setting} playback.`,
       },
     ],
     sources: [
@@ -566,13 +586,13 @@ export const docsPages: DocsPage[] = [
         items: [
           `Setting any of the ${macwallCatalog.liveCountLabel} live wallpapers on your desktop`,
           `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
-          "Adding your own videos as wallpapers",
-          "Sharing your wallpapers with the community",
+          "Importing your own videos and pictures after the trial",
+          "Submitting your videos to the community from the Mac app",
         ],
       },
       {
         type: "p",
-        text: "Synced lyrics in Music and the Notch Hub are not part of Pro: they work for everyone. Updates are free for every license.",
+        text: `${macwallTrial.imports} Synced lyrics and the Notch Hub work without Pro. Updates are free for every license.`,
       },
       { type: "h2", text: "Refunds" },
       {
@@ -606,7 +626,7 @@ export const docsPages: DocsPage[] = [
     title: "MacWall Performance & Battery Settings",
     headline: "Tune performance, CPU, and battery behavior",
     description:
-      "MacWall 4.1.0 pause rules: full-screen apps, display sleep, Pause on battery, Lower quality on battery and Pause when busy, and how to check CPU use.",
+      "Learn when MacWall pauses live wallpapers, which battery settings are optional and how to measure CPU use and energy impact in Activity Monitor.",
     keywords: [
       "live wallpaper cpu usage mac",
       "macwall battery",
@@ -619,15 +639,16 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: "MacWall's design goal is that you forget it is running. Video frames are decoded by the Mac's media hardware through Apple's video frameworks rather than by the CPU, and when nobody can see the wallpaper, playback stops instead of running in the background.",
+        text: "MacWall pauses behind full-screen apps by default. If you usually work in several overlapping windows, there is a separate setting for that. Both options are in **Settings → Battery & Performance**.",
       },
       { type: "h2", text: "Pause rules" },
       {
         type: "ul",
         items: [
-          `**${power.pauseBehindFullScreen.label}** (on by default): a display covered by a full-screen app, or by windows over the whole desktop, stops decoding until the wallpaper is visible again.`,
+          `**${power.pauseBehindFullScreen.label}** is on by default. A full-screen app pauses the wallpaper on the display it covers.`,
+          `**${power.pauseWhenDesktopCovered.label}** is off by default. Turn it on to pause a wallpaper when regular windows hide most of that display.`,
           "**Displays asleep**: always. Nothing decodes while the displays sleep.",
-          `**Screen locked**: with ${appPlayback.setting} playback the desktop stops while the Mac is locked. With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you turn off Play the wallpaper while locked.`,
+          `**Screen locked**: with ${appPlayback.setting} playback the desktop stops while the Mac is locked. With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you choose **Desktop only** in Settings → Lock Screen → Wallpaper moves.`,
           `**${power.pauseOnBattery.label}** (off by default): since 4.1.0 it ${power.pauseOnBattery.detail}, even while MacWall is closed. Pressing Play overrides it until you plug in or unplug again. Through 4.0.9 it acted only in Low Power Mode or at the low-battery warning.`,
           `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}. With ${appPlayback.setting} playback it caps the wallpaper at 1920 pixels and 30 fps. It's not needed while ${power.pauseOnBattery.label} is on, since the wallpaper is already paused then.`,
           `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}, then plays again when the load drops.`,
@@ -635,7 +656,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         type: "p",
-        text: `All of these live in ${power.settingsPath}. A paused wallpaper keeps its last frame and starts again on its own.`,
+        text: `Find playback pause settings in ${power.settingsPath} and Lock Screen motion in Settings → Lock Screen. Automatic pauses hold the last frame and resume playback when the pause condition clears.`,
       },
       { type: "h2", text: "Playback mode and CPU" },
       {

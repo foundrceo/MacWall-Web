@@ -171,7 +171,7 @@ const BLOCKS: readonly Block[] = [
     cards: [
       {
         title: "Import your own videos and pictures.",
-        body: `Add ${macwallImportFormatsLabel} clips, or JPEG, PNG and HEIC pictures, as private wallpapers, up to 10 at once. They stay on your Mac.`,
+        body: `During the trial or with Pro, add up to 10 ${macwallImportFormatsLabel} clips or JPG, PNG and HEIC pictures at once. They stay on your Mac.`,
         still: {
           file: "family-import",
           width: 1920,
@@ -180,7 +180,6 @@ const BLOCKS: readonly Block[] = [
           focus: "object-left",
         },
         wide: true,
-        pro: true,
       },
       {
         title: "Community uploads.",

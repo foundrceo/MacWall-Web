@@ -317,6 +317,48 @@ test("titles name MacWall once", () => {
   )
 })
 
+test("wallpaper robots match sitemap eligibility without changing the URL", async () => {
+  const { isIndexableWallpaper } =
+    await import("../lib/seo/wallpaper-detail-content.ts")
+  const { wallpaperDetailMetadata } =
+    await import("../lib/seo/wallpaper-metadata.ts")
+  const { wallpaperDetailPath } = await import("../lib/public-catalog/urls.ts")
+  const uuid = "918d4150-36a6-4bab-aead-172e566fd0c9"
+  const base = {
+    name: "Example",
+    category: "Others",
+    tags: ["stadium"],
+    thumbUrl: "https://example.org/test.jpg",
+    durationSeconds: 12,
+    resolution: "3840x2160",
+  }
+
+  for (const [overrides, eligible] of [
+    [{ id: "example", tags: [] }, false],
+    [{ id: "example", tags: ["Others", "community"] }, false],
+    [{ id: "example", name: "Rain", tags: [] }, true],
+    [{ id: "example-moewalls-com" }, false],
+    [{ id: "example-wallhaven-com-abcdef12" }, false],
+    [{ id: "leo-messi" }, false],
+    [{ id: uuid, name: "Kylian Mbappé" }, false],
+    [{ id: "stadium", tags: ["football", "messi"] }, true],
+    [{ id: "messier-galaxy" }, true],
+    [{ id: "example-wallhaven-comet" }, true],
+    [{ id: uuid, name: "Football stadium" }, true],
+  ]) {
+    const wallpaper = { ...base, ...overrides }
+    const path = wallpaperDetailPath(wallpaper)
+    const metadata = wallpaperDetailMetadata(wallpaper)
+    assert.equal(isIndexableWallpaper(wallpaper), eligible, path)
+    assert.deepEqual(
+      metadata.robots,
+      eligible ? undefined : { index: false, follow: true },
+      path
+    )
+    assert.equal(metadata.alternates.canonical, ORIGIN + path)
+  }
+})
+
 test("page metadata: og:locale, twitter image alt, no keywords meta", () => {
   const seo = createSeoPageMetadata({
     slug: "x",

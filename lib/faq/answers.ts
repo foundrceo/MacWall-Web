@@ -147,12 +147,12 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
       description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
-      answer: `No. ${name} is a paid app with a free ${macwallTrial.hours}-hour trial: every Mac gets one trial of ${macwallTrial.includesLabel}, with no card. After that, Pro is a one-time payment for ${minMacs} Macs or more, with no subscription. ${proCostSentence(pro)}`,
+      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Setting wallpapers afterward requires Pro, a one-time purchase for ${minMacs} or more Macs. Synced lyrics and Notch Hub stay free. ${proCostSentence(pro)}`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
           type: "p",
-          text: `${macwallTrial.summary} Starting the trial needs an internet connection. The catalog has ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
+          text: `${macwallTrial.summary} The catalog has ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
         },
         {
           type: "p",
@@ -329,6 +329,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           type: "ul",
           items: [
             `**${power.pauseBehindFullScreen.label}** (on by default): a display covered by a full-screen app stops decoding until the wallpaper can be seen again.`,
+            `**${power.pauseWhenDesktopCovered.label}** is off by default. Enable it if you want regular windows that hide most of a display to pause that wallpaper too.`,
             `**${power.pauseOnBattery.label}** (off by default): ${power.pauseOnBattery.detail}, even while ${name} is closed.`,
             `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}.`,
             `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}. Turn it on for games, exports and builds in a window.`,
@@ -341,7 +342,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             "**The video**: a higher resolution or frame rate means more decoding. An 8K or 60 fps file of your own takes far more work than a 4K loop at 30 fps, so export at your display's resolution and 24 to 30 fps.",
             "**The codec**: ProRes, AV1 or VP9 inside your own video is converted when you set it, which takes a while. H.264 and HEVC play as they are.",
             `**Displays**: each display with its own wallpaper adds decoding work. With ${systemPlayback.setting} playback, displays showing the same wallpaper share one player.`,
-            `**The Lock Screen**: with ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you turn off **Play the wallpaper while locked** in Settings → Lock Screen. Once the display sleeps, nothing is decoded.`,
+            `**The Lock Screen**: with ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you choose **Desktop only** in Settings → Lock Screen → Wallpaper moves. Once the display sleeps, nothing is decoded.`,
           ],
         },
         { type: "h2", text: "Measure it on your own Mac" },
@@ -414,8 +415,9 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           type: "ul",
           items: [
-            `**${systemPlayback.setting}** (the homepage calls it ${systemPlayback.marketing}): the Lock Screen and screen saver show the desktop's wallpaper, moving, even while ${name} is closed. **Play only on the Lock Screen** keeps the desktop on a still frame and moves the wallpaper only when you lock your Mac or the screen saver starts.`,
-            `**${appPlayback.setting}** (${appPlayback.marketing}): the Lock Screen can have its own wallpaper. Open one, click the arrow next to **Set Wallpaper** and choose **Lock Screen Only**. macOS plays it the way it plays Apple's aerials, so the first apply takes a moment.`,
+            `**${systemPlayback.setting}** (${systemPlayback.marketing}) keeps playing even while ${name} is closed. Choose **Settings → Lock Screen → Wallpaper moves → Only when locked** to keep the desktop still.`,
+            `**${appPlayback.setting}** (${appPlayback.marketing}) converts the Lock Screen video for macOS to play. The first conversion can take a moment.`,
+            "In either mode, set the desktop first. To give the Lock Screen its own video, open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**.",
           ],
         },
         {
@@ -469,21 +471,21 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: "Can I use my own video as a wallpaper on Mac?",
       navLabel: "Your own video",
       title: "Can You Set a Video as Your Mac Wallpaper?",
-      description: `Not with macOS alone, which takes only images. ${name} Pro adds your own ${macwallImportFormatsLabel} videos as private live wallpapers on your Mac.`,
-      answer: `Not with macOS alone: System Settings takes photos and image files, not videos. ${name} Pro adds your own ${macwallImportFormatsLabel} files as private live wallpapers that stay on your Mac. Videos with H.264 or HEVC inside play best. GIFs and still images can't be added privately, so convert a GIF to MP4 first.`,
+      description: `Import a video from your Mac as a private live wallpaper in ${name}. Try ${macwallImportFormatsLabel} files during the free trial or with Pro.`,
+      answer: `Yes. Use ${name} → Add Wallpaper → Private to set one of your own videos as wallpaper. Supported formats include ${macwallImportFormatsLabel}. Private files stay on your Mac. H.264 and HEVC play best. ${macwallTrial.imports}`,
       details: [
         { type: "h2", text: "Add a video in three steps" },
         {
           type: "ol",
           items: [
-            `In ${name}, choose **Upload Wallpaper** (⌘N) and pick **Private**.`,
+            `In ${name}, click **Add Wallpaper** and choose **Private**, or press **⌘O**.`,
             "Drag in up to 10 videos at a time, or click **Choose Videos**.",
             "Click **Add to Library**, then open a video and click **Set Wallpaper**.",
           ],
         },
         {
           type: "p",
-          text: `Adding your own videos needs Pro. The ${macwallTrial.name} covers ${macwallTrial.includesLabel}, not imports.`,
+          text: "You can also add JPG, PNG and HEIC pictures privately. For an animated GIF, convert it to MP4 first to keep the motion.",
         },
         { type: "h2", text: "Export settings that play best" },
         {
@@ -544,9 +546,9 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           type: "ul",
           items: [
-            "**Every display**: Set Wallpaper applies to all displays, and the same wallpaper plays in step on each.",
+            "Choose **All Displays** from the Set Wallpaper menu to synchronize one loop across your screens.",
             "**One display**: open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display under Display.",
-            "**Settings → Displays** shows what plays on each display.",
+            "**Settings → Displays** lets you choose whether Set Wallpaper changes every display or just the one with the MacWall window. Automatic rotation changes them all.",
           ],
         },
         { type: "h2", text: "Ultrawide and mixed sizes" },

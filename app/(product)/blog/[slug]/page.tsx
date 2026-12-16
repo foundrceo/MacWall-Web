@@ -1,3 +1,5 @@
+import { blogCoverAlt } from "@/lib/blog/cover-alt"
+import Link from "next/link"
 import { ArticleBody } from "@/components/articles/article-body"
 import { ArticleCta } from "@/components/articles/article-cta.client"
 import { ArticleHeader, MetaDot } from "@/components/articles/article-header"
@@ -6,7 +8,7 @@ import { BlogThumb } from "@/components/articles/blog-thumb"
 import { formatArticleDate } from "@/components/articles/date"
 import { RelatedBlogArticles } from "@/components/articles/related"
 import { BlogNav } from "@/components/articles/section-nav"
-import { Section } from "@/components/product/layout"
+import { Container, Section } from "@/components/product/layout"
 import { JsonLd } from "@/components/seo/json-ld"
 import {
   blogArticleLastModified,
@@ -32,7 +34,6 @@ import {
 } from "@/lib/seo/json-ld-helpers"
 import { createSeoPageMetadata } from "@/lib/seo/create-page-metadata"
 import { canonicalSiteOrigin } from "@/lib/site-url"
-import { ogImageForPath } from "@/lib/seo/og-images"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -60,12 +61,12 @@ export async function generateMetadata({
     openGraphType: "article",
     publishedTime: article.publishedAt,
     modifiedTime: blogArticleLastModified(article),
-    // The generated share card when there is one, else the blog poster.
-    image: ogImageForPath(article.pathname) ?? {
+    // Use the same illustration as the article, cropped for social previews.
+    image: {
       url: posterUrl,
       width: 1200,
       height: 630,
-      alt: article.headline,
+      alt: blogCoverAlt[slug] ?? article.headline,
     },
   })
 }
@@ -136,6 +137,12 @@ export default async function BlogArticlePage({ params }: PageProps) {
   const relatedGuides = getRelatedGuides(slug)
   const coverSrc = blogTilePoster(slug, article.category, "tile")
 
+  const contents = article.sections.flatMap((block) =>
+    block.type === "h2" && block.id ? [{ id: block.id, label: block.text }] : []
+  )
+  if (article.faq?.length)
+    contents.push({ id: "article-faq", label: "Frequently asked questions" })
+
   const showUpdated = Boolean(
     article.updatedAt && article.updatedAt > article.publishedAt
   )
@@ -155,6 +162,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
         lead={<p>{article.description}</p>}
         meta={
           <>
+            <Link href="/about" className="hover:underline" prefetch={false}>
+              MacWall team
+            </Link>
+            <MetaDot />
             <span>{article.readMinutes} min read</span>
             <MetaDot />
             <span>
@@ -179,7 +190,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
         media={
           <BlogThumb
             src={coverSrc}
-            alt={article.headline}
+            alt={blogCoverAlt[slug] ?? article.headline}
             sizes="(min-width: 1120px) 980px, 88vw"
             priority
             className="rounded-tile squircle"
@@ -187,6 +198,26 @@ export default async function BlogArticlePage({ params }: PageProps) {
         }
       />
       <Section tone="light" space="none" className="pb-20 md:pb-28">
+        {contents.length > 2 ? (
+          <Container width="copy" className="mb-8 font-system">
+            <details className="border-y border-current/15 py-4">
+              <summary className="cursor-pointer text-[17px] font-semibold">
+                In this article
+              </summary>
+              <nav aria-label="In this article">
+                <ol className="mt-3 space-y-2 text-[16px] text-ink-soft">
+                  {contents.map(({ id, label }) => (
+                    <li key={id}>
+                      <a href={`#${id}`} className="hover:underline">
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </details>
+          </Container>
+        ) : null}
         <ArticleBody
           sections={article.sections}
           afterFirstSection={<ArticleCta slug={article.slug} pageType="blog" />}

@@ -14,7 +14,7 @@ import {
   LEGACY_CATEGORY_SLUG_REDIRECTS,
 } from "@/lib/seo/category-slugs"
 import { WALLPAPER_COLLECTIONS_HUB_PATH } from "@/lib/seo/wallpaper-collections"
-import { isThinWallpaper } from "@/lib/seo/wallpaper-detail-content"
+import { isIndexableWallpaper } from "@/lib/seo/wallpaper-detail-content"
 
 // No `robots` here: the framework already marks not-found responses noindex.
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ async function loadPicks(): Promise<{
     const popular: NotFoundPick[] = []
     // The index is most-liked first.
     for (const wallpaper of wallpapers) {
-      if (isThinWallpaper(wallpaper)) continue
+      if (!isIndexableWallpaper(wallpaper)) continue
       const pick = {
         href: wallpaperDetailPath(wallpaper),
         name: wallpaper.name,

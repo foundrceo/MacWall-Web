@@ -2,12 +2,17 @@
  * Request and response rules the Worker applies around vinext
  * (worker/index.ts). No vinext imports, so tests can load this module.
  */
-import { negotiatedMarkdownPath } from "../lib/http/markdown-negotiation"
+import {
+  isHtmlOnlyPage,
+  negotiatedMarkdownPath,
+} from "../lib/http/markdown-negotiation"
 import {
   CATALOG_PATHS_API_PATH,
   isCatalogPathsPayload,
+  parseWallpaperDetailPath,
   type CatalogPathsPayload,
 } from "../lib/public-catalog/redirects"
+import { wallpaperSlugHold } from "../lib/seo/wallpaper-indexing"
 
 /** Apex origin; `www.` is redirected there anyway (next.config.mjs). */
 export const SITE_ORIGIN = "https://macwall.app"
@@ -24,13 +29,13 @@ export function canonicalRequestOrigin(url: URL): string {
 const QUERY_FORWARDING_PATHS = new Set(["/checkout", "/wallpaper"])
 
 /**
- * Page URLs: everything with a Markdown twin. API routes, framework paths,
+ * Page URLs include the HTML-only upload form. API routes, framework paths,
  * admin, files and the redirect endpoints above are left alone.
  */
 export function isPageRequest(method: string, pathname: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false
   if (QUERY_FORWARDING_PATHS.has(pathname)) return false
-  return negotiatedMarkdownPath(pathname) !== null
+  return isHtmlOnlyPage(pathname) || negotiatedMarkdownPath(pathname) !== null
 }
 
 /** Exact tracking-only keys; any `utm_*` key counts too. */
@@ -254,8 +259,14 @@ export function applyResponseRules(
   }
 
   if (negotiated && markdownPath !== null) {
-    // The twin's own `.md` URL stays noindex; the page URL must not inherit it.
-    headers.delete("x-robots-tag")
+    // Mirror the review hold on the negotiated representation. Ordinary
+    // canonical pages must not inherit noindex from the direct .md URL.
+    const detail = parseWallpaperDetailPath(pathname)
+    if (detail && wallpaperSlugHold(detail.slug)) {
+      headers.set("x-robots-tag", "noindex, follow")
+    } else {
+      headers.delete("x-robots-tag")
+    }
     headers.set("content-location", markdownPath)
     changed = true
   }

@@ -13,7 +13,7 @@ export const featureArticles: BlogArticleInput[] = [
       "What macOS documents for multiple displays, how to span an image, and live wallpapers per display with MacWall.",
     category: "features",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-10-27",
+    updatedAt: "2026-12-15",
     keywords: [
       "dual monitor wallpaper",
       "dual monitor wallpaper mac",
@@ -140,7 +140,7 @@ export const featureArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "This works best with two identical displays. A MacBook Pro (254 ppi) next to a Studio Display (218 ppi) shows the same image at different physical sizes, so the two halves will not line up exactly at the seam.",
+        text: "For separate backgrounds, leave [automatic wallpaper changes](/blog/schedule-wallpaper-mac) off. They apply to all displays. You can also [put Notch Hub on an external monitor](/blog/macbook-notch-external-monitor). Splitting one image works best with two identical displays. A MacBook Pro (254 ppi) next to a Studio Display (218 ppi) shows the same image at different physical sizes, so the two halves will not line up exactly at the seam.",
       },
       { type: "h2", text: "Wallpaper sizes for common Apple display pairs" },
       {

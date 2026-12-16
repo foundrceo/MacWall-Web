@@ -143,6 +143,6 @@ test("the sitemap stays one /sitemap.xml with no video entries", () => {
   assert.doesNotMatch(source, /generateSitemaps/)
   // Previews aren't fetchable yet; video entries would list failing URLs.
   assert.doesNotMatch(source, /videos\s*:/)
-  // Noindex (thin) wallpaper pages stay out.
-  assert.match(source, /filter\(\(entry\) => !entry\.thin\)/)
+  // Thin pages and review holds are noindex.
+  assert.match(source, /filter\(\(entry\) => entry\.indexable\)/)
 })

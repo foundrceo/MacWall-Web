@@ -13,10 +13,10 @@ import type { ContentBlock, ContentFaq } from "@/lib/content/types"
  * category, and no FAQ quotes a price (prices change with sales and region;
  * /pricing is the one place they live).
  *
- * Product facts here match the shipped app (4.1.0): macOS 15 or later on
+ * Product facts here match the shipped app (4.2.1): macOS 15 or later on
  * Apple silicon and Intel, Lock Screen and screen saver on macOS 26 or
  * later, "Set Wallpaper" with a per-display menu, imports in MP4, MOV or
- * M4V with Pro.
+ * M4V during the trial or with Pro.
  */
 
 export type CategorySeo = {
@@ -82,7 +82,7 @@ export const categorySeo = {
       {
         question: "Can I use my Wallpaper Engine anime wallpapers on a Mac?",
         answer:
-          "Not in MacWall: it can't open Wallpaper Engine projects. Its anime loops are its own catalog, and with Pro you can import MP4, MOV or M4V clips you made or have the rights to use.",
+          "Not in MacWall: it can't open Wallpaper Engine projects. It has its own anime catalog. During the trial or with Pro, you can import MP4, MOV or M4V clips you made or have the rights to use.",
       },
       {
         question: "Are these official wallpapers from the anime studios?",
@@ -324,7 +324,7 @@ export const categorySeo = {
       {
         question: "Can I make my own abstract live wallpaper?",
         answer:
-          "Yes, with Pro: export your animation as an MP4, MOV or M4V file and import it in MacWall. H.264 or HEVC video plays best; MacWall converts ProRes, AV1 or VP9 files your Mac can't play directly when you set them.",
+          "Yes. Export your animation as an MP4, MOV or M4V file and import it in MacWall during the trial or with Pro. H.264 or HEVC video plays best. MacWall converts ProRes, AV1 or VP9 files your Mac can't play directly when you set them.",
       },
       {
         question: "Do abstract wallpapers work across two displays?",
@@ -472,7 +472,7 @@ export const galleryIndexSeo: GalleryIndexSeo = {
     {
       question: "Can I download these wallpapers as video files?",
       answer:
-        "No. The wallpapers play inside the MacWall app and are for personal use there; they can't be redistributed. With Pro you can also import your own MP4, MOV or M4V clips.",
+        "No. The wallpapers play inside the MacWall app and are for personal use there; they can't be redistributed. You can import your own MP4, MOV or M4V clips during the trial or with Pro.",
     },
     {
       question: "Do they work on Intel Macs?",

@@ -1,3 +1,12 @@
+import { creatorArticles } from "@/lib/blog/articles/creators"
+import { fieldArticles } from "@/lib/blog/articles/field"
+import { desktopArticles } from "@/lib/blog/articles/desktop"
+import { performanceArticles } from "@/lib/blog/articles/performance"
+import { listeningArticles } from "@/lib/blog/articles/listening"
+import { discoveryArticles } from "@/lib/blog/articles/discovery"
+import { controlsArticles } from "@/lib/blog/articles/controls"
+import { musicArticles } from "@/lib/blog/articles/music"
+import { scheduleArticles } from "@/lib/blog/articles/schedule"
 import { comparisonArticles } from "@/lib/blog/articles/comparisons"
 import { explainerArticles } from "@/lib/blog/articles/explainers"
 import { featureArticles } from "@/lib/blog/articles/features"
@@ -14,7 +23,9 @@ import type { BlogArticle, BlogArticleInput } from "@/lib/content/types"
  */
 const featuredSlugs = [
   "how-to-set-live-wallpaper-mac",
+  "spotify-apple-music-lyrics-mac",
   "macbook-wallpaper-size",
+  "macbook-notch-external-monitor",
   "how-to-change-lock-screen-on-mac",
   "macos-wallpapers",
   "dynamic-wallpaper-vs-live-wallpaper-mac",
@@ -32,9 +43,32 @@ export function blogArticleWordCount(
   return contentWordCount(article.sections, article.faq)
 }
 
+/** Keep published deep links and assign a unique target to every other section. */
+function withSectionIds(sections: BlogArticleInput["sections"]) {
+  const taken = new Set(
+    sections.flatMap((block) =>
+      block.type === "h2" && block.id ? [block.id] : []
+    )
+  )
+  return sections.map((block) => {
+    if (block.type !== "h2" || block.id) return block
+    const base =
+      block.text
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "section"
+    let id = base
+    for (let i = 2; taken.has(id); i++) id = base + "-" + i
+    taken.add(id)
+    return { ...block, id }
+  })
+}
+
 function withReadTime(article: BlogArticleInput): BlogArticle {
   return {
     ...article,
+    sections: withSectionIds(article.sections),
     readMinutes: readMinutesForWords(blogArticleWordCount(article)),
   }
 }
@@ -50,6 +84,16 @@ export function blogArticleLastModified(
 
 export const blogArticles: BlogArticle[] = [
   ...guideArticles,
+  ...scheduleArticles,
+  ...creatorArticles,
+  ...fieldArticles,
+  ...desktopArticles,
+  ...performanceArticles,
+  ...listeningArticles,
+  ...discoveryArticles,
+
+  ...musicArticles,
+  ...controlsArticles,
   ...comparisonArticles,
   ...featureArticles,
   ...macosArticles,

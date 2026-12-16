@@ -190,7 +190,7 @@ const resizer: ToolPage = {
     },
     {
       question: "Can I make a live wallpaper with this?",
-      answer: `This tool makes still images. For moving wallpapers, ${macwall.name} plays video loops behind your windows, and Pro can import your own videos.`,
+      answer: `This tool makes still images. For moving wallpapers, ${macwall.name} plays video loops behind your windows, and you can import your own clips during the trial or with Pro.`,
     },
   ],
   sections: [],

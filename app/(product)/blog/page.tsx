@@ -1,18 +1,19 @@
-import { BlogTile, TileGrid } from "@/components/articles/article-tiles"
+import { BlogLibrary } from "./library.client"
+import { blogTopic } from "@/lib/blog/topics"
 import { BlogNav } from "@/components/articles/section-nav"
 import { Container, Section } from "@/components/product/layout"
 import { PageHeader } from "@/components/product/page-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { blogArticleLastModified, blogArticles } from "@/lib/blog"
-import { macwallLockScreenMacOSVersion } from "@/lib/macwall-site"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
 import { collectionPageJsonLd } from "@/lib/seo/json-ld-helpers"
 import type { Metadata } from "next"
 
-const PAGE_DESCRIPTION = `Guides, app comparisons and macOS news for live wallpapers on Mac, with ${macwallLockScreenMacOSVersion} Lock Screen tips and battery advice from the MacWall team.`
+const PAGE_DESCRIPTION =
+  "Set live wallpapers, schedule scenes, add floating lyrics for Spotify and Apple Music, and use your MacBook notch and Lock Screen with MacWall."
 
 export const metadata: Metadata = createSimplePageMetadata({
-  title: "Blog: Mac Live Wallpaper Guides and Comparisons",
+  title: "MacWall Guides for Wallpapers, Lyrics and Notch Hub",
   description: PAGE_DESCRIPTION,
   path: "/blog",
 })
@@ -22,13 +23,32 @@ function blogLastModified(): string | undefined {
   return blogArticles.map(blogArticleLastModified).sort().at(-1)
 }
 
-/**
- * The blog index in Apple Newsroom's format: the lead post as a wide tile,
- * then every other post as a mockup tile, in the blog's own order (pillar
- * guides first, then newest).
- */
 export default function BlogPage() {
-  const [lead, ...rest] = blogArticles
+  // Keep full article bodies and FAQs on the server.
+  const posts = blogArticles.map(
+    ({
+      slug,
+      category,
+      publishedAt,
+      title,
+      headline,
+      excerpt,
+      description,
+      readMinutes,
+      keywords,
+    }) => ({
+      slug,
+      category,
+      publishedAt,
+      title,
+      headline,
+      excerpt,
+      description,
+      readMinutes,
+      keywords,
+      topic: blogTopic(slug),
+    })
+  )
 
   return (
     <>
@@ -52,30 +72,22 @@ export default function BlogPage() {
         align="start"
         intro={
           <p>
-            Guides to wallpapers, the Lock Screen and screen savers on Mac, plus
-            comparisons and macOS notes from the MacWall team.
+            Explore {posts.length} guides to live wallpapers, music, Mac
+            displays and everyday fixes.
           </p>
         }
         className="pb-10! md:pb-14!"
       />
-      {lead ? (
-        <Section tone="light" space="none" aria-label="All articles" className="pb-20 md:pb-28 lg:pb-32">
-          <Container width="wide">
-            <TileGrid>
-              <BlogTile article={lead} lead headingAs="h2" priority />
-              {rest.map((article, index) => (
-                <BlogTile
-                  key={article.slug}
-                  article={article}
-                  headingAs="h2"
-                  excerpt
-                  priority={index < 3}
-                />
-              ))}
-            </TileGrid>
-          </Container>
-        </Section>
-      ) : null}
+      <Section
+        tone="light"
+        space="none"
+        aria-label="All articles"
+        className="pb-20 md:pb-28 lg:pb-32"
+      >
+        <Container width="wide">
+          <BlogLibrary posts={posts} />
+        </Container>
+      </Section>
     </>
   )
 }

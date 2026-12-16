@@ -65,6 +65,8 @@
 import { readdirSync, readFileSync, statSync, appendFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
+import { isHtmlOnlyPage } from "../lib/http/markdown-negotiation.ts"
+import { wallpaperSlugHold } from "../lib/seo/wallpaper-indexing.ts"
 
 const args = process.argv.slice(2)
 const origin = (
@@ -99,21 +101,6 @@ const CATEGORY_SLUGS = [
   "dark",
   "abstract",
   "others",
-]
-/**
- * Real people named by the `rights: "likeness"` collections in
- * lib/seo/wallpaper-collections.ts (football, ronaldo). Their detail pages
- * stay out of the sitemap until the rights review clears them. Extend this
- * list when another likeness collection is added.
- */
-const LIKENESS_DENYLIST = [
-  /ronaldo/,
-  /cristiano/,
-  /(^|-)cr7(-|$)/,
-  /(^|-)messi(-|$)/,
-  /mbapp/,
-  /neymar/,
-  /haaland/,
 ]
 /** Other apps named in comparison copy; a price next to them isn't MacWall's. */
 const COMPETITOR_NAMES = [
@@ -238,11 +225,11 @@ function firstElement(html, tag) {
   return html.slice(start, elementEnd(html, start, tag))
 }
 
-const sitePath = (url) => {
+function sitePath(url) {
   const u = new URL(url, origin)
   return `${u.pathname}${u.search}`
 }
-const isOwnUrl = (url) => {
+function isOwnUrl(url) {
   try {
     const host = new URL(url, origin).host
     return (
@@ -387,8 +374,9 @@ function jsonLdBlocks(html, path) {
   return blocks
 }
 
-const typesOf = (node) =>
-  [node?.["@type"]].flat().filter((t) => typeof t === "string")
+function typesOf(node) {
+  return [node?.["@type"]].flat().filter((t) => typeof t === "string")
+}
 
 function walkJson(value, visit, key) {
   if (Array.isArray(value)) value.forEach((v) => walkJson(v, visit, key))
@@ -433,8 +421,24 @@ function checkPageMeta(path, html, problems) {
 
 async function checkMarkdownTwin(path, html, problems) {
   const markdown = link(html, "alternate", "text/markdown")
+  // The interactive submission form explicitly opts out of Markdown.
+  // If it ever advertises a twin, verify it just like any other page.
+  if (!markdown && isHtmlOnlyPage(path)) {
+    const fallback = await request(path, {
+      headers: { Accept: "text/markdown" },
+    })
+    if (
+      fallback.status !== 200 ||
+      !/^text\/html\b/i.test(fallback.headers.get("content-type") ?? "")
+    )
+      problems.push("HTML-only form missing its HTML fallback")
+    await fallback.body?.cancel()
+    return
+  }
   if (!markdown) return problems.push("no rel=alternate text/markdown")
   const mdPath = new URL(markdown, origin).pathname
+  if (mdPath !== (path === "/" ? "/index.md" : `${path}.md`))
+    problems.push(`wrong markdown twin ${mdPath}`)
   const md = await request(mdPath)
   if (md.status !== 200) problems.push(`markdown twin HTTP ${md.status}`)
   if (!/noindex/i.test(md.headers.get("x-robots-tag") ?? ""))
@@ -447,6 +451,8 @@ async function checkMarkdownTwin(path, html, problems) {
   const negotiated = await request(path, {
     headers: { Accept: "text/markdown" },
   })
+  if (negotiated.status !== 200)
+    problems.push(`Accept: text/markdown HTTP ${negotiated.status}`)
   if (!/text\/markdown/.test(negotiated.headers.get("content-type") ?? ""))
     problems.push("Accept: text/markdown does not return Markdown")
   await negotiated.body?.cancel()
@@ -477,6 +483,10 @@ function appOffers(blocks) {
 
 const offerRegion = (offer) =>
   JSON.stringify(offer.eligibleRegion ?? "").includes('"IN"') ? "IN" : "default"
+// The multi-Mac license uses AggregateOffer.lowPrice for its starting price.
+function offerPrice(offer) {
+  return typesOf(offer).includes("AggregateOffer") ? offer.lowPrice : offer.price
+}
 const dollars = (value) =>
   value === undefined || value === null || value === ""
     ? undefined
@@ -489,7 +499,7 @@ function stalePrices(blocks, banner) {
   // when an outdated Offer still carries it.
   const current = new Set(
     offers
-      .map((o) => dollars(o.price))
+      .map((o) => dollars(offerPrice(o)))
       .filter((p) => p && p !== banner?.regular)
   )
   const regular = new Set()
@@ -646,6 +656,11 @@ async function crawl(path) {
 
   if (enabled("page")) {
     const info = checkPageMeta(path, html, problems)
+    if (
+      sitemapPaths.includes(path) &&
+      (info.noindex || /noindex/i.test(res.headers.get("x-robots-tag") ?? ""))
+    )
+      problems.push("noindex page listed in sitemap")
     await checkMarkdownTwin(path, html, problems)
     for (const p of problems) fail("page", path, p)
     pageData.set(path, info)
@@ -719,12 +734,12 @@ async function crawl(path) {
   if (["/", "/pricing", "/download"].includes(path) && enabled("offer-price")) {
     const banner = saleBanner(html)
     const offers = appOffers(blocks).filter(
-      (o) => offerRegion(o) === "default" && Number(o.price) > 0
+      (o) => offerRegion(o) === "default" && Number(offerPrice(o)) > 0
     )
     if (!offers.length)
       fail("offer-price", path, "no paid SoftwareApplication Offer")
     if (banner && offers.length) {
-      const prices = offers.map((o) => dollars(o.price))
+      const prices = offers.map((o) => dollars(offerPrice(o)))
       if (!prices.includes(banner.sale))
         fail(
           "offer-price",
@@ -742,7 +757,7 @@ async function crawl(path) {
           fail(
             "offer-price",
             path,
-            `sale Offer "${o.name ?? o.price}" has no priceValidUntil`
+            `sale Offer "${o.name ?? offerPrice(o)}" has no priceValidUntil`
           )
     }
   }
@@ -784,10 +799,18 @@ async function expectRedirect(from, to) {
       from,
       `HTTP ${res.status}${location ? ` -> ${location}` : ""} (want 308 -> ${to})`
     )
-  const target = sitePath(location)
+  // Compare the whole redirect, including the section the reader lands on.
+  const { hash } = new URL(location, origin)
+  const target = sitePath(location) + hash
   if (target !== to) fail("redirects", from, `308 -> ${target} (want ${to})`)
   const next = await request(location.startsWith("http") ? location : target)
-  await next.body?.cancel()
+  if (hash && next.status === 200) {
+    const html = await next.text()
+    if (!html.includes(`id="${hash.slice(1)}"`))
+      fail("redirects", from, `missing destination section ${hash}`)
+  } else {
+    await next.body?.cancel()
+  }
   if (next.status !== 200)
     fail(
       "redirects",
@@ -796,16 +819,14 @@ async function expectRedirect(from, to) {
     )
 }
 
-async function uuidWallpaper() {
-  const res = await request("/api/wallpapers?limit=60")
-  if (res.status !== 200) return undefined
-  const { wallpapers = [] } = await res.json()
-  for (const w of wallpapers) {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(w.id)) continue
-    const path = detailPaths.find(
-      (p) => p.endsWith(`-${w.id}`) || p.endsWith(`-${w.id.slice(0, 8)}`)
-    )
-    if (path) return { id: w.id, path }
+function uuidWallpaper() {
+  // New uploads may all have slug IDs. Sample a full UUID straight from the
+  // sitemap to exercise both legacy routes even when that item is older.
+  const uuid =
+    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+  for (const path of detailPaths) {
+    const match = path.match(uuid)
+    if (match) return { id: match[1], path }
   }
   return undefined
 }
@@ -853,7 +874,7 @@ if (enabled("redirects")) {
       [`${detail}?amp=1`, detail]
     )
   }
-  const uuid = await uuidWallpaper().catch(() => undefined)
+  const uuid = uuidWallpaper()
   if (uuid) {
     const category = uuid.path.split("/")[2]
     cases.push(
@@ -1097,9 +1118,15 @@ if (enabled("media")) {
   })
 }
 
+// Social tags point at production even in a preview. Test files shipped by
+// this build against its origin, and leave external image CDNs alone.
+function socialImageTarget(url) {
+  return isOwnUrl(url) ? sitePath(url) : url
+}
+
 if (enabled("og-image")) {
   await pool([...ogImages], async ([url, page]) => {
-    const res = await request(url).catch((e) => ({
+    const res = await request(socialImageTarget(url)).catch((e) => ({
       status: String(e),
       headers: new Headers(),
     }))
@@ -1161,10 +1188,10 @@ if (enabled("catalog-claim")) {
 
 if (enabled("sitemap-hygiene")) {
   for (const path of detailPaths) {
-    const slug = path.split("/").pop()
-    if (/-(moewalls|wallhaven)-com(-[0-9a-f]{8})?$/.test(slug))
+    const hold = wallpaperSlugHold(path.split("/").pop())
+    if (hold === "source")
       fail("sitemap-hygiene", path, "scraped-source slug in the sitemap")
-    if (LIKENESS_DENYLIST.some((re) => re.test(slug)))
+    if (hold === "likeness")
       fail(
         "sitemap-hygiene",
         path,

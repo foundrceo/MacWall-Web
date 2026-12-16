@@ -9,6 +9,7 @@ import {
   macwallCatalog,
   macwallImportFormatsLabel,
   macwallPlaybackModes,
+  macwallRotation,
   macwallSocialProof,
   macwallSupportedMacOS,
   macwallTrial,
@@ -23,7 +24,7 @@ const appPlayback = macwallPlaybackModes.app
  * Kept free of the page registry so it can be unit tested on its own.
  */
 export function llmsTxtSummary(now: number = Date.now()): string {
-  return `${macwall.name} is a native macOS app for live video wallpapers on the desktop, Lock Screen and screen saver, with a curated catalog of ${macwallCatalog.liveCountLabel} loops, most in 4K, and imports of your own ${macwallImportFormatsLabel} videos with Pro. ${macwallSupportedMacOS.summary} Two playback modes: ${systemPlayback.setting} (marketed as ${systemPlayback.marketing}, ${systemPlayback.minimumMacOS}+) keeps playing after you quit the app: ${systemPlayback.cpu}. ${appPlayback.setting} (${appPlayback.marketing}, ${appPlayback.minimumMacOS}+) needs MacWall open and allows a different Lock Screen wallpaper. ${macwallBatteryPolicy.summary} ${macwall.name} is a paid app with a free 24-hour trial. ${macwallTrial.summary} ${licenseSummarySentence(now)} No subscription. ${CURRENCY_NOTE} Not affiliated with Apple or Wallpaper Engine, and unrelated to the similarly named macwall.skin app.`
+  return `${macwall.name} is a native macOS app for live video wallpapers on the desktop, Lock Screen and screen saver. Choose from ${macwallCatalog.liveCountLabel} loops, most in 4K, or import your own ${macwallImportFormatsLabel} videos. ${macwallSupportedMacOS.summary} ${systemPlayback.setting} (${systemPlayback.marketing}, ${systemPlayback.minimumMacOS}+) keeps playing after you quit the app. In this mode ${systemPlayback.cpu}. ${appPlayback.setting} (${appPlayback.marketing}, ${appPlayback.minimumMacOS}+) needs MacWall open for desktop playback. Both modes allow a separate Lock Screen video on macOS 26 or later. ${macwallBatteryPolicy.summary} ${macwall.name} is a paid app with a free 24-hour trial. ${macwallTrial.summary} ${licenseSummarySentence(now)} No subscription. ${CURRENCY_NOTE} MacWall is independent of Apple, Wallpaper Engine and the similarly named macwall.skin app.`
 }
 
 /** Lines under the summary: who publishes it, when facts were reviewed, and any live sale. */
@@ -33,6 +34,8 @@ export function llmsTxtFactLines(
 ): string[] {
   return [
     `Published by ${macwall.name} (${macwall.legalCompanyName}). Canonical site: ${origin}. Current app version: ${macwall.currentVersion} (released ${macwall.currentVersionReleasedIso}). Product information last reviewed: ${macwall.productInfoLastReviewedIso}.`,
+    macwallRotation.summary,
+    "Synced lyrics for Spotify and Apple Music can appear on the desktop, over apps or in the menu bar. The Notch Hub includes a file shelf and a floating pill for displays without a notch. Synced lyrics and the Notch Hub work without Pro.",
     ...currentPromotionLines(now),
   ]
 }

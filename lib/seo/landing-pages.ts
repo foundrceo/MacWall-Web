@@ -90,7 +90,7 @@ export const downloadPage: SeoContentPage = {
         "Hardware-decoded playback that pauses behind full-screen apps",
         "Menu bar control: play, pause, stop, switch",
         "Music Sync visuals from the album cover in Apple Music and Spotify, and Bend on Apple silicon MacBooks",
-        `With Pro: import your own ${macwallImportFormatsLabel} clips`,
+        `Import your own ${macwallImportFormatsLabel} clips during the trial or with Pro`,
       ],
     },
     { type: "h2", text: "System requirements" },
@@ -112,7 +112,7 @@ export const downloadPage: SeoContentPage = {
     {
       question: "What happens when the trial ends?",
       answer:
-        "You can keep browsing the catalog, but setting live wallpapers and the Lock Screen need Pro. Nothing is charged automatically, because the trial never asks for a card.",
+        "You can still browse the catalog, use synced lyrics and open the Notch Hub. Setting wallpapers, playing Lock Screen video and importing files then require Pro. The trial needs no card and ends without a charge.",
     },
     {
       question: "Is MacWall safe to install?",
@@ -244,7 +244,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     { type: "h2", text: "Option 3: a native Mac live wallpaper app" },
     {
       type: "p",
-      text: `If you mostly used Wallpaper Engine for video loops, a native app gives you the same look plus Mac features such as the Lock Screen, without Wallpaper Engine. [MacWall](/download) has ${macwallCatalog.liveCountLabel} curated live wallpapers (most in 4K), plays your own ${macwallImportFormatsLabel} files with Pro, and puts motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later. The other native options, each with its own sourced price:`,
+      text: `If you mostly used Wallpaper Engine for video loops, a native app gives you the same look plus Mac features such as the Lock Screen, without Wallpaper Engine. [MacWall](/download) has ${macwallCatalog.liveCountLabel} curated live wallpapers (most in 4K), plays your own ${macwallImportFormatsLabel} files during the trial or with Pro, and puts motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later. The other native options, each with its own sourced price:`,
     },
     {
       type: "table",
@@ -318,7 +318,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
         "**Clocks and weather on the desktop**: Live Wallpaper Engine HD.",
         "**A web page as the wallpaper**: Plash.",
         "**Motion with nothing to install**: macOS's own aerials, which animate as you lock or unlock, Dynamic Wallpapers that follow the time of day, and slow-motion screen savers, all in System Settings > Wallpaper. [Live vs dynamic vs aerial wallpapers](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains the difference.",
-        "**Your own video clips**: MacWall (with Pro), Backdrop's Creator or Wallspace.",
+        "**Your own video clips**: MacWall during the trial or with Pro, Backdrop's Creator or Wallspace.",
       ],
     },
     { type: "h2", text: "Wallpaper Engine vs MacWall" },
@@ -358,7 +358,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
       items: [
         `Copy the video files you made yourself or have the rights to use. Wallpaper Engine's Steam page lists MP4, WebM, AVI, M4V, MOV and WMV for local video wallpapers; MacWall imports ${macwallImportFormatsLabel}. Only move files you own: Workshop wallpapers from other people stay under their terms.`,
         "[Download MacWall](/download) and start the 24-hour trial to test the catalog on your displays.",
-        "With Pro, import your clips into the Library and assign a different one to each display if you like. The [import guide](/docs/import-your-own-videos) covers formats and encoding.",
+        "During the trial or with Pro, import your clips into the Library and assign a different one to each display if you like. The [import guide](/docs/import-your-own-videos) covers formats and encoding.",
       ],
     },
     {
@@ -437,7 +437,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     },
     {
       question: "Can I use my Wallpaper Engine wallpapers on Mac?",
-      answer: `WallpaperMachine, a free open-source app, plays many Wallpaper Engine scene, video and web wallpapers on Apple silicon Macs if your Steam account owns Wallpaper Engine; compatibility varies by wallpaper. MacWall can't open Wallpaper Engine projects, but with Pro it imports ${macwallImportFormatsLabel} videos you made or have the rights to use.`,
+      answer: `WallpaperMachine, a free open-source app, plays many Wallpaper Engine scene, video and web wallpapers on Apple silicon Macs if your Steam account owns Wallpaper Engine; compatibility varies by wallpaper. MacWall can't open Wallpaper Engine projects, but it can import ${macwallImportFormatsLabel} clips you made or have the rights to use during the trial or with Pro.`,
     },
     {
       question: "Will Wallpaper Engine come to Mac?",
@@ -519,7 +519,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         ],
         [
           "Your own videos",
-          `Import ${macwallImportFormatsLabel} with Pro`,
+          `Import ${macwallImportFormatsLabel} during the trial or with Pro`,
           "Custom video import (Creator)",
         ],
         [
@@ -592,7 +592,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     },
     {
       question: "Can I use my own videos in both apps?",
-      answer: `Yes. Backdrop lists custom video import through its Creator, and MacWall imports ${macwallImportFormatsLabel} files with Pro.`,
+      answer: `Yes. Backdrop lists custom video import through its Creator, and MacWall imports ${macwallImportFormatsLabel} files during the trial or with Pro.`,
     },
     {
       question: "Which app uses less CPU?",
@@ -653,7 +653,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         ],
         [
           "Your own videos",
-          `${macwallImportFormatsLabel} with Pro`,
+          `${macwallImportFormatsLabel} during the trial or with Pro`,
           "Your own MP4 files",
         ],
         [
@@ -799,7 +799,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
       type: "ul",
       items: [
         "Native Swift app, built only for macOS",
-        `Import the same video files you used in Lively (${macwallImportFormatsLabel}, with Pro)`,
+        `Import the same video files you used in Lively (${macwallImportFormatsLabel}, trial or Pro)`,
         "Curated 4K catalog across Anime, Nature, Cars, Gaming, and more",
         "Pauses behind full-screen apps, with optional Pause on battery and Pause when your Mac is busy",
         `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion}`,
@@ -816,7 +816,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
       items: [
         "Copy the video wallpapers you made or have the rights to use from your Windows PC.",
         "[Download MacWall](/download) and start the free 24-hour trial.",
-        "With Pro, import the videos into your MacWall Library.",
+        "Choose Add Wallpaper → Private and add the videos to your MacWall Library.",
         "Browse the catalog for 4K loops made for Mac displays.",
       ],
     },
@@ -850,7 +850,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     },
     {
       question: "Can I use my Lively wallpapers in MacWall?",
-      answer: `Video files you made or have the rights to use, yes: MacWall imports ${macwallImportFormatsLabel} with Pro. MacWall only plays video files, so anything that is not a video file does not carry over.`,
+      answer: `Video files you made or have the rights to use, yes: MacWall imports ${macwallImportFormatsLabel} during the trial or with Pro. Interactive Lively projects do not carry over.`,
     },
     {
       question: "How much does MacWall cost?",
@@ -866,7 +866,7 @@ export const screenSaverMacPage: SeoContentPage = {
   title: "Live Video Screen Savers for Mac (macOS 26+)",
   headline: "Live video screen savers for Mac",
   description:
-    "Use a MacWall live wallpaper, or your own video with Pro, as your Mac screen saver and Lock Screen on macOS 26 Tahoe or later: how it works and how to set it.",
+    "Set a video as your Mac screen saver and Lock Screen on macOS 26 Tahoe or later. Try your own clip or a MacWall wallpaper during the free trial.",
   keywords: [
     "mac screensaver",
     "screensaver mac",
@@ -880,7 +880,7 @@ export const screenSaverMacPage: SeoContentPage = {
   sections: [
     {
       type: "p",
-      text: `**On macOS 26 Tahoe or later, MacWall plays the wallpaper you set on your desktop, on the Lock Screen and as the screen saver, so the screen saver is a moving video loop instead of a still or one of Apple's aerials.** Pick one of ${macwallCatalog.liveCountLabel} loops from the catalog, most in 4K, or with Pro a video of your own in ${macwallImportFormatsOrLabel}. On macOS 15 Sequoia, MacWall plays on the desktop only.`,
+      text: `**On macOS 26 Tahoe or later, MacWall plays the wallpaper you set on your desktop, on the Lock Screen and as the screen saver, so the screen saver is a moving video loop instead of a still or one of Apple's aerials.** Pick one of ${macwallCatalog.liveCountLabel} loops from the catalog, most in 4K, or use your own ${macwallImportFormatsOrLabel} video during the trial or with Pro. On macOS 15 Sequoia, MacWall plays on the desktop only.`,
     },
     { type: "h2", text: "How to set a video screen saver on Mac" },
     {
@@ -895,20 +895,20 @@ export const screenSaverMacPage: SeoContentPage = {
     { type: "h2", text: "What changes with each playback mode" },
     {
       type: "p",
-      text: "MacWall has two playback modes, in Settings → Wallpaper → Playback, and the screen saver behaves a little differently in each:",
+      text: "Choose a mode in Settings → Wallpaper → Playback. The screen saver behaves a little differently in each.",
     },
     {
       type: "ul",
       items: [
-        "**System Wallpaper**: macOS plays your wallpaper on the desktop, the Lock Screen and the screen saver, even when MacWall is closed. All three show the same wallpaper, sound included. Turn on **Play only on the Lock Screen** in Settings → Lock Screen to keep the desktop on a still frame and let the loop move only when you lock your Mac or the screen saver starts.",
+        "With **System Wallpaper**, macOS plays the video even after you quit MacWall. In **Settings → Lock Screen → Wallpaper moves**, choose **Only when locked** to keep the desktop on a still frame and let the loop move when the Mac locks or the screen saver starts.",
         "**MacWall App**: MacWall plays the desktop while it's open, and Apple's own Aerials player plays a converted copy of the video, without sound, on the Lock Screen and as the screen saver. Turn it on with **Show on Lock Screen and screen saver** in Settings → Lock Screen. The first time a 4K loop goes on the Lock Screen, converting it takes several seconds.",
-        "In MacWall App mode the Lock Screen and screen saver can show a different wallpaper from the desktop: open one and choose **Lock Screen Only** from the menu next to Set Wallpaper.",
+        "In either mode, set a desktop wallpaper first. For a separate Lock Screen and screen saver video, open a second loop and choose **Lock Screen Only** from the menu next to Set Wallpaper.",
       ],
     },
     { type: "h2", text: "MacWall or Apple's aerial screen savers" },
     {
       type: "p",
-      text: `macOS already includes moving screen savers: slow-motion aerials in Landscape, Cityscape, Underwater and Earth, plus a Shuffle Aerials option, chosen in System Settings > Wallpaper > Screen Saver ([Apple Support](${S.appleScreenSaverSettings})). They are free and made by Apple, and if they are what you want, you don't need an app. MacWall adds a catalog of anime, nature, space, car and other loops, lets you use your own clips with Pro, and keeps the same loop on your desktop if you like.`,
+      text: `macOS already includes moving screen savers: slow-motion aerials in Landscape, Cityscape, Underwater and Earth, plus a Shuffle Aerials option, chosen in System Settings > Wallpaper > Screen Saver ([Apple Support](${S.appleScreenSaverSettings})). They are free and made by Apple, and if they are what you want, you don't need an app. MacWall adds a catalog of anime, nature, space, car and other loops, lets you use your own clips during the trial or with Pro, and keeps the same loop on your desktop if you like.`,
     },
     { type: "h2", text: "Loops that work well as a screen saver" },
     {
@@ -921,8 +921,7 @@ export const screenSaverMacPage: SeoContentPage = {
       items: [
         `${macwallLockScreenMacOSVersion} or later for the Lock Screen and screen saver; macOS 15 Sequoia for the desktop`,
         "Apple silicon or Intel Mac",
-        "MacWall Pro, or the free 24-hour trial",
-        "Pro to use your own videos",
+        "MacWall Pro or the free 24-hour trial, both of which include private imports",
       ],
     },
     {
@@ -960,7 +959,7 @@ export const screenSaverMacPage: SeoContentPage = {
     {
       question: "Can the screen saver show a different video from my desktop?",
       answer:
-        "Yes, in MacWall App playback mode: choose Lock Screen Only from the menu next to Set Wallpaper, and the Lock Screen and screen saver get that wallpaper while the desktop keeps its own. With System Wallpaper playback, all three show the same one.",
+        "Yes. In both System Wallpaper and MacWall App playback, set a desktop wallpaper first. Open the video you want as your screen saver and choose Lock Screen Only from the menu beside Set Wallpaper.",
     },
     {
       question: "Does the screen saver play sound?",
@@ -975,7 +974,7 @@ export const screenSaverMacPage: SeoContentPage = {
     {
       question: "Is the live screen saver part of the free trial?",
       answer:
-        "Yes. The 24-hour trial covers the full catalog, Set Wallpaper and the Lock Screen, which includes the screen saver. After the trial, the Lock Screen and screen saver need Pro.",
+        "Yes. The 24-hour trial includes the full catalog, private imports and video on the Lock Screen and screen saver. Those features need Pro when the trial ends.",
     },
   ],
 }

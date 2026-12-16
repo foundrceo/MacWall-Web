@@ -62,11 +62,13 @@ async function verdict(file) {
   }))
 }
 
+// Match the 16-bit floor used by volumedetect so sub-sample noise does
+// not inflate the silent fixture’s AAC bitrate on newer FFmpeg versions.
 const tone = (db) => [
   "-f",
   "lavfi",
   "-i",
-  `sine=frequency=440:duration=4,volume=${db}dB`,
+  `sine=frequency=440:duration=4,volume=${db}dB,aformat=sample_fmts=s16`,
 ]
 
 test("no audio track is false", { skip: !hasFfmpeg }, async () => {

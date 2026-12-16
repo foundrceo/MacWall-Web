@@ -95,8 +95,8 @@ const INCENTIVES: readonly Incentive[] = [
         <p>
           <Strong>Start it with your email address.</Strong> There is no card to
           enter and nothing to cancel. Starting it needs an internet
-          connection. When the day is over you can keep browsing the catalog;
-          setting live wallpapers needs Pro.
+          connection. When the day is over you can keep browsing the catalog.
+          Setting wallpapers and importing your own files then require Pro.
         </p>
         <p>
           The trial doesn’t include {macwallTrial.excludes.join(" or ")}. The

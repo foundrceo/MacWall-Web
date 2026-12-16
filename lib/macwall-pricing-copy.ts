@@ -115,7 +115,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "What can I do for free?",
-      a: `${macwallTrial.summary} Starting it needs an internet connection. After the trial you can keep browsing the catalog; setting live wallpapers, the Live Lock Screen and your own videos need Pro. Synced lyrics in Music and the Notch Hub work for everyone, with or without Pro.`,
+      a: `${macwallTrial.summary} After the trial you can still browse the catalog, use synced lyrics and open the Notch Hub. Setting wallpapers and importing files then require Pro.`,
     },
     {
       q: "I have 4 or 5 Macs. What do I buy?",

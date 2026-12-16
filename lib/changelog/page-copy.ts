@@ -45,7 +45,7 @@ export function buildChangelogPageCopy(input: {
 
 /** SEO metadata description — static fallback for crawlers. */
 export const CHANGELOG_SEO_DESCRIPTION =
-  "Every MacWall release, newest first: new features, improvements and fixes, with dates and version numbers."
+  "See what's new in MacWall for Mac. Browse features, improvements and fixes by release date and version number, starting with the latest update."
 
 export function isChangelogSectionKind(
   value: string

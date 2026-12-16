@@ -23,11 +23,11 @@ import type { Metadata } from "next"
 import { ProductNav } from "@/components/site/product-nav.client"
 import { Ribbon } from "@/components/site/ribbon"
 
+import { Explore } from "./_components/home/explore"
 import { Hero } from "./_components/home/hero"
 import { LandingSections } from "./_components/home/landing-sections"
 
-
-const PAGE_DESCRIPTION = `The live wallpaper app for Mac: ${macwallCatalog.liveCountLabel} animated wallpapers, most in 4K, a Live Lock Screen, synced lyrics and the Notch Hub. ${macwallSocialProof.downloadsLine}. Free 24-hour trial, pay once.`
+const PAGE_DESCRIPTION = `Get ${macwallCatalog.liveCountLabel} live wallpapers for Mac, most in 4K, plus synced lyrics, Notch Hub and a live Lock Screen on macOS 26+. ${macwallSocialProof.downloadsLine}. Free 24-hour trial.`
 
 /**
  * "live wallpaper app for Mac" first (the query family the home page sits
@@ -162,6 +162,7 @@ export default function Page() {
       <ProductNav />
       <Hero />
       <LandingSections />
+      <Explore />
     </>
   )
 }

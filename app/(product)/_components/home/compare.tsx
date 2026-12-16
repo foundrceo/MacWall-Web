@@ -5,7 +5,6 @@ import {
   Key01Icon,
   LaptopIcon,
   LockComputerIcon,
-  MinusSignCircleIcon,
   SystemUpdate01Icon,
   TwentyFourHoursClockIcon,
   WallpaperIcon,
@@ -62,10 +61,10 @@ const LOCK_SCREEN_MACOS = macwallLockScreenMacOSVersion.replace(
 type SpecId = "macs" | "catalog" | "lock" | "import" | "updates" | "price"
 
 /**
- * A two-line caption, or null when the plan doesn't include it. `footnote`
+ * A two-line caption. `footnote`
  * marks the detail with the footer note that qualifies it.
  */
-type Spec = { title: string; detail: string; footnote?: number } | null
+type Spec = { title: string; detail: string; footnote?: number }
 
 /** A wallpaper on one of the drawn Macs in a plan's picture. */
 type Screen = "anime" | "nebula" | "ocean"
@@ -124,7 +123,7 @@ const PLANS: readonly Plan[] = [
   {
     id: "trial",
     name: "Free trial",
-    tagline: "Everything on, for a whole day.",
+    tagline: "Try your own videos for a day.",
     pictureLabel:
       "A Mac playing the live wallpaper “Sleepy Rainy Evening”, a city at dusk",
     devices: [
@@ -160,8 +159,11 @@ const PLANS: readonly Plan[] = [
         detail: `on ${LOCK_SCREEN_MACOS} or later`,
         footnote: 1,
       },
-      import: null,
-      updates: { title: "The full app", detail: "add a key to keep it" },
+      import: {
+        title: "Import your own videos",
+        detail: macwallImportFormatsLabel,
+      },
+      updates: { title: "Private Library", detail: "public uploads need Pro" },
       price: { title: "Free", detail: "no card, nothing to cancel" },
     },
   },
@@ -219,16 +221,13 @@ const SPEC_ICONS: Record<Plan["id"], Record<SpecId, IconData>> = {
   },
 }
 
-function SpecIcon({ icon, muted }: { icon: IconData; muted?: boolean }) {
+function SpecIcon({ icon }: { icon: IconData }) {
   return (
     <HugeiconsIcon
       icon={icon}
       strokeWidth={1.5}
       aria-hidden
-      className={cn(
-        "mx-auto size-9",
-        muted ? "text-ink-faint" : "text-ink-strong"
-      )}
+      className="mx-auto size-9 text-ink-strong"
     />
   )
 }
@@ -303,29 +302,15 @@ function PlanColumn({ plan }: { plan: Plan }) {
         const spec = plan.specs[id]
         return (
           <div key={id} className="pt-8">
-            {spec ? (
-              <SpecIcon icon={SPEC_ICONS[plan.id][id]} />
-            ) : (
-              <SpecIcon icon={MinusSignCircleIcon} muted />
-            )}
+            <SpecIcon icon={SPEC_ICONS[plan.id][id]} />
             <p className="mx-auto mt-3 max-w-[14rem] text-[14px] leading-[1.43] tracking-[-0.016em] text-balance">
-              {spec ? (
-                <>
-                  <span className="block font-semibold text-ink-strong">
-                    {spec.title}
-                  </span>
-                  <span className="block text-ink-soft">
-                    {spec.detail}
-                    {spec.footnote ? <FootnoteRef n={spec.footnote} /> : null}
-                  </span>
-                </>
-              ) : (
-                <span className="block text-ink-soft">
-                  {id === "import"
-                    ? "Importing your own videos needs Pro"
-                    : "Not included"}
-                </span>
-              )}
+              <span className="block font-semibold text-ink-strong">
+                {spec.title}
+              </span>
+              <span className="block text-ink-soft">
+                {spec.detail}
+                {spec.footnote ? <FootnoteRef n={spec.footnote} /> : null}
+              </span>
             </p>
           </div>
         )

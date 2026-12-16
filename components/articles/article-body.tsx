@@ -105,7 +105,9 @@ function Block({
       return demote ? (
         <h4 id={block.id}>{block.text}</h4>
       ) : (
-        <h2 id={block.id}>{block.text}</h2>
+        <h2 id={block.id} className={block.id ? "scroll-mt-32" : undefined}>
+          {block.text}
+        </h2>
       )
     case "h3":
       return demote ? <h5>{block.text}</h5> : <h3>{block.text}</h3>

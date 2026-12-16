@@ -129,7 +129,7 @@ const HIGHLIGHTS: Highlight[] = [
   },
   {
     id: "import",
-    lines: ["Bring your own videos and pictures.", "Up to 10 at once, with Pro."],
+    lines: ["Bring your own videos and pictures.", "Up to 10 at once, even in the trial."],
     seconds: 11,
     media: {
       alt: "Adding a personal clip in MacWall: “Beach Sunset.mp4” and a second clip chosen, the details filled in, Add 2 to Library clicked, and then the sunset clip playing as the desktop wallpaper",

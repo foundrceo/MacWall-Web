@@ -160,8 +160,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ])
 
-  // Thin wallpaper pages are noindex; listing them would contradict that.
-  const detailEntries = allDetailEntries.filter((entry) => !entry.thin)
+  // Keep thin pages and detail URLs held for review out of the sitemap.
+  const detailEntries = allDetailEntries.filter((entry) => entry.indexable)
   for (const entry of detailEntries) {
     dates.set(entry.path, entry.lastModified)
     addImages(images, entry.path, [entry.imageUrl])

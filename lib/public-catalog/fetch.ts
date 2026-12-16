@@ -10,7 +10,7 @@ import { collectionsForWallpaper } from "@/lib/seo/wallpaper-collections"
 import {
   currentWallpaperTags,
   displayTags,
-  isThinWallpaper,
+  isIndexableWallpaper,
 } from "@/lib/seo/wallpaper-detail-content"
 import { wallpaperColors } from "@/lib/seo/wallpaper-palette"
 import { unstable_cache } from "next/cache"
@@ -421,9 +421,8 @@ const similarSignals: SimilarSignals = {
   tags: (wallpaper) =>
     displayTags({ ...wallpaper, tags: currentWallpaperTags(wallpaper) }),
   palette: (wallpaper) => wallpaperColors(wallpaper.id).map((c) => c.hex),
-  // Thin pages are served noindex (wallpaper-metadata.ts); linking them from
-  // every rail sent link equity to pages Google is told to drop.
-  excluded: (wallpaper) => isThinWallpaper(wallpaper),
+  // The rail should only promote pages that can be indexed.
+  excluded: (wallpaper) => !isIndexableWallpaper(wallpaper),
 }
 
 /**
@@ -461,8 +460,8 @@ export type PublicWallpaperSitemapEntry = {
   lastModified: Date
   /** Poster for the image sitemap. */
   imageUrl: string | null
-  /** No themes and no collection: the page is noindex (see `thin`). */
-  thin: boolean
+  /** Same eligibility check as the detail page's robots metadata. */
+  indexable: boolean
 }
 
 // Larger batches reduce serial reads during builds and cache refreshes.
@@ -484,7 +483,8 @@ function mapSitemapRow(row: SitemapWallpaperRow): PublicWallpaperSitemapEntry {
     imageUrl: row.thumb_key
       ? catalogPublicThumbUrlFromKey(row.thumb_key)
       : null,
-    thin: isThinWallpaper({
+    indexable: isIndexableWallpaper({
+      id: row.id,
       name: row.name,
       category: row.category,
       tags: row.tags ?? [],
@@ -536,7 +536,7 @@ async function fetchPublicWallpaperSitemapEntriesUncached(): Promise<
 
 const getCachedPublicWallpaperSitemapEntries = unstable_cache(
   async () => fetchPublicWallpaperSitemapEntriesUncached(),
-  ["public-wallpaper-sitemap-v3"],
+  ["public-wallpaper-sitemap-v4"],
   {
     revalidate: MARKETING_CATALOG_REVALIDATE_SECONDS,
     tags: [PUBLIC_CATALOG_CACHE_TAG],

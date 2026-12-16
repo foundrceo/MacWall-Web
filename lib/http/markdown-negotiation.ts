@@ -1,7 +1,7 @@
 /**
  * `Accept: text/markdown` content negotiation for page URLs.
  *
- * Every public page has a Markdown twin at `<path>.md` (`/index.md` for the
+ * Public content has a Markdown twin at `<path>.md` (`/index.md` for the
  * home page). An agent that asks for Markdown on the page URL itself gets the
  * twin instead of HTML. Kept dependency-free so the Worker entry and the Next
  * proxy can both import it without pulling in page content.
@@ -37,8 +37,14 @@ export function prefersMarkdown(accept: string | null | undefined): boolean {
   return markdown > 0 && markdown > qualityOf(accept, "text/html")
 }
 
+/** The upload form has no Markdown representation. Keep serving its HTML. */
+export function isHtmlOnlyPage(pathname: string): boolean {
+  return pathname === "/upload" || pathname === "/upload/"
+}
+
 /** The twin's public path for a page path, or null when the path has none. */
 export function negotiatedMarkdownPath(pathname: string): string | null {
+  if (isHtmlOnlyPage(pathname)) return null
   if (EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix)))
     return null
   // Files (`.md`, `.xml`, `.txt`, images) are already a representation.

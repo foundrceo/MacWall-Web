@@ -1,108 +1,155 @@
+import { blogSources } from "@/lib/blog/sources"
+import {
+  appleSources,
+  sourcesBlocks,
+  type PageSource,
+} from "@/lib/content/sources"
 import type { BlogArticleInput } from "@/lib/content/types"
 import {
-  macwall,
+  macwallBatteryPolicy,
+  macwallImportFormatsLabel,
   macwallLockScreenMacOSVersion,
   macwallMinimumMacOSVersion,
+  macwallTrial,
 } from "@/lib/macwall-site"
 
-/**
- * The "how does it work" explainers: how macOS draws the wallpaper, hardware
- * video decode, and video formats. They lived under /learn until the Learn
- * section folded into the blog on 2026-12-09; the old URLs redirect here.
- */
+const updatedAt = "2026-12-15"
+const releaseNotes: PageSource = {
+  name: "MacWall changelog and release notes",
+  url: "https://macwall.app/changelog",
+  publisher: "MacWall",
+  accessed: updatedAt,
+}
+const hevc: PageSource = {
+  name: "Using HEIF or HEVC media on Apple devices",
+  url: "https://support.apple.com/en-us/116944",
+  publisher: "Apple Support",
+  accessed: updatedAt,
+}
+const inspector: PageSource = {
+  name: "View information about a media file in QuickTime Player on Mac",
+  url: "https://support.apple.com/en-ie/guide/quicktime-player/qtp65619118c/mac",
+  publisher: "Apple Support",
+  accessed: updatedAt,
+}
+
+/** Former /learn pages. Existing redirects point to these three slugs. */
 export const explainerArticles: BlogArticleInput[] = [
   {
     slug: "how-macos-wallpapers-work",
     pathname: "/blog/how-macos-wallpapers-work",
     title: "How macOS Wallpapers Work",
-    headline: "How macOS wallpapers actually work",
+    headline: "How macOS Wallpapers Work Across Displays and Spaces",
     description:
-      "The wallpaper layer, per-display and per-Space assignment, dynamic desktop pictures, and why Lock Screen video needs a recent macOS version.",
+      "See how macOS handles pictures, dynamic wallpapers and video across displays and Spaces, and why a moving Lock Screen can leave the desktop still.",
     keywords: [
       "how macos wallpaper works",
       "macos wallpaper layer",
       "macos desktop picture",
-      "macos lock screen wallpaper api",
+      "mac wallpaper across Spaces",
     ],
     category: "macos",
     excerpt:
-      "macOS composites the wallpaper as its own layer below icons and windows, and only recent versions let third-party apps supply Lock Screen video.",
+      "Find out what changes when you switch Spaces, connect a monitor, lock your Mac or quit a live wallpaper app.",
     publishedAt: "2026-08-02",
-    updatedAt: "2026-08-02",
+    updatedAt,
     sections: [
       {
         type: "p",
-        text: "The macOS desktop is a stack of composited layers. The wallpaper is the bottom one, below desktop icons, below every window, below the Dock and menu bar. The window server draws it once and reuses it, which is why a static picture costs essentially nothing.",
+        text: "**Your Mac draws the wallpaper behind your desktop icons and windows.** What looks like the same background can behave differently as you work, lock the Mac or wake the display. A photo stays still, a dynamic picture can change with the hour and a video needs a player to keep supplying frames.",
       },
-      { type: "h2", text: "The layer stack, bottom to top" },
+      {
+        type: "h2",
+        text: "Why does my wallpaper stop moving after I sign in?",
+      },
+      {
+        type: "p",
+        text: "Watch the same part of the picture as the desktop appears. If a moving landscape slows to a stop, you may be seeing the transition from an Apple aerial screen saver to its desktop picture. A still desktop at the end of that transition is expected.",
+      },
+      {
+        type: "table",
+        columns: ["Background", "What changes it"],
+        rows: [
+          ["Desktop photo", "You choose a new image or set up rotation."],
+          [
+            "Dynamic wallpaper",
+            "Time of day or appearance settings can change the picture.",
+          ],
+          [
+            "Aerial screen saver",
+            "The scene moves while the screen saver runs.",
+          ],
+          [
+            "Live desktop video",
+            "A player decodes successive frames while playback is active.",
+          ],
+        ],
+      },
+      {
+        type: "p",
+        text: "For a background that changes at breakfast and again after work, [schedule wallpaper changes](/blog/schedule-wallpaper-mac). For waves that keep rolling as you type, [set a live wallpaper](/blog/how-to-set-live-wallpaper-mac).",
+      },
+      { type: "h2", text: "How displays and Spaces affect the picture" },
+      {
+        type: "p",
+        text: "A display is a physical screen. A Space is a virtual desktop you can switch to on that screen. If the background changes when you swipe between desktops on one MacBook, check the Space first.",
+      },
       {
         type: "ol",
         items: [
-          "**Wallpaper layer**: your desktop picture or, with a live wallpaper app, a decoded video surface.",
-          "**Desktop icons**: Finder draws these in their own layer above the wallpaper.",
-          "**Application windows**: everything you actually work in.",
-          "**System UI**: menu bar, Dock, Notification Center, Control Center.",
+          "Open **System Settings → Wallpaper** with your displays connected.",
+          "To keep one picture across desktops and displays, turn on **Show on all Spaces** when available.",
+          "Switch Spaces, then check the second screen. If both displays show the same windows as well as the same picture, review mirroring under **System Settings → Displays**.",
         ],
       },
       {
         type: "p",
-        text: "Because a live wallpaper only replaces the bottom layer, nothing above it is affected: click-through, window management, screenshots of windows, and Mission Control all behave identically.",
+        text: "For two different video loops, choose a display in MacWall before setting each one. The [dual monitor wallpaper guide](/blog/multi-monitor-wallpaper-mac) also covers how to split a single wide photo across a pair of screens.",
       },
-      { type: "h2", text: "Per-display and per-Space" },
+      { type: "h2", text: "What happens when you quit MacWall?" },
       {
         type: "ul",
         items: [
-          "Each connected display holds its own wallpaper assignment, so different monitors can show different content.",
-          "Spaces can each carry a wallpaper too, a legacy of macOS letting you theme individual desktops.",
-          "Assignments are remembered per display identity. Unplug a monitor, plug it back in, and its wallpaper returns.",
+          `**MacWall App** plays desktop video while the app is open on ${macwallMinimumMacOSVersion} or later. Quitting leaves the desktop on a still frame.`,
+          `**System Wallpaper** lets macOS keep playing the video after MacWall quits. This mode requires ${macwallLockScreenMacOSVersion} or later. The Mac still does the work of [decoding the video](/blog/hardware-video-decode).`,
         ],
       },
-      { type: "h2", text: "Dynamic desktop pictures" },
       {
         type: "p",
-        text: "Apple's built-in dynamic wallpapers are HEIC files containing several images plus metadata describing which to show for a given sun position or appearance mode. They are still images on a schedule, genuinely useful, but not motion. Video wallpaper is a different mechanism entirely.",
+        text: "With System Wallpaper, open **MacWall → Settings → Lock Screen → Wallpaper moves**. Choose **Only when locked** for a still desktop, **Desktop only** for a still Lock Screen or **Everywhere** for motion in both places. Your [battery settings](/docs/performance-and-battery) can also pause playback.",
       },
-      { type: "h2", text: "The Lock Screen is a separate surface" },
-      {
-        type: "p",
-        text: `The Lock Screen and Screen Saver are rendered by the system before your session is unlocked, so an app cannot simply draw into them. Apple added APIs that let apps register a video as a system wallpaper asset in ${macwallLockScreenMacOSVersion}; below that version no third-party app can put motion on the Lock Screen, regardless of what it claims. Once registered, macOS plays the loop rather than the app, which is why applying one takes a moment while the system indexes the asset.`,
-      },
-      { type: "h2", text: "What this means when you pick an app" },
-      {
-        type: "ul",
-        items: [
-          "Apps that use the real wallpaper layer behave like a native wallpaper. Apps that float a borderless window behind your icons only imitate one, and break with Mission Control, screenshots, and Spaces.",
-          "A native app needs no Screen Recording, Accessibility, or Full Disk Access permission to set a wallpaper. Being asked for those is a signal something unusual is happening.",
-          `${macwall.name} uses the system wallpaper APIs on both surfaces. See [Live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).`,
-        ],
-      },
+      ...sourcesBlocks([
+        blogSources.appleWallpaperSettings,
+        blogSources.appleCustomizeWallpaper26,
+        blogSources.appleSonomaNewsroom,
+        releaseNotes,
+      ]),
     ],
     faq: [
       {
-        question: "Can an app change the Lock Screen wallpaper on older macOS?",
-        answer: `Not with video. The API for registering a video wallpaper asset arrived in ${macwallLockScreenMacOSVersion}. Desktop live wallpapers work on ${macwallMinimumMacOSVersion} and later.`,
+        question: "Can I use a live wallpaper on macOS 15?",
+        answer:
+          "MacWall supports video on the desktop in macOS 15 Sequoia. Its Lock Screen and screen saver video features require macOS 26 or later.",
       },
       {
-        question:
-          "Why does the wallpaper sometimes need a re-apply after a macOS update?",
+        question: "Why do I see music controls over a still background?",
         answer:
-          "Updates can invalidate cached wallpaper assets. Re-applying rewrites the asset, and logging out forces macOS to reload the whole set.",
+          "MacWall’s Lock Screen Player is independent of video playback. On supported Macs the clickable player can appear over an ordinary desktop picture.",
       },
       {
-        question: "Do live wallpapers appear in screenshots?",
+        question: "What should I check if a wallpaper stops after an update?",
         answer:
-          "A full-screen capture includes whatever frame is on screen, exactly like a static wallpaper. Window captures are unaffected.",
+          "Check the playback mode and pause settings, then open the video in MacWall and choose Set Wallpaper again. If the desktop moves but the Lock Screen stays still, check the Lock Screen settings separately.",
       },
     ],
   },
-
   {
     slug: "hardware-video-decode",
     pathname: "/blog/hardware-video-decode",
-    title: "Hardware Video Decode Explained",
-    headline: "Hardware video decode, and why it matters for wallpapers",
+    title: "Hardware Video Decode on Mac Explained",
+    headline: "How Hardware Video Decoding Affects Live Wallpapers",
     description:
-      "How VideoToolbox and Apple's media engine decode video without the CPU, why that makes 4K live wallpapers cheap, and when software decode kicks in.",
+      "Learn what hardware video decoding does on a Mac, how to compare wallpaper loops in Activity Monitor and why low CPU use tells only part of the story.",
     keywords: [
       "hardware video decode",
       "videotoolbox",
@@ -112,82 +159,90 @@ export const explainerArticles: BlogArticleInput[] = [
     ],
     category: "guides",
     excerpt:
-      "Apple's media engine can decode supported H.264 and HEVC video in dedicated hardware, reducing the CPU work required for a 4K wallpaper loop.",
+      "Compare two video loops on your Mac and learn what CPU and Energy Impact can tell you about playback.",
     publishedAt: "2026-08-02",
-    updatedAt: "2026-08-02",
+    updatedAt,
     sections: [
       {
         type: "p",
-        text: "Decoding video means turning compressed data into displayable frames. It can happen in two places: on the general-purpose CPU, or in a fixed-function block of silicon built for exactly this job. Which one your Mac uses is the single biggest factor in what a live wallpaper costs you.",
+        text: "**Hardware video decoding uses dedicated circuitry to turn compressed video into frames.** It can reduce how much work the CPU does while your wallpaper plays. The Mac still has to read the file, prepare frames and draw them on the display. A small CPU reading alone tells you little about battery life.",
       },
-      { type: "h2", text: "Hardware decode" },
+      { type: "h2", text: "How does a Mac choose a decoder?" },
       {
         type: "p",
-        text: "Every modern Mac includes a dedicated media engine. Apple exposes it through the **VideoToolbox** framework. Frames are decoded in that block, handed to the GPU as texture surfaces, and composited. The CPU only supervises. This path is dramatically more power-efficient than doing the same math in general-purpose cores, which is why your Mac can play 4K video for hours on battery.",
+        text: "Apple’s VideoToolbox framework gives software access to hardware video decoders. There are two separate questions. Does this Mac support hardware decoding for the codec? Did the player actually use it for this video? VideoToolbox gives developers a way to check each one.",
       },
-      { type: "h2", text: "Software decode" },
       {
         type: "p",
-        text: "When a codec is not supported in hardware, the decoder falls back to the CPU. Every frame becomes real arithmetic across multiple cores. CPU use climbs, fans may spin up, and battery life drops. Same video, same picture, very different cost.",
+        text: "The answer depends on the Mac, the file and how the player handles it. A player may use a software decoder, convert the video or reject a file it cannot play. An MP4 extension alone won’t identify the codec. See [video formats and codecs](/blog/video-formats-and-codecs) for export options.",
       },
-      { type: "h2", text: "What decodes in hardware on Mac" },
-      {
-        type: "ul",
-        items: [
-          "**H.264 (AVC)**: hardware decoded everywhere. The safest choice.",
-          "**HEVC (H.265)**: hardware decoded on modern Macs; smaller files at equal quality.",
-          "**ProRes**: hardware decoded on Apple silicon with a media engine. Editing-grade and very large; overkill for a wallpaper.",
-          "**AV1**: hardware decode only on the newest Apple silicon. Falls back to software elsewhere.",
-          "**VP9 / WebM**: commonly software decoded on macOS. Avoid for wallpapers.",
-        ],
-      },
-      { type: "h2", text: "Why this decides the wallpaper question" },
+      { type: "h2", text: "Compare two loops in Activity Monitor" },
       {
         type: "p",
-        text: "A wallpaper is the one video that plays all day. On the hardware path a 4K loop typically costs a fraction of a percent of CPU, the wallpaper is not what warms your Mac. On the software path the same loop can hold a meaningful slice of several cores indefinitely. This is also why a browser-tab or Electron-based wallpaper tends to cost far more than a native one: extra layers between the file and the media engine, plus a full rendering stack kept alive to display it.",
+        text: "Try two exports of the same scene, one H.264 and one HEVC. Keep the duration, resolution and frame rate the same. For a comparison of resolution instead, keep the codec fixed and export a 1080p copy and a 4K copy.",
       },
-      { type: "h2", text: "Beyond decoding: not decoding at all" },
-      {
-        type: "p",
-        text: "The cheapest frame is the one never decoded. A well-behaved wallpaper app stops when nothing is visible: display asleep, screen locked, full-screen app in front, or the battery running low. Hardware decode plus aggressive pausing is what makes a live wallpaper genuinely free in practice; the rules are listed in [performance and battery](/docs/performance-and-battery).",
-      },
-      { type: "h2", text: "Check it on your own Mac" },
       {
         type: "ol",
         items: [
-          "Open **Activity Monitor** → **CPU** and watch the wallpaper app while a loop plays.",
-          "Switch to **Energy** and read **Energy Impact** over a couple of minutes.",
-          "Pause playback and confirm both drop to effectively zero.",
-          "Compare against a browser tab playing the same clip, the difference is the point.",
+          "Open each file in QuickTime Player and press **Command-I**. Check the compression format, dimensions and frame rate in Movie Inspector.",
+          "Keep the same displays connected, hold brightness steady and use the same power source for every run. Let any imports or conversions finish.",
+          "Play the first loop with the desktop visible. In Activity Monitor, check **CPU**, then **Energy → Energy Impact**. Watch several readings over two minutes.",
+          "Pause the loop and repeat for the same length of time. Record what else is running. Restart playback with the second file and repeat the test.",
+          "Reverse the order and try again. If the differences disappear on the second run, there’s little reason to pick a winner on performance alone.",
         ],
       },
+      { type: "h2", text: "What the readings mean" },
+      {
+        type: "p",
+        text: "Apple describes Energy Impact as a relative measure of current energy use. Lower values indicate less impact. A reading of 2 doesn’t mean the app draws two watts or drains two percent of your battery per hour.",
+      },
+      {
+        type: "p",
+        text: "For a direct look at MacWall’s process, use **MacWall App** playback throughout the comparison. With **System Wallpaper**, macOS can continue playback after MacWall quits. In that case watching only the app’s CPU column misses work elsewhere on the Mac.",
+      },
+      {
+        type: "p",
+        text: `If battery life is the priority, try **${macwallBatteryPolicy.settingsPath} → ${macwallBatteryPolicy.pauseOnBattery.label}**. It holds the last frame while unplugged. The [live wallpaper battery guide](/blog/live-wallpaper-cpu-usage-mac) covers other ways to reduce playback time.`,
+      },
+      ...sourcesBlocks([
+        appleSources.videoToolbox,
+        {
+          name: "Checking whether a video decoder uses hardware acceleration",
+          url: "https://developer.apple.com/documentation/videotoolbox/kvtdecompressionpropertykey_usinghardwareacceleratedvideodecoder",
+          publisher: "Apple Developer",
+          accessed: updatedAt,
+        },
+        appleSources.activityMonitorEnergy,
+        inspector,
+        hevc,
+        releaseNotes,
+      ]),
     ],
     faq: [
       {
-        question: "How do I know if my video is hardware decoded?",
+        question: "Does low CPU use prove hardware decoding is active?",
         answer:
-          "Watch CPU and Energy Impact in Activity Monitor while the loop plays, then compare supported H.264 or HEVC media with an unsupported source. Hardware decoding should reduce sustained CPU work, but the exact reading depends on the Mac, video, displays, and settings.",
+          "No. Activity Monitor shows resource use. A developer can check the active VideoToolbox decoding session to see whether it selected a hardware decoder.",
       },
       {
-        question: "Is HEVC better than H.264 for a wallpaper?",
+        question: "Does HEVC always use less energy than H.264?",
         answer:
-          "Usually yes, roughly half the file size at similar quality, and hardware decoded on modern Macs. Choose H.264 if you need compatibility with very old machines.",
+          "HEVC can save storage at similar visual quality. The energy required to play the result depends on the decoder and the file. Compare the two exports on the Mac you plan to use.",
       },
       {
-        question: "Does higher frame rate cost more?",
+        question: "Does a 60 fps wallpaper use twice as much power as 30 fps?",
         answer:
-          "Yes, proportionally: 60 fps is twice the decode work of 30 fps. For ambient motion, 24–30 fps looks the same and costs half.",
+          "A 60 fps clip contains twice as many frames per second. Power use also depends on the codec, the display and other work the Mac is doing. Test a slower export if the scene has little motion.",
       },
     ],
   },
-
   {
     slug: "video-formats-and-codecs",
     pathname: "/blog/video-formats-and-codecs",
-    title: "Video Formats & Codecs for Wallpapers",
-    headline: "Video formats and codecs, explained for wallpapers",
+    title: "Video Formats and Codecs for Mac Wallpapers",
+    headline: "Which Video Format Should You Use for a Mac Wallpaper?",
     description:
-      "Containers versus codecs, which combinations macOS decodes in hardware, and the exact export settings that make a great live wallpaper loop.",
+      "Choose MP4 or MOV and H.264 or HEVC for your Mac wallpaper, inspect the codec in QuickTime Player and export a clean loop at the right size.",
     keywords: [
       "video codec wallpaper",
       "mp4 vs mov",
@@ -197,80 +252,95 @@ export const explainerArticles: BlogArticleInput[] = [
     ],
     category: "guides",
     excerpt:
-      "Encode wallpapers as H.264 or HEVC in an MP4 container, at display resolution, 24–30 fps, with no audio track.",
+      "Check the codec inside your video, pick an export setting and test the cut where the loop repeats.",
     publishedAt: "2026-08-02",
-    updatedAt: "2026-08-02",
+    updatedAt,
     sections: [
       {
         type: "p",
-        text: "Two things get conflated constantly. The **container** is the file wrapper: `.mp4`, `.mov`, `.mkv`, `.webm`. The **codec** is how the picture inside is compressed: H.264, HEVC, ProRes, AV1, VP9. The extension tells you the container; it does not tell you the codec, and the codec is what determines whether your Mac decodes efficiently.",
+        text: "**Start with H.264 in an MP4 or MOV file for broad compatibility. Try HEVC if storage matters and the clip plays smoothly on your Mac.** For a slow scene, 24 to 30 frames per second is a useful starting point. Preview the result at the size you’ll actually use.",
       },
-      { type: "h2", text: "Containers you will meet" },
+      { type: "h2", text: "MP4 and MOV tell you how the file is packaged" },
       {
-        type: "ul",
-        items: [
-          "**MP4**: the universal choice. Broad support, small overhead, works everywhere.",
-          "**MOV**: Apple's container. Functionally similar to MP4 and the default from Final Cut and QuickTime.",
-          "**M4V**: an MP4 variant from the Apple ecosystem.",
-          "**MKV**: flexible and popular for archiving, but the least predictable for native macOS playback.",
-          "**WebM**: a web container, usually carrying VP9 or AV1. Poor fit for macOS wallpapers.",
+        type: "p",
+        text: `A **container** holds the video, any audio and information about the tracks. MacWall’s Private importer accepts **${macwallImportFormatsLabel}** videos. A **codec** describes how the video was compressed. Two files ending in \`.mov\` can contain different codecs and behave differently on the same Mac.`,
+      },
+      {
+        type: "p",
+        text: "Open the clip in **QuickTime Player → Window → Show Movie Inspector** or press **Command-I**. Check the video compression format, resolution and frame rate. If the file won’t open in QuickTime, use the editor that created it to check its export settings.",
+      },
+      {
+        type: "table",
+        columns: ["What you find", "What to try"],
+        rows: [
+          [
+            "H.264 (AVC)",
+            "Try the original file first. This is a practical choice across devices.",
+          ],
+          [
+            "HEVC (H.265)",
+            "Keep it if it plays well. HEVC can deliver similar quality in a smaller file.",
+          ],
+          [
+            "ProRes",
+            "Keep your editing master. Export a smaller H.264 or HEVC copy for the desktop.",
+          ],
+          [
+            "WebM or MKV file",
+            "Use an editor that opens the source and export a supported container and codec.",
+          ],
         ],
       },
-      { type: "h2", text: "Codecs, ranked for this job" },
+      { type: "h2", text: "Export a wallpaper in QuickTime Player" },
       {
         type: "ol",
         items: [
-          "**HEVC (H.265)**: best size-to-quality ratio, hardware decoded on modern Macs. First choice.",
-          "**H.264 (AVC)**: slightly larger at equal quality, hardware decoded on everything. Safest choice.",
-          "**ProRes**: beautiful and enormous. Fine as a master, wasteful as a wallpaper.",
-          "**AV1**: excellent compression, but hardware decode only on the newest Apple silicon.",
-          "**VP9**: typically software decoded on macOS. Avoid.",
-        ],
-      },
-      { type: "h2", text: "Export recipe for a wallpaper" },
-      {
-        type: "ul",
-        items: [
-          "**Container**: MP4.",
-          "**Codec**: HEVC, or H.264 if you want maximum compatibility.",
-          "**Resolution**: match your display, 3840×2160 for a 4K panel. Never encode above it.",
-          "**Frame rate**: 24–30 fps. Ambient motion gains nothing from 60.",
-          "**Bitrate**: 8–15 Mbps at 4K is plenty for the slow footage that makes good wallpaper.",
-          "**Colour**: Rec. 709, SDR. HDR wallpapers can look washed out or oddly bright next to standard UI.",
-          "**Audio**: remove the track entirely.",
-          "**Duration**: 5–30 seconds, looping cleanly.",
-        ],
-      },
-      { type: "h2", text: "Making the loop seamless" },
-      {
-        type: "ol",
-        items: [
-          "Pick footage with no strong directional change: drifting fog, rain, gentle particle motion, slow pans.",
-          "Trim so the first and last frames are visually close.",
-          "Crossfade the final half-second into the opening half-second, or mirror the clip for a ping-pong loop.",
-          "Preview it looping for a full minute before you commit. Loop points you barely notice once become obvious after ten repeats.",
+          "Choose **File → Export As** and pick **1080p** or **4K** if available. QuickTime dims resolutions larger than your original.",
+          "In the Format menu, choose **Greater Compatibility** for H.264 or **Smaller File Size** for HEVC.",
+          "Save a new copy. QuickTime exports a **MOV** file. You can import that file directly into MacWall.",
+          "Open **Add Wallpaper → Private** in MacWall. Select the new copy, add it to your library and choose **Set Wallpaper**.",
         ],
       },
       {
         type: "p",
-        text: "Ready to use your own file? [Import your own videos](/docs/import-your-own-videos) walks through the drag-and-drop flow.",
+        text: `${macwallTrial.imports} See [import your own videos](/docs/import-your-own-videos) for the full workflow.`,
       },
+      { type: "h2", text: "How to test a loop before keeping it" },
+      {
+        type: "p",
+        text: "Imagine a shot of rain against a window. The drops can change from frame to frame without drawing attention. A passing car that vanishes halfway across the frame makes the cut obvious. Trim the clip so the road is empty at both ends and watch it repeat several times.",
+      },
+      {
+        type: "p",
+        text: "Check the corners for a jump in camera position and the sky for a sudden brightness change. If the picture looks soft, compare the clip’s dimensions with your [Mac’s display resolution](/blog/macbook-wallpaper-size). If motion stutters, compare two exports using the [hardware decoding guide](/blog/hardware-video-decode).",
+      },
+      ...sourcesBlocks([
+        inspector,
+        {
+          name: "Export movies to other file formats and resolutions using QuickTime Player on Mac",
+          url: "https://support.apple.com/en-by/guide/quicktime-player/qtp20e395859/mac",
+          publisher: "Apple Support",
+          accessed: updatedAt,
+        },
+        hevc,
+        releaseNotes,
+      ]),
     ],
     faq: [
       {
-        question: "Is MP4 or MOV better for a live wallpaper?",
+        question: "Will renaming a WebM file to MP4 make it work?",
         answer:
-          "They perform the same on macOS. What matters is the codec inside. MP4 is the more portable wrapper, so prefer it unless you have a reason not to.",
+          "No. Renaming leaves the tracks and compression unchanged. Export a new copy in a format MacWall accepts.",
       },
       {
         question: "Should I use a 4K file on a 1080p display?",
         answer:
-          "No. You pay extra decode cost for detail the panel cannot show. Encode at the resolution you will actually display.",
+          "Try a 1080p copy first if that’s your only display. Keep the higher-resolution original if you plan to crop the frame or use it on a larger display later.",
       },
       {
-        question: "Can I use a GIF as a live wallpaper?",
+        question: "How do I turn an animated GIF into a wallpaper?",
         answer:
-          "You can, but GIF is a terrible video codec, huge files, 256 colours, no hardware decode. Converting to an MP4 loop looks better and costs less.",
+          "Convert the animation to an MP4 or MOV video first. Check that the exported clip includes the animation and that the last frame flows back into the first.",
       },
     ],
   },
