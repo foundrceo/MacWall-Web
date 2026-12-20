@@ -175,11 +175,13 @@ async function saveRecord(
  * - `via: "request"` (button, /discount): the code is always shown in the
  *   private reply, whatever happens to the DM; the DM is re-sent at most
  *   every 10 minutes.
+ * - `via: "app"` (the Mac app's "I've joined"): no DM, the app shows the
+ *   code. The welcome DM still goes out, with the same code.
  */
 export async function giveMemberCode(
   kv: KvNamespaceLike,
   discordUserId: string,
-  via: "welcome" | "request"
+  via: "welcome" | "request" | "app"
 ): Promise<MemberCodeOutcome> {
   const now = Date.now()
   const existing = parseMemberCodeRecord(await kv.get(memberCodeKey(discordUserId)))
@@ -206,6 +208,16 @@ export async function giveMemberCode(
       await saveRecord(kv, discordUserId, record).catch(() => undefined)
       return { status: "wait", retryAt: again.retryAt }
     }
+  }
+
+  if (via === "app") {
+    await saveRecord(kv, discordUserId, record).catch((error: unknown) =>
+      console.error(
+        "[discord/member-code] save:",
+        error instanceof Error ? error.message : error
+      )
+    )
+    return { status: "sent", code: record.code, expiresAt: record.expiresAt }
   }
 
   let delivered: boolean

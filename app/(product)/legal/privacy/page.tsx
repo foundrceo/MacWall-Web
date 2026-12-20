@@ -371,6 +371,13 @@ export default function LegalPrivacyPage() {
               one code a month.
             </li>
             <li>
+              <strong>&ldquo;I&apos;ve joined&rdquo; in the App:</strong> if you
+              press it, Discord asks you to let us see your account&apos;s
+              basic profile. We use only your Discord user ID, once, to check
+              that you are in the server and give you the same code, then give
+              the access back. We never ask which other servers you are in.
+            </li>
+            <li>
               The code is a {macwall.paymentProcessor} promotion code. It
               carries a scrambled form of your Discord user ID, never the ID
               itself, so the code can&apos;t be traced back to your Discord

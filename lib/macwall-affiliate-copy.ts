@@ -131,7 +131,7 @@ export const macwallAffiliateCopy = {
     },
     {
       q: "How do I get paid?",
-      a: "Payouts go out monthly once your balance reaches $50. A commission becomes payable 30 days after the sale. You add your payout details, such as PayPal or a bank transfer, in the affiliate dashboard, where every click, sale and payout is listed.",
+      a: "Payouts go out at the end of every month, with no minimum balance. Each commission is approved as soon as the sale goes through. You add your payout details, such as PayPal or a bank transfer, in the affiliate dashboard, where every click, sale and payout is listed.",
     },
     {
       q: "What happens if a sale is refunded?",

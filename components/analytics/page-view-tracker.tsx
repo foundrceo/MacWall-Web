@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import {
   captureMetaClickIdFromUrl,
+  syncMetaClickIdCookie,
   trackMetaPageView,
   trackMetaViewContent,
 } from "@/lib/analytics/meta-client"
@@ -40,12 +41,13 @@ export function PageViewTracker() {
     captureMetaClickIdFromUrl()
     captureTikTokClickIdFromUrl()
     captureMarketingAttributionFromUrl()
-    // A TikTok ad click that landed while consent was still undecided
-    // stores ttclid in session storage but can't write the cookie yet.
+    // A TikTok or Meta ad click that landed while consent was still undecided
+    // stores its click id in session storage but can't write the cookie yet.
     // Re-sync when the visitor accepts, so checkout still sees the
     // click id in Stripe metadata and the webhook can attribute the sale.
     const unsubscribeConsent = subscribeConsent(() => {
       syncTikTokClickIdCookie()
+      syncMetaClickIdCookie()
       syncCrispstatsVisitConsent()
     })
     // The stored page path drops the query string, so campaign tags from the
