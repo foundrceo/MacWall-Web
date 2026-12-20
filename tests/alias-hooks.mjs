@@ -7,8 +7,9 @@ const root = new URL("../", import.meta.url)
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier.startsWith("@/")) {
+      const path = specifier.slice(2)
       return nextResolve(
-        new URL(`${specifier.slice(2)}.ts`, root).href,
+        new URL(path.endsWith(".json") ? path : `${path}.ts`, root).href,
         context
       )
     }

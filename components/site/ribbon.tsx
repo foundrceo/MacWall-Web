@@ -1,17 +1,23 @@
 import Link from "next/link"
 
 import { macwall } from "@/lib/macwall-site"
+import { getCurrentRelease } from "@/lib/release/current-release"
 
 /**
  * The one-line announcement under the global nav, product pages only. One
  * message at a time; the link names where it goes.
  *
- * It names only what the current public build has, from its changelog:
- * 4.2.0 rebuilt MacWall with Music Studio, the Notch Hub and a Lock Screen
- * player that is on for everyone. The link's invisible `after:` box gives it a 44px tap target on
+ * It writes itself: the version people can download now and the opening
+ * words of that release's highlights (`lib/release/headline.ts`), so it
+ * changes with every release and never needs an edit. The link's invisible `after:` box gives it a 44px tap target on
  * phones without changing the line or its focus ring.
  */
-export function Ribbon({ tone = "light" }: { tone?: "light" | "dark" }) {
+export async function Ribbon({
+  tone = "light",
+}: {
+  tone?: "light" | "dark"
+}) {
+  const release = await getCurrentRelease()
   return (
     // Dark over a dark hero (the home's), in step with the global nav above.
     <div
@@ -19,8 +25,10 @@ export function Ribbon({ tone = "light" }: { tone?: "light" | "dark" }) {
       className={tone === "dark" ? "bg-night-alt font-system" : "bg-paper-alt font-system"}
     >
       <p className="mx-auto max-w-page px-6 py-3.5 text-center text-[14px] leading-[1.43] tracking-[-0.016em] text-pretty text-ink-strong on-dark:text-night-ink">
-        {macwall.name} {macwall.currentVersion} is rebuilt, with Music
-        Studio, the Notch Hub and a music player on the Lock Screen.{" "}
+        <span className="font-semibold">
+          {macwall.name} {release.version} is here.
+        </span>{" "}
+        {release.headline ? `${release.headline} ` : null}
         <Link
           href="/changelog"
           prefetch={false}

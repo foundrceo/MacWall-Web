@@ -15,8 +15,13 @@ export const CRON_ROUTES: Record<string, CronJob | readonly CronJob[]> = {
   // The Discord welcome DM (new members' personal code) rides the 5-minute
   // trigger checkout-recovery already uses: one Discord request a run.
   "*/5 * * * *": ["/api/cron/checkout-recovery", "/api/cron/discord-welcome"],
-  // The Discord post of a new app version rides the same 10-minute trigger.
-  "*/10 * * * *": ["/api/cron/trial-ended", "/api/cron/discord-changelog"],
+  // The Discord post of a new app version rides the same 10-minute trigger,
+  // and so does refreshing the pages that name the released version.
+  "*/10 * * * *": [
+    "/api/cron/trial-ended",
+    "/api/cron/discord-changelog",
+    "/api/cron/site-release",
+  ],
   "7,22,37,52 * * * *": "/api/cron/prune-checkouts",
   // Every 5 minutes, a minute after sales start and end (they do on :00/:30).
   "1,6,11,16,21,26,31,36,41,46,51,56 * * * *": "/api/cron/sale-boundary",

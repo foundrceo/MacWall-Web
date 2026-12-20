@@ -1,3 +1,5 @@
+import currentRelease from "@/lib/release/current-release.json" with { type: "json" }
+
 /** Mirrors public brand strings from MacWall macOS app (`AppBrand` in Theme.swift). */
 
 /** Server route: creates a Stripe session and redirects straight to Stripe Checkout. */
@@ -73,6 +75,9 @@ export function macwallOpenWallpaperHref(
 
 /** UI/marketing app icon (`public/MacWall.png`, 1024×1024). Not for favicons: use `macwallFavicons`. */
 export const macwallAppIconPath = "/MacWall.png" as const
+/** A 192 px copy (13 KB, the master is 720 KB) for icons drawn up to 72 px. */
+export const macwallAppIconSmallPath =
+  "/favicon_io/android-chrome-192x192.png" as const
 
 /** Matches macOS app icon corner ratio: outer silhouette only. */
 export const macwallAppIconRadiusClass = "rounded-[22.37%]" as const
@@ -115,7 +120,7 @@ function listPhrase(items: readonly string[], conjunction = "and"): string {
 
 /*
  * Product facts, single-sourced. Each one is checked against the shipped Mac
- * app (MacWall-App, 4.2.1) before it changes; copy everywhere builds on these
+ * app (MacWall-App, 4.3.2) before it changes; copy everywhere builds on these
  * instead of restating them, so docs, FAQs, JSON-LD and llms.txt can't drift.
  */
 
@@ -137,13 +142,15 @@ export const macwallSupportedMacOS = {
 } as const
 
 /**
- * The two playback modes (Settings → Wallpaper → Playback). Users see the
+ * The two playback modes, the first two rows of Settings → Wallpaper on
+ * macOS 26 and later. They have no heading on that page ("Plays with" is only
+ * what Settings search calls them), so the path stops there. Users see the
  * Settings names, so lead with those; the homepage's marketing names map to
  * them. Before macOS 26 MacWall always uses MacWall App; new installs on
  * macOS 26+ start on System Wallpaper.
  */
 export const macwallPlaybackModes = {
-  settingsPath: "Settings → Wallpaper → Playback",
+  settingsPath: "Settings → Wallpaper",
   systemWallpaper: {
     setting: "System Wallpaper",
     marketing: "MacWall Native",
@@ -193,17 +200,17 @@ const SHUFFLE_SOURCES = "Favorites, Downloaded or All Saved"
 export const macwallRotation = {
   intervals: SHUFFLE_INTERVALS,
   sources: SHUFFLE_SOURCES,
-  summary: `Shuffle rotates wallpapers from ${SHUFFLE_SOURCES} at intervals from 5 minutes to 1 week. Playlists lets you schedule up to eight changes by time of day. Choose one mode at a time in Settings → Auto Change.`,
+  summary: `Shuffle rotates wallpapers from ${SHUFFLE_SOURCES} at intervals from 5 minutes to 1 week. Playlists lets you schedule up to eight changes by time of day. Choose one at a time in Settings → Wallpaper, under Change wallpaper automatically.`,
 } as const
 
 /**
- * Pause and power settings (Settings → Battery & Performance).
+ * Pause and power settings (Settings → Battery).
  * Only "Pause behind full-screen apps" is on by default. Through 4.0.9 Pause
  * on battery only acted in Low Power Mode or at the low-battery warning; it
  * now holds the frame whenever the Mac is unplugged, even with MacWall closed.
  */
 export const macwallBatteryPolicy = {
-  settingsPath: "Settings → Battery & Performance",
+  settingsPath: "Settings → Battery",
   pauseBehindFullScreen: {
     label: "Pause behind full-screen apps",
     onByDefault: true,
@@ -230,7 +237,7 @@ export const macwallBatteryPolicy = {
     detail: "gives games, exports and builds the full processor",
   },
   summary:
-    "MacWall pauses behind full-screen apps by default and stops while your displays sleep. In Settings → Battery & Performance you can also turn on Pause on battery, which holds the frame whenever your Mac is unplugged, Lower quality on battery, and Pause when your Mac is busy. A paused wallpaper keeps its last frame and starts again on its own.",
+    "MacWall pauses behind full-screen apps by default and stops while your displays sleep. In Settings → Battery you can also turn on Pause on battery, which holds the frame whenever your Mac is unplugged, Lower quality on battery, and Pause when your Mac is busy. A paused wallpaper keeps its last frame and starts again on its own.",
 } as const
 
 /**
@@ -249,16 +256,18 @@ export const macwallImportFormatsOrLabel = listPhrase(
 )
 
 // "never" applies only to setting a wallpaper. Optional features have
-// their own prompts, listed in the Mac app's SettingsPermissionsPane.
+// their own prompts, listed in the Mac app's SettingsPermissionsPane (To-Do's
+// Reminders and Copy Text's Screen Recording ask from the notch instead).
 export const macwallPermissions = {
   never: ["Full Disk Access", "Accessibility", "Screen Recording"],
   musicSync: ["Automation", "System Audio Recording"],
   optional: [
     "Notifications", "Calendars", "Focus", "Location Services",
     "Camera", "Downloads Folder", "Accessibility", "Speech Recognition",
+    "Reminders", "Screen Recording",
   ],
   summary:
-    "Setting a wallpaper needs no Full Disk Access, Accessibility or Screen Recording permission. Optional features can ask for access. For example, Automation lets MacWall follow Apple Music or Spotify, System Audio Recording lets visuals react to the beat, and Accessibility enables volume popups in the Notch Hub. Mirror uses the camera. Review access in MacWall → Settings → Permissions.",
+    "Setting a wallpaper needs no Full Disk Access, Accessibility or Screen Recording permission. Optional features ask only when you turn them on. Automation lets MacWall follow Apple Music or Spotify, System Audio Recording lets Edge Glow follow the beat, and Accessibility enables volume popups in the Notch Hub. There, Mirror uses the camera, To-Do uses Reminders, and Copy Text uses Screen Recording to read only the area you select. Review access in MacWall → Settings → Privacy & Permissions.",
 } as const
 
 /**
@@ -298,17 +307,29 @@ export const macwall = {
   name: MACWALL_NAME,
   /** Public app identity: verified against the shipping macOS target. */
   bundleIdentifier: "com.macwall.ogapps",
-  /** Keep in sync with the updater feed; `/changelog` remains the live source of truth. */
-  currentVersion: "4.2.1",
-  currentVersionReleasedIso: "2026-12-14",
-  currentVersionReleasedLabel: "December 14, 2026",
+  /**
+   * The released version when the site was built, written by
+   * `scripts/sync-release.mjs` from the updater feed. Never type it here. A
+   * page that must follow a release without a deploy (the ribbon, /download)
+   * reads `getCurrentRelease()` instead.
+   */
+  currentVersion: currentRelease.version,
+  currentVersionReleasedIso: currentRelease.dateIso,
+  currentVersionReleasedLabel: new Date(
+    currentRelease.dateIso
+  ).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }),
   /**
    * Review stamp for the canonical `/ai-info` product reference: the day the
    * product facts above were last checked against the shipped app. Never
    * older than `currentVersionReleasedIso`; bump it with every release.
    */
-  productInfoLastReviewedIso: "2026-12-14",
-  productInfoLastReviewedLabel: "December 14, 2026",
+  productInfoLastReviewedIso: "2026-12-20",
+  productInfoLastReviewedLabel: "December 20, 2026",
   /**
    * Legal entity that owns and operates MacWall. Must match the payment
    * account's legal entity. Public pages show only this name, as plain text
@@ -363,7 +384,7 @@ export const macwall = {
     features: [
       `Complete cloud catalog (${macwallCatalog.liveCountLabel} live wallpapers)`,
       `Live Lock Screen & Screen Saver (${macwallLockScreenMacOSVersion}+)`,
-      "Unlimited favorites, Shuffle and Day Schedule",
+      "Unlimited favorites, Shuffle and Playlists",
       "Free updates",
     ],
   },
