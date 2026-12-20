@@ -83,7 +83,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
       },
       {
         type: "p",
-        text: `Every Mac gets one ${macwallTrial.name}. Pro is one license, paid once: ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, or any number of Macs up to ${MAX_LICENSE_MACS} on the same license, each extra Mac costing less. Pro unlocks the full catalog, the Live Lock Screen, your own videos and uploads; synced lyrics and the Notch Hub are included for everyone. There is no subscription and there are no ads, every license has a ${macwall.refundWindowDays}-day money-back guarantee, and the license key activates in the app. ${CURRENCY_NOTE} Full details are on [pricing](/pricing).`,
+        text: `Every Mac gets one ${macwallTrial.name}. Pro is one license, paid once: ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, or any number of Macs up to ${MAX_LICENSE_MACS} on the same license, each extra Mac costing less. Pro unlocks the whole app: the full catalog, the Live Lock Screen, your own videos and uploads, synced lyrics and the Notch Hub. There is no subscription and there are no ads, every license has a ${macwall.refundWindowDays}-day money-back guarantee, and the license key activates in the app. ${CURRENCY_NOTE} Full details are on [pricing](/pricing).`,
       },
       { type: "h2", text: `Who makes ${macwall.name}` },
       {

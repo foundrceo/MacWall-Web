@@ -19,7 +19,7 @@ import {
   maxExtraSeats,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
-import { activeSiteSale } from "@/lib/sale.shared"
+import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
   buildMarketingPricingFromLocalized,
@@ -67,18 +67,21 @@ type MacPrice = {
  * the seat rules checkout charges (lib/pricing/mac-seats.ts: 3 Macs = Pro,
  * 5 = Pro+, 10 = the 10-Mac pack, each extra Mac cheaper), in the visitor's
  * currency. The app's Mac slider shows exactly these, and `offer`
- * (`mac_seats_1_<extra>`) is what it sends to checkout.
+ * (`mac_seats_1_<extra>`) is what it sends to checkout. A running sale is
+ * taken off here too, as it is off every other price in the response.
  */
 function macPrices(region: ReturnType<typeof pricingRegionForCountry>, fx: FxRate | null): MacPrice[] {
   const rows: MacPrice[] = []
+  const salePercent = activeSiteSale(region)?.percentOff ?? 0
   for (let extra = 0; extra <= maxExtraSeats(1); extra += 1) {
     const quote = quoteMacSeats(1, extra, region)
+    const cents = applySaleCents(quote.chargeCents, salePercent)
     const money = fx
-      ? toLocalMoney(quote.chargeCents, fx.currency, fx.locale, fx.usdPerUnit)
+      ? toLocalMoney(cents, fx.currency, fx.locale, fx.usdPerUnit)
       : {
           currency: "usd",
-          major: quote.chargeCents / 100,
-          formatted: formatMoney(quote.chargeCents / 100, "usd", "en-US"),
+          major: cents / 100,
+          formatted: formatMoney(cents / 100, "usd", "en-US"),
         }
     rows.push({
       macs: MACS_PER_KEY + extra,
@@ -177,9 +180,11 @@ const cachedPricingForSale = unstable_cache(
 function cachedPricingForCountry(countryKey: string) {
   const region = pricingRegionForCountry(countryKey === "_" ? null : countryKey)
   const point = PRICE_POINTS[region]
+  const sale = activeSiteSale(region)
   return cachedPricingForSale(
     countryKey,
-    activeSiteSale(region)?.id ?? "none",
+    // The name too: a sale can change it midway (Christmas, then New Year).
+    sale ? `${sale.id}:${sale.name}` : "none",
     `${region}:${point.pro}:${point.proPlus}:${point.tenMacs}`
   )
 }

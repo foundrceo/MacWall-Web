@@ -132,7 +132,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         type: "p",
-        text: `${macwallTrial.summary} You can keep using synced lyrics and the Notch Hub without Pro.`,
+        text: `${macwallTrial.summary} After it, the whole app needs Pro.`,
       },
       { type: "h2", text: "Permissions" },
       {
@@ -603,7 +603,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         type: "p",
-        text: `${macwallTrial.imports} Synced lyrics and the Notch Hub work without Pro. Updates are free for every license.`,
+        text: `${macwallTrial.imports} Synced lyrics, the music scenes and the Notch Hub are part of Pro too. Updates are free for every license.`,
       },
       { type: "h2", text: "Refunds" },
       {

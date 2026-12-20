@@ -10,6 +10,7 @@ import {
   SITE_SALES,
   activeSiteSale,
   applySaleCents,
+  salePhaseStartMs,
   type SiteSale,
 } from "@/lib/sale.shared"
 
@@ -210,7 +211,8 @@ export function schemaOfferPricing(price: SaleAwarePrice):
 export type SaleBoundary = {
   saleId: string
   name: string
-  kind: "start" | "end"
+  /** "phase": the sale's name and look change, its prices don't. */
+  kind: "start" | "phase" | "end"
   /** ISO UTC instant the price changes. */
   at: string
   regions: readonly PricingRegion[]
@@ -223,7 +225,7 @@ export type SaleBoundary = {
 export const SALE_BOUNDARY_LOOKBACK_MS = 6 * 60 * 1000
 
 /**
- * Sale starts and ends in `(fromMs, toMs]`, oldest first: the boundaries a
+ * Sale starts, renames and ends in `(fromMs, toMs]`, oldest first: the boundaries a
  * run at `toMs` acts on. Windows are start-inclusive and end-exclusive
  * (`isSaleLive`), so at the boundary instant itself prices have changed.
  */
@@ -234,13 +236,25 @@ export function saleBoundariesBetween(
 ): SaleBoundary[] {
   const boundaries: SaleBoundary[] = []
   for (const sale of sales) {
-    for (const kind of ["start", "end"] as const) {
-      const at = kind === "start" ? sale.startsAt : sale.endsAt
+    const moments = [
+      { kind: "start" as const, name: sale.name, at: sale.startsAt },
+      ...(sale.phases ?? []).map((phase) => ({
+        kind: "phase" as const,
+        name: phase.name,
+        at: new Date(salePhaseStartMs(phase)).toISOString(),
+      })),
+      {
+        kind: "end" as const,
+        name: sale.phases?.at(-1)?.name ?? sale.name,
+        at: sale.endsAt,
+      },
+    ]
+    for (const { kind, name, at } of moments) {
       const ms = Date.parse(at)
       if (ms > fromMs && ms <= toMs) {
         boundaries.push({
           saleId: sale.id,
-          name: sale.name,
+          name,
           kind,
           at,
           regions: sale.regions === "all" ? PRICING_REGIONS : sale.regions,

@@ -5,9 +5,11 @@ import { WallpaperPurchaseBannerMount } from "@/components/gallery/purchase-bann
 import { ClosingCta } from "@/components/site/closing-cta"
 import { GlobalNav } from "@/components/site/global-nav"
 import { InstallGuide } from "@/components/site/install-guide.client"
+import { SaleRibbon } from "@/components/site/sale-ribbon.client"
 import { SendOnArrival } from "@/components/site/send-on-arrival.client"
 import { SiteFooter } from "@/components/site/site-footer"
 import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
+import { buildDefaultMarketingPricing } from "@/lib/pricing/marketing-pricing"
 
 /**
  * Product pages (the rebuilt site): light, Apple-style chrome. Pages here
@@ -18,9 +20,12 @@ export default function ProductLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <MarketingPricingProvider>
+    <MarketingPricingProvider fallback={buildDefaultMarketingPricing()}>
       <div className="min-h-svh bg-paper font-system text-ink-strong antialiased [color-scheme:light]">
         <link rel="preconnect" href={getR2PublicBaseUrl()} />
+        {/* Above the nav, only while a sitewide sale runs
+            (lib/sale.shared.ts). */}
+        <SaleRibbon />
         <GlobalNav />
         {/* The skip link to #main-content is the root layout's. */}
         <main id="main-content">

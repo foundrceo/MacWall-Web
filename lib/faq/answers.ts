@@ -147,7 +147,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
       description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
-      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Setting wallpapers afterward requires Pro, a one-time purchase for ${minMacs} or more Macs. Synced lyrics and Notch Hub stay free. ${proCostSentence(pro)}`,
+      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Afterward the whole app, synced lyrics and Notch Hub included, requires Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
@@ -156,7 +156,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Synced lyrics and the Notch Hub are not part of Pro: they keep working for everyone.`,
+          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Pro covers the whole app, synced lyrics and the Notch Hub included.`,
         },
         { type: "h2", text: "What Pro costs" },
         {

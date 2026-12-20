@@ -10,7 +10,10 @@ import {
 } from "react"
 
 import { useMarketingPricing } from "@/components/pricing/pricing-context.client"
-import { licenseOfferPriceCents, LICENSE_OFFERS } from "@/lib/license/offers.shared"
+import {
+  licenseOfferPriceCents,
+  LICENSE_OFFERS,
+} from "@/lib/license/offers.shared"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   MACS_PER_KEY,
@@ -18,6 +21,7 @@ import {
   quoteMacSeats,
   type KeyCount,
 } from "@/lib/pricing/mac-seats"
+import type { MarketingPricing } from "@/lib/pricing/marketing-pricing"
 import { convertUsdCentsWithRate, formatMoney } from "@/lib/pricing/money"
 import { applySaleCents } from "@/lib/sale.shared"
 import { cn } from "@/lib/utils"
@@ -80,6 +84,24 @@ function withPromo(href: string, checkoutUrl: string): string {
   }
 }
 
+/** The pack `/api/pricing` lists at this Mac count (3, 5 or 10), if any. */
+function listedPrice(
+  pricing: MarketingPricing,
+  macs: number
+): { price: string; major: number; perMac: string } | null {
+  if (macs === pricing.permanentMacs) {
+    return {
+      price: pricing.permanentPrice,
+      major: pricing.permanentPriceMajor,
+      perMac: pricing.permanentPerMacPrice,
+    }
+  }
+  const offer = pricing.multiMacOffers.find((item) => item.macs === macs)
+  return offer
+    ? { price: offer.price, major: offer.priceMajor, perMac: offer.perMacPrice }
+    : null
+}
+
 function usePresentedSeat(
   keys: KeyCount,
   extra: number,
@@ -99,9 +121,7 @@ function usePresentedSeat(
       ? pricing.sale.regular.permanentPriceMajor
       : pricing.permanentPriceMajor
     const localized =
-      pricing.isLocalized &&
-      pricing.currency !== "usd" &&
-      fullLocal > 0
+      pricing.isLocalized && pricing.currency !== "usd" && fullLocal > 0
     const usdPerUnit = localized ? proCents / 100 / fullLocal : 0
     const money = (cents: number) => {
       if (!localized) {
@@ -117,7 +137,12 @@ function usePresentedSeat(
         formatted: formatMoney(major, pricing.currency, pricing.locale),
       }
     }
-    const charge = money(chargeCents)
+    // 3, 5 and 10 Macs are listed prices: take those as they are, so
+    // converting twice can't leave this a cent away from them.
+    const listed = listedPrice(pricing, quote.macs)
+    const charge = listed
+      ? { major: listed.major, formatted: listed.price }
+      : money(chargeCents)
     const list = money(listCents)
     const saveCents = Math.max(0, listCents - chargeCents)
     const save = money(saveCents)
@@ -140,7 +165,12 @@ function usePresentedSeat(
       locale: pricing.locale || "en-US",
       chargeMajor: charge.major,
       charge: charge.formatted,
-      regular: percent > 0 ? money(quote.chargeCents).formatted : null,
+      regular:
+        percent > 0
+          ? ((pricing.sale
+              ? listedPrice(pricing.sale.regular, quote.macs)?.price
+              : null) ?? money(quote.chargeCents).formatted)
+          : null,
       usdHint: localized
         ? `Set in USD: $${(chargeCents / 100).toFixed(2)}`
         : null,
@@ -150,9 +180,10 @@ function usePresentedSeat(
       hasSave: saveCents > 0,
       perSeat: quote.extra > 0 ? money(perSeatCents).formatted : null,
       seatPercentOff: quote.seatPercentOff,
-      perMac: money(chargeCents / Math.max(1, quote.macs)).formatted,
-      savePercent:
-        savePercent >= MIN_SAVE_PERCENT_SHOWN ? savePercent : null,
+      perMac:
+        listed?.perMac ??
+        money(chargeCents / Math.max(1, quote.macs)).formatted,
+      savePercent: savePercent >= MIN_SAVE_PERCENT_SHOWN ? savePercent : null,
       href: withPromo(
         `/api/checkout/create-session?offer=${macSeatOfferSlug(quote.keys, quote.extra)}`,
         checkoutUrl
@@ -164,7 +195,11 @@ function usePresentedSeat(
   }, [checkoutUrl, extra, keys, pricing])
 }
 
-export function useMacSeatSummary(keys: KeyCount, extra: number, checkoutUrl: string) {
+export function useMacSeatSummary(
+  keys: KeyCount,
+  extra: number,
+  checkoutUrl: string
+) {
   return usePresentedSeat(keys, extra, checkoutUrl)
 }
 

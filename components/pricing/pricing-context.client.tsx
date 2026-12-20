@@ -12,7 +12,12 @@ import {
 import { PRICING_CACHE_KEY } from "@/lib/pricing/pricing-cache"
 import { getVisitorCountry } from "@/lib/geo/country-client"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
-import { activeSiteSale, localDecemberFirstStartMs } from "@/lib/sale.shared"
+import {
+  activeSiteSale,
+  saleEndMs,
+  saleInPhase,
+  salePhaseStartMs,
+} from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
   type MarketingPricing,
@@ -141,15 +146,20 @@ async function fetchPricing(): Promise<MarketingPricing | null> {
 
 export function MarketingPricingProvider({
   pricing: initialPricing,
+  fallback,
   children,
 }: Readonly<{
   pricing?: MarketingPricing
+  /** The default pricing this HTML was rendered with. A saved page can be
+   * older than a sale's start or rename, so the browser must not work it out
+   * from its own clock for the first render. */
+  fallback?: MarketingPricing
   children: ReactNode
 }>) {
   // First paint shows default USD to match SSR. A cached regional price swaps
   // in before paint, then a background fetch corrects it if stale.
   const [pricing, setPricing] = useState<MarketingPricing>(
-    () => initialPricing ?? buildDefaultMarketingPricing()
+    () => initialPricing ?? fallback ?? buildDefaultMarketingPricing()
   )
 
 
@@ -181,10 +191,12 @@ export function MarketingPricingProvider({
 
 
   // Prices are cached (CDN, localStorage, prerendered HTML), so the sale can
-  // outlive its window there. It ends at 12:00am on Dec 1 on this device's
-  // clock, the same moment the banner goes away. The first render trusts
+  // outlive its window there. It ends at the sale's last midnight on this
+  // device's clock (`saleEndMs`), the same moment the ribbon goes away. The first render trusts
   // the server data so hydration matches; this swaps to full price before paint.
+  // A sale with phases also takes its next name at midnight on this clock.
   const [saleEnded, setSaleEnded] = useState(false)
+  const [phased, setPhased] = useState<MarketingPricing | null>(null)
   const sale = pricing.sale
   useIsomorphicLayoutEffect(() => {
     if (!sale) return
@@ -194,16 +206,40 @@ export function MarketingPricingProvider({
     } catch {
       // Storage blocked: checkout still has the India country fallback.
     }
-    const remaining = localDecemberFirstStartMs(zone) - Date.now()
-    if (remaining <= 0) {
-      setSaleEnded(true)
-      return
+    let timer = 0
+    const update = () => {
+      window.clearTimeout(timer)
+      const now = Date.now()
+      const end = saleEndMs(sale, zone)
+      if (now >= end) {
+        setSaleEnded(true)
+        return
+      }
+      const current = saleInPhase(sale, now, zone)
+      setPhased(current === sale ? null : { ...pricing, sale: current })
+      const next = Math.min(
+        end,
+        ...(sale.phases ?? [])
+          .map((phase) => salePhaseStartMs(phase, zone))
+          .filter((at) => at > now)
+      )
+      // setTimeout can't wait longer than about 24 days.
+      if (next - now < 2 ** 31) timer = window.setTimeout(update, next - now)
     }
-    if (remaining > 2 ** 31 - 1) return
-    const timer = window.setTimeout(() => setSaleEnded(true), remaining)
-    return () => window.clearTimeout(timer)
-  }, [sale])
-  const value = sale && saleEnded ? sale.regular : pricing
+    update()
+    // A Mac asleep at midnight fires its timers late: look again on waking.
+    document.addEventListener("visibilitychange", update)
+    return () => {
+      document.removeEventListener("visibilitychange", update)
+      window.clearTimeout(timer)
+    }
+  }, [sale, pricing])
+  const value =
+    sale && saleEnded
+      ? sale.regular
+      : sale && phased?.sale?.id === sale.id
+        ? phased
+        : pricing
 
   return (
     <MarketingPricingContext.Provider value={value}>

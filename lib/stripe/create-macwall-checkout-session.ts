@@ -31,7 +31,11 @@ import {
   normalizeConversionPromo,
   parseOfferUntil,
 } from "@/lib/stripe/conversion-promos"
-import { activeSiteSale, checkoutSaleTimeZone } from "@/lib/sale.shared"
+import {
+  activeSiteSale,
+  checkoutSaleTimeZone,
+  isSiteSaleCode,
+} from "@/lib/sale.shared"
 import { getStripe } from "@/lib/stripe/server"
 import { checkoutTaxParams, inlineProductTaxCode } from "@/lib/stripe/tax"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
@@ -48,8 +52,8 @@ export type CreateMacWallCheckoutInput = {
   /** Optional Stripe Promotion Code (e.g. MAC10): allowlisted only. */
   promoCode?: string | null
   /**
-   * IANA timezone from the buyer's browser. The sitewide sale ends at
-   * 12:00am on Dec 1 on that clock. Missing it, India still ends at
+   * IANA timezone from the buyer's browser. A sitewide sale ends at
+   * midnight on that clock (`saleEndMs`). Missing it, India still ends at
    * Asia/Kolkata midnight.
    */
   timeZone?: string | null
@@ -254,8 +258,8 @@ export async function createMacWallCheckoutSession(
     // Function waits on the slowest, not the sum, before creating the session.
     // A running sitewide sale applies its code to every checkout; a code the
     // buyer brought (app / email ladder) wins only when it is bigger.
-    // Once Dec 1 has started on this visitor's clock, the sale code is
-    // dropped, including a BLACKFRIDAY link they opened after it ended.
+    // Once the sale has ended on this visitor's clock its code is dropped,
+    // including from a sale email's link opened after the end.
     const sale = activeSiteSale(
       region,
       Date.now(),
@@ -265,7 +269,9 @@ export async function createMacWallCheckoutSession(
       })
     )
     const promoCode =
-      allowedPromo === "BLACKFRIDAY" && !sale ? null : allowedPromo
+      isSiteSaleCode(allowedPromo) && allowedPromo !== sale?.code
+        ? null
+        : allowedPromo
     const catalogOffer = quote ? catalogOfferForMacSeats(quote) : offer!.slug
     const [checkoutPrices, requestedPromo, salePromo, customerEmail] =
       await Promise.all([

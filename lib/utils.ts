@@ -32,6 +32,7 @@ const twMerge = extendTailwindMerge({
         "sheet-in",
         "sheet-out",
         "shimmer",
+        "badge-shine",
       ],
     },
   },

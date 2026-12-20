@@ -361,9 +361,9 @@ export const macwall = {
   legalTerms: "https://macwall.app/legal/terms",
   legalPrivacy: "https://macwall.app/legal/privacy",
   /** Shown at top of Terms / Privacy (update when policies change). */
-  legalEffectiveDate: "December 14, 2026",
+  legalEffectiveDate: "December 20, 2026",
   /** ISO form for JSON-LD `dateModified` (keep in sync with `legalEffectiveDate`). */
-  legalEffectiveDateIso: "2026-12-14",
+  legalEffectiveDateIso: "2026-12-20",
   /** Same buckets as Home → Categories in the Mac app */
   categories: [
     "Anime",
@@ -397,12 +397,16 @@ export const macwall = {
   maxLicensedMacs: 3,
   /** Money-back window for license purchases, in calendar days. */
   refundWindowDays: 7,
-  /** What Pro unlocks. Lyrics and the Notch Hub work without Pro. */
+  /**
+   * What Pro unlocks: the whole app (owner, 2026-12-20). Nothing in MacWall is
+   * free after the trial, so no copy may say lyrics or the Notch Hub are.
+   */
   proIncludedFeatures: [
     `The full catalog of ${macwallCatalog.liveCountLabel} live wallpapers`,
     `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
     `Import your own ${macwallImportFormatsLabel} videos`,
     "Share your wallpapers with the community",
+    "Synced lyrics, music scenes and the Notch Hub",
   ],
 } as const
 

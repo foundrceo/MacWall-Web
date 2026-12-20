@@ -67,10 +67,9 @@ export const macwallPricingCopy = {
   },
 
   /**
-   * Only what a Pro license actually unlocks in the app (EntitlementPolicy:
-   * playing and setting wallpapers, the live Lock Screen, Private import and
-   * Public upload). Bend, the Music page, Favorites, Shuffle and Playlists
-   * have no Pro check, so they are not listed as Pro features.
+   * The short Pro list. The whole app is paid (owner, 2026-12-20): lyrics, the
+   * music scenes, Bend and the Notch Hub are part of Pro too, and nothing may
+   * be described as free after the trial.
    */
   pro: {
     features: [
@@ -115,7 +114,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "What can I do for free?",
-      a: `${macwallTrial.summary} After the trial you can still browse the catalog, use synced lyrics and open the Notch Hub. Setting wallpapers and importing files then require Pro.`,
+      a: `${macwallTrial.summary} After the trial, the whole app needs Pro: wallpapers, the Lock Screen, your own videos, synced lyrics and the Notch Hub.`,
     },
     {
       q: "I have 4 or 5 Macs. What do I buy?",
@@ -151,7 +150,7 @@ export const macwallPricingCopy = {
   supportFaq: [
     {
       q: "Will I be charged when the free trial ends?",
-      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.hours} hours, once per Mac, and needs an internet connection to start. After it ends you can still browse; live wallpapers need Pro.`,
+      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.hours} hours, once per Mac, and needs an internet connection to start. After it ends, the app needs Pro.`,
     },
     {
       q: "Do I need an account to use my license?",

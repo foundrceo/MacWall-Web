@@ -47,7 +47,7 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work without Pro, even after the wallpaper trial ends. These steps use MacWall 4.3 or later.`,
+        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work during the free 24-hour trial and with Pro. These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "How to see lyrics inside the player" },
       {

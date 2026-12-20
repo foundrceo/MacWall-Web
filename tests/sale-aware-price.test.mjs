@@ -117,17 +117,37 @@ test("the sale-boundary cron fires inside the lookback after every boundary", ()
   }
 })
 
-test("priceValidUntil matches the date the banner shows", () => {
-  for (const sale of SITE_SALES) {
-    const day = new Date(`${saleLastDay(sale.endsAt)}T12:00:00Z`)
-    const label = day.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      timeZone: "UTC",
-    })
-    assert.equal(saleLastDay(sale.endsAt), "2026-11-30", sale.id)
-    assert.equal(label, "Nov 30", sale.id)
+test("priceValidUntil is the last day of the sale", () => {
+  const lastDays = {
+    // "until Dec 1" meant up to the start of it.
+    "black-friday-2026": ["2026-11-30", "Dec 1"],
+    "holiday-sale-2026": ["2026-12-31", "Dec 31"],
   }
+  for (const sale of SITE_SALES) {
+    const [lastDay, label] = lastDays[sale.id]
+    assert.equal(saleLastDay(sale.endsAt), lastDay, sale.id)
+    assert.equal(sale.endsLabel, label, sale.id)
+  }
+})
+
+test("holiday sale copy and JSON-LD follow the name of the day", () => {
+  const line = (name) =>
+    `${name}: 30% off every Pro license until Dec 31, 2026 (code HOLIDAY30, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99.`
+  const christmas = at("2026-12-24T12:00:00Z")
+  assert.equal(currentPromotionLine("default", christmas), line("Christmas Sale"))
+  assert.equal(
+    currentPromotionLine("default", at("2026-12-28T12:00:00Z")),
+    line("New Year Sale")
+  )
+  assert.equal(
+    schemaOfferPricing(proPriceFor("default", christmas)).priceValidUntil,
+    "2026-12-31"
+  )
+})
+
+test("cached pages re-render when the sale changes its name", () => {
+  assert.deepEqual(crossedAt(at("2026-12-26T08:01:00Z")), ["holiday-sale-2026:phase"])
+  assert.deepEqual(crossedAt(at("2027-01-01T08:01:00Z")), ["holiday-sale-2026:end"])
 })
 
 test("wrangler.jsonc schedules exactly the crons worker/crons.ts dispatches", () => {

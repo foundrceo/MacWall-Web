@@ -135,6 +135,15 @@ const LIFECYCLE_META: Record<LifecycleEmailId, LifecycleMeta> = {
     trigger: "send-app-update-emails with audience black_friday",
     edgeFunction: "send-app-update-emails",
   },
+  holiday_sale: {
+    group: "campaign",
+    label: "Christmas Sale: 30% through Dec 31",
+    description:
+      "One-off to everyone who never bought, in every country. HOLIDAY30 rides on the checkout link. The last-day reminder is the New Year Sale version.",
+    trigger:
+      "send-app-update-emails with audience holiday_sale (lastDay: true for the reminder)",
+    edgeFunction: "send-app-update-emails",
+  },
   affiliate_campaign: {
     group: "campaign",
     label: "Affiliate program: earn 35%",

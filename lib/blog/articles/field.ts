@@ -459,7 +459,7 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         question: "Do the music scenes need Pro?",
         answer:
-          "No. Your song, its lyrics and the Notch Hub work without Pro. Setting live wallpapers needs the free trial or Pro.",
+          "Yes, after the free 24-hour trial. Pro covers the whole app: the music scenes, the lyrics, the Notch Hub and the live wallpapers.",
       },
     ],
   },

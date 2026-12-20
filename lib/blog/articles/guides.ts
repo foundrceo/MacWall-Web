@@ -652,7 +652,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Where MacWall fits" },
       {
         type: "p",
-        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription, and the catalog stays browsable without it; the current price is on the [pricing page](/pricing). Synced lyrics and Notch Hub stay free. Pro gives you a native app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
+        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription; the current price is on the [pricing page](/pricing). Pro covers the whole app, synced lyrics and Notch Hub included. It gives you a native app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
       },
       { type: "h2", text: "How to choose" },
       {
@@ -682,7 +682,7 @@ export const guideArticles: BlogArticleInput[] = [
     faq: [
       {
         question: "Is MacWall free?",
-        answer: `Setting live wallpapers is free during the 24-hour trial. Afterward it requires a one-time Pro purchase. Browsing, synced lyrics and Notch Hub stay free.`,
+        answer: `Setting live wallpapers is free during the 24-hour trial. Afterward the whole app, synced lyrics and Notch Hub included, requires a one-time Pro purchase. You can browse every wallpaper on this website for free.`,
       },
       {
         question: "Can I get a live wallpaper on Mac for free?",

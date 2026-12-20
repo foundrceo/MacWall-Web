@@ -1037,7 +1037,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
     {
       type: "ul",
       items: [
-        "When the 24-hour trial ends, you can browse the catalog but need Pro to set wallpapers.",
+        "There is no free version: when the 24-hour trial ends, the whole app needs Pro.",
         "It needs macOS 15 Sequoia or later, while several apps above run on macOS 10.13 to 14.",
         macwallTrial.imports,
         "Its library is smaller than the figures Hanami, Dynamic Wallpaper Studio, Paper, Backdrop and Wallper publish.",

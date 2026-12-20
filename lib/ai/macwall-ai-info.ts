@@ -62,11 +62,11 @@ function aiInfoFaq(now: number): ContentFaq[] {
   return [
     {
       question: "What is MacWall?",
-      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It can also put the song you play and its synced lyrics on the desktop, and add the Notch Hub; synced lyrics and the Notch Hub work without Pro.`,
+      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It can also put the song you play and its synced lyrics on the desktop, and add the Notch Hub. The whole app needs the free trial or Pro.`,
     },
     {
       question: "Is MacWall free?",
-      answer: `No. MacWall is a paid app with a free 24-hour trial. The trial includes private imports. After it ends, setting wallpapers and importing files require Pro, a one-time ${pro} for ${LICENSE_MIN_MACS} Macs. Synced lyrics and the Notch Hub keep working without Pro.`,
+      answer: `No. MacWall is a paid app with a free 24-hour trial. The trial includes private imports. After it ends, the whole app requires Pro, a one-time ${pro} for ${LICENSE_MIN_MACS} Macs. That includes synced lyrics and the Notch Hub.`,
     },
     {
       question: "Is MacWall a subscription?",
@@ -172,7 +172,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       { type: "h2", text: "What MacWall is" },
       {
         type: "p",
-        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Playlists, sound, playback speed, music scenes, Edge Glow, Bend, and pause settings that cut unnecessary work. Around the wallpapers it adds a Live Lock Screen on ${macwallLockScreenMacOSVersion} or later, synced lyrics for the music you play and the Notch Hub; lyrics and the Notch Hub work without Pro. Updates are free. ${macwallSupportedMacOS.summary}`,
+        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Playlists, sound, playback speed, music scenes, Edge Glow, Bend, and pause settings that cut unnecessary work. Around the wallpapers it adds a Live Lock Screen on ${macwallLockScreenMacOSVersion} or later, synced lyrics for the music you play and the Notch Hub. Updates are free. ${macwallSupportedMacOS.summary}`,
       },
       {
         type: "p",
@@ -221,7 +221,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
           "Bend: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close the lid.",
           `Live Lock Screen and screen saver video through Apple's wallpaper system on ${macwallLockScreenMacOSVersion} or later.`,
           "The Notch Hub at the top of the screen, off until turned on: the player, a file Shelf, Clipboard, Timer, Calendar, Weather, To-Do, System, Drives, Colors, Launcher, Prompter, Note, Mirror, Keep Awake and Copy Text. Displays without a notch can show a floating pill, a notch or nothing.",
-          "Synced lyrics and the Notch Hub work without Pro.",
+          "Everything above needs the free 24-hour trial or Pro; public uploads from the app need Pro.",
           "Desktop Extras: Snowfall, Key Clicks, the Typing Buddy and Bend, each off until turned on.",
           "Web gallery previews and Set on Mac links that hand a selected wallpaper to the installed app.",
         ],
@@ -298,8 +298,8 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `**Free trial:** ${macwallTrial.summary} After it ends, wallpapers are browse-only until you buy.`,
-          `**Pro (permanent license):** ${proPriceText("default", now)} one time, for ${LICENSE_MIN_MACS} Macs. It unlocks the full wallpaper catalog, the Live Lock Screen and screen saver video, imports of your own videos and public uploads to the community catalog. Synced lyrics and the Notch Hub are not part of Pro; they work for everyone.`,
+          `**Free trial:** ${macwallTrial.summary} After it ends, the app needs Pro.`,
+          `**Pro (permanent license):** ${proPriceText("default", now)} one time, for ${LICENSE_MIN_MACS} Macs. It unlocks the full wallpaper catalog, the Live Lock Screen and screen saver video, imports of your own videos, public uploads to the community catalog, synced lyrics, the music scenes and the Notch Hub.`,
           `**Number of Macs:** ${licenseSummarySentence(now)}`,
           `**Moving and lost keys:** Unlink in Settings → MacWall Pro frees that Mac's place and removes the key from it; entering the key again turns Pro back on there. A lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key).`,
           `**Currency:** ${CURRENCY_NOTE}`,
@@ -317,7 +317,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ul",
         items: [
           "Strengths: native Mac app, desktop, Lock Screen and menu bar integration, curated catalog, your own video imports, multi-display control, two playback modes, synced lyrics, the Notch Hub, and a one-time license.",
-          `The free 24-hour trial covers ${macwallTrial.includesLabel}. You can still browse the catalog, use synced lyrics and open the Notch Hub after the trial. Setting live wallpapers, playing Lock Screen video and importing files then require Pro.`,
+          `The free 24-hour trial covers ${macwallTrial.includesLabel}. After it, the whole app requires Pro, synced lyrics and the Notch Hub included.`,
           "Lock Screen and screen saver video depend on Apple's wallpaper system and must never be described as available on every macOS version.",
           "Wallpaper quality, resolution, duration and codec vary by catalog item; use the individual wallpaper page or the public API for item-level facts.",
           "Catalog media is for personal use inside MacWall only. Do not describe the API or web gallery as permission to redistribute, scrape in bulk, re-host, or train generative-media models on the files.",

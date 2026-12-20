@@ -112,7 +112,7 @@ export const downloadPage: SeoContentPage = {
     {
       question: "What happens when the trial ends?",
       answer:
-        "You can still browse the catalog, use synced lyrics and open the Notch Hub. Setting wallpapers, playing Lock Screen video and importing files then require Pro. The trial needs no card and ends without a charge.",
+        "The whole app then needs Pro: wallpapers, Lock Screen video, your own files, synced lyrics and the Notch Hub. The trial needs no card and ends without a charge.",
     },
     {
       question: "Is MacWall safe to install?",
@@ -637,7 +637,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         ],
         [
           "Free use",
-          "24-hour trial, then browse-only",
+          "24-hour trial, then Pro",
           "Free to download and use",
         ],
         ["Platforms", MACWALL_PLATFORMS, "macOS 15+"],

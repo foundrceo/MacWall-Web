@@ -14,6 +14,8 @@ export const CONVERSION_PROMO_CODES = [
   "SFM6TCBY",
   // Black Friday email links (the Stripe code itself expires Dec 1 PT).
   "BLACKFRIDAY",
+  // Christmas / New Year Sale email links (checkout drops it after Dec 31).
+  "HOLIDAY30",
 ] as const
 
 export type ConversionPromoCode = (typeof CONVERSION_PROMO_CODES)[number]

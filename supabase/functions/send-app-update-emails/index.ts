@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.105.4"
 import {
   BLACK_FRIDAY_SALE,
   buildLifecycleEmail,
+  HOLIDAY_SALE,
 } from "../_shared/lifecycle-emails.ts"
 import {
   lifecycleCheckoutHref,
@@ -19,7 +20,7 @@ import {
 
 /**
  * One-off campaign emails, run in batches until `remaining` is 0.
- * POST { campaign, audience, limit?, workers?, dryRun?, from? }.
+ * POST { campaign, audience, limit?, workers?, dryRun?, from?, lastDay? }.
  *
  *   black_friday  trial users whose trial is over and who never bought,
  *              minus known India visitors and anyone mailed in the last 20
@@ -27,6 +28,11 @@ import {
  *   black_friday_checkout  people outside India who opened a checkout, never
  *              bought and never started a trial. Same offer, without the
  *              "you tried MacWall" wording.
+ *
+ *   holiday_sale  everyone who never bought, in every country: trial users
+ *              whose trial is over, then people who only opened a checkout.
+ *              HOLIDAY30 rides on the checkout link. `lastDay: true` sends the
+ *              last-day reminder (use its own campaign name).
  *
  *   affiliate  everyone who gave us an address (trial users and buyers):
  *              the affiliate program, not a sale. Buyers first, then the
@@ -51,6 +57,10 @@ function mailFor(args: {
   appName: string
   unsubscribeHref: string | null
   isBuyer?: boolean
+  /** holiday_sale only: never tried the app, only opened a checkout. */
+  checkoutOnly?: boolean
+  /** holiday_sale only: the last-day reminder. */
+  lastDay?: boolean
 }) {
   if (args.audience === "affiliate") {
     const site = siteBaseUrl()
@@ -64,6 +74,26 @@ function mailFor(args: {
       postalAddress: postalAddress(),
       unsubscribeHref: args.unsubscribeHref,
       checkoutHref: `${site}/affiliate?utm_source=email&utm_medium=campaign&utm_campaign=${encodeURIComponent(args.campaign)}`,
+    })
+  }
+  if (args.audience === "holiday_sale") {
+    const checkoutOnly = args.checkoutOnly === true
+    return buildLifecycleEmail("holiday_sale", {
+      checkoutOnly,
+      lastDay: args.lastDay === true,
+      utmCampaign: args.campaign,
+      appName: args.appName,
+      siteUrl: siteBaseUrl(),
+      logoUrl: logoUrl(),
+      supportEmail: supportEmail(),
+      postalAddress: postalAddress(),
+      unsubscribeHref: args.unsubscribeHref,
+      checkoutHref: lifecycleCheckoutHref({
+        promoCode: HOLIDAY_SALE.code,
+        email: args.email,
+        medium: checkoutOnly ? "recovery" : "trial",
+        campaign: args.campaign,
+      }),
     })
   }
   const checkoutOnly = args.audience === "black_friday_checkout"
@@ -94,7 +124,14 @@ const RATE_LIMIT_BACKOFF_MS = 1500
 const MAX_RATE_LIMIT_HITS = 30
 
 type Supabase = ReturnType<typeof createClient>
-type Audience = "black_friday" | "black_friday_checkout" | "affiliate"
+type Audience =
+  | "black_friday"
+  | "black_friday_checkout"
+  | "holiday_sale"
+  | "affiliate"
+
+/** One row of a candidate list; each audience fills what it knows. */
+type Recipient = { email: string; is_buyer?: boolean; checkout_only?: boolean }
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -128,6 +165,7 @@ Deno.serve(async (req: Request) => {
   const audience =
     body.audience === "black_friday" ||
     body.audience === "black_friday_checkout" ||
+    body.audience === "holiday_sale" ||
     body.audience === "affiliate"
       ? body.audience
       : null
@@ -135,9 +173,10 @@ Deno.serve(async (req: Request) => {
   // 1 (default) sends one at a time; up to 8 for a campaign that must go out fast.
   const workers = Math.min(Math.max(Math.floor(Number(body.workers) || 1), 1), MAX_WORKERS)
   const dryRun = body.dryRun === true
+  const lastDay = body.lastDay === true
   if (!campaign || !audience) {
     return Response.json(
-      { ok: false, error: "campaign and audience (black_friday, black_friday_checkout or affiliate) are required" },
+      { ok: false, error: "campaign and audience (black_friday, black_friday_checkout, holiday_sale or affiliate) are required" },
       { status: 400 }
     )
   }
@@ -167,6 +206,11 @@ Deno.serve(async (req: Request) => {
         p_campaign: campaign, p_limit: pLimit,
       }, opts)
     }
+    if (audience === "holiday_sale") {
+      return supabase.rpc("macwall_sale_campaign_candidates", {
+        p_campaign: campaign, p_limit: pLimit,
+      }, opts)
+    }
     return audience === "black_friday"
       ? supabase.rpc("macwall_black_friday_candidates", {
           p_campaign: campaign, p_limit: pLimit,
@@ -185,7 +229,7 @@ Deno.serve(async (req: Request) => {
     const { count, error } = await countLeft()
     if (error) return Response.json({ ok: false, error: error.message }, { status: 500 })
     const sample = mailFor({
-      audience, email: "someone@example.com", campaign, appName,
+      audience, email: "someone@example.com", campaign, appName, lastDay,
       unsubscribeHref: `${siteBaseUrl()}/unsubscribe/trial?t=…`,
     })
     return Response.json({ ok: true, dryRun: true, candidates: count, from, subject: sample.subject, text: sample.text })
@@ -196,7 +240,7 @@ Deno.serve(async (req: Request) => {
 
   const counts = { sent: 0, skipped: 0, failed: 0 }
   let rateLimited = false
-  const queue = [...((rows ?? []) as { email: string; is_buyer?: boolean }[])]
+  const queue = [...((rows ?? []) as Recipient[])]
   // With several workers, each starts one email about every second, which
   // keeps the total under Resend's 10 requests a second.
   const cycleMs = workers > 1 ? WORKER_CYCLE_MS : SEND_GAP_MS
@@ -204,7 +248,8 @@ Deno.serve(async (req: Request) => {
   let rateLimitHits = 0
 
   /** Sends one address; false means "put it back, Resend asked us to slow down". */
-  const sendOne = async (email: string, isBuyer: boolean): Promise<boolean> => {
+  const sendOne = async (row: Recipient): Promise<boolean> => {
+    const { email } = row
     // The affiliate email is not a sales pitch, so owners get it too.
     const blocked = await marketingBlockReason(supabase, email, {
       allowBuyers: audience === "affiliate",
@@ -218,7 +263,9 @@ Deno.serve(async (req: Request) => {
     const mail = mailFor({
       audience, email, campaign, appName,
       unsubscribeHref: unsub?.page ?? null,
-      isBuyer,
+      isBuyer: row.is_buyer === true,
+      checkoutOnly: row.checkout_only === true,
+      lastDay,
     })
     const result = await sendMarketingEmail({
       resendKey,
@@ -251,7 +298,7 @@ Deno.serve(async (req: Request) => {
       const row = queue.shift()
       if (!row) return
       const started = Date.now()
-      const done = await sendOne(row.email, row.is_buyer === true)
+      const done = await sendOne(row)
       if (!done) {
         // Rate limited: with one worker stop (the next run continues); with
         // several, back off and retry a few times before giving up.

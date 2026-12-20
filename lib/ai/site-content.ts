@@ -196,7 +196,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
       },
       {
         type: "p",
-        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos during the trial or with Pro. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro, and every update is free. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${LICENSE_MIN_MACS} Macs, or one license for up to ${LICENSE_MAX_MACS} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
+        text: `${macwall.name} is a native macOS app that plays video loops as your desktop, Lock Screen and screen saver wallpaper: ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus your own videos during the trial or with Pro. It also includes synced lyrics for the music you play and the Notch Hub, and every update is free. Every Mac gets a ${macwallTrial.name}, then Pro is ${proPriceText("default", now)} once for ${LICENSE_MIN_MACS} Macs, or one license for up to ${LICENSE_MAX_MACS} Macs. It runs on ${macwallMinimumMacOSVersion} or later; the live Lock Screen needs ${macwallLockScreenMacOSVersion}.`,
       },
       { type: "h2", text: home.showcase.title },
       { type: "p", text: home.showcase.lead },
@@ -300,7 +300,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
     sections: [
       {
         type: "p",
-        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, wallpapers are browse-only until you buy, while synced lyrics and the Notch Hub keep working. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs, and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
+        text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, the whole app needs Pro, synced lyrics and the Notch Hub included. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs, and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
       },
       ...(promotions.length > 0
         ? ([
@@ -316,7 +316,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
       { type: "ul", items: [...copy.pro.features] },
       {
         type: "p",
-        text: "Synced lyrics and the Notch Hub are not part of Pro: they work for everyone.",
+        text: "Pro covers the whole app: synced lyrics, the music scenes and the Notch Hub are included.",
       },
       { type: "h2", text: "Paying and activating" },
       {

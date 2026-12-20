@@ -40,7 +40,7 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub stays free after the wallpaper trial ends, and new Macs start with it off. These steps use MacWall 4.3 or later.`,
+        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub works during the free 24-hour trial and with Pro, and new Macs start with it off. These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "Which display should the hub follow?" },
       {
@@ -173,7 +173,7 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "It is for looking, not for controlling: there is nothing to play, pause or skip on the Lock Screen. Use your keyboard’s media keys, or unlock. This needs [MacWall](/download) 4.3 or later, with the app open, and works without Pro. A [video wallpaper on the Lock Screen](/docs/live-lock-screen-and-screen-saver) is a separate feature.",
+        text: "It is for looking, not for controlling: there is nothing to play, pause or skip on the Lock Screen. Use your keyboard’s media keys, or unlock. This needs [MacWall](/download) 4.3 or later, with the app open, and the free 24-hour trial or Pro. A [video wallpaper on the Lock Screen](/docs/live-lock-screen-and-screen-saver) is a separate feature.",
       },
       { type: "h2", text: "Turn it on" },
       {

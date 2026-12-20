@@ -14,6 +14,8 @@
  *             checkout email)
  *   One-off:  affiliate_campaign (everyone with an address: earn a commission)
  *             black_friday_sale (trial users, BLACKFRIDAY 30% until Dec 1 PT)
+ *             holiday_sale (everyone who never bought, HOLIDAY30 30% through Dec 31: Christmas
+ *             Sale, then New Year Sale for the last-day reminder)
  *
  * Copy rules: plain words, no em dashes, one primary button, no fake urgency.
  * Every email renders through the shared layout in ./email-layout.ts.
@@ -59,6 +61,18 @@ export const BLACK_FRIDAY_SALE = {
   proPlus: { was: "$19.99", now: "$13.99" },
 } as const
 
+/**
+ * Christmas Sale, New Year Sale from Dec 26 (matches SITE_SALES
+ * "holiday-sale-2026" and the Stripe code HOLIDAY30). No prices: they differ by country, and 30% off is true in all
+ * of them.
+ */
+export const HOLIDAY_SALE = {
+  code: "HOLIDAY30",
+  percent: "30%",
+  christmasLastDay: "December 25",
+  newYearLastDay: "December 31",
+} as const
+
 export type LifecycleEmailId =
   | "trial_ended"
   | "trial_offer"
@@ -69,6 +83,7 @@ export type LifecycleEmailId =
   | "send_to_mac"
   | "send_to_mac_reminder"
   | "black_friday_sale"
+  | "holiday_sale"
 
 export type LifecycleEmailContext = {
   appName: string
@@ -87,8 +102,10 @@ export type LifecycleEmailContext = {
   priceLabel?: string | null
   /** `send_to_mac*` only: the wallpaper page they were looking at. */
   wallpaper?: { name: string; href: string } | null
-  /** `black_friday_sale` only: opened a checkout but never tried the app. */
+  /** Sale emails only: opened a checkout but never tried the app. */
   checkoutOnly?: boolean | null
+  /** `holiday_sale` only: the last-day reminder instead of the first email. */
+  lastDay?: boolean | null
   /** `affiliate_campaign` only: the recipient already owns Pro. */
   isBuyer?: boolean | null
   /** The `utm_campaign` the sender puts on the button, when it is not the
@@ -125,6 +142,7 @@ const TRACKING: Record<LifecycleEmailId, { medium: string; campaign: string }> =
       campaign: "send_to_mac_reminder",
     },
     black_friday_sale: { medium: "trial", campaign: "black_friday_sale" },
+    holiday_sale: { medium: "trial", campaign: "holiday_sale" },
   }
 
 /** Adds UTM parameters to a link on our own site. */
@@ -135,7 +153,7 @@ function trackedLink(
 ): string {
   if (!href.startsWith(ctx.siteUrl) || href.includes("utm_source=")) return href
   const medium =
-    id === "black_friday_sale" && ctx.checkoutOnly
+    (id === "black_friday_sale" || id === "holiday_sale") && ctx.checkoutOnly
       ? "recovery"
       : TRACKING[id].medium
   const campaign = ctx.utmCampaign?.trim() || TRACKING[id].campaign
@@ -242,6 +260,56 @@ function contentFor(
         ],
         button: { label: `Get ${app} Pro`, href: ctx.checkoutHref },
         secondaryLink: link("Compare Pro and Pro+", `${ctx.siteUrl}/pricing`),
+        note: GUARANTEE,
+        reason: ctx.checkoutOnly ? checkoutReason : trialReason,
+      }
+    }
+    case "holiday_sale": {
+      const w = HOLIDAY_SALE
+      const last = ctx.lastDay === true
+      return {
+        ...base,
+        subject: last
+          ? `Last day: ${w.percent} off ${app} Pro`
+          : `Christmas Sale: ${w.percent} off ${app} Pro`,
+        preheader: last
+          ? `The New Year Sale ends tonight, ${w.newYearLastDay}, at midnight your time.`
+          : `The Christmas Sale ends at midnight on ${w.christmasLastDay}. Pay once, keep it.`,
+        headline: last
+          ? "New Year Sale.|Last day."
+          : `Christmas Sale.|${w.percent} off Pro.`,
+        lead: last
+          ? `${w.percent} off ${app} Pro ends tonight, ${w.newYearLastDay}, at midnight your time.`
+          : `Every ${app} Pro license is ${w.percent} off. The Christmas Sale ends at midnight on ${w.christmasLastDay}.`,
+        paragraphs: [
+          ctx.checkoutOnly
+            ? "Pro unlocks 1,100+ live wallpapers, the live Lock Screen on macOS 26, and your own videos as wallpapers."
+            : `You tried ${app} on your Mac. Pro turns your live wallpapers back on and unlocks all 1,100+, this snowy one included.`,
+        ],
+        // Real wallpapers from the catalog ("Winter Wonderland Christmas Tree",
+        // "Winter Snow Street") in the site's drawn Mac.
+        image: {
+          src: `${ctx.siteUrl}/email/${last ? "new-year" : "christmas"}-sale-hero.jpg`,
+          width: 560,
+          height: 378,
+          alt: last
+            ? `A Mac with a ${app} live wallpaper of a snowy street lined with trees`
+            : `A Mac with a ${app} live wallpaper of a lit Christmas tree in a snowy forest`,
+        },
+        info: [
+          codeRow(
+            w.code,
+            `${w.percent} off, applied automatically with the button below.`
+          ),
+        ],
+        button: {
+          label: `Get Pro for ${w.percent} off`,
+          href: ctx.checkoutHref,
+        },
+        secondaryLink: link(
+          "See the price for 3 to 99 Macs",
+          `${ctx.siteUrl}/pricing`
+        ),
         note: GUARANTEE,
         reason: ctx.checkoutOnly ? checkoutReason : trialReason,
       }

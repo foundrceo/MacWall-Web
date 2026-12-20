@@ -3,9 +3,7 @@ import type { Metadata } from "next"
 import { JsonLd } from "@/components/seo/json-ld"
 import { CtaBand } from "@/components/product/cta-band"
 import { Faq } from "@/components/product/faq"
-import { Section } from "@/components/product/layout"
-import { PageHeader } from "@/components/product/page-header"
-import { Em } from "@/components/product/story-header"
+import { Container, Section } from "@/components/product/layout"
 import { webPageWithBreadcrumbsJsonLd } from "@/lib/legal-page-json-ld"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
@@ -21,13 +19,17 @@ import { canonicalSiteOrigin } from "@/lib/site-url"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
 
+import { AffiliateCallout } from "./_components/affiliate-callout"
+import { AllFeatures } from "./_components/all-features"
 import { PLANS_ANCHOR_ID } from "./_components/anchors"
 import { PricingCompare } from "./_components/compare-table"
-import { PricingIncentives } from "./_components/incentives"
 import { PricingPlans } from "./_components/plans.client"
-import { PricingUnlocks } from "./_components/unlocks"
+import { PricingShowcase } from "./_components/showcase"
 
 const MAX_MACS = MACS_PER_KEY + maxExtraSeats(1)
+
+/** "MacWall pricing:" and "pay once, keep it": one heading, two tones. */
+const [H1_NAME, H1_PROMISE] = macwallPricingCopy.heroH1.split(/(?<=:) /)
 
 const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try ${macwallCatalog.liveCountLabel} live wallpapers and your own videos free for ${macwallTrial.hours} hours. All updates are included.`
 
@@ -38,10 +40,10 @@ export const metadata: Metadata = createSimplePageMetadata({
 })
 
 /**
- * /pricing in the format of Apple's buy + product pages: header, the Pro
- * card with its Mac-count slider (the client island with every checkout
- * link), everything in the app, a plan comparison table, the buying policies, the pricing FAQ
- * and the closing call to action.
+ * /pricing, laid out like Droppy's purchase page (owner, 2026-12-20): a Mac on
+ * black plays what the license brings, and the panel beside it does the
+ * buying. Then every feature on a card of its own, the trial and Pro side by side, the
+ * pricing FAQ, the affiliate row and the closing call to action.
  */
 export default function PricingPage() {
   const origin = canonicalSiteOrigin()
@@ -68,53 +70,49 @@ export default function PricingPage() {
       <JsonLd payload={jsonLd} />
       <JsonLd payload={faqJsonLd} />
 
-      <PageHeader
-        eyebrow="Pricing"
-        size="display"
-        title={macwallPricingCopy.heroH1}
-        intro={
-          <p className="text-balance">
-            {macwallCatalog.liveCountLabel} live wallpapers, a live Lock
-            Screen and your own videos, on every Mac you use. One license
-            covers {MACS_PER_KEY} to {MAX_MACS} Macs.{" "}
-            <Em>Pay once, keep every future update</Em>, and{" "}
-            <Em>
-              try the catalog and Lock Screen free for {macwallTrial.hours}{" "}
-              hours first
-            </Em>
-            .
-          </p>
-        }
-        meta={
-          <>
-            {macwall.pro.socialProofDownloads} downloads
-            <span aria-hidden> · </span>
-            {macwall.refundWindowDays}-day money-back
-            <span aria-hidden> · </span>
-            Key by email
-          </>
-        }
-        className="pb-10 md:pb-14"
-      />
-
       <Section
-        tone="alt"
+        tone="light"
         space="none"
         id={PLANS_ANCHOR_ID}
-        aria-label="Plans"
-        className="scroll-mt-16 py-14 md:py-20 lg:py-24"
+        aria-label="Buy"
+        className="scroll-mt-4 pt-12 pb-20 md:pt-18 md:pb-28"
       >
-        <PricingPlans />
+        <Container width="wide">
+          {/* A bold part and a grey one, as in the buy panel's own titles. */}
+          <header className="text-center font-system">
+            <h1 className="text-[40px] leading-[1.08] font-semibold text-balance md:text-headline lg:text-[56px] lg:leading-[1.07] lg:tracking-[-0.008em] xl:text-[64px] xl:leading-[1.05] xl:tracking-[-0.012em]">
+              {H1_NAME} <span className="text-ink-soft">{H1_PROMISE}</span>
+            </h1>
+            <p className="mt-3.5 text-[19px] leading-[1.42] tracking-[0.012em] text-balance text-ink-soft md:mt-4 md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
+              Every feature and every update, on{" "}
+              <span className="whitespace-nowrap">
+                {MACS_PER_KEY} to {MAX_MACS} Macs.
+              </span>{" "}
+              <span className="font-semibold text-ink-strong">
+                {macwall.pro.socialProofDownloads} downloads.
+              </span>
+            </p>
+          </header>
+          {/* Choices and Buy come first in the source, so phones open on
+              them; from lg the Mac stands on the left. */}
+          <div className="mt-10 grid grid-cols-1 gap-5 md:mt-14 lg:grid-cols-[minmax(0,13fr)_minmax(0,10fr)]">
+            <div className="lg:order-2">
+              <PricingPlans />
+            </div>
+            <div className="lg:order-1">
+              <PricingShowcase />
+            </div>
+          </div>
+        </Container>
       </Section>
 
-      <PricingUnlocks />
+      <AllFeatures />
       <PricingCompare />
-      <PricingIncentives />
 
       <Faq
         items={macwallPricingCopy.faq}
         title="Good questions."
-        tone="alt"
+        tone="light"
         defaultOpen={0}
         more={{
           lead: "Still wondering about something?",
@@ -134,6 +132,12 @@ export default function PricingPage() {
           .
         </p>
       </Faq>
+
+      <Section tone="light" space="none" className="pb-20 md:pb-28">
+        <Container width="wide">
+          <AffiliateCallout />
+        </Container>
+      </Section>
 
       <CtaBand
         tone="dark"

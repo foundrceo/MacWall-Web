@@ -26,3 +26,7 @@ test("past or missing deadlines still fall back as before", () => {
   assert.equal(normalizeConversionPromo("WALL10", null), "WALL10")
   assert.equal(normalizeConversionPromo("WALL10", inHours(-1)), null)
 })
+
+test("sale email codes carry through, and checkout decides if the sale still runs", () => {
+  assert.equal(normalizeConversionPromo("holiday30", null), "HOLIDAY30")
+})

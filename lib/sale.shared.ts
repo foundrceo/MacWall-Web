@@ -6,14 +6,24 @@ export const SALE_TIME_ZONE_COOKIE = "mw_tz"
 /**
  * Sitewide sales, per pricing region. While one runs for a region, every
  * price that region sees shows the discount and Stripe Checkout applies
- * `code` on its own (unless the buyer brings a bigger code). Each window
- * matches its Stripe promotion code's expiry, so a stale page can't
- * undercharge, and a stated deadline is a real one.
+ * `code` on its own (unless the buyer brings a bigger code). The Stripe
+ * promotion code expires with the sale, so a stale page can't undercharge
+ * for long, and a stated deadline is a real one.
  *
- * To run another sale, create the coupon + promotion code in Stripe and
- * add an entry here. Overlapping entries for one region: the first wins.
+ * To run another sale: create the coupon + promotion code in Stripe (the
+ * code expires at 12:00 UTC on `endsOn`, when that day has started in the last
+ * time zone), add an entry here, and add the code to `CONVERSION_PROMO_CODES`
+ * if email links carry it. Overlapping entries for one region: the first wins.
  */
-export type SiteSaleTheme = "black-friday"
+export type SiteSaleTheme = "black-friday" | "christmas" | "new-year"
+
+/** A new name and look from a day on, in the same sale: same code, same end. */
+export type SiteSalePhase = {
+  /** The calendar day (YYYY-MM-DD) it starts, at midnight on the visitor's clock. */
+  from: string
+  name: string
+  theme: SiteSaleTheme
+}
 
 export type SiteSale = {
   id: string
@@ -25,12 +35,20 @@ export type SiteSale = {
   /** ISO timestamps (UTC). */
   startsAt: string
   endsAt: string
+  /**
+   * The calendar day (YYYY-MM-DD) whose first midnight ends the sale on a
+   * visitor's own clock. `endsAt` is that midnight in US Pacific, used when
+   * the visitor's zone isn't known.
+   */
+  endsOn: string
   /** Human end date for copy, e.g. "Dec 1". */
   endsLabel: string
   /** The steps of the price ladder it runs on, or "all" of them. */
   regions: readonly PricingRegion[] | "all"
   /** Look of the banner and sale accents. */
   theme: SiteSaleTheme
+  /** Later names and looks, oldest first. `name` and `theme` are the first. */
+  phases?: readonly SiteSalePhase[]
 }
 
 export const SITE_SALES: readonly SiteSale[] = [
@@ -42,11 +60,30 @@ export const SITE_SALES: readonly SiteSale[] = [
     startsAt: "2026-11-05T00:00:00Z",
     // 12:00am US Pacific, the moment Dec 1 starts. 1:30pm that day in India.
     endsAt: "2026-12-01T08:00:00Z",
+    endsOn: "2026-12-01",
     endsLabel: "Dec 1",
     regions: "all",
     theme: "black-friday",
   },
+  {
+    // Christmas Sale through Dec 25, New Year Sale from Dec 26 to Dec 31.
+    id: "holiday-sale-2026",
+    name: "Christmas Sale",
+    code: "HOLIDAY30",
+    percentOff: 30,
+    startsAt: "2026-12-20T00:00:00Z",
+    // 12:00am US Pacific, the moment Dec 31 is over.
+    endsAt: "2027-01-01T08:00:00Z",
+    endsOn: "2027-01-01",
+    endsLabel: "Dec 31",
+    regions: "all",
+    theme: "christmas",
+    phases: [{ from: "2026-12-26", name: "New Year Sale", theme: "new-year" }],
+  },
 ]
+
+type SaleWindow = Pick<SiteSale, "startsAt" | "endsAt"> &
+  Partial<Pick<SiteSale, "endsOn">>
 
 /**
  * A real IANA zone, or null. Anything else is ignored so a bad `tz`
@@ -80,15 +117,69 @@ export function checkoutSaleTimeZone(
 }
 
 export function isSaleLive(
-  sale: Pick<SiteSale, "startsAt" | "endsAt"> | null | undefined,
+  sale: SaleWindow | null | undefined,
   now: number = Date.now(),
   timeZone?: string | null
 ): boolean {
   if (!sale) return false
-  const start = Date.parse(sale.startsAt)
-  const zone = timeZone ? normalizeTimeZone(timeZone) : null
-  const end = zone ? localDecemberFirstStartMs(zone) : Date.parse(sale.endsAt)
-  return now >= start && now < end
+  return now >= Date.parse(sale.startsAt) && now < saleEndMs(sale, timeZone)
+}
+
+/**
+ * When a sale ends for a visitor, as a UTC timestamp: the first midnight of
+ * `endsOn` on their clock, or `endsAt` when their zone isn't known.
+ */
+export function saleEndMs(
+  sale: Pick<SaleWindow, "endsAt" | "endsOn">,
+  timeZone?: string | null
+): number {
+  const zone = normalizeTimeZone(timeZone)
+  return zone && sale.endsOn
+    ? localDayStartMs(sale.endsOn, zone)
+    : Date.parse(sale.endsAt)
+}
+
+/** Whether a promotion code belongs to a sitewide sale, past or present. */
+export function isSiteSaleCode(code: string | null | undefined): boolean {
+  return SITE_SALES.some((sale) => sale.code === code)
+}
+
+/** When a phase starts for a visitor (US Pacific when their zone isn't known). */
+export function salePhaseStartMs(
+  phase: Pick<SiteSalePhase, "from">,
+  timeZone?: string | null
+): number {
+  return localDayStartMs(
+    phase.from,
+    normalizeTimeZone(timeZone) ?? "America/Los_Angeles"
+  )
+}
+
+/**
+ * When the name showing at `now` ends for a visitor: the next phase's start,
+ * or the end of the sale. The banner's countdown runs to this.
+ */
+export function salePhaseEndMs(
+  sale: SiteSale,
+  now: number = Date.now(),
+  timeZone?: string | null
+): number {
+  const next = (sale.phases ?? [])
+    .map((phase) => salePhaseStartMs(phase, timeZone))
+    .filter((start) => start > now)
+  return Math.min(saleEndMs(sale, timeZone), ...next)
+}
+
+/** The sale under the name and look it has at `now` on the visitor's clock. */
+export function saleInPhase<T extends SiteSale>(
+  sale: T,
+  now: number = Date.now(),
+  timeZone?: string | null
+): T {
+  const phase = sale.phases?.findLast(
+    (item) => now >= salePhaseStartMs(item, timeZone)
+  )
+  return phase ? { ...sale, name: phase.name, theme: phase.theme } : sale
 }
 
 /** The sale running right now for a pricing region, if any. */
@@ -97,12 +188,12 @@ export function activeSiteSale(
   now: number = Date.now(),
   timeZone?: string | null
 ): SiteSale | null {
-  return (
-    SITE_SALES.find(
-      (sale) =>
-        (sale.regions === "all" || sale.regions.includes(region)) && isSaleLive(sale, now, timeZone)
-    ) ?? null
+  const sale = SITE_SALES.find(
+    (item) =>
+      (item.regions === "all" || item.regions.includes(region)) &&
+      isSaleLive(item, now, timeZone)
   )
+  return sale ? saleInPhase(sale, now, timeZone) : null
 }
 
 /** True while any region has a sale (reserves the banner slot). */
@@ -111,14 +202,11 @@ export function anySiteSaleLive(now: number = Date.now()): boolean {
 }
 
 /**
- * 12:00am on 1 Dec 2026 in `timeZone`, as a UTC timestamp. That is the
- * moment December 1 starts on that region's clock.
+ * 12:00am on `day` (YYYY-MM-DD) in `timeZone`, as a UTC timestamp: the
+ * moment that day starts on that region's clock.
  */
-export function localDecemberFirstStartMs(timeZone: string): number {
-  const year = 2026
-  const month = 12
-  const day = 1
-  const desired = Date.UTC(year, month - 1, day, 0, 0, 0)
+export function localDayStartMs(day: string, timeZone: string): number {
+  const desired = Date.parse(`${day}T00:00:00Z`)
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hourCycle: "h23",
@@ -151,24 +239,27 @@ export function localDecemberFirstStartMs(timeZone: string): number {
 }
 
 /**
- * Hours left until `endsAt`, counted in whole seconds. Null once that
- * instant has passed. Hours are the total, not the remainder after days.
- * Hours are the total, not the remainder after days.
+ * Time left until `endsAt` (ISO or ms), in whole seconds: "11d 02h 23m 46s",
+ * then "02h 23m 46s" on the last day. Null once that instant has passed.
  */
 export function formatSaleRemaining(
-  endsAt: string,
+  endsAt: string | number,
   now: number = Date.now()
 ): string | null {
-  const end = Date.parse(endsAt)
+  const end = typeof endsAt === "number" ? endsAt : Date.parse(endsAt)
   if (!Number.isFinite(end)) return null
   const ms = end - now
   if (ms <= 0) return null
   const total = Math.floor(ms / 1000)
-  const hours = Math.floor(total / 3600)
+  const days = Math.floor(total / 86400)
+  const hours = Math.floor((total % 86400) / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60
   const pad = (n: number) => String(n).padStart(2, "0")
-  if (hours > 0) return `${hours}h ${pad(minutes)}m ${pad(seconds)}s`
+  if (days > 0) {
+    return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`
+  }
+  if (hours > 0) return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`
   return `${pad(minutes)}m ${pad(seconds)}s`
 }
 

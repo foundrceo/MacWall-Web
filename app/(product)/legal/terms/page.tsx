@@ -119,9 +119,9 @@ export default function LegalTermsPage() {
             new one. Unlinking frees that Mac&apos;s place and removes the key
             from it; to use Pro on that Mac again, enter the key again. If you
             lose your key, Email Me My Key in the App&apos;s Settings and our{" "}
-            <Link href="/contact#resend-key">lost-key form</Link> send it to
-            the email used at checkout. Anyone who has your key can use your
-            Mac slots: tell us at once if it leaks and we can help.
+            <Link href="/contact#resend-key">lost-key form</Link> send it to the
+            email used at checkout. Anyone who has your key can use your Mac
+            slots: tell us at once if it leaks and we can help.
           </p>
         </LegalSection>
 
@@ -170,24 +170,23 @@ export default function LegalTermsPage() {
               {LICENSE_MIN_MACS} Macs: {price(LICENSE_MIN_MACS)}; 5 Macs:{" "}
               {price(5)}; 10 Macs: {price(10)}; {LICENSE_MAX_MACS} Macs:{" "}
               {price(LICENSE_MAX_MACS)}. The price for every other number of
-              Macs is shown on our <Link href="/pricing">pricing page</Link>{" "}
-              and in the App before you pay.
+              Macs is shown on our <Link href="/pricing">pricing page</Link> and
+              in the App before you pay.
             </li>
             <li>
               <strong>Regional pricing</strong>: in many countries the same
-              licenses are offered at lower USD prices, set by local
-              purchasing power, when our Site detects your country. For{" "}
-              {LICENSE_MIN_MACS} Macs these range from{" "}
-              {price(LICENSE_MIN_MACS, "usd_399")} to{" "}
-              {price(LICENSE_MIN_MACS, "usd_1199")}, with larger licenses
-              priced the same way. The price for your country is shown on our
-              Site and at checkout before you pay.
+              licenses are offered at lower USD prices, set by local purchasing
+              power, when our Site detects your country. For {LICENSE_MIN_MACS}{" "}
+              Macs these range from {price(LICENSE_MIN_MACS, "usd_399")} to{" "}
+              {price(LICENSE_MIN_MACS, "usd_1199")}, with larger licenses priced
+              the same way. The price for your country is shown on our Site and
+              at checkout before you pay.
             </li>
           </ul>
           <p>
-            Pro unlocks the wallpaper catalog, the live Lock Screen and screen
-            saver, your own videos and public uploads. Synced lyrics and the
-            Notch Hub are included in the App for everyone and do not need Pro.
+            Pro unlocks the whole App: the wallpaper catalog, the live Lock
+            Screen and screen saver, your own videos, public uploads, synced
+            lyrics, the music scenes and the Notch Hub.
           </p>
           <p>
             The price and what it includes are shown before you pay. We may
@@ -237,14 +236,15 @@ export default function LegalTermsPage() {
             trial. The trial is free: no payment details are collected for it
             and nothing is charged when it ends, because there is nothing to
             renew. Starting the trial needs an internet connection. Current
-            versions of the App ask for your email to start the trial; the App shows a notice on your Mac about 3 hours before the
-            trial ends, and we email you when it has ended. The follow-up emails
-            and how to stop them are described in our{" "}
+            versions of the App ask for your email to start the trial; the App
+            shows a notice on your Mac about 3 hours before the trial ends, and
+            we email you when it has ended. The follow-up emails and how to stop
+            them are described in our{" "}
             <Link href="/legal/privacy#emails">Privacy Policy</Link>.
           </p>
           <p>
-            When the trial ends, Pro features stop until you buy a license. We
-            may change or end the trial offer for future installs.
+            When the trial ends, the App needs a Pro license. We may change or
+            end the trial offer for future installs.
           </p>
         </LegalSection>
 
@@ -315,12 +315,12 @@ export default function LegalTermsPage() {
           <p>
             If you live in the EU, EEA or UK and buy as a consumer, the same{" "}
             {macwall.refundWindowDays}-day money-back guarantee applies: email{" "}
-            {support} within {macwall.refundWindowDays} days of the purchase with
-            your purchase email or license key, and we refund the full amount
-            to your original payment method; the license key is deactivated.
-            Nothing in these Terms limits rights you have under the consumer
-            law of your country that cannot be excluded by contract, including
-            if the App is faulty or not as described.
+            {support} within {macwall.refundWindowDays} days of the purchase
+            with your purchase email or license key, and we refund the full
+            amount to your original payment method; the license key is
+            deactivated. Nothing in these Terms limits rights you have under the
+            consumer law of your country that cannot be excluded by contract,
+            including if the App is faulty or not as described.
           </p>
         </LegalSection>
 

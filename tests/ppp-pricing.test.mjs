@@ -81,12 +81,15 @@ test("every step: .99 prices, whole-cent seats, cheaper per Mac as you add Macs"
   }
 })
 
+/** A moment between sales, so these are the full prices. */
+const NO_SALE = Date.parse("2026-12-10T12:00:00Z")
+
 test("buildMarketingPricingFromLocalized prices each country on its step", () => {
   const brazil = buildMarketingPricingFromLocalized({
     country: "BR",
     permanentLocal: null,
     proPlusLocal: null,
-  })
+  }, NO_SALE)
   assert.equal(brazil.region, "usd_699")
   assert.equal(brazil.isIndia, false)
   assert.equal(brazil.permanentPrice, "$6.99")
@@ -97,7 +100,7 @@ test("buildMarketingPricingFromLocalized prices each country on its step", () =>
     country: "PL",
     permanentLocal: null,
     proPlusLocal: null,
-  })
+  }, NO_SALE)
   assert.equal(poland.region, "usd_899")
   assert.equal(poland.permanentPrice, "$8.99")
 
@@ -105,7 +108,7 @@ test("buildMarketingPricingFromLocalized prices each country on its step", () =>
     country: "IN",
     permanentLocal: null,
     proPlusLocal: null,
-  })
+  }, NO_SALE)
   assert.equal(india.region, "india")
   assert.equal(india.isIndia, true)
   assert.equal(india.permanentPrice, "$4.99")

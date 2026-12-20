@@ -58,7 +58,7 @@ const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
 /**
  * What the app does, checked against the 4.3.2 app: the trial (24 hours, once
  * per Mac, no card), Live Lock Screen (macOS 26), the Music page's scenes and
- * lyrics and the Notch Hub, which work without Pro, and private video and picture imports.
+ * lyrics, the Notch Hub, and private video and picture imports.
  */
 const MACWALL_FEATURE_LIST = [
   `${macwallCatalog.liveCountLabel} live video wallpapers for the Mac desktop, most in 4K`,

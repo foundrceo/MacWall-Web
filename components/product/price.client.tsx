@@ -76,11 +76,14 @@ export function Price({
   format = "amount",
   strike = true,
   className,
+  strikeClassName,
 }: {
   offer: PriceOffer
   format?: "amount" | "per-mac" | "regular" | "usd-hint"
   strike?: boolean
   className?: string
+  /** The struck regular price, for a ground its greys don't read on. */
+  strikeClassName?: string
 }) {
   const p = useOfferPrice(offer)
 
@@ -127,7 +130,12 @@ export function Price({
     <span className={cn("tabular-nums", className)}>
       {strike && p.regular ? (
         <>
-          <s className="font-normal text-ink-faint on-dark:text-night-faint">
+          <s
+            className={cn(
+              "font-normal text-ink-faint on-dark:text-night-faint",
+              strikeClassName
+            )}
+          >
             <span className="sr-only">Was </span>
             <span {...priceSlot(slots.regular)}>{p.regular}</span>
           </s>{" "}

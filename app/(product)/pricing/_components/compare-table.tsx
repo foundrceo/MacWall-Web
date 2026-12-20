@@ -24,7 +24,8 @@ import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
  *
  * Every cell is a fact from lib/ (offers, mac-seats, macwall-site,
  * friend-credit) or the app; nothing here is a promise the app doesn't
- * keep. Synced lyrics and the Notch Hub work for everyone.
+ * keep. The whole app is paid (owner, 2026-12-20): nothing is free after the
+ * trial, lyrics and the Notch Hub included.
  */
 
 const minMacs = MACS_PER_KEY
@@ -96,15 +97,21 @@ const ROWS: readonly Row[] = [
     pro: <Yes />,
   },
   {
-    feature: "Synced lyrics",
-    detail: "For everyone, with or without Pro",
-    trial: <Yes />,
+    feature: "Synced lyrics and music scenes",
+    detail: "Apple Music and Spotify",
+    trial: `For ${macwallTrial.hours} hours`,
     pro: <Yes />,
   },
   {
     feature: "Notch Hub",
-    detail: "For everyone, with or without Pro",
-    trial: <Yes />,
+    detail: "Music, files, clipboard, timer and more",
+    trial: `For ${macwallTrial.hours} hours`,
+    pro: <Yes />,
+  },
+  {
+    feature: "Bend",
+    detail: "Apple silicon MacBooks",
+    trial: `For ${macwallTrial.hours} hours`,
     pro: <Yes />,
   },
   {
@@ -142,7 +149,7 @@ export function PricingCompare() {
         <div className="rounded-tile bg-paper squircle">
           <table
             role="table"
-            className="w-full border-collapse max-md:block font-system text-[14px] leading-[1.43] tracking-[-0.016em] md:text-[17px] md:leading-[1.47] md:tracking-[-0.022em]"
+            className="w-full border-collapse font-system text-[14px] leading-[1.43] tracking-[-0.016em] max-md:block md:text-[17px] md:leading-[1.47] md:tracking-[-0.022em]"
           >
             <caption className="sr-only">
               What the free trial and Pro include

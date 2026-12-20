@@ -865,7 +865,7 @@ export const desktopArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "Desktop wallpaper playback also requires the 24-hour trial or Pro. Synced lyrics and the Notch Hub work without either.",
+          "MacWall, including wallpaper playback, synced lyrics and the Notch Hub, also requires the 24-hour trial or Pro.",
       },
       { type: "h2", text: "Three upgrade decisions" },
       {

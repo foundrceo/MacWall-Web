@@ -26,6 +26,9 @@
   --color-ink-soft: #6e6e73;
   --color-ink-faint: #86868b;
   --color-line: #d2d2d7;
+  /* The buy panel of /pricing: our action blue, washed out. */
+  --color-wash: #f1f6fe;
+  --color-wash-deep: #dce8fb;
   --color-line-soft: rgb(0 0 0 / 0.08);
 
   /* Dark surfaces (immersive sections) */
@@ -175,6 +178,20 @@
    in (108px is the distance between the two centres); step 3, the Dock icon
    is clicked and does macOS's launch bounce, then shows its running dot.
    Elements pair each with `motion-reduce:animate-none`. */
+@theme {
+  /* The shine across a VerifiedBadge: half a second, then a rest. */
+  --animate-badge-shine: badge-shine 2s ease-in-out infinite both;
+
+  @keyframes badge-shine {
+    0% {
+      transform: translateX(-100%);
+    }
+    25%,
+    100% {
+      transform: translateX(200%);
+    }
+  }
+}
 @theme {
   --animate-install-open-pointer: install-open-pointer 3.4s ease-out infinite;
   --animate-install-open-label: install-open-label 3.4s linear infinite;
