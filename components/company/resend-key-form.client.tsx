@@ -109,7 +109,7 @@ export function ResendKeyForm({ className }: { className?: string }) {
           className="mt-3 text-[14px] leading-[1.43] tracking-[-0.016em] text-red-700"
         >
           {errorCode === "invalid_query"
-            ? "Enter the email you paid with, or the receipt number from Stripe."
+            ? "Enter the email you paid with, or the receipt number from your receipt."
             : errorCode === "rate_limited"
               ? "Too many tries. Try again in an hour."
               : "Couldn’t send it right now. Try again, or email us."}

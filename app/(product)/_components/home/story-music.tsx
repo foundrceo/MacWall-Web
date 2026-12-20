@@ -464,7 +464,7 @@ export function StoryMusic() {
               className="max-md:text-[clamp(28px,8.6vw,40px)]"
             >
               <span className="block text-balance">Play a song.</span>
-              <span className="block text-balance">The desktop listens.</span>
+              <span className="block text-balance">The desktop plays along.</span>
             </span>
           }
           intro={

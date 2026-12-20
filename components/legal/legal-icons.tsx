@@ -10,7 +10,6 @@ import {
   Location01Icon,
   Mail01Icon,
   SecurityCheckIcon,
-  ServerStack02Icon,
   SquareLock02Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -31,7 +30,6 @@ const ICONS: Record<LegalDocumentSlug | "mail", IconData> = {
   cookies: CookieIcon,
   dmca: CopyrightIcon,
   security: SecurityCheckIcon,
-  subprocessors: ServerStack02Icon,
   gdpr: Globe02Icon,
   ccpa: Location01Icon,
   mail: Mail01Icon,

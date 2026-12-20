@@ -74,8 +74,8 @@ export default function LegalCcpaPage() {
           <p>
             The business responsible for this information is{" "}
             {macwall.legalCompanyName}, which makes and sells {macwall.name}. We
-            collect it from you, your browser and Mac, and{" "}
-            {macwall.paymentProcessor}. We don&apos;t collect sensitive
+            collect it from you, your browser and Mac, and our payment
+            processor. We don&apos;t collect sensitive
             personal information as the CCPA defines it. Retention is described
             in the <Link href="/legal/privacy#retention">Privacy Policy</Link>.
           </p>
@@ -85,22 +85,17 @@ export default function LegalCcpaPage() {
           <p>
             We don&apos;t sell personal information for money. We do
             &ldquo;share&rdquo; it, as California law uses that word, with ad
-            platforms: the Site&apos;s ad pixels (Google, Meta, TikTok and X)
-            receive your visits and ad click IDs, and when you buy, our server
-            sends TikTok and X a SHA-256 hash of your email (and TikTok the
-            order value). We don&apos;t knowingly sell or share the personal
-            information of anyone under 16.
+            platforms. We use analytics and ad measurement. Cookie choices are
+            on the <Link href="/legal/cookies">Cookie Policy</Link>. You can
+            email {support} about your data. We don&apos;t knowingly sell or
+            share the personal information of anyone under 16.
           </p>
           <p>
             <strong>To opt out of sharing:</strong> turn on Global Privacy
-            Control in your browser; we honor it automatically and the
-            Site&apos;s ad pixels never load. Today Global Privacy Control does
-            not stop the server-side purchase messages; to opt out of those
-            too, email {support} with the subject{" "}
+            Control in your browser, or email {support} with the subject{" "}
             <strong>Do Not Sell or Share</strong> and the email you buy with.
-            Details of each partner are in our{" "}
-            <Link href="/legal/cookies">Cookie Policy</Link> and{" "}
-            <Link href="/legal/subprocessors">Subprocessors</Link> list.
+            Details are in our{" "}
+            <Link href="/legal/cookies">Cookie Policy</Link>.
           </p>
         </LegalSection>
 

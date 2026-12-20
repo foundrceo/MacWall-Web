@@ -15,23 +15,20 @@ const { getAboutPage } =
 const at = (iso) => Date.parse(iso)
 const ORIGIN = "https://macwall.app"
 
-test("llms.txt promotion lines follow the sale calendar, standard price only", () => {
-  // Black Friday, at the standard price; regional prices are never published.
-  const both = llmsTxtHeader(ORIGIN, at("2026-11-06T12:00:00Z"))
-  assert.match(both, /\nCurrent promotion: Black Friday: 30% off .*BLACKFRIDAY/)
-  assert.doesNotMatch(both, /India|\$4\.99|\$3\.49/)
-  for (const iso of ["2026-11-15T00:00:00Z", "2026-11-27T00:00:00Z"]) {
-    const lines = currentPromotionLines(at(iso))
-    assert.equal(lines.length, 1, iso)
-    assert.match(lines[0], /^Current promotion: Black Friday/)
+test("llms.txt quotes the regular starting price and lists no sale", () => {
+  for (const iso of [
+    "2026-11-06T12:00:00Z",
+    "2026-11-15T00:00:00Z",
+    "2026-11-27T00:00:00Z",
+    "2026-12-03T00:00:00Z",
+    "2026-12-24T12:00:00Z",
+  ]) {
+    const header = llmsTxtHeader(ORIGIN, at(iso))
+    assert.match(header, /\$12\.99/)
+    assert.doesNotMatch(header, /\$9\.09|Current promotion|Christmas Sale|Black Friday|New Year Sale/)
+    assert.doesNotMatch(header, /India|\$4\.99|\$3\.49/)
+    assert.deepEqual(currentPromotionLines(at(iso)), [])
   }
-
-  // After every sale: no promotion line at all.
-  assert.deepEqual(currentPromotionLines(at("2026-12-03T00:00:00Z")), [])
-  assert.doesNotMatch(
-    llmsTxtHeader(ORIGIN, at("2026-12-03T00:00:00Z")),
-    /Current promotion|In India:/
-  )
 })
 
 test("llms.txt summary states the shipped behavior, not the old copy", () => {
@@ -58,6 +55,8 @@ test("SEO quotes only the starting price, up to 99 Macs", () => {
     }
   }
   assert.match(licenseSummarySentence(at("2026-12-03T00:00:00Z")), /starts at \$12\.99 for 3 Macs/)
+  assert.match(licenseSummarySentence(at("2026-12-24T12:00:00Z")), /starts at \$12\.99 for 3 Macs/)
+  assert.doesNotMatch(licenseSummarySentence(at("2026-12-24T12:00:00Z")), /\$9\.09|Christmas Sale/)
 })
 
 test("/ai-info answers 'Is MacWall free?' with No and quotes no stale facts", () => {
@@ -76,13 +75,18 @@ test("/ai-info answers 'Is MacWall free?' with No and quotes no stale facts", ()
   assert.doesNotMatch(text, /purchase:\d/)
   assert.doesNotMatch(text, /Wallper/i)
   assert.match(text, /local currency/)
-  assert.match(text, /Current promotion:\*\* Black Friday/)
+  assert.doesNotMatch(text, /Current promotion|Black Friday|\$9\.09/)
+  assert.match(text, /\$12\.99 one time/)
   assert.match(text, /macOS 27 Golden Gate/)
   assert.ok(page.faq.length >= 14, `${page.faq.length} FAQs`)
 
   const later = JSON.stringify(getMacwallAiInfoPage(at("2026-12-03T00:00:00Z")))
   assert.doesNotMatch(later, /Current promotion/)
   assert.match(later, /\$12\.99 one time/)
+
+  const christmas = JSON.stringify(getMacwallAiInfoPage(at("2026-12-24T12:00:00Z")))
+  assert.doesNotMatch(christmas, /Current promotion|Christmas Sale|\$9\.09/)
+  assert.match(christmas, /\$12\.99 one time/)
 })
 
 test("footer AI prompts use live URLs and current assistant endpoints", () => {

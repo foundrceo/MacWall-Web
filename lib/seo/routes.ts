@@ -46,7 +46,6 @@ export function indexableMarketingPaths(): string[] {
     "/legal/privacy",
     "/legal/cookies",
     "/legal/refund",
-    "/legal/subprocessors",
     "/legal/acceptable-use",
     "/legal/dmca",
     "/legal/gdpr",

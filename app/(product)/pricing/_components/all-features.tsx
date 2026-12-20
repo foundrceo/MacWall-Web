@@ -255,7 +255,7 @@ const FEATURES: readonly Feature[] = [
   {
     icon: BatteryFullIcon,
     name: "Battery Pause",
-    note: "Saves power unplugged",
+    note: "Turn on to pause unplugged",
     accent: "green",
   },
   { icon: FlashIcon, name: "Busy Mac Pause", note: "Full speed for games" },

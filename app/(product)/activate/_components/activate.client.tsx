@@ -194,7 +194,7 @@ export function ActivateRedirect() {
         mark={<Spinner label="Confirming your purchase" />}
         title="Confirming your purchase…"
       >
-        <p>Hang tight, we&apos;re verifying payment with Stripe.</p>
+        <p>Hang tight, we&apos;re verifying payment.</p>
       </StatusPage>
     )
   }

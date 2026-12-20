@@ -56,7 +56,6 @@ export default function LegalPrivacyPage() {
             <p>
               For privacy requests, email {support}. Related pages:{" "}
               <Link href="/legal/cookies">Cookies</Link>,{" "}
-              <Link href="/legal/subprocessors">Subprocessors</Link>,{" "}
               <Link href="/legal/gdpr">GDPR</Link>,{" "}
               <Link href="/legal/ccpa">CCPA</Link>.
             </p>
@@ -66,24 +65,24 @@ export default function LegalPrivacyPage() {
         <LegalSection id="site" title="When You Visit the Site">
           <ul>
             <li>
-              <strong>Hosting and security logs.</strong> Cloudflare, which
-              hosts the Site, processes your IP address, browser user agent and
-              request details to deliver pages and protect the Site.
+              <strong>Hosting and security logs.</strong> Our host processes
+              your IP address, browser user agent and request details to
+              deliver pages and protect the Site.
             </li>
             <li>
               <strong>Your country.</strong> We read your approximate country
-              from Cloudflare&apos;s location header to show regional prices
+              from the host&apos;s location header to show regional prices
               and to decide whether to ask for cookie consent, and keep it in
               the <code>mw_country</code> cookie. If the header is missing when
-              you load pricing or start a checkout, our server sends your IP
-              address to ipwho.is to look the country up.
+              you load pricing or start a checkout, our server looks the
+              country up from your IP address.
             </li>
             <li>
               <strong>Our own site analytics.</strong> For every visitor,
               wherever they are and before any cookie choice, the Site records a
               sample of page views on marketing pages (about 1 in 10) and
               events such as download,
-              pricing and checkout clicks in our database (Supabase). Each
+              pricing and checkout clicks in our database. Each
               record holds the page path, the referring page, your browser user
               agent, your country and a random session ID kept in your
               browser&apos;s local storage (<code>macwall_analytics_session</code>
@@ -92,8 +91,8 @@ export default function LegalPrivacyPage() {
               browser instead.
             </li>
             <li>
-              <strong>Ahrefs Web Analytics</strong> runs on marketing pages for
-              every visitor. It sets no cookies and counts visits from your IP
+              <strong>Visit counts.</strong> A cookieless visit counter runs on
+              marketing pages for every visitor. It counts visits from your IP
               address, browser and referrer.
             </li>
             <li>
@@ -104,31 +103,28 @@ export default function LegalPrivacyPage() {
               are:
               <ul>
                 <li>
-                  <strong>PostHog</strong> (product analytics): page views,
+                  <strong>Product analytics:</strong> page views,
                   time on page, clicks on download, pricing and checkout,
                   page-speed measurements (Core Web Vitals), and a recording of
                   the session for about 1 in 10 visits, showing the page layout,
                   scrolling and clicks with all text and form inputs masked.
-                  PostHog does not run on the activation, support or admin
-                  pages. If you open the Site from a link in the App, the link
-                  carries your App install ID (<code>visitor_id</code>) and
-                  PostHog connects that visit to the App&apos;s analytics
-                  profile.
+                  Product analytics does not run on the activation, support or
+                  admin pages. If you open the Site from a link in the App, the
+                  link carries your App install ID (<code>visitor_id</code>) and
+                  product analytics connects that visit to the App&apos;s
+                  analytics profile.
                 </li>
                 <li>
-                  <strong>Google Analytics, Meta Pixel, TikTok Pixel, X Pixel
-                  and the ChatGPT Ads pixel (OpenAI)</strong> on marketing pages (not on legal, docs or
-                  learn pages): visits and which ads lead to downloads and
-                  purchases. They set their own cookies. If you type your
-                  email into a form on the Site (for example &ldquo;Email me
-                  the link&rdquo;), the Meta Pixel may send Meta a SHA-256 hash
-                  of it to match the visit to an ad. These pixels do not load
-                  on pages whose address carries a license key, email or token.
+                  <strong>Ad measurement</strong> on marketing pages (not on
+                  legal, docs or learn pages): visits and which ads lead to
+                  downloads and purchases. These tools set their own cookies.
+                  They do not load on pages whose address carries a license
+                  key, email or token.
                 </li>
                 <li>
-                  <strong>Affonso</strong>: if you arrive through an affiliate
-                  link, a cookie records the referral so the affiliate can be
-                  credited.
+                  <strong>Affiliate referrals:</strong> if you arrive through
+                  an affiliate link, a cookie records the referral so the
+                  affiliate can be credited.
                 </li>
               </ul>
             </li>
@@ -136,12 +132,9 @@ export default function LegalPrivacyPage() {
               <strong>&ldquo;Email me the link&rdquo;.</strong> If you ask for
               the download link by email (for example on a phone), we store
               your email and the wallpaper you were viewing, send the link and
-              one reminder a day later. Only if you had accepted ad cookies,
-              our server also tells <strong>Meta</strong> and{" "}
-              <strong>TikTok</strong> that the link was sent, with a SHA-256
-              hash of your email, their click ID and browser cookie, your IP
-              address and browser user agent, so they can see which ads lead
-              to downloads.
+              one reminder a day later. We use analytics and ad measurement.
+              Cookie choices are on the{" "}
+              <Link href="/legal/cookies">Cookie Policy</Link>.
             </li>
           </ul>
           <p>
@@ -153,13 +146,12 @@ export default function LegalPrivacyPage() {
         <LegalSection id="purchases" title="When You Buy">
           <ul>
             <li>
-              <strong>Payment.</strong> Checkout runs on{" "}
-              {macwall.paymentProcessor}&apos;s pages. You give your payment
-              details, email and billing country (and address where needed)
-              to {macwall.paymentProcessor}; card details never reach our
-              servers. We receive your email, country, the amount, currency,
-              any discount code and {macwall.paymentProcessor}&apos;s payment
-              references.
+              <strong>Payment.</strong> Checkout runs on our payment
+              processor&apos;s pages. You give your payment details, email and
+              billing country (and address where needed) to the payment
+              processor; card details never reach our servers. We receive your
+              email, country, the amount, currency, any discount code and the
+              payment processor&apos;s payment references.
             </li>
             <li>
               <strong>License records.</strong> We create your license key and
@@ -175,49 +167,15 @@ export default function LegalPrivacyPage() {
               for 30 days.
             </li>
             <li>
-              <strong>Purchase measurement, sent by our server.</strong> When a
-              purchase completes, our server sends:
-              <ul>
-                <li>
-                  to <strong>TikTok</strong> (Events API): a SHA-256 hash of
-                  your email, the order value and currency, and, only if you
-                  had accepted ad cookies when you started checkout, the TikTok
-                  click ID and cookie, your IP address and browser user agent;
-                </li>
-                <li>
-                  to <strong>X</strong> (Conversions API): a SHA-256 hash of
-                  your email;
-                </li>
-                <li>
-                  to <strong>Meta</strong> (Conversions API): a SHA-256 hash of
-                  your email, the order value and currency, and, only if you
-                  had accepted ad cookies when you started checkout, the Meta
-                  click ID, browser ID, your IP address and browser user agent;
-                </li>
-                <li>
-                  to <strong>OpenAI</strong> (ChatGPT Ads Conversions API): a
-                  SHA-256 hash of your email, the order value and currency,
-                  your country, and, only if you had accepted ad cookies when
-                  you started checkout, the ChatGPT ad click ID, browser ID,
-                  your IP address and browser user agent;
-                </li>
-                <li>
-                  to <strong>PostHog</strong>: your email, the amount,
-                  currency, plan, discount code and country, linked to your App
-                  install ID when there is one.
-                </li>
-              </ul>
-              These server-side messages are sent for every purchase,
-              wherever you are, whatever you chose in the cookie banner and
-              whether or not your browser sends Global Privacy Control. A
-              hashed email can be matched by TikTok, X, Meta or OpenAI to an account
-              you have with them.
+              <strong>Purchase measurement.</strong> We use analytics and ad
+              measurement when you buy. Cookie choices are on the{" "}
+              <Link href="/legal/cookies">Cookie Policy</Link>. You can email{" "}
+              {support} about your data.
             </li>
             <li>
               <strong>Affiliate referrals.</strong> If an affiliate referred
-              you, the referral ID is attached to your{" "}
-              {macwall.paymentProcessor} payment so the affiliate can be
-              credited through Affonso.
+              you, the referral ID is attached to your payment so the
+              affiliate can be credited.
             </li>
           </ul>
         </LegalSection>
@@ -233,20 +191,20 @@ export default function LegalPrivacyPage() {
             <li>
               <strong>Catalog.</strong> Browsing and downloading wallpapers
               sends ordinary requests (with your IP address) to our database
-              (Supabase) and media storage (Cloudflare). Likes are stored with
-              your install ID.
+              and media storage. Likes are stored with your install ID.
             </li>
             <li>
-              <strong>App analytics (PostHog).</strong> The App sends usage
+              <strong>App analytics.</strong> The App sends usage
               events such as launches, onboarding steps, screens viewed,
               wallpapers opened and applied, searches, settings changed, offers
               shown, checkout started, errors and crash reports, together with
               your install ID, app and macOS version, Mac model, chip, memory,
-              number of displays and plan. PostHog may estimate a rough
-              location from the connection&apos;s IP address. If you start a
+              number of displays and plan. A rough location may be estimated
+              from the connection&apos;s IP address. If you start a
               trial, the email you enter is added to the same analytics
-              profile. Names of videos you import are never sent. The App does
-              not currently have a setting to turn analytics off.
+              profile. Names of videos you import are never sent. You can turn
+              App analytics off in Settings → Support → Share anonymous usage
+              data.
             </li>
             <li>
               <strong>Free trial.</strong> To start the trial, the App sends
@@ -272,9 +230,9 @@ export default function LegalPrivacyPage() {
               install ID and device token of the Mac that sent it. We use these
               to review the submission, keep a record of its origin and rights,
               handle copyright notices and, if approved, publish it. To suggest
-              a title and category, our server sends OpenAI the thumbnail (not
-              the video), the file name and any draft title; see the{" "}
-              <Link href="/legal/terms#ai">Terms</Link>.
+              a title and category, our server sends an AI service the
+              thumbnail (not the video), the file name and any draft title;
+              see the <Link href="/legal/terms#ai">Terms</Link>.
             </li>
             <li>
               <strong>Support chat.</strong> If you contact us in the App, we
@@ -304,9 +262,9 @@ export default function LegalPrivacyPage() {
               position) from Apple Music or Spotify. This stays on your Mac,
               except: Spotify artwork is downloaded from Spotify&apos;s
               servers; and when the Lock Screen shows the player or lyrics, the
-              App sends the song&apos;s title, artist, album and length to
-              LRCLIB (lrclib.net) to find lyrics, and the artist and title to
-              Apple&apos;s iTunes Search API when it needs cover art.
+              App sends the song&apos;s title, artist, album and length to an
+              outside lyrics service, and the artist and title to an outside
+              artwork service when it needs cover art.
             </li>
             <li>
               <strong>System audio.</strong> If you allow it, the App measures
@@ -350,7 +308,7 @@ export default function LegalPrivacyPage() {
             <li>
               Every email other than purchase emails has an unsubscribe link
               that works with one click. Unsubscribing never stops purchase or
-              license emails. Emails are sent through Resend.
+              license emails. Emails are sent by our email provider.
             </li>
           </ul>
         </LegalSection>
@@ -378,7 +336,7 @@ export default function LegalPrivacyPage() {
               the access back. We never ask which other servers you are in.
             </li>
             <li>
-              The code is a {macwall.paymentProcessor} promotion code. It
+              The code is a payment-processor promotion code. It
               carries a scrambled form of your Discord user ID, never the ID
               itself, so the code can&apos;t be traced back to your Discord
               account outside {macwall.name}.
@@ -423,13 +381,13 @@ export default function LegalPrivacyPage() {
             <li>
               <strong>Legitimate interests:</strong> security and fraud
               prevention, one trial per Mac, App analytics and crash reports,
-              our own site analytics and Ahrefs, server-side purchase
+              our own site analytics and visit counts, server-side purchase
               measurement, and reminder and update emails, balanced against
               your rights. You can object at any time.
             </li>
             <li>
-              <strong>Consent:</strong> PostHog, Google Analytics, Affonso and
-              the ad pixels on the Site. You can withdraw consent at any time.
+              <strong>Consent:</strong> optional analytics, affiliate and ad
+              cookies on the Site. You can withdraw consent at any time.
             </li>
             <li>
               <strong>Legal obligation:</strong> tax and accounting records.
@@ -442,20 +400,12 @@ export default function LegalPrivacyPage() {
 
         <LegalSection id="recipients" title="Who Receives Data">
           <p>
-            Service providers that run {macwall.name} for us:{" "}
-            {macwall.paymentProcessor} (payments), Supabase (database,
-            licensing and storage), Cloudflare (hosting and media), Resend
-            (email), PostHog (analytics), OpenAI (title suggestions) and
-            Apple (push notifications). Other parties that receive data as
-            described above: Google, Meta, TikTok, X and OpenAI (ad measurement),
-            Ahrefs (site analytics), Affonso (affiliate referrals), Discord (our
-            community server and its bot), ipwho.is
-            (country lookup), LRCLIB, Apple&apos;s iTunes Search API and
-            Spotify (Music Sync). The full list with what each one does is on
-            our <Link href="/legal/subprocessors">Subprocessors</Link> page. We
-            also disclose information when the law requires it, to protect our
-            rights or users, or as part of a sale or reorganization of the
-            business.
+            Service providers process data for us so we can run {macwall.name},
+            take payment, host the site, send email and measure the product.
+            Cookie and ad choices are on the{" "}
+            <Link href="/legal/cookies">Cookie Policy</Link>. We also disclose
+            information when the law requires it, to protect our rights or
+            users, or as part of a sale or reorganization of the business.
           </p>
         </LegalSection>
 
@@ -472,7 +422,7 @@ export default function LegalPrivacyPage() {
               automatically, usually within a day. If we had your email for it,
               the email and checkout reference stay on our reminder list until
               you ask us to delete them, so we can send the reminders and
-              respect an unsubscribe. {macwall.paymentProcessor} keeps its own
+              respect an unsubscribe. Our payment processor keeps its own
               record of every checkout.
             </li>
             <li>
@@ -540,7 +490,7 @@ export default function LegalPrivacyPage() {
         <LegalSection id="security" title="Security">
           <p>
             Traffic to the Site and our servers is encrypted in transit, card
-            details are handled only by {macwall.paymentProcessor}, hardware
+            details are handled only by our payment processor, hardware
             identifiers are stored as one-way hashes, and administrative access
             is limited to our own staff. See our{" "}
             <Link href="/legal/security">Security</Link> page. No method of

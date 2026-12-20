@@ -82,7 +82,7 @@ function LandingCta() {
       space="none"
       aria-labelledby="landing-cta-title"
       data-closing-cta=""
-      className="pb-24 md:pb-36"
+      className="pb-32 md:pb-36"
     >
       <Container width="page" className="flex flex-col items-center text-center">
         <MacWallAppIcon size={88} />

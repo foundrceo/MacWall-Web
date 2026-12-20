@@ -14,12 +14,7 @@ import {
   LICENSE_MAX_MACS,
   LICENSE_MIN_MACS,
 } from "@/lib/ai/price-facts"
-import {
-  formatPriceCents,
-  proPriceFor,
-  saleLastDay,
-  type SaleAwarePrice,
-} from "@/lib/pricing/sale-aware-price"
+import { formatPriceCents, proPriceFor } from "@/lib/pricing/sale-aware-price"
 
 /**
  * The FAQ answers, all on the /faq hub: each one is a section with the slug as
@@ -29,9 +24,10 @@ import {
  * Each answer leads with a 40 to 60 word direct answer (plain text: it is the
  * lead paragraph and the FAQPage answer), then details and links into the
  * docs. Product facts come from the constants in lib/macwall-site.ts, checked
- * against the shipped app (4.3.2); prices come from the sale-aware helper and
- * are computed when the page renders. A question whose answer is a whole docs
- * page (uninstalling, for one) links to that page instead of getting its own.
+ * against the shipped app (4.3.2); prices quote the regular US starting price
+ * and are computed when the page renders. A question whose answer is a whole
+ * docs page (uninstalling, for one) links to that page instead of getting its
+ * own.
  */
 
 export const FAQ_HUB_PATH = "/faq" as const
@@ -101,43 +97,16 @@ const playbackPath = macwallPlaybackModes.settingsPath
 /** "The MacWall process uses 0% CPU after you quit; macOS still decodes the video." */
 const systemPlaybackCpu = `${systemPlayback.cpu.charAt(0).toUpperCase()}${systemPlayback.cpu.slice(1)}`
 
-/** "the Black Friday sale", "the Summer Sale". */
-function saleName(label: string): string {
-  return /\bsale$/i.test(label) ? `the ${label}` : `the ${label} sale`
-}
-
-/** "Dec 1, 2026": the banner's end date with its year. */
-function saleEndsText(price: SaleAwarePrice): string | null {
-  if (!price.endsAt || !price.endsLabel) return null
-  return `${price.endsLabel}, ${saleLastDay(price.endsAt).slice(0, 4)}`
-}
-
-/** The answer's closing sentence on what Pro costs today. */
-function proCostSentence(price: SaleAwarePrice): string {
-  const current = formatPriceCents(price.currentCents)
-  const ends = saleEndsText(price)
-  if (price.saleCents === null || !price.label || !ends) {
-    return `It costs ${current}.`
-  }
-  return `It costs ${current} in ${saleName(price.label)}, ${price.percentOff}% off until ${ends}.`
-}
-
-/** "These are Black Friday prices, 30% off until Dec 1, 2026. " while a sale runs. */
-function salePricesNote(price: SaleAwarePrice): string {
-  const ends = saleEndsText(price)
-  if (price.saleCents === null || !price.label || !ends) return ""
-  return `These are ${price.label} prices, ${price.percentOff}% off until ${ends}. `
-}
-
 const PUBLISHED = "2026-11-06"
-/** Pricing by number of Macs, Unlink and lost keys, as the 4.2 app has them. */
-const LICENSE_FACTS_UPDATED = "2026-12-12"
+/** Pricing by number of Macs, Unlink and lost keys; FAQ quotes the regular US price. */
+const LICENSE_FACTS_UPDATED = "2026-12-20"
 
 function buildFaqAnswers(now: number): FaqAnswer[] {
   const pro = proPriceFor("default", now)
-  // Only the starting price is quoted; bigger licenses are priced on /pricing.
-  const startLine = `Pro starts at **${formatPriceCents(pro.currentCents)} for ${minMacs} Macs**, and one license goes up to ${maxMacs} Macs.`
-  const saleNote = salePricesNote(pro)
+  // Only the regular starting price is quoted; a running sale is temporary
+  // and stays on the buy UI. Bigger licenses are priced on /pricing.
+  const regular = formatPriceCents(pro.regularCents)
+  const startLine = `Pro starts at **${regular} US for ${minMacs} Macs**, and one license goes up to ${maxMacs} Macs.`
 
   const entries: Omit<FaqAnswer, "pathname">[] = [
     {
@@ -147,7 +116,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
       description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
-      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Afterward the whole app, synced lyrics and Notch Hub included, requires Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
+      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Afterward the whole app, synced lyrics and Notch Hub included, requires Pro, a one-time purchase for ${minMacs} or more Macs. The US price is ${regular}.`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
@@ -165,7 +134,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `${saleNote}Every license is one payment with free updates, and every size has the same features: only the number of Macs changes.`,
+          text: `Every license is one payment with free updates, and every size has the same features: only the number of Macs changes.`,
         },
         {
           type: "p",
@@ -213,7 +182,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "What it costs" },
         {
           type: "p",
-          text: `${saleNote}${startLine} Each extra Mac costs less, and it is a one-time payment for one license key. [Pricing](/pricing) shows the price for every size from ${minMacs} to ${maxMacs} Macs.`,
+          text: `${startLine} Each extra Mac costs less, and it is a one-time payment for one license key. [Pricing](/pricing) shows the price for every size from ${minMacs} to ${maxMacs} Macs.`,
         },
         { type: "h2", text: "Adding or moving a Mac" },
         {
@@ -264,7 +233,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `Refunds go back through ${macwall.paymentProcessor} in the currency you paid, and banks usually show them within 5 to 10 business days.`,
+          text: `Refunds go back through our payment processor in the currency you paid, and banks usually show them within 5 to 10 business days.`,
         },
         { type: "h2", text: `After ${refundDays} days` },
         {

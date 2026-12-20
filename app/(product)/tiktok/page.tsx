@@ -13,9 +13,9 @@ import {
 import { Hero } from "../_components/home/hero"
 import { LandingSections } from "../_components/home/landing-sections"
 
-/** Sale-aware: the sale-boundary cron re-renders every page when a price changes. */
+/** Published metadata quotes the regular US starting price. */
 export function generateMetadata(): Metadata {
-  const price = formatPriceCents(proPriceFor("default").currentCents)
+  const price = formatPriceCents(proPriceFor("default").regularCents)
   const PAGE_DESCRIPTION = `Live wallpapers for Mac. 4K on the desktop, Lock Screen on ${macwallLockScreenMacOSVersion}. ${macwall.name} Pro is ${price} once.`
   return {
     title: "Live wallpapers for Mac",

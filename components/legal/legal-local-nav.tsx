@@ -14,7 +14,6 @@ const LINKS: readonly LocalNavLink[] = [
   { label: "Cookies", href: "/legal/cookies" },
   { label: "Refunds", href: "/legal/refund" },
   { label: "Acceptable Use", href: "/legal/acceptable-use" },
-  { label: "Subprocessors", href: "/legal/subprocessors" },
 ]
 
 /** The "Legal" local nav: first element of every /legal page. */

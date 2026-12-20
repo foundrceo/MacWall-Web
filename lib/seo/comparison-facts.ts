@@ -1,7 +1,6 @@
 import {
   formatPriceCents,
   offerPriceFor,
-  priceWithSaleText,
   proPriceFor,
 } from "@/lib/pricing/sale-aware-price"
 import {
@@ -9,7 +8,6 @@ import {
   maxExtraSeats,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
-import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
 
 /**
@@ -136,35 +134,34 @@ export const MACWALL_FACTS_NOTE =
 export const COMPARE_HUB = { name: "Compare", pathname: "/compare" } as const
 
 /**
- * MacWall's prices as checkout charges them at `now`, with the running sale
- * applied (lib/pricing/sale-aware-price.ts). No MacWall price is written by
- * hand on these pages.
+ * MacWall's published prices: the regular US starting price. A running sale
+ * is temporary and stays on the buy UI. No MacWall price is written by hand
+ * on these pages.
  */
 export function macwallPriceFacts(now: number = Date.now()) {
   const pro = proPriceFor("default", now)
   const plus = offerPriceFor("permanent_5", "default", now)
-  const proText = priceWithSaleText(pro)
+  const proText = formatPriceCents(pro.regularCents)
   // One license covers any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts).
   const maxExtra = maxExtraSeats(1)
-  const sale = activeSiteSale("default", now)
   const maxCents = quoteMacSeats(1, maxExtra, "default").chargeCents
   const maxMacs = MACS_PER_KEY + maxExtra
   return {
-    /** "$9.09" during a sale, otherwise "$12.99". */
-    pro: formatPriceCents(pro.currentCents),
-    /** The current price with its sale context, for prose next to "one-time". */
+    /** Regular US starting price: "$12.99". */
+    pro: formatPriceCents(pro.regularCents),
+    /** The regular price, for prose next to "one-time". */
     proText,
     proRegular: formatPriceCents(pro.regularCents),
     proRegularCents: pro.regularCents,
-    proCurrentCents: pro.currentCents,
-    plus: formatPriceCents(plus.currentCents),
+    proCurrentCents: pro.regularCents,
+    plus: formatPriceCents(plus.regularCents),
     proMacs: pro.macs,
     plusMacs: plus.macs,
     /** Most Macs one license is sold with: 99. */
     maxMacs,
-    /** Price of a 99-Mac license, with the running sale applied. */
-    max: formatPriceCents(sale ? applySaleCents(maxCents, sale.percentOff) : maxCents),
-    onSale: pro.saleCents !== null,
+    /** Regular price of a 99-Mac license. */
+    max: formatPriceCents(maxCents),
+    onSale: false,
     /** One summary for every comparison table. */
     summary: `${proText} one-time for ${pro.macs} Macs; one license covers up to ${maxMacs} Macs; 24-hour free trial`,
   }
@@ -173,10 +170,9 @@ export function macwallPriceFacts(now: number = Date.now()) {
 export type MacwallPriceFacts = ReturnType<typeof macwallPriceFacts>
 
 /**
- * A page whose body quotes MacWall's price. Its `sections` are built when
- * they are read, so a cached isolate never serves a price from before a sale
- * started or ended (the sale-boundary cron re-renders the pages). Everything
- * else is fixed copy, and FAQ answers name no MacWall price at all.
+ * A page whose body quotes MacWall's regular price. Its `sections` are built
+ * when they are read. Everything else is fixed copy, and FAQ answers name no
+ * MacWall price at all.
  */
 export function salePricedPage(
   build: (prices: MacwallPriceFacts) => SeoContentPage

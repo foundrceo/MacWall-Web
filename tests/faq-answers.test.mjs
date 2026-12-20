@@ -32,7 +32,7 @@ const { getDocsPage } = await import("../lib/docs/pages.ts")
 const { getBlogArticle } = await import("../lib/blog/index.ts")
 const { displayPageDef } = await import("../lib/seo/display-pages.ts")
 const { indexableMarketingPaths } = await import("../lib/seo/routes.ts")
-const { formatPriceCents, offersFor, proPriceFor } =
+const { formatPriceCents, proPriceFor } =
   await import("../lib/pricing/sale-aware-price.ts")
 
 const at = (iso) => Date.parse(iso)
@@ -89,44 +89,35 @@ test("titles and descriptions fit the SEO rules and carry no price", () => {
   }
 })
 
-test("no answer quotes a regular price while that region's sale runs", () => {
+test("FAQ quotes only the regular US starting price, sale or not", () => {
   for (const now of MOMENTS) {
-    for (const region of ["default", "india"]) {
-      const offers = offersFor(region, now)
-      if (offers[0].saleCents === null) continue
-      const regular = offers.map((price) =>
-        formatPriceCents(price.regularCents)
-      )
-      for (const answer of faqAnswers(now)) {
-        for (const price of regular) {
-          // India's 10-Mac regular price equals the default Pro price, which
-          // is fine to show when only India is at full price.
-          if (
-            region === "india" &&
-            offers.some(
-              (offer) => formatPriceCents(offer.currentCents) === price
-            )
-          )
-            continue
-          assert.ok(
-            !pageText(answer).includes(price),
-            `${answer.slug} shows ${price} during the ${region} sale`
-          )
-        }
+    const pro = proPriceFor("default", now)
+    const regular = formatPriceCents(pro.regularCents)
+    const sale = pro.saleCents === null ? null : formatPriceCents(pro.saleCents)
+    for (const answer of faqAnswers(now)) {
+      const text = pageText(answer)
+      if (answer.quotesPrice) {
+        assert.ok(text.includes(regular), `${answer.slug} quotes ${regular}`)
       }
+      if (sale) {
+        assert.ok(!text.includes(sale), `${answer.slug} lists sale price ${sale}`)
+      }
+      assert.doesNotMatch(
+        text,
+        /Christmas Sale|New Year Sale|Black Friday|% off until|Sale prices/
+      )
     }
   }
 })
 
-test("prices follow the sale calendar", () => {
+test("prices quote the regular US starting price", () => {
   const during = getFaqAnswer("is-macwall-free", at("2026-11-20T00:00:00Z"))
-  const proSale = proPriceFor("default", at("2026-11-20T00:00:00Z"))
-  assert.ok(during.answer.includes(formatPriceCents(proSale.currentCents)))
-  assert.match(during.answer, /Black Friday sale, 30% off until Dec 1, 2026\./)
-  assert.ok(!pageText(during).includes("$12.99"))
+  assert.match(during.answer, /The US price is \$12\.99\./)
+  assert.ok(!pageText(during).includes("$9.09"))
+  assert.doesNotMatch(pageText(during), /Black Friday|Christmas Sale|% off/)
 
   const after = getFaqAnswer("is-macwall-free", at("2026-12-03T00:00:00Z"))
-  assert.match(after.answer, /It costs \$12\.99\.$/)
+  assert.match(after.answer, /The US price is \$12\.99\./)
   // Only the standard price is published; regional prices stay at checkout.
   const mid = getFaqAnswer("is-macwall-free", at("2026-11-15T00:00:00Z"))
   assert.ok(!/India|\$3\.49|\$4\.99/.test(pageText(mid)))

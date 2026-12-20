@@ -16,11 +16,7 @@ import {
   maxExtraSeats,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
-import {
-  saleLastDay,
-  schemaPriceAmount,
-} from "@/lib/pricing/sale-aware-price"
-import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
+import { schemaPriceAmount } from "@/lib/pricing/sale-aware-price"
 import { siteEntityIds } from "@/lib/seo/json-ld-helpers"
 import { openGraphImagePath } from "@/lib/site-url"
 
@@ -79,21 +75,16 @@ const MACWALL_FEATURE_LIST = [
 /**
  * The AggregateOffer for the Pro license at the standard price, which is sold
  * for any number of Macs from 3 to 99 (lib/pricing/mac-seats.ts): lowPrice is
- * the 3-Mac starting price, at what checkout charges at `now` (a running
- * sitewide sale applies). No other license size is priced here. Only the
- * standard price is published; regional prices stay at checkout.
+ * the regular 3-Mac starting price. A temporary sale is not listed here.
+ * No other license size is priced here. Only the standard price is published;
+ * regional prices stay at checkout.
  */
 function licenseAggregateOffer(
   region: PricingRegion,
   origin: string,
-  sellerId: string,
-  now: number
+  sellerId: string
 ) {
-  const sale = activeSiteSale(region, now)
-  const charge = (extra: number) => {
-    const cents = quoteMacSeats(1, extra, region).chargeCents
-    return sale ? applySaleCents(cents, sale.percentOff) : cents
-  }
+  const charge = (extra: number) => quoteMacSeats(1, extra, region).chargeCents
   return {
     "@type": "AggregateOffer",
     name: `${macwall.name} Pro license, ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs`,
@@ -101,7 +92,6 @@ function licenseAggregateOffer(
     lowPrice: schemaPriceAmount(charge(0)),
     offerCount: MAX_SOLD_EXTRA_MACS + 1,
     priceCurrency: "USD",
-    ...(sale ? { priceValidUntil: saleLastDay(sale.endsAt) } : {}),
     availability: "https://schema.org/OnlineOnly",
     url: `${origin}/pricing`,
     seller: { "@id": sellerId },
@@ -110,14 +100,14 @@ function licenseAggregateOffer(
 
 /**
  * Single shared JSON-LD graph, rendered by the root layout on every page. No
- * fabricated ratings, review counts or download stats. Prices follow the sale
- * calendar at render time; /api/cron/sale-boundary revalidates the root
- * layout when a sale starts or ends, so the Offers flip with the banner.
+ * fabricated ratings, review counts or download stats. Offers quote the
+ * regular starting price; a temporary sale stays on the buy UI.
  */
 export function macwallSchemaGraph(
   canonicalOrigin: string,
-  now: number = Date.now()
+  _now?: number
 ) {
+  void _now
   const origin = canonicalOrigin.replace(/\/$/, "")
   const logoUrl = `${origin}${macwallAppIconPath}`
   const ids = siteEntityIds(origin)
@@ -204,7 +194,7 @@ export function macwallSchemaGraph(
             url: `${origin}/download`,
             seller: { "@id": ids.organization },
           },
-          licenseAggregateOffer("default", origin, ids.organization, now),
+          licenseAggregateOffer("default", origin, ids.organization),
         ],
       },
     ],

@@ -209,9 +209,9 @@ function buildLineItems(params: {
  *
  * Omits `payment_method_types` so Dynamic Payment Methods apply.
  * Enables Adaptive Pricing so buyers pay in local currency.
- * Pro $12.99 / Pro+ $19.99 (India $4.99 / $7.99), each with a one-click
- * “more Macs” cross-sell (`optional_items`). The webhook counts Macs from
- * the paid line items, so an added add-on raises the license.
+ * Pro $12.99 / Pro+ $19.99 (India $4.99 / $7.99). The buyer picks the Mac
+ * count on /pricing, so Checkout does not offer a separate extra-Mac add-on.
+ * The webhook still counts Macs from paid line items on older sessions.
  */
 export async function createMacWallCheckoutSession(
   input: CreateMacWallCheckoutInput
@@ -384,14 +384,6 @@ export async function createMacWallCheckoutSession(
               ? `MacWall Pro+ (${maxDevices} Macs)`
               : `MacWall Pro (${maxDevices} Macs)`,
         }),
-        ...(!quote && checkoutPrices && checkoutPrices.optionalItems.length > 0
-          ? {
-              optional_items: checkoutPrices.optionalItems.map((price) => ({
-                price,
-                quantity: 1,
-              })),
-            }
-          : {}),
         // No key in the URL (browser history, analytics referrers): /activate
         // reads it from the paid session through /api/checkout/verify-session.
         success_url: `${siteOrigin}/activate?session_id={CHECKOUT_SESSION_ID}`,
@@ -431,7 +423,7 @@ export async function createMacWallCheckoutSession(
     if (!session.url) {
       return {
         ok: false,
-        error: "Stripe did not return a checkout URL.",
+        error: "Checkout did not return a URL.",
         status: 502,
       }
     }

@@ -569,8 +569,8 @@ export const docsPages: DocsPage[] = [
       {
         type: "ol",
         items: [
-          "Complete checkout from [/pricing](/pricing). Payment is processed by Stripe; MacWall never sees your card details.",
-          "Stripe returns you to the activation page, which verifies the payment and shows your license key.",
+          "Complete checkout from [/pricing](/pricing). Payment is processed by our payment processor; MacWall never sees your card details.",
+          "Checkout returns you to the activation page, which verifies the payment and shows your license key.",
           "MacWall opens and applies the key by itself. If it doesn't open, click **Open MacWall** on that page.",
           "Prefer to paste it? Open MacWall → **Settings** → **MacWall Pro** → **Enter License Key…** and paste the key, or the whole line from the email.",
           "Bought inside MacWall? Pro turns on by itself a few moments after you pay; keep MacWall open.",

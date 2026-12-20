@@ -1,8 +1,4 @@
-import {
-  CURRENCY_NOTE,
-  currentPromotionLines,
-  licenseSummarySentence,
-} from "@/lib/ai/price-facts"
+import { CURRENCY_NOTE, licenseSummarySentence } from "@/lib/ai/price-facts"
 import {
   macwall,
   macwallBatteryPolicy,
@@ -27,16 +23,16 @@ export function llmsTxtSummary(now: number = Date.now()): string {
   return `${macwall.name} is a native macOS app for live video wallpapers on the desktop, Lock Screen and screen saver. Choose from ${macwallCatalog.liveCountLabel} loops, most in 4K, or import your own ${macwallImportFormatsLabel} videos. ${macwallSupportedMacOS.summary} ${systemPlayback.setting} (${systemPlayback.marketing}, ${systemPlayback.minimumMacOS}+) keeps playing after you quit the app. In this mode ${systemPlayback.cpu}. ${appPlayback.setting} (${appPlayback.marketing}, ${appPlayback.minimumMacOS}+) needs MacWall open for desktop playback. Both modes allow a separate Lock Screen video on macOS 26 or later. ${macwallBatteryPolicy.summary} ${macwall.name} is a paid app with a free 24-hour trial. ${macwallTrial.summary} ${licenseSummarySentence(now)} No subscription. ${CURRENCY_NOTE} MacWall is independent of Apple, Wallpaper Engine and the similarly named macwall.skin app.`
 }
 
-/** Lines under the summary: who publishes it, when facts were reviewed, and any live sale. */
+/** Lines under the summary: who publishes it and when facts were reviewed. */
 export function llmsTxtFactLines(
   origin: string,
-  now: number = Date.now()
+  _now?: number
 ): string[] {
+  void _now
   return [
     `Published by ${macwall.name} (${macwall.legalCompanyName}). Canonical site: ${origin}. Current app version: ${macwall.currentVersion} (released ${macwall.currentVersionReleasedIso}). Product information last reviewed: ${macwall.productInfoLastReviewedIso}.`,
     macwallRotation.summary,
     "The Music page puts the song playing in Spotify or Apple Music on the desktop, in 8 scenes and 13 synced lyric styles; lyrics can also appear on the Lock Screen, over apps or in the menu bar. The Notch Hub, off until turned on, includes a file shelf, a clipboard, a timer and other tools, and a floating pill for displays without a notch. Like the rest of the app, they need the free trial or Pro.",
-    ...currentPromotionLines(now),
   ]
 }
 

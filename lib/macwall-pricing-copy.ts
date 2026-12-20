@@ -103,7 +103,7 @@ export const macwallPricingCopy = {
   faq: [
     {
       q: "How many Macs does one license cover?",
-      a: `As many as you choose, from ${minMacs} to ${maxMacs}. Pro starts at ${regular(minMacs)} for ${minMacs} Macs at the regular price, and each extra Mac costs less. Every license has the same features.`,
+      a: `As many as you choose, from ${minMacs} to ${maxMacs}. One Mac still buys those ${minMacs} seats. The US price starts at ${regular(minMacs)} for ${minMacs} Macs at the regular price, and each extra Mac costs less. Pricing shows today's price in your currency. Every license has the same features.`,
     },
     {
       q: "Is it really a one-time payment?",
@@ -115,7 +115,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "What can I do for free?",
-      a: `${macwallTrial.summary} After the trial, the whole app needs Pro: wallpapers, the Lock Screen, your own videos, synced lyrics and the Notch Hub.`,
+      a: `${macwallTrial.summary} After the trial, desktop and Lock Screen wallpapers stop, and the whole app needs Pro: wallpapers, the Lock Screen, your own videos, synced lyrics and the Notch Hub. You can still browse the catalog.`,
     },
     {
       q: "I have 4 or 5 Macs. What do I buy?",
@@ -123,7 +123,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "How do I move my license to a new Mac?",
-      a: "On the old Mac, open Settings → MacWall Pro and click Unlink. That frees its place and removes the key from that Mac. Then enter the same key on the new Mac. To use Pro on the old Mac again later, enter the key there again.",
+      a: `On the old Mac, open Settings → MacWall Pro and click Unlink. That frees its place and removes the key from that Mac. Then enter the same key on the new Mac. To use Pro on the old Mac again later, enter the key there again. If you no longer have the old Mac, email ${macwall.supportEmail} with your key and we will release it.`,
     },
     {
       q: "I'm on my phone. Can I still buy it?",
@@ -215,7 +215,7 @@ export const macwallPricingCopy = {
 
   trust: {
     checkoutLabel: "Secure checkout",
-    checkoutDetail: "Payments processed by Stripe · encrypted in transit",
+    checkoutDetail: "Secure checkout · encrypted in transit",
     deliveryLabel: "License emailed instantly",
     deliveryDetail: "Your license key arrives in seconds",
     guaranteeLabel: `${macwallCatalog.liveCountLabel} wallpapers`,

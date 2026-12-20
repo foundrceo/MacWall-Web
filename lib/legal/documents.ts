@@ -5,7 +5,6 @@ export type LegalDocumentSlug =
   | "privacy"
   | "cookies"
   | "refund"
-  | "subprocessors"
   | "acceptable-use"
   | "dmca"
   | "gdpr"
@@ -60,16 +59,6 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     shortTitle: "Refund Policy",
     description: `Every MacWall license has a ${macwall.refundWindowDays}-day money-back guarantee. How to request a refund and how it is paid.`,
     metaDescription: `Every ${macwall.name} license has a ${macwall.refundWindowDays}-day money-back guarantee. How to request a refund, what qualifies, and how the money is returned.`,
-  },
-  {
-    slug: "subprocessors",
-    href: "/legal/subprocessors",
-    title: "Subprocessors",
-    shortTitle: "Subprocessors",
-    description:
-      "Third parties that may process data to run payments, hosting, and delivery.",
-    metaDescription:
-      "The third-party services that may process data for MacWall to run payments, hosting, email, analytics and wallpaper delivery, and what each does.",
   },
   {
     slug: "acceptable-use",

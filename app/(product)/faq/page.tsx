@@ -40,8 +40,7 @@ const GUIDES = [
  * The FAQ hub in Apple Support's format: every question, grouped by topic in
  * tiles that jump to the answer, then every answer in full (each an <article>
  * whose id is its slug, so `/faq#{slug}` lands on it), then the how-to guides.
- * Priced at render time; the sale-boundary cron re-renders it when a sale
- * starts or ends.
+ * Priced at render time with the regular US starting price.
  */
 export default function FaqHubPage() {
   const groups = faqAnswersByTopic()

@@ -22,7 +22,6 @@ const CTA: Record<LegalDocumentSlug, string> = {
   cookies: "See the cookies",
   dmca: "Report an issue",
   security: "How we protect it",
-  subprocessors: "See the list",
   gdpr: "Your EU rights",
   ccpa: "Your California rights",
 }
@@ -213,7 +212,6 @@ export function LegalBento() {
           <LegalCard slug="cookies" />
           <LegalCard slug="dmca" />
           <LegalCard slug="security" />
-          <LegalCard slug="subprocessors" />
           <LegalCard slug="gdpr" className="lg:col-span-2" />
           <LegalCard slug="ccpa" className="lg:col-span-2" />
           <LegalContactCard />

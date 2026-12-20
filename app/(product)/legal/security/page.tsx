@@ -34,18 +34,17 @@ export default function LegalSecurityPage() {
           <p>
             How {macwall.name} approaches security for the app and website. This
             is a high-level overview, not a guarantee that any system is
-            risk-free. Related: <Link href="/legal/privacy">Privacy</Link>,{" "}
-            <Link href="/legal/subprocessors">Subprocessors</Link>.
+            risk-free. Related: <Link href="/legal/privacy">Privacy</Link>.
           </p>
         }
       >
         <LegalSection id="payments" title="Payments">
           <ul>
             <li>
-              Payments are processed by {macwall.paymentProcessor}. You enter
-              card and other payment details on {macwall.paymentProcessor}
-              &apos;s checkout page; they never pass through or get stored on
-              our servers. {macwall.paymentProcessor} is certified to PCI DSS
+              Payments are processed by our payment processor. You enter
+              card and other payment details on the payment processor&apos;s
+              checkout page; they never pass through or get stored on
+              our servers. The payment processor is certified to PCI DSS
               Level 1.
             </li>
             <li>

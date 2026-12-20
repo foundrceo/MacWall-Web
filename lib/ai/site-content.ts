@@ -1,6 +1,6 @@
 import { blogArticles } from "@/lib/blog"
 import { BLOG_CATEGORY_LABELS } from "@/lib/content/types"
-import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
+import type { SeoContentPage } from "@/lib/content/types"
 import { docsPages, docsPagesBySection } from "@/lib/docs/pages"
 import {
   macwall,
@@ -25,7 +25,6 @@ import {
   CURRENCY_NOTE,
   LICENSE_MAX_MACS,
   LICENSE_MIN_MACS,
-  currentPromotionLines,
   licenseSummarySentence,
   proPriceText,
 } from "@/lib/ai/price-facts"
@@ -175,7 +174,6 @@ const appPlayback = macwallPlaybackModes.app
 function homeMarkdownPage(now: number): SeoContentPage {
   const home = macwallMarketingCopy.home
   const playback = home.playback
-  const promotions = currentPromotionLines(now)
   return {
     slug: "home",
     pathname: "/",
@@ -240,7 +238,6 @@ function homeMarkdownPage(now: number): SeoContentPage {
         items: [
           `**Free trial**: ${macwallTrial.summary}`,
           `**Pro**: ${licenseSummarySentence(now)} No subscription.`,
-          ...promotions,
           CURRENCY_NOTE,
           "The price for any number of Macs and the full terms: [pricing](/pricing).",
         ],
@@ -275,16 +272,14 @@ function homeMarkdownPage(now: number): SeoContentPage {
 }
 
 const PRICING_TITLE = `${macwall.name} Pricing`
-const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the current sale and refund terms. No subscription.`
+const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the refund terms. No subscription.`
 
 /**
  * The /pricing twin, built from the copy the HTML page uses
- * (lib/macwall-pricing-copy.ts) and priced at render time, so it carries the
- * same packs, sale and FAQ as the page.
+ * (lib/macwall-pricing-copy.ts) and priced at the regular US starting price.
  */
 function pricingMarkdownPage(now: number): SeoContentPage {
   const copy = macwallPricingCopy
-  const promotions = currentPromotionLines(now)
   return {
     slug: "pricing",
     pathname: "/pricing",
@@ -302,12 +297,6 @@ function pricingMarkdownPage(now: number): SeoContentPage {
         type: "p",
         text: `${macwall.name} is free to download, and every Mac gets one ${macwallTrial.name}; starting it needs an internet connection. After it, the whole app needs Pro, synced lyrics and the Notch Hub included. Pro is a **one-time ${proPriceText("default", now)}** for ${LICENSE_MIN_MACS} Macs, and one license can cover any number of Macs up to ${LICENSE_MAX_MACS}, each extra Mac costing less. Nothing renews. ${CURRENCY_NOTE}`,
       },
-      ...(promotions.length > 0
-        ? ([
-            { type: "h2", text: "Sales running now" },
-            { type: "ul", items: promotions },
-          ] satisfies ContentBlock[])
-        : []),
       {
         type: "p",
         text: `${licenseSummarySentence(now)} [Pricing](/pricing) shows the price for any number of Macs. The annual plan is retired for new purchases.`,
@@ -321,7 +310,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
       { type: "h2", text: "Paying and activating" },
       {
         type: "p",
-        text: `Checkout runs through ${macwall.paymentProcessor}; ${macwall.name} never handles card details. Your license key is emailed within seconds, and one click activates it in the app. No account is needed. Unlink in Settings → MacWall Pro frees a Mac's place and removes the key from it; a lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key). Full flow: [license and activation](/docs/license-and-activation).`,
+        text: `Checkout runs through our payment processor; ${macwall.name} never handles card details. Your license key is emailed within seconds, and one click activates it in the app. No account is needed. Unlink in Settings → MacWall Pro frees a Mac's place and removes the key from it; a lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key). Full flow: [license and activation](/docs/license-and-activation).`,
       },
       { type: "h2", text: "Getting your money back" },
       {

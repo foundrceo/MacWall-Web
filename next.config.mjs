@@ -275,6 +275,11 @@ const nextConfig = {
         destination: "/affiliate",
         permanent: true,
       },
+      {
+        source: "/legal/subprocessors",
+        destination: "/legal/privacy",
+        permanent: true,
+      },
       // The Reel refund program ended; the affiliate program replaces it.
       {
         source: "/creator",

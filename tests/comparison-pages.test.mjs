@@ -81,7 +81,7 @@ test("/download names no MacWall price and links the getting-started docs", () =
   }
 })
 
-test("comparison FAQs never quote a MacWall price; bodies follow the sale calendar", () => {
+test("comparison FAQs never quote a MacWall price; bodies quote the regular starting price", () => {
   const pages = [
     landing.wallpaperEngineAlternativePage,
     landing.macwallVsBackdropPage,
@@ -113,10 +113,14 @@ test("comparison FAQs never quote a MacWall price; bodies follow the sale calend
 
   const during = facts.macwallPriceFacts(Date.parse("2026-11-20T00:00:00Z"))
   const after = facts.macwallPriceFacts(Date.parse("2026-12-03T00:00:00Z"))
-  assert.equal(during.onSale, true)
-  assert.match(during.summary, /regular \$12\.99/)
+  const christmas = facts.macwallPriceFacts(Date.parse("2026-12-24T00:00:00Z"))
+  assert.equal(during.onSale, false)
+  assert.ok(during.summary.startsWith("$12.99 one-time for 3 Macs"))
+  assert.doesNotMatch(during.proText, /\$9\.09|Black Friday|regular \$12\.99/)
   assert.equal(after.onSale, false)
   assert.ok(after.summary.startsWith("$12.99 one-time for 3 Macs"))
+  assert.ok(christmas.summary.startsWith("$12.99 one-time for 3 Macs"))
+  assert.doesNotMatch(christmas.proText, /\$9\.09|Christmas Sale/)
 })
 
 test("comparison pages cite dated sources and carry real dates", () => {

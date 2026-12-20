@@ -81,9 +81,9 @@ export default function LegalTermsPage() {
               (&ldquo;we,&rdquo; &ldquo;us&rdquo;).
             </p>
             <p>
-              We are the seller of every {macwall.name} license;{" "}
-              {macwall.paymentProcessor} processes the payment for us and is not
-              the seller. Contact: {support}.
+              We are the seller of every {macwall.name} license; our payment
+              processor processes the payment for us and is not the seller.
+              Contact: {support}.
             </p>
           </>
         }
@@ -205,26 +205,25 @@ export default function LegalTermsPage() {
 
         <LegalSection id="payment" title="Payment, Currency and Taxes">
           <p>
-            Payments are processed by {macwall.paymentProcessor}. You enter your
-            card or other payment details on {macwall.paymentProcessor}
-            &apos;s checkout page: they never pass through or get stored on our
-            servers. {macwall.paymentProcessor} is certified to PCI DSS Level 1,
+            Payments are processed by our payment processor. You enter your
+            card or other payment details on the payment processor&apos;s
+            checkout page: they never pass through or get stored on our
+            servers. The payment processor is certified to PCI DSS Level 1,
             the highest level of the card industry&apos;s security standard.
           </p>
           <p>
-            <strong>Currency.</strong> Our prices are set in US dollars.{" "}
-            {macwall.paymentProcessor} Checkout may show the price in your local
-            currency and charge you in it, converted at{" "}
-            {macwall.paymentProcessor}&apos;s exchange rate; the amount and
-            currency you will pay are shown before you confirm. Local-currency
-            prices on our Site are estimates at a recent exchange rate. Your
-            bank may add its own foreign-transaction fees.
+            <strong>Currency.</strong> Our prices are set in US dollars.
+            Checkout may show the price in your local currency and charge you
+            in it, converted at the payment processor&apos;s exchange rate,
+            which can include a conversion fee. The amount and currency you
+            will pay are shown before you confirm. Local-currency prices on
+            our Site are estimates at a recent exchange rate. Your bank may
+            add its own foreign-transaction fees.
           </p>
           <p>
-            <strong>Taxes.</strong> We don&apos;t currently add sales tax, VAT
-            or GST at checkout: the total shown before you confirm is the full
-            amount we charge. If we start collecting tax where the law requires
-            it, it will be shown at checkout before you pay.
+            <strong>Taxes.</strong> Checkout can add sales tax, VAT or GST
+            where it applies. The total, including any tax or conversion fee,
+            is shown before you confirm.
           </p>
         </LegalSection>
 
@@ -266,7 +265,7 @@ export default function LegalTermsPage() {
             <a href={macwallAffiliatePortalURL}>
               {macwallAffiliatePortalURL.replace(/^https?:\/\//, "")}
             </a>
-            , run on the Affonso platform. We review every application. Approved
+            . We review every application. Approved
             affiliates earn the commission shown on our{" "}
             <Link href="/affiliate">affiliate page</Link> (currently{" "}
             {AFFILIATE_COMMISSION_PERCENT}% of each Pro sale made through their
@@ -421,11 +420,11 @@ export default function LegalTermsPage() {
         <LegalSection id="ai" title="AI Features">
           <p>
             When you submit a wallpaper, the App can suggest a title and
-            category. To do that, our server sends OpenAI one thumbnail image
-            from your video (never the video), its file name and any draft
-            title, and OpenAI returns a suggestion. We send these requests with
-            OpenAI&apos;s response storage turned off, and OpenAI states that it
-            does not train its models on data sent through its API by default.
+            category. To do that, our server sends an AI service one thumbnail
+            image from your video (never the video), its file name and any
+            draft title, and the service returns a suggestion. We send these
+            requests with response storage turned off, and the service does
+            not train its models on data sent through its API by default.
             Suggestions can be wrong or can name a brand, character or person in
             the image: check them before you submit. A suggestion never means
             that you, we or anyone else has the rights to what it names.
@@ -444,9 +443,8 @@ export default function LegalTermsPage() {
             Names, characters, logos and brands that appear in wallpaper titles,
             tags or artwork belong to their owners. {macwall.name} is an
             independent product and is not affiliated with, sponsored by or
-            endorsed by any of them, or by Apple, Spotify or{" "}
-            {macwall.paymentProcessor}. No license to their trademarks is
-            granted to you.
+            endorsed by any of them, or by Apple or Spotify. No license to
+            their trademarks is granted to you.
           </p>
         </LegalSection>
 

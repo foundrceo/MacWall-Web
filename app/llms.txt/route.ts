@@ -18,8 +18,7 @@ export const revalidate = 3600
  * can find authoritative pages without crawling navigation and layout markup.
  * Every entry points at the `.md` twin, which is the same content without chrome.
  *
- * Prices and the "Current promotion" lines are computed when this renders; the
- * sale-boundary cron revalidates /llms.txt the minute a sale starts or ends.
+ * Prices quote the regular US starting price when this renders.
  */
 export function GET(): Response {
   const origin = canonicalSiteOrigin()

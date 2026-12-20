@@ -31,7 +31,7 @@ const MAX_LICENSE_MACS = MACS_PER_KEY + maxExtraSeats(1)
 /**
  * /about: the organization page, with the press kit (fact sheet, boilerplate,
  * brand assets) merged in. Shared by the HTML page and its Markdown twin. Facts come from lib/macwall-site.ts; prices from the
- * sale-aware helper at render time. No people, photos or figures that the
+ * regular US starting price. No people, photos or figures that the
  * rest of the site doesn't already state: the company is named as plain text
  * only (no address, agent, file number or formation date).
  */
@@ -88,7 +88,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
       { type: "h2", text: `Who makes ${macwall.name}` },
       {
         type: "p",
-        text: `${macwall.name} is made and sold by **${macwall.legalCompanyName}**, the company named in the [Terms of Service](/legal/terms). The [affiliate program](/affiliate) pays ${AFFILIATE_COMMISSION_PERCENT}% commission on every Pro sale referred, tracked for ${AFFONSO_COOKIE_DURATION_DAYS} days, and is free to join. Payments are processed by ${macwall.paymentProcessor}; ${macwall.name} never sees card details.`,
+        text: `${macwall.name} is made and sold by **${macwall.legalCompanyName}**, the company named in the [Terms of Service](/legal/terms). The [affiliate program](/affiliate) pays ${AFFILIATE_COMMISSION_PERCENT}% commission on every Pro sale referred, tracked for ${AFFONSO_COOKIE_DURATION_DAYS} days, and is free to join. Payments are processed by our payment processor; ${macwall.name} never sees card details.`,
       },
       {
         type: "p",

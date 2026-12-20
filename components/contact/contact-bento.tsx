@@ -127,7 +127,7 @@ export function ContactBento() {
               </h2>
               <p className={cn(tileBody, "mt-3 max-w-[34rem]")}>
                 Enter the email you paid with, or the receipt number from your
-                Stripe receipt. We&apos;ll email the key to the address used at
+                receipt. We&apos;ll email the key to the address used at
                 checkout.
               </p>
               <ResendKeyForm className="mt-auto pt-7" />

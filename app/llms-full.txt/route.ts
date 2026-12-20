@@ -11,8 +11,7 @@ export const revalidate = 3600
  * `/llms-full.txt` — long-form product, documentation, FAQ, learning, blog,
  * and comparison pages concatenated for one-fetch ingestion. Volatile
  * listings, the changelog, and legal text stay linked instead of being cached
- * here. Prices are computed when this renders; the sale-boundary cron
- * revalidates it when a sale starts or ends.
+ * here. Prices quote the regular US starting price when this renders.
  */
 export async function GET(): Promise<Response> {
   const origin = canonicalSiteOrigin()

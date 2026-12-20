@@ -17,7 +17,6 @@ import {
 } from "@/lib/macwall-site"
 import {
   CURRENCY_NOTE,
-  currentPromotionLines,
   LICENSE_MAX_MACS,
   LICENSE_MIN_MACS,
   licenseSummarySentence,
@@ -149,14 +148,11 @@ function aiInfoFaq(now: number): ContentFaq[] {
 
 /**
  * Canonical product facts for people, search engines and answer engines,
- * rendered for `now`: prices come from the sale-aware helper, so a cached copy
- * is right until the next sale boundary, when the cron revalidates it.
- * Product facts come from the constants in lib/macwall-site.ts (checked
- * against the shipped app).
+ * rendered for `now`: prices quote the regular US starting price. Product
+ * facts come from the constants in lib/macwall-site.ts (checked against the
+ * shipped app).
  */
 export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
-  const promotions = currentPromotionLines(now)
-
   return {
     ...AI_INFO_META,
     keywords: [...AI_INFO_META.keywords],
@@ -303,14 +299,13 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
           `**Number of Macs:** ${licenseSummarySentence(now)}`,
           `**Moving and lost keys:** Unlink in Settings → MacWall Pro frees that Mac's place and removes the key from it; entering the key again turns Pro back on there. A lost key can be re-sent with Email Me My Key in Settings or the [lost-key form](/contact#resend-key).`,
           `**Currency:** ${CURRENCY_NOTE}`,
-          ...promotions.map((line) => `**${line.replace(/: /, ":** ")}`),
           `**Refunds:** every license has a ${macwall.refundWindowDays}-day money-back guarantee; email support within ${macwall.refundWindowDays} days of purchase. A refund or chargeback turns the license key off.`,
           `**Affiliate program:** affiliates earn ${AFFILIATE_COMMISSION_PERCENT}% commission on every MacWall Pro sale they refer, with ${AFFONSO_COOKIE_DURATION_DAYS}-day tracking. It is free to join, with no follower minimum; details are on [the affiliate page](/affiliate).`,
         ],
       },
       {
         type: "p",
-        text: `The annual plan is retired for new purchases. Today one license is sold for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}. Sales can change prices. Treat [the live pricing page](/pricing) and the Stripe Checkout screen as authoritative for what a buyer will pay.`,
+        text: `The annual plan is retired for new purchases. Today one license is sold for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}. Sales can change prices. Treat [the live pricing page](/pricing) and the checkout screen as authoritative for what a buyer will pay.`,
       },
       { type: "h2", text: "Strengths and boundaries" },
       {

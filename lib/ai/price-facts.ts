@@ -4,47 +4,38 @@ import {
   maxExtraSeats,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
-import {
-  currentPromotionLine,
-  formatPriceCents,
-  priceWithSaleText,
-  proPriceFor,
-} from "@/lib/pricing/sale-aware-price"
+import { formatPriceCents, proPriceFor } from "@/lib/pricing/sale-aware-price"
 import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 
 /**
  * Price sentences for the machine-readable surfaces (/llms.txt, /ai-info,
- * pricing.md, index.md). Built from the sale-aware helper at render time, so
- * they agree with the banner; the sale-boundary cron revalidates every page
- * that uses them when a sale starts or ends. No MacWall price is written here.
+ * pricing.md, index.md). They quote the regular US starting price; a running
+ * sale is temporary and stays on the buy UI. No MacWall price is written here.
  */
 
 /** How Stripe Checkout charges: Adaptive Pricing can bill in local currency, so never say USD-only. */
 export const CURRENCY_NOTE =
-  "Prices are set in USD; Stripe Checkout may show and charge your local currency, and the total is shown before you pay."
+  "Prices are set in USD; checkout may show and charge your local currency, and the total is shown before you pay."
 
 /**
- * The running sales, one line per region, each only while it is live:
- * "Current promotion: Black Friday: 30% off Pro and Pro+ until Dec 1, 2026
- * (code BLACKFRIDAY, …)". Empty outside a sale. Only the standard (US dollar)
- * price is ever published; regional prices stay at checkout.
+ * Published copy does not list a temporary sale. Kept so callers can still
+ * spread the result; always empty. The sale banner and checkout keep the
+ * live sale price.
  */
-export function currentPromotionLines(now: number = Date.now()): string[] {
-  const lines: string[] = []
-  const global = currentPromotionLine("default", now)
-  if (global) lines.push(`Current promotion: ${global}`)
-  return lines
+export function currentPromotionLines(): string[] {
+  return []
 }
 
 /**
- * "$12.99" outside a sale, or "$9.09 (Black Friday price, 30% off until
- * Dec 1, 2026; regular $12.99)" during one.
+ * The regular Pro starting price for published copy: "$12.99".
+ * A running sale is not listed here.
  */
 export function proPriceText(
   region: PricingRegion = "default",
-  now: number = Date.now()
+  _now?: number
 ): string {
-  return priceWithSaleText(proPriceFor(region, now))
+  void _now
+  return proRegularPriceText(region)
 }
 
 /** The regular (non-sale) Pro price for a region: "$12.99". */
@@ -105,8 +96,8 @@ export function macsRegularPriceText(
  * One sentence on the license for summaries, with only the starting price:
  * "One Pro license, paid once, starts at $12.99 for 3 Macs and covers up to
  * 99 Macs; each extra Mac costs less. Every license has the same features."
- * During a sale the starting price carries its sale context. Other license
- * sizes are never priced on SEO and AI surfaces (owner, 2026-12-13).
+ * Other license sizes are never priced on SEO and AI surfaces (owner,
+ * 2026-12-13). A temporary sale is not listed (owner, 2026-12-20).
  */
 export function licenseSummarySentence(now: number = Date.now()): string {
   return `One Pro license, paid once, starts at ${proPriceText("default", now)} for ${LICENSE_MIN_MACS} Macs and covers up to ${LICENSE_MAX_MACS} Macs; each extra Mac costs less. Every license has the same features.`

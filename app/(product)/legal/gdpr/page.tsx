@@ -62,15 +62,15 @@ export default function LegalGdprPage() {
             <li>
               <strong>Legitimate interests:</strong> securing the service,
               preventing abuse and key sharing, one trial per Mac, App analytics
-              and crash reports, our own site analytics, server-side purchase
-              measurement sent to TikTok, X and PostHog, reminder and update
+              and crash reports, our own site analytics, analytics and ad
+              measurement, reminder and update
               emails, and keeping records of who submitted each wallpaper and
               its rights declaration so we can handle copyright notices. You can
               object to any of these.
             </li>
             <li>
-              <strong>Consent:</strong> PostHog, Google Analytics, Affonso and
-              the ad pixels on the Site, which load only after you choose
+              <strong>Consent:</strong> optional analytics, affiliate and ad
+              cookies on the Site, which load only after you choose
               &ldquo;Accept all&rdquo;.
             </li>
             <li>
@@ -108,9 +108,8 @@ export default function LegalGdprPage() {
 
         <LegalSection id="transfers" title="International Transfers">
           <p>
-            We use subprocessors that may process data outside the EEA/UK. See{" "}
-            <Link href="/legal/subprocessors">Subprocessors</Link> for the
-            current list and safeguards overview.
+            Service providers may process data outside the EEA/UK. Where the
+            law requires it, we rely on the transfer safeguards they offer.
           </p>
         </LegalSection>
 

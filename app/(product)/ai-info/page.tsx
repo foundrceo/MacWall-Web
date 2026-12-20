@@ -16,8 +16,7 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * Prices on this page come from the sale-aware helper at render time; the
- * sale-boundary cron revalidates /ai-info when a sale starts or ends.
+ * Prices on this page quote the regular US starting price.
  */
 export default function AiInfoPage() {
   const origin = canonicalSiteOrigin()

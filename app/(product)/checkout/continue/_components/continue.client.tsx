@@ -41,7 +41,7 @@ export function ContinueOpening() {
       mark={<Spinner label="Opening checkout" />}
       title="Opening checkout…"
     >
-      <p>One quick check, then you&apos;re on your way to Stripe.</p>
+      <p>One quick check, then you&apos;re on your way to checkout.</p>
     </StatusPage>
   )
 }

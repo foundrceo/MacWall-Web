@@ -3,6 +3,7 @@
 import Link from "next/link"
 import {
   useEffect,
+  useState,
   type MouseEvent,
   type ReactNode,
   type TouchEvent,
@@ -59,6 +60,7 @@ export function TrackedLink({
   ariaLabel,
   onClick,
 }: TrackedLinkProps) {
+  const [checkoutBusy, setCheckoutBusy] = useState(false)
   const isDownloadClick = eventName === "download_click"
   const isCheckoutClick = isCheckoutApiHref(href)
   const checkoutParams = isCheckoutClick ? parseCheckoutHrefParams(href) : null
@@ -105,6 +107,7 @@ export function TrackedLink({
       document
         .querySelectorAll('a[aria-busy="true"][href*="/api/checkout/"]')
         .forEach((anchor) => anchor.removeAttribute("aria-busy"))
+      setCheckoutBusy(false)
     }
     window.addEventListener("pageshow", onPageShow)
     return () => window.removeEventListener("pageshow", onPageShow)
@@ -133,6 +136,7 @@ export function TrackedLink({
       event.preventDefault()
       const anchor = event.currentTarget
       anchor.setAttribute("aria-busy", "true")
+      setCheckoutBusy(true)
       void waitForPrefetchedCheckoutUrl(checkoutOffer, {
         email: checkoutParams.email,
         visitorId: checkoutParams.visitorId,
@@ -145,13 +149,15 @@ export function TrackedLink({
             return
           }
           anchor.removeAttribute("aria-busy")
+          setCheckoutBusy(false)
           const error = result.ok
-            ? "Stripe did not return a checkout URL."
+            ? "Checkout did not return a URL."
             : result.error
           window.location.assign(pricingPathWithCheckoutError(error))
         })
         .catch(() => {
           anchor.removeAttribute("aria-busy")
+          setCheckoutBusy(false)
           window.location.assign(pricingPathWithCheckoutError(""))
         })
       return
@@ -207,9 +213,9 @@ export function TrackedLink({
               ? "nofollow"
               : undefined
         }
-        aria-label={ariaLabel}
+        aria-label={checkoutBusy ? "Opening checkout" : ariaLabel}
       >
-        {children}
+        {checkoutBusy ? "Opening checkout…" : children}
       </a>
     )
   }

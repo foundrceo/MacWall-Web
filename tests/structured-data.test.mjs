@@ -123,11 +123,11 @@ test("regular prices: lowPrice is the 3-Mac starting price, no highPrice", () =>
   assert.ok(offers.every((offer) => offer.priceValidUntil === undefined))
 })
 
-test("a running sitewide sale lowers both ends until its last day", () => {
+test("a running sitewide sale does not change the published starting price", () => {
   const [offer] = paidOffers(appOffers("2026-11-20T00:00:00Z"))
-  assert.equal(offer.lowPrice, "9.09")
+  assert.equal(offer.lowPrice, "12.99")
   assert.equal(offer.highPrice, undefined)
-  assert.equal(offer.priceValidUntil, "2026-11-30")
+  assert.equal(offer.priceValidUntil, undefined)
 })
 
 test("FAQ answers carry plain text, not Markdown", () => {
