@@ -1,3 +1,4 @@
+import { MusicScreenZoom } from "./music-screen-zoom.client"
 import { CardGallery } from "@/components/product/card-gallery.client"
 import { Film } from "@/components/product/film.client"
 import { productFilms } from "@/lib/marketing-assets-urls"
@@ -448,7 +449,12 @@ function FamilyCard({ card }: { card: Card }) {
 
 export function StoryMusic() {
   return (
-    <Section tone="light" space="loose" aria-labelledby="music-title">
+    <Section
+      tone="light"
+      space="loose"
+      aria-labelledby="music-title"
+      className="overflow-x-visible"
+    >
       <Container width="page">
         <StoryHeader
           eyebrow="Music"
@@ -472,18 +478,21 @@ export function StoryMusic() {
         />
       </Container>
 
-      <Container width="page" className="mt-12 md:mt-20">
+      <div className="mt-12 md:mt-20">
         <FilmGroup>
-          <MacBookSilver screen="wide">
-            {/* The wide screen matches the 16:9 film, so the desktop fills
-                it with no black bars and no crop. */}
-            <Film {...productFilms.music} fill fit="cover" tone="dark" />
-          </MacBookSilver>
-          <div className="mt-4 flex justify-end md:mt-5">
-            <FilmGroupButton label="the Music film" size="md" />
-          </div>
+          {/* Scroll pins the stage: the screen fills the view, then pulls
+              back to the silver MacBook and stays there. */}
+          <MusicScreenZoom
+            controls={<FilmGroupButton label="the Music film" size="md" />}
+          >
+            <MacBookSilver screen="wide">
+              {/* The wide screen matches the 16:9 film, so the desktop fills
+                  it with no black bars and no crop. */}
+              <Film {...productFilms.music} fill fit="cover" tone="dark" />
+            </MacBookSilver>
+          </MusicScreenZoom>
         </FilmGroup>
-      </Container>
+      </div>
 
       {ROWS.map((row) => (
         <div key={row.id} className="mt-20 md:mt-28">
