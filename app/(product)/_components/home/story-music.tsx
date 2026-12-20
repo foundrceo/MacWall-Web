@@ -166,10 +166,218 @@ const ROWS: readonly Row[] = [
   },
 ]
 
+const CARD_HEADLINES: Record<
+  string,
+  { lines: readonly string[]; tone: "light" | "night" | "record" }
+> = {
+  "The whole desktop, for a song.": {
+    lines: ["The whole", "desktop,", "for a song."],
+    tone: "light",
+  },
+  "Sleeve, Turntable, Big Record.": {
+    lines: ["Sleeve,", "Turntable,", "Big Record."],
+    tone: "record",
+  },
+  "Listening Journal.": {
+    lines: ["Listening", "Journal."],
+    tone: "night",
+  },
+  "Compatible with Apple Music and Spotify.": {
+    lines: ["Compatible with", "Apple Music", "and Spotify"],
+    tone: "light",
+  },
+  "Lyrics, in 13 styles.": {
+    lines: ["Lyrics, in 13 styles."],
+    tone: "night",
+  },
+  "Lyrics Editor.": {
+    lines: ["Lyrics Editor."],
+    tone: "night",
+  },
+}
+
 /* Every card in both rows is the wide card, 600×460 from lg and 320 tall
    on phones. The crops hold the subject: the Music page, the record, the
    Spotify window, and the floating lyrics over Apple Music and Spotify. */
 function FamilyCard({ card }: { card: Card }) {
+  if (card.title === "Choose by looking." && card.src) {
+    return (
+      <figure className="w-[84vw] max-w-[600px] sm:w-[520px] lg:w-[600px]">
+        <div className="squircle relative h-[320px] w-full overflow-hidden rounded-tile sm:h-[420px] lg:h-[460px]">
+          <p className="relative z-10 px-6 pt-5 text-[22px] leading-[1.15] font-semibold tracking-[-0.02em] whitespace-nowrap sm:px-8 sm:pt-7 sm:text-[28px]">
+            <span className="text-ink-strong">Choose by </span>
+            <span className="text-ink-soft">looking.</span>
+          </p>
+          {/* Silver keyboard view on the right, so the Music page on the
+              screen stays the thing you see. */}
+          <div
+            className="absolute right-3 bottom-[-8%] w-[86%] sm:right-4 sm:w-[84%]"
+            style={{
+              maskImage: "linear-gradient(black 90%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(black 90%, transparent 100%)",
+            }}
+          >
+            <MacBookSilver sizes="(max-width: 767px) 100vw, 680px">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the Music window, filling the silver screen */}
+              <img
+                src={`${M}/music-page-window.avif`}
+                alt={card.alt ?? card.media}
+                className="absolute inset-0 size-full object-cover object-center"
+                loading="lazy"
+                decoding="async"
+              />
+            </MacBookSilver>
+          </div>
+        </div>
+        <figcaption className="mt-5 pr-4 font-system">
+          <p className="text-lede font-semibold text-pretty text-ink-strong">
+            {card.title}
+          </p>
+          <p className="mt-1 text-lede text-pretty text-ink-soft">
+            {card.body}
+          </p>
+        </figcaption>
+      </figure>
+    )
+  }
+
+  if (card.title === "Lyrics Editor." && card.src) {
+    return (
+      <figure className="w-[84vw] max-w-[600px] sm:w-[520px] lg:w-[600px]">
+        <div className="squircle relative h-[320px] w-full overflow-hidden rounded-tile bg-[#16171c] sm:h-[420px] lg:h-[460px]">
+          <p className="relative z-10 px-6 pt-6 text-[22px] leading-[1.15] font-semibold tracking-[-0.02em] whitespace-nowrap sm:px-8 sm:pt-8 sm:text-[28px]">
+            <span className="text-night-ink">Lyrics </span>
+            <span className="text-night-soft">Editor.</span>
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the editor picture, set in the lower right with a border */}
+          <img
+            src={card.src}
+            alt={card.alt ?? card.media}
+            className="absolute right-4 bottom-4 h-[72%] w-auto max-w-[78%] rounded-media border border-white/20 object-contain sm:right-5 sm:bottom-5"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption className="mt-5 pr-4 font-system">
+          <p className="text-lede font-semibold text-pretty text-ink-strong">
+            {card.title}
+          </p>
+          <p className="mt-1 text-lede text-pretty text-ink-soft">
+            {card.body}
+          </p>
+        </figcaption>
+      </figure>
+    )
+  }
+
+  const headline = CARD_HEADLINES[card.title]
+  if (headline && (card.src || card.video)) {
+    const dark = headline.tone !== "light"
+    const whole =
+      card.title === "Compatible with Apple Music and Spotify." ||
+      card.title === "Listening Journal." ||
+      card.title === "Sleeve, Turntable, Big Record." ||
+      card.title === "Lyrics Editor."
+    const filmOnCard = card.title === "Lyrics, in 13 styles." && card.video
+    const oneLine =
+      filmOnCard || card.title === "Lyrics Editor."
+    return (
+      <figure className="w-[84vw] max-w-[600px] sm:w-[520px] lg:w-[600px]">
+        <div
+          className={cn(
+            "squircle relative flex h-[320px] w-full flex-col overflow-hidden rounded-tile sm:h-[420px] lg:h-[460px]",
+            headline.tone === "light" && "bg-paper-alt",
+            headline.tone === "night" && "bg-night",
+            headline.tone === "record" && "bg-[#424242]",
+            card.title === "Lyrics Editor." && "bg-[#16171c]"
+          )}
+        >
+          {filmOnCard && card.video ? (
+            <Film
+              src={card.video}
+              srcPhone={card.videoPhone}
+              poster={card.poster}
+              posterPhone={card.posterPhone}
+              label={card.alt ?? card.media}
+              fill
+              fit="cover"
+              shape="none"
+              tone="dark"
+              mediaClassName="object-center"
+            />
+          ) : null}
+          <p
+            className={cn(
+              "relative z-10 px-6 pt-5 text-[28px] leading-[1.05] font-semibold tracking-[-0.03em] sm:px-8 sm:pt-7 sm:text-[40px]",
+              oneLine &&
+                "px-6 pt-6 text-[22px] leading-[1.15] tracking-[-0.02em] whitespace-nowrap sm:px-8 sm:pt-8 sm:text-[28px]",
+              dark ? "text-night-ink" : "text-ink-strong"
+            )}
+          >
+            {filmOnCard ? (
+              <>
+                <span className="text-night-ink">Lyrics, </span>
+                <span className="text-night-soft">in 13 styles.</span>
+              </>
+            ) : card.title === "Lyrics Editor." ? (
+              <>
+                <span className="text-night-ink">Lyrics </span>
+                <span className="text-night-soft">Editor.</span>
+              </>
+            ) : (
+              headline.lines.map((line, index) => (
+                <span key={line}>
+                  {index > 0 ? <br /> : null}
+                  {line}
+                </span>
+              ))
+            )}
+          </p>
+          {filmOnCard ? null : (
+          <div className="relative mt-3 min-h-0 flex-1 sm:mt-4">
+            {card.video ? (
+              <Film
+                src={card.video}
+                srcPhone={card.videoPhone}
+                poster={card.poster}
+                posterPhone={card.posterPhone}
+                label={card.alt ?? card.media}
+                fill
+                fit="cover"
+                shape="none"
+                tone="dark"
+                mediaClassName="object-center"
+              />
+            ) : card.src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- the card picture, held under the stacked headline
+              <img
+                src={card.src}
+                alt={card.alt ?? card.media}
+                className={cn(
+                  "absolute inset-0 size-full",
+                  whole
+                    ? "object-contain object-center"
+                    : cn(card.mediaClassName, "object-cover object-bottom")
+                )}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null}
+          </div>
+          )}
+        </div>
+        <figcaption className="mt-5 pr-4 font-system">
+          <p className="text-lede font-semibold text-pretty text-ink-strong">
+            {card.title}
+          </p>
+          <p className="mt-1 text-lede text-pretty text-ink-soft">
+            {card.body}
+          </p>
+        </figcaption>
+      </figure>
+    )
+  }
+
   if (card.title === "Edge Glow." && card.src) {
     return (
       <figure className="w-[84vw] max-w-[600px] sm:w-[520px] lg:w-[600px]">
