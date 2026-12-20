@@ -1,28 +1,48 @@
-/**
- * Client-only checks for when a page may load video on its own: after the
- * page's own resources, when the main thread is idle, and never for visitors
- * who asked for less data or less motion (they get tap-to-play instead).
- */
-
 type NetworkInformationLike = {
   saveData?: boolean
   effectiveType?: string
 }
 
-/** Save-Data is on, or the connection is 2G/3G: don't start video unasked. */
+function network() {
+  if (typeof navigator === "undefined") return
+  return (navigator as Navigator & { connection?: NetworkInformationLike }).connection
+}
+
+/** A browser's estimate of network speed isn't an opt-out from playback. */
+export function prefersDataSaver(): boolean {
+  return network()?.saveData === true
+}
+
+/** Optional effects can also wait on a slow connection. */
 export function prefersLightweightMedia(): boolean {
-  if (typeof navigator === "undefined") return false
-  const connection = (
-    navigator as Navigator & { connection?: NetworkInformationLike }
-  ).connection
-  if (!connection) return false
-  if (connection.saveData) return true
-  const effectiveType = connection.effectiveType ?? ""
+  const effectiveType = network()?.effectiveType
   return (
+    prefersDataSaver() ||
     effectiveType === "slow-2g" ||
     effectiveType === "2g" ||
     effectiveType === "3g"
   )
+}
+
+/** Start visible media without waiting for unrelated page resources or idle time. */
+export function observeVideoVisibility(
+  target: Element,
+  onChange: (visible: boolean) => void
+): () => void {
+  let inView = false
+  const notify = () => onChange(inView && !document.hidden)
+  const observer = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1]
+    if (!entry) return
+    inView = entry.isIntersecting && entry.intersectionRatio > 0
+    notify()
+  }, { threshold: [0, 0.001] })
+  observer.observe(target)
+  document.addEventListener("visibilitychange", notify)
+  return () => {
+    observer.disconnect()
+    document.removeEventListener("visibilitychange", notify)
+  }
 }
 
 /** The visitor's OS asks for reduced motion. */

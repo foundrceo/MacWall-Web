@@ -20,7 +20,7 @@ import { createPortal } from "react-dom"
  * "make it scroll with me ... it should come with animation, same like
  * Apple"). Nothing shows in the hero itself: once the hero's buttons
  * (`anchorId`) have scrolled above the window, the pill springs up from the
- * bottom edge and stays pinned there; it slides away over the footer and
+ * bottom edge and stays pinned there; it slides away over the closing CTA and
  * when the visitor scrolls back up to the hero's buttons.
  *
  * Motion (motion.dev) with LazyMotion + domAnimation, so only the animation
@@ -28,10 +28,13 @@ import { createPortal } from "react-dom"
  */
 export function FloatingBuyPill({
   anchorId,
+  avoidId,
   children,
 }: {
   /** The hero's own pill; the floating one shows once it's above the window. */
   anchorId: string
+  /** Leave the bottom of the viewport clear for these controls. */
+  avoidId?: string
   children: ReactNode
 }) {
   // The portal needs document.body: render nothing on the server.
@@ -40,22 +43,26 @@ export function FloatingBuyPill({
     () => true,
     () => false
   )
-  const [pastAnchor, setPastAnchor] = useState(false)
-  const [atFooter, setAtFooter] = useState(false)
+  const [show, setShow] = useState(false)
   const reduce = useReducedMotion()
 
   useEffect(() => {
     const anchor = document.getElementById(anchorId)
-    const footer = document.querySelector("footer")
+    const closing = document.querySelector("[data-closing-cta], footer")
     if (!anchor) return
     // One passive scroll check per frame: an IntersectionObserver misses a
     // jump straight past the anchor (Home key, a link back to the top).
     let frame = 0
     const measure = () => {
       frame = 0
-      setPastAnchor(anchor.getBoundingClientRect().bottom < 0)
-      setAtFooter(
-        footer ? footer.getBoundingClientRect().top < window.innerHeight : false
+      const bottom = window.innerHeight
+      const controls = avoidId ? document.getElementById(avoidId)?.getBoundingClientRect() : null
+      // Reserve the pill height, bottom inset and a small gap for touch.
+      const overlaps = controls && controls.top < bottom && controls.bottom > bottom - 96
+      setShow(
+        anchor.getBoundingClientRect().bottom < 0 &&
+          (!closing || closing.getBoundingClientRect().top >= bottom) &&
+          !overlaps
       )
     }
     const onScroll = () => {
@@ -69,10 +76,9 @@ export function FloatingBuyPill({
       window.removeEventListener("resize", onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [anchorId])
+  }, [anchorId, avoidId])
 
   if (!mounted) return null
-  const show = pastAnchor && !atFooter
 
   return createPortal(
     <LazyMotion features={domAnimation} strict>

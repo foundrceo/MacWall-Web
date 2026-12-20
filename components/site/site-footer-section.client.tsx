@@ -1,10 +1,26 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useSyncExternalStore, type ReactNode } from "react"
 
 import { ChevronDownIcon } from "@/components/product/icons"
 
 const DESKTOP = "(min-width: 768px)"
+
+/** The landing pages go directly from their closing actions to the directory. */
+export function SiteFooterNotes({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  if (pathname === "/" || pathname === "/tiktok") return null
+
+  return (
+    <section
+      aria-label="Footnotes"
+      className="border-b border-line pt-[17px] pb-[11px]"
+    >
+      {children}
+    </section>
+  )
+}
 
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(DESKTOP)

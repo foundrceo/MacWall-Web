@@ -31,6 +31,7 @@ export type PricingReview = {
   name: string
   context: string
   avatarSrc?: string
+  featured?: boolean
 }
 
 export const macwallPricingCopy = {
@@ -232,16 +233,26 @@ export const macwallPricingCopy = {
     title: "Mac users, in their own words",
     subtitle: "Real messages from people running MacWall.",
     items: [
+      // Support feedback: retain the original first-name-only attribution.
+      {
+        quote:
+          "I like that the wallpaper still works when the app is closed. That's the best thing I like.",
+        name: "Om",
+        context: "MacBook Air · M5",
+        featured: true,
+      },
       {
         quote:
           "Hats off to you, man! I really loved it. Thank you so much, keep working like this.",
         name: "Dev Sharma",
         context: "MacBook Air · M2",
+        featured: true,
       },
       {
         quote: "Hey, I love the app and the wallpapers.",
         name: "Lakshay",
         context: "Mac · M5",
+        featured: true,
       },
       {
         quote: "Thank you so much. Take all the time you need. Appreciated.",
@@ -253,18 +264,14 @@ export const macwallPricingCopy = {
           "I want to share with the community as much as possible. I'll be submitting many videos over time.",
         name: "Dishan Shrestha",
         context: "MacBook Air · M1",
+        featured: true,
       },
       // From support chats; first names only for people who haven't been asked.
-      {
-        quote:
-          "I like that the wallpaper still works when the app is closed. That's the best thing I like.",
-        name: "Om",
-        context: "MacBook Air · M5",
-      },
       {
         quote: "All the wallpapers are good.",
         name: "Shreyas",
         context: "MacBook Air · M4",
+        featured: true,
       },
       {
         quote: "Good luck with your updates. Very excited.",

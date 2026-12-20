@@ -11,12 +11,8 @@ import {
 } from "react"
 
 import { FilmGroupContext } from "@/components/product/film-group.client"
-import { MacFrame, type MacFrameProps } from "@/components/product/mac-frame"
 import { PlayMark } from "@/components/product/step-player.client"
-import {
-  afterPageLoadIdle,
-  prefersLightweightMedia,
-} from "@/lib/deferred-media"
+import { observeVideoVisibility, prefersDataSaver } from "@/lib/deferred-media"
 import { cn } from "@/lib/utils"
 
 /**
@@ -24,25 +20,21 @@ import { cn } from "@/lib/utils"
  *
  * - The start frame (`poster`) is an <img> in the HTML, so the frame is
  *   painted before any script runs and the box never changes size.
- * - The video carries no source and `preload="none"` until the film is
- *   within half a window of the viewport and the page has finished
- *   loading (so it never competes with the first paint); then the source
- *   is attached. A visitor who asked for less motion or less data
- *   downloads nothing until they press Play.
- * - It plays, muted and inline, only while at least half of it (or half the
- *   window) is on screen, and pauses when it leaves, when the tab is hidden,
+ * - Attach the source as soon as the film is visible. Don't wait for a
+ *   page load or idle callback, or download other offscreen films.
+ * - It plays muted and inline, and pauses when it leaves, when the tab is hidden,
  *   and when the visitor pauses it. Their choice wins until they press again.
  * - `loop={false}` plays once and rests on the last frame, with a Replay
  *   button, like Apple's story films.
- * - Reduced motion (and Save-Data or a 2G/3G connection) never autoplays:
+ * - Reduced motion and Save-Data never autoplay:
  *   the visitor sees `endFrame` (or the poster) and can still press Play.
  *   The start and end frames are one <picture>, so only the frame shown
  *   is downloaded.
  * - A round play/pause button (the highlights' morphing mark) is always
  *   there, so motion can be stopped (WCAG 2.2.2). Inside a `FilmGroup`
  *   (film-group.client.tsx) the films share the group's one button instead.
- * - Phones (under 768px) get `srcPhone` / `posterPhone` when given:
- *   art-directed assets, not a crop of the desktop film.
+ * - Phones get `srcPhone` / `posterPhone` when given. For same-aspect
+ *   encodes, small desktop tiles can use the lightweight source too.
  *
  * Props:
  *   src           the film (H.264 MP4)
@@ -54,8 +46,6 @@ import { cn } from "@/lib/utils"
  *   loop          true (default) loops; false plays once
  *   ratio         CSS aspect ratio of the box, e.g. "16 / 9"
  *   fill          fill a positioned parent instead (MediaSlot uses this)
- *   frame         draw a Mac round the film: MacFrame props (kind, finish,
- *                 screen, notch, shadow, lid). The film fills its screen
  *   tone          "light" | "dark": placeholder colour and button contrast
  *   shape         "media" (20px squircle, default) | "tile" | "none"
  *   fit           "cover" (default) | "contain"
@@ -63,7 +53,7 @@ import { cn } from "@/lib/utils"
  *                 product films; the default) | "overlay" (on the film,
  *                 bottom right: only where there is no room below, as in
  *                 the closer-look viewer) | "none" (only for a film of 5s
- *                 or less that plays once). Ignored inside a FilmGroup
+ *                 or less that plays once, or the hero). Ignored inside a FilmGroup
  *   priority      the page's first film: eager poster at high priority
  *   className, mediaClassName (object-position and the like)
  */
@@ -78,7 +68,6 @@ export type FilmProps = {
   loop?: boolean
   ratio?: string
   fill?: boolean
-  frame?: Omit<MacFrameProps, "children" | "src" | "alt" | "priority">
   tone?: "light" | "dark"
   shape?: "media" | "tile" | "none"
   fit?: "cover" | "contain"
@@ -92,8 +81,6 @@ type Status = "idle" | "playing" | "paused" | "ended"
 
 const PHONE_QUERY = "(max-width: 767px)"
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
-/** How much of the film must be on screen before it plays. */
-const PLAY_AT = 0.5
 
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCE_QUERY)
@@ -119,7 +106,6 @@ export function Film({
   loop = true,
   ratio,
   fill = false,
-  frame,
   tone = "light",
   shape = "media",
   fit = "cover",
@@ -143,32 +129,38 @@ export function Film({
   const inView = useRef(false)
   const reduce = useRef(reducedMotion)
   const ended = useRef(false)
-  /** The page has loaded and the film is near: it may fetch on its own. */
-  const ready = useRef(false)
+  const setGroupIntent = group?.setIntent
   /** The group's choice (when the film is in a FilmGroup). */
   const groupIntent = useRef(group?.intent ?? null)
 
   const attach = useCallback(() => {
     const video = videoRef.current
     if (!video || video.dataset.attached) return
-    const phone = srcPhone && window.matchMedia(PHONE_QUERY).matches
+    const small = srcPhone && (
+      window.matchMedia(PHONE_QUERY).matches ||
+      (!posterPhone && video.clientWidth * window.devicePixelRatio <= 768)
+    )
     video.dataset.attached = "1"
     video.muted = true
     video.preload = "auto"
-    video.src = phone ? srcPhone : src
+    video.src = small ? srcPhone : src
     video.load()
-  }, [src, srcPhone])
+  }, [src, srcPhone, posterPhone])
 
   const play = useCallback(() => {
     const video = videoRef.current
     if (!video) return
     attach()
     video.muted = true
-    void video.play().catch(() => {
-      /* Low Power Mode or a browser policy refused: show Play. */
-      setStatus((current) => (current === "ended" ? current : "paused"))
+    void video.play().catch((error: unknown) => {
+      // A scroll or an explicit pause can interrupt a pending play().
+      if (videoRef.current !== video || !video.paused) return
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        setGroupIntent?.("pause")
+        setStatus("paused")
+      }
     })
-  }, [attach])
+  }, [attach, setGroupIntent])
 
   /** The visitor's choice wins; otherwise films move unless they asked
    *  for less motion or less data. */
@@ -176,7 +168,7 @@ export function Film({
     const chosen = groupIntent.current ?? intent.current
     return (
       chosen === "play" ||
-      (chosen === null && !reduce.current && !prefersLightweightMedia())
+      (chosen === null && !reduce.current && !prefersDataSaver())
     )
   }, [])
 
@@ -184,11 +176,8 @@ export function Film({
   const sync = useCallback(() => {
     const video = videoRef.current
     if (!video) return
-    const pressed = (groupIntent.current ?? intent.current) === "play"
     const shouldPlay =
-      (ready.current || pressed) &&
       inView.current &&
-      document.visibilityState === "visible" &&
       !ended.current &&
       wantsMotion()
     if (shouldPlay) {
@@ -216,59 +205,11 @@ export function Film({
     const root = rootRef.current
     if (!root) return
 
-    if (typeof IntersectionObserver === "undefined") {
-      inView.current = true
-      ready.current = true
+    return observeVideoVisibility(root, (visible) => {
+      inView.current = visible
       sync()
-      return
-    }
-
-    /* Attach the source a little before the film arrives, once the page
-       has loaded, and only for a visitor who will see it move (pressing
-       Play attaches it for everyone else). */
-    let cancelIdle: (() => void) | null = null
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          near.disconnect()
-          cancelIdle = afterPageLoadIdle(() => {
-            ready.current = true
-            if (wantsMotion()) attach()
-            sync()
-          })
-        }
-      },
-      { rootMargin: "50% 0px" }
-    )
-
-    /* Play when half of it is visible, or it fills half the window (a
-       film taller than the window can never be half visible); pause
-       when it has left. */
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const windowH = entry.rootBounds?.height ?? window.innerHeight
-          const visible =
-            entry.intersectionRatio >= PLAY_AT ||
-            entry.intersectionRect.height >= windowH * PLAY_AT
-          if (visible) inView.current = true
-          else if (!entry.isIntersecting) inView.current = false
-        }
-        sync()
-      },
-      { threshold: [0, 0.25, PLAY_AT, 0.75, 1] }
-    )
-
-    near.observe(root)
-    seen.observe(root)
-    document.addEventListener("visibilitychange", sync)
-    return () => {
-      near.disconnect()
-      seen.disconnect()
-      cancelIdle?.()
-      document.removeEventListener("visibilitychange", sync)
-    }
-  }, [attach, sync, wantsMotion])
+    })
+  }, [sync])
 
   const onToggle = () => {
     const video = videoRef.current
@@ -288,7 +229,9 @@ export function Film({
   }
 
   const dark = tone === "dark"
-  const placement = group ? "none" : (controls ?? "below")
+  const placement = group ? "none"
+    : controls === "none" && !started && status === "paused" ? "overlay"
+    : (controls ?? "below")
   const fitClass = fit === "contain" ? "object-contain" : "object-cover"
   const verb =
     status === "playing" ? "Pause" : status === "ended" ? "Replay" : "Play"
@@ -397,19 +340,6 @@ export function Film({
         )}
       </button>
     )
-
-  if (frame) {
-    return (
-      <div ref={rootRef} className={cn("relative min-w-0", className)}>
-        <MacFrame {...frame}>{media}</MacFrame>
-        {placement === "below" ? (
-          <div className="mt-4 flex justify-end md:mt-5">{button}</div>
-        ) : (
-          button
-        )}
-      </div>
-    )
-  }
 
   /* The film's own box: rounded, at its ratio (or filling its parent). */
   const boxClass = cn(

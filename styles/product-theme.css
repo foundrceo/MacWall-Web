@@ -40,11 +40,17 @@
   --color-night-faint: #86868b;
   --color-night-line: rgb(255 255 255 / 0.14);
 
+  /* Battery story: a cool surface and a fully charged indicator. */
+  --color-battery-panel: #15151f;
+  --color-charge-light: #68fa8f;
+  --color-charge: #24da5e;
+
   /* Action and links */
   --color-action: #0071e3;
   --color-action-hover: #0077ed;
   --color-link: #0066cc;
   --color-link-night: #2997ff;
+  --color-winter: #0b4086;
   /* MacWall's own brand accent, used sparingly (badges, live dots). */
   --color-brand: #67edec;
   --color-brand-ink: #0b6d6c;
@@ -669,87 +675,4 @@
 .spl-go:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--fill-slab, var(--card)), 0 0 0 4px rgba(var(--fill-on-rgb, var(--ink-rgb)), 0.45);}
-}
-
-/* ══ Media kit: the drawn Mac and scroll stages ════════════
-   components/product/mac-frame.tsx draws MacWall's own laptop and
-   display (our geometry, not anyone's product art). Its finishes are
-   these tokens, read as var() by the SVG gradient stops, so they are
-   `static`: the variables exist without a utility using them.
-   `light` is brushed aluminium for light bands, `dark` a graphite
-   finish for dark bands. Each finish runs hi (specular edge, deck),
-   base (rim, front face), lo (shadowed face), shade (the thumb scoop,
-   the underside). */
-@theme static {
-  --color-device-light-hi: #f4f5f7;
-  --color-device-light: #d9dadd;
-  --color-device-light-lo: #b0b2b6;
-  --color-device-light-shade: #8d8f94;
-
-  --color-device-dark-hi: #66676b;
-  --color-device-dark: #3d3e41;
-  --color-device-dark-lo: #262729;
-  --color-device-dark-shade: #151517;
-
-  /* Shared by both finishes: the black glass round the screen, the
-     hinge, the camera lens. */
-  --color-device-bezel: #0b0b0c;
-  --color-device-hinge: #2b2b2e;
-  --color-device-hinge-lo: #0e0e0f;
-  --color-device-lens: #1f2536;
-}
-
-/* Scroll progress for components/product/scroll-stage.client.tsx.
-   `--stage-progress` runs 0 → 1 and is inherited, so anything inside a
-   stage reads it in calc() (helpers in components/product/stage-progress.ts).
-   Browsers with scroll-driven animations drive it on the compositor-free
-   CSS path below; the others get the same value from one rAF-throttled
-   scroll listener in the component. Reduced motion pins it at
-   `--stage-rest` (the stage's resting frame) and nothing moves. */
-@property --stage-progress {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@keyframes stage-progress {
-  from {
-    --stage-progress: 0;
-  }
-  to {
-    --stage-progress: 1;
-  }
-}
-
-/* The tall track a pinned stage scrolls through: names the timeline. */
-@utility scroll-stage-track {
-  view-timeline: --scroll-stage block;
-}
-
-/* The pinned (sticky) stage: 0 when the track's top meets the top of
-   the window, 1 when its bottom meets the bottom. */
-@utility scroll-stage-progress {
-  @supports (animation-timeline: view()) {
-    animation: stage-progress linear both;
-    animation-timeline: --scroll-stage;
-    animation-range: contain 0% contain 100%;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    --stage-progress: var(--stage-rest, 1);
-  }
-}
-
-/* An unpinned block: 0 as its top enters at the bottom of the window,
-   1 as its bottom leaves at the top. */
-@utility scroll-cover-progress {
-  @supports (animation-timeline: view()) {
-    animation: stage-progress linear both;
-    animation-timeline: view(block);
-    animation-range: cover 0% cover 100%;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    --stage-progress: var(--stage-rest, 1);
-  }
 }

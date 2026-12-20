@@ -26,9 +26,8 @@ export const metadata: Metadata = createSimplePageMetadata({
 })
 
 /**
- * /bend as an Apple product story: a dark opening with Bend drawn on a Mac
- * whose lid closes as you scroll (Bend is hidden from screen recordings, so
- * there is no film of it) and three facts under it, then "How Bend works" as four tiles, then the
+ * /bend as an Apple product story: a dark opening with the camera recording
+ * and three facts under it, then "How Bend works" as four tiles, then the
  * closing call to action. Copy is the legacy page's (marketing copy
  * `landing.bend`); only shipped behaviour is described.
  */

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { ContentVideo } from "@/components/product/content-video.client"
 import { Prose } from "@/components/product/prose"
 import type { ContentBlock } from "@/lib/content/types"
 
@@ -63,16 +64,7 @@ export function ContentBlocks({
           case "video":
             return (
               <figure key={index}>
-                <video
-                  src={block.src}
-                  poster={block.poster}
-                  width={block.width}
-                  height={block.height}
-                  controls
-                  playsInline
-                  preload="none"
-                  aria-label={block.caption}
-                />
+                <ContentVideo block={block} />
                 <figcaption>{block.caption}</figcaption>
               </figure>
             )

@@ -1,5 +1,6 @@
 import { CardGallery } from "@/components/product/card-gallery.client"
 import { Film } from "@/components/product/film.client"
+import { productFilms } from "@/lib/marketing-assets-urls"
 import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
 import { Container, Section } from "@/components/product/layout"
 import { MediaSlot } from "@/components/product/media-slot"
@@ -19,9 +20,8 @@ import { cn } from "@/lib/utils"
  * the Listening Journal are the app's own extras. Everything here is off
  * until turned on.
  *
- * All media plays the app's own demo song, "Midnight Echoes" by "MacWall
- * Demo", so no label's cover art or lyrics appear. Films play only while on
- * screen and rest on a still under reduced motion; each gallery's films
+ * The main recording shows Music Sync on the desktop. The detail cards
+ * use the app’s demo song, “Midnight Echoes”; each gallery’s films
  * share one play/pause button beside its arrows.
  */
 
@@ -53,9 +53,6 @@ type Row = {
 }
 
 const M = "/media/home"
-
-const FILM_LABEL =
-  "MacWall’s Music page: Big Record, Turntable and Sleeve are tried on the demo song, then Show on Desktop is clicked and the cover, the spinning record and the lyrics of “Midnight Echoes” fill the Mac’s desktop"
 
 const ROWS: readonly Row[] = [
   {
@@ -177,7 +174,6 @@ function FamilyCard({ card }: { card: Card }) {
       )}
     >
       <MediaSlot
-        tone="dark"
         shape="tile"
         label={card.media}
         ratio={card.big ? "600 / 460" : "290 / 460"}
@@ -192,10 +188,10 @@ function FamilyCard({ card }: { card: Card }) {
         className="h-[320px] w-full sm:h-[420px] lg:h-[460px]"
       />
       <figcaption className="mt-5 pr-4 font-system">
-        <p className="text-lede font-semibold text-pretty text-night-ink">
+        <p className="text-lede font-semibold text-pretty text-ink-strong">
           {card.title}
         </p>
-        <p className="mt-1 text-lede text-pretty text-night-soft">
+        <p className="mt-1 text-lede text-pretty text-ink-soft">
           {card.body}
         </p>
       </figcaption>
@@ -205,7 +201,7 @@ function FamilyCard({ card }: { card: Card }) {
 
 export function StoryMusic() {
   return (
-    <Section tone="dark-alt" space="loose" aria-labelledby="music-title">
+    <Section tone="light" space="loose" aria-labelledby="music-title">
       <Container width="page">
         <StoryHeader
           eyebrow="Music"
@@ -229,32 +225,8 @@ export function StoryMusic() {
         />
       </Container>
 
-      {/* Frameless, so the scene fills the width; phones get their own
-          4:5 cut. Only the shown one loads (a hidden film never comes
-          near the viewport). */}
       <Container width="page" className="mt-12 md:mt-20">
-        <div className="hidden md:block">
-          <Film
-            src="/media/home/music-film-wide.mp4"
-            poster="/media/home/music-film-wide-poster.avif"
-            endFrame="/media/home/music-film-wide-end.avif"
-            label={FILM_LABEL}
-            tone="dark"
-            shape="tile"
-            ratio="16 / 9"
-          />
-        </div>
-        <div className="md:hidden">
-          <Film
-            src="/media/home/music-film-phone.mp4"
-            poster="/media/home/music-film-phone-poster.avif"
-            endFrame="/media/home/music-film-phone-end.avif"
-            label={FILM_LABEL}
-            tone="dark"
-            shape="tile"
-            ratio="4 / 5"
-          />
-        </div>
+        <Film {...productFilms.music} ratio="16 / 9" />
       </Container>
 
       {ROWS.map((row) => (
@@ -269,12 +241,10 @@ export function StoryMusic() {
           <div className="mt-8 md:mt-10">
             <FilmGroup>
               <CardGallery
-                tone="dark"
                 label={row.label}
                 controls={
                   row.cards.some((card) => card.video) ? (
                     <FilmGroupButton
-                      tone="dark"
                       label={`the films in ${row.title.replace(/\.$/, "")}`}
                     />
                   ) : undefined

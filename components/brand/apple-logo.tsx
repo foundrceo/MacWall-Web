@@ -1,10 +1,8 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Apple's logo as a text glyph, for "Made for  Mac." in the home hero
- * (owner, 2026-12-13, after a reference that does the same). It is Apple's
- * trademark: Apple's guidelines do not let third parties use it, so keep it
- * to that one line and take it out if Apple or a store reviewer asks.
+ * Apple's logo as a text glyph for "Made for Mac." and the hover state of
+ * the hero's Mac download button. Keep the mark decorative in both uses.
  *
  * Sized in em so it follows the headline at every breakpoint, sitting on
  * the baseline like a capital; `currentColor`, so it takes the line's ink.

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 
+import { darkBandUnder } from "@/components/site/band-under-bar"
 import { cn } from "@/lib/utils"
 
 import { ChevronDownIcon } from "./icons"
@@ -79,15 +80,7 @@ export function LocalNav({
     let frame = 0
     const update = () => {
       frame = 0
-      const bands = document.querySelectorAll<HTMLElement>(
-        'section[data-tone^="dark"]'
-      )
-      setOverDark(
-        Array.from(bands).some((band) => {
-          const { top, bottom } = band.getBoundingClientRect()
-          return top <= BAR_MIDDLE && bottom >= BAR_MIDDLE
-        })
-      )
+      setOverDark(darkBandUnder(BAR_MIDDLE))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -95,9 +88,12 @@ export function LocalNav({
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll, { passive: true })
+    const sizes = new ResizeObserver(onScroll)
+    sizes.observe(document.body)
     return () => {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
+      sizes.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
   }, [stuck])

@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/json-ld"
+import { productFilms } from "@/lib/marketing-assets-urls"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import { macwall, macwallCatalog, macwallSocialProof } from "@/lib/macwall-site"
 import { macwallHomeFaq, macwallPricingCopy } from "@/lib/macwall-pricing-copy"
@@ -22,7 +23,6 @@ import type { Metadata } from "next"
 import { ProductNav } from "@/components/site/product-nav.client"
 import { Ribbon } from "@/components/site/ribbon"
 
-import { Explore } from "./_components/home/explore"
 import { Hero } from "./_components/home/hero"
 import { LandingSections } from "./_components/home/landing-sections"
 
@@ -88,14 +88,14 @@ export const metadata: Metadata = {
   },
 }
 
-/** The hero film. Keep this in step with `HERO_FILM` in hero.tsx. */
+/** The desktop walkthrough served in the hero. */
 const HERO_VIDEO = {
-  name: `${macwall.name} on a Mac: live wallpapers and music on the desktop`,
-  description: `${macwall.name} recorded on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, one click sets an ocean wallpaper in its place, then a song fills the desktop with its record and its lyrics.`,
-  contentUrl: "/media/home/hero-app-film.mp4",
+  name: `${macwall.name} on a Mac: choosing a live wallpaper`,
+  description: productFilms.hero.label,
+  contentUrl: productFilms.hero.src,
   poster: "/hero/hero-video-poster.jpg",
-  uploadDate: "2026-12-20",
-  durationSeconds: 19,
+  uploadDate: "2026-10-16",
+  durationSeconds: 24,
   width: 1662,
   height: 1080,
 } as const
@@ -159,7 +159,6 @@ export default function Page() {
       <ProductNav />
       <Hero />
       <LandingSections />
-      <Explore />
     </>
   )
 }

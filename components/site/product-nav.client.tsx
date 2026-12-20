@@ -9,6 +9,8 @@ import { actionVariants } from "@/components/product/action"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { cn } from "@/lib/utils"
 
+import { darkBandUnder } from "./band-under-bar"
+
 /**
  * The floating product bar: once the visitor scrolls past the hero it slides
  * in under the top of the window: the app icon and name, Download and Get
@@ -17,7 +19,9 @@ import { cn } from "@/lib/utils"
  *
  * Over a dark band (`Section tone="dark"` or `"dark-alt"`, which carry
  * `data-tone="dark…"`) the frosted bar turns night, so it never reads as a
- * grey slab over black. The tagline is for laptops only (it crowds the two
+ * grey slab over black. The band under the bar is measured from the space
+ * the page reserved, so a section that has not drawn yet cannot paint the
+ * bar black over the white band below it. The tagline is for laptops only (it crowds the two
  * pills at tablet width). On phones the pills keep their 28-32px look but
  * take 14px labels and an invisible 48px-tall tap area.
  */
@@ -41,18 +45,10 @@ export function ProductNav({
 
   useEffect(() => {
     let frame = 0
-    const darkBands = Array.from(
-      document.querySelectorAll<HTMLElement>('section[data-tone^="dark"]')
-    )
     const update = () => {
       frame = 0
       setShown(window.scrollY > threshold)
-      setOverDark(
-        darkBands.some((band) => {
-          const { top, bottom } = band.getBoundingClientRect()
-          return top <= BAR_MIDDLE && bottom >= BAR_MIDDLE
-        })
-      )
+      setOverDark(darkBandUnder(BAR_MIDDLE))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -60,9 +56,14 @@ export function ProductNav({
     update()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll, { passive: true })
+    // A skipped band can grow to its real height after the scroll that
+    // brought it near, with no further scroll event. Recheck when that happens.
+    const sizes = new ResizeObserver(onScroll)
+    sizes.observe(document.body)
     return () => {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
+      sizes.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
   }, [threshold])

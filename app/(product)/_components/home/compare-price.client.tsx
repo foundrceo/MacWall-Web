@@ -1,6 +1,5 @@
 "use client"
 
-import { FootnoteRef } from "@/components/product/footnote-ref"
 import { Price, useOfferPrice } from "@/components/product/price.client"
 import { priceSlot } from "@/lib/pricing/price-slots"
 
@@ -17,7 +16,6 @@ export function ComparePrice() {
     <>
       <span className="block text-ink-strong">
         <Price offer={offer} />, paid once
-        <FootnoteRef n={3} />
       </span>
       {perMac ? (
         <span className="block text-ink-soft">

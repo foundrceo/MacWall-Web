@@ -16,7 +16,7 @@ import {
 import { categorySlugFromName } from "@/lib/seo/category-slugs"
 import { cn } from "@/lib/utils"
 
-import { SiteFooterSection } from "./site-footer-section.client"
+import { SiteFooterNotes, SiteFooterSection } from "./site-footer-section.client"
 
 /**
  * The site footer in Apple's format, on the light-grey band: numbered
@@ -229,10 +229,7 @@ export function SiteFooter({
         <h2 className="sr-only">{macwall.name} footer</h2>
 
         {footnotes.length > 0 ? (
-          <section
-            aria-label="Footnotes"
-            className="border-b border-line pt-[17px] pb-[11px]"
-          >
+          <SiteFooterNotes>
             <ol className="list-decimal space-y-2 pl-4 marker:text-ink-soft">
               {footnotes.map((note, index) => (
                 <li
@@ -244,7 +241,7 @@ export function SiteFooter({
                 </li>
               ))}
             </ol>
-          </section>
+          </SiteFooterNotes>
         ) : null}
 
         <nav aria-label="Breadcrumb" className="pt-[17px] md:pb-[7px]">

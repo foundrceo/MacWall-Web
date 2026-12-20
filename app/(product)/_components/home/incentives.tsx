@@ -9,7 +9,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { FootnoteRef } from "@/components/product/footnote-ref"
 import { Container, Section } from "@/components/product/layout"
 import { Price } from "@/components/product/price.client"
 import { PricingAction } from "@/components/product/tracked-action"
@@ -42,8 +41,6 @@ type Incentive = {
   eyebrow: string
   /** The headline; its key phrase is wrapped in <Key>. */
   title: ReactNode
-  /** The footer note that qualifies the title, if any. */
-  footnote?: number
   icon: typeof Key01Icon
   accent: Accent
   detailTitle: string
@@ -80,7 +77,6 @@ const INCENTIVES: readonly Incentive[] = [
         Try it <Key>free for {macwallTrial.hours} hours</Key>.
       </>
     ),
-    footnote: 2,
     icon: TwentyFourHoursClockIcon,
     accent: "violet",
     detailTitle: "A full day with every live wallpaper.",
@@ -113,7 +109,6 @@ const INCENTIVES: readonly Incentive[] = [
         <Key>Pay once.</Key> Keep it for good.
       </>
     ),
-    footnote: 3,
     icon: Key01Icon,
     accent: "orange",
     detailTitle: "One payment. Every update after it.",
@@ -279,7 +274,6 @@ export function Incentives() {
               />
               <h3 className="mt-6 max-w-[18rem] text-[21px] leading-[1.19] font-semibold tracking-[0.011em] text-balance text-ink-strong md:text-[24px] md:leading-[1.17] md:tracking-[0.009em] lg:text-[28px] lg:leading-[1.143] lg:tracking-[0.007em]">
                 {item.title}
-                {item.footnote ? <FootnoteRef n={item.footnote} /> : null}
               </h3>
               <div className="mt-auto flex justify-end pt-6">
                 <IncentiveDetails

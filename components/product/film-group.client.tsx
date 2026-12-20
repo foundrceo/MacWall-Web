@@ -10,12 +10,12 @@ import {
 } from "react"
 
 import { PlayMark } from "@/components/product/step-player.client"
-import { prefersLightweightMedia } from "@/lib/deferred-media"
+import { prefersDataSaver } from "@/lib/deferred-media"
 import { cn } from "@/lib/utils"
 
 /**
  * One play/pause button for a row of films (a card gallery, the three
- * catalog Macs), so the pictures carry no button of their own. Films inside
+ * desktop captures), so the pictures carry no button of their own. Films inside
  * the group follow the visitor's choice; until they press, each film plays
  * while it is on screen (and never on its own under reduced motion or
  * Save-Data), exactly as a lone `Film` does.
@@ -80,7 +80,7 @@ export function FilmGroupButton({
   )
   const lightweight = useSyncExternalStore(
     noSubscribe,
-    prefersLightweightMedia,
+    prefersDataSaver,
     () => false
   )
   if (!group) return null

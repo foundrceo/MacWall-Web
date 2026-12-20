@@ -13,10 +13,9 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import type { ReactNode } from "react"
 
 import { Action } from "@/components/product/action"
-import { FootnoteRef } from "@/components/product/footnote-ref"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { Container, Section } from "@/components/product/layout"
-import { MacFrame } from "@/components/product/mac-frame"
+import { DesktopCapture } from "@/components/product/desktop-capture"
 import { PricingAction } from "@/components/product/tracked-action"
 import {
   LICENSE_OFFERS,
@@ -31,10 +30,8 @@ import {
 } from "@/lib/macwall-site"
 import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
-import { cn } from "@/lib/utils"
 
 import { ComparePrice } from "./compare-price.client"
-import { CompareScreen } from "./compare-screen.client"
 
 /**
  * "Free for a day. Yours for good.": Apple's "Keep exploring" compare tile
@@ -58,31 +55,12 @@ const LOCK_SCREEN_MACOS = macwallLockScreenMacOSVersion.replace(
 
 type SpecId = "macs" | "catalog" | "lock" | "import" | "updates" | "price"
 
-/**
- * A two-line caption. `footnote`
- * marks the detail with the footer note that qualifies it.
- */
-type Spec = { title: string; detail: string; footnote?: number }
-
-/** A wallpaper on one of the drawn Macs in a plan's picture. */
-type Screen = "anime" | "nebula" | "ocean"
-
-/** One drawn Mac in a plan's picture, placed in a square box. */
-type Device = {
-  kind: "laptop" | "display"
-  screen: Screen
-  /** Width and position inside the square (percent utilities). */
-  place: string
-}
+type Spec = { title: string; detail: string }
 
 type Plan = {
   id: "trial" | "pro"
   name: string
   tagline: string
-  /** What the picture shows, read out in place of the drawing. */
-  pictureLabel: string
-  /** One Mac for the trial, two for Pro. */
-  devices: readonly Device[]
   price: ReactNode
   primary: ReactNode
   learnMore: { href: string; label: string }
@@ -107,7 +85,6 @@ const paidSpecs = (macs: Spec): Record<SpecId, Spec> => ({
   lock: {
     title: "Live Lock Screen",
     detail: `on ${LOCK_SCREEN_MACOS} or later`,
-    footnote: 1,
   },
   import: {
     title: "Import your own videos",
@@ -122,20 +99,10 @@ const PLANS: readonly Plan[] = [
     id: "trial",
     name: "Free trial",
     tagline: "Try your own videos for a day.",
-    pictureLabel:
-      "A Mac playing the live wallpaper “Sleepy Rainy Evening”, a city at dusk",
-    devices: [
-      {
-        kind: "laptop",
-        screen: "anime",
-        place: "inset-x-[3%] top-1/2 -translate-y-1/2",
-      },
-    ],
     price: (
       <>
         <span className="block text-ink-strong">
           Free for {macwallTrial.hours} hours
-          <FootnoteRef n={2} />
         </span>
         <span className="block text-ink-soft">Email only, no card</span>
       </>
@@ -155,7 +122,6 @@ const PLANS: readonly Plan[] = [
       lock: {
         title: "Live Lock Screen",
         detail: `on ${LOCK_SCREEN_MACOS} or later`,
-        footnote: 1,
       },
       import: {
         title: "Import your own videos",
@@ -169,12 +135,6 @@ const PLANS: readonly Plan[] = [
     id: "pro",
     name: `Pro · ${pro.maxDevices} Macs`,
     tagline: "Keep everything, on every Mac.",
-    pictureLabel:
-      "Two Macs, a display and a laptop, playing the live wallpapers “Astronaut in Nebula Drift” and “Aerial Ocean Waves”",
-    devices: [
-      { kind: "display", screen: "nebula", place: "left-0 top-[12%] w-[74%]" },
-      { kind: "laptop", screen: "ocean", place: "right-0 bottom-[14%] w-[66%]" },
-    ],
     price: <ComparePrice />,
     primary: (
       <PricingAction
@@ -230,28 +190,18 @@ function SpecIcon({ icon }: { icon: IconData }) {
   )
 }
 
-/**
- * A plan's picture: our own drawn Macs (never a product photo), each
- * playing a real MacWall wallpaper. More Macs as the plan covers more.
- */
 function PlanPicture({ plan }: { plan: Plan }) {
   return (
-    <div
-      role="img"
-      aria-label={plan.pictureLabel}
-      data-media-slot="filled"
-      className="relative mx-auto aspect-square w-full max-w-[11rem] md:max-w-[13rem]"
-    >
-      {plan.devices.map((device, index) => (
-        <div key={index} className={cn("absolute", device.place)}>
-          <MacFrame
-            kind={device.kind}
-            screen={device.kind === "display" ? "16 / 9" : undefined}
-          >
-            <CompareScreen file={`compare-screen-${device.screen}`} />
-          </MacFrame>
-        </div>
-      ))}
+    <div className="relative mx-auto aspect-square w-full max-w-[11rem] md:max-w-[13rem]">
+      {plan.id === "trial" ? (
+        <DesktopCapture name="StillLock" className="absolute top-1/2 w-full -translate-y-1/2" />
+      ) : (
+        <>
+          <DesktopCapture name="StillLock1" className="absolute top-[18%] left-0 w-1/2" />
+          <DesktopCapture name="StillLock2" className="absolute top-[18%] right-0 w-1/2" />
+          <DesktopCapture name="StillHome2" className="absolute bottom-[18%] left-1/2 w-2/3 -translate-x-1/2" />
+        </>
+      )}
     </div>
   )
 }
@@ -305,10 +255,7 @@ function PlanColumn({ plan }: { plan: Plan }) {
               <span className="block font-semibold text-ink-strong">
                 {spec.title}
               </span>
-              <span className="block text-ink-soft">
-                {spec.detail}
-                {spec.footnote ? <FootnoteRef n={spec.footnote} /> : null}
-              </span>
+              <span className="block text-ink-soft">{spec.detail}</span>
             </p>
           </div>
         )

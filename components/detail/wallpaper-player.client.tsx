@@ -12,8 +12,8 @@ import {
 
 import { PauseIcon, PlayIcon } from "@/components/product/icons"
 import {
-  afterPageLoadIdle,
-  prefersLightweightMedia,
+  observeVideoVisibility,
+  prefersDataSaver,
   prefersReducedMotion,
 } from "@/lib/deferred-media"
 import { catalogImageUrlAtWidth } from "@/lib/macwall-catalog-urls"
@@ -43,9 +43,8 @@ const POSTER_SIZES = "(min-width: 1440px) 1260px, 87.5vw"
  * - The poster <img> is the page's main image (LCP, image search) and stays
  *   in the DOM with real alt text in every state.
  * - The preview (`src`, the downscaled web file, never the master) is
- *   attached from script only once the player is near the viewport and the
- *   page has loaded and gone idle; the server HTML has no `src`.
- * - Save-Data, slow connections, reduced motion and blocked autoplay get the
+ *   attached as soon as the player is visible; the server HTML has no `src`.
+ * - Save-Data, reduced motion and blocked autoplay get the
  *   poster and "Play preview" instead.
  * - A stream that is not playable within 20 s counts as failed. A failed
  *   preview offers one retry, then "Preview unavailable". It never falls back
@@ -248,32 +247,28 @@ function PlayerInner({
     }
   }, [])
 
-  // Load the preview only once the player is near the viewport and the page
-  // has loaded and gone idle, so it never competes with the poster (LCP).
   useEffect(() => {
     const shell = shellRef.current
     if (!shell || !previewSrc) return
-    let cancelIdle: (() => void) | null = null
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        observer.disconnect()
-        if (startedRef.current) return
-        if (prefersLightweightMedia() || prefersReducedMotion()) {
-          setPhase((current) => (current === "idle" ? "tap" : current))
-          return
+    return observeVideoVisibility(shell, (visible) => {
+      const video = videoRef.current
+      if (!video) return
+      if (!visible) {
+        if (!video.paused) {
+          autoPausedRef.current = true
+          video.pause()
         }
-        cancelIdle = afterPageLoadIdle(() => {
-          if (!startedRef.current) start()
-        })
-      },
-      { rootMargin: "200px 0px" }
-    )
-    observer.observe(shell)
-    return () => {
-      observer.disconnect()
-      cancelIdle?.()
-    }
+      } else if (!startedRef.current) {
+        if (prefersDataSaver() || prefersReducedMotion()) {
+          setPhase((current) => (current === "idle" ? "tap" : current))
+        } else {
+          start()
+        }
+      } else if (attachedRef.current && autoPausedRef.current) {
+        autoPausedRef.current = false
+        void video.play().catch(() => setPlaying(false))
+      }
+    })
   }, [previewSrc, start])
 
   useEffect(() => {
@@ -281,26 +276,6 @@ function PlayerInner({
     const timer = window.setTimeout(fail, STUCK_BUFFERING_MS)
     return () => window.clearTimeout(timer)
   }, [phase, fail])
-
-  useEffect(() => {
-    const shell = shellRef.current
-    if (!shell || !ready) return
-    const observer = new IntersectionObserver(([entry]) => {
-      const video = videoRef.current
-      if (!entry || !video) return
-      if (!entry.isIntersecting) {
-        if (!video.paused) {
-          autoPausedRef.current = true
-          video.pause()
-        }
-      } else if (autoPausedRef.current) {
-        autoPausedRef.current = false
-        void video.play().catch(() => undefined)
-      }
-    })
-    observer.observe(shell)
-    return () => observer.disconnect()
-  }, [ready])
 
   const togglePlay = useCallback(() => {
     const video = videoRef.current

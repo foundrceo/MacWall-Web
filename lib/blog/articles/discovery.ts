@@ -321,18 +321,18 @@ export const discoveryArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open the wallpaper’s own page and choose Play preview if the button appears.** A still picture in the [MacWall gallery](/wallpapers) is often normal. The grid loads a poster first, then requests a video preview when your pointer rests over an eligible card."
+        "**Open the wallpaper’s own page and choose Play preview if the button appears.** The [MacWall gallery](/wallpapers) shows a poster first, then starts a muted preview when the card comes into view."
       ),
       h2("Why do the thumbnails stay still?"),
       p(
-        "The website waits about 120 milliseconds after a mouse pointer enters a card before it requests the video. A quick sweep across a row can leave every picture still. Moving off the card stops that preview. On a touch screen, tap a card to open its page directly."
+        "If you scroll quickly, the gallery skips cards that pass through the screen. Stop on a row for a moment to let the previews load. Cards stop playing when they leave the screen."
       ),
       p(
-        "The gallery also respects reduced motion and can skip autoplay when the browser reports data saving or a slow connection. You can leave those preferences in place. Open a wallpaper and start its preview manually when you want to see movement."
+        "Reduced motion, data saving and browser autoplay settings can keep the posters still. You can leave those preferences in place. Open a wallpaper and start its preview manually when you want to see movement."
       ),
       h2("Compare two wallpapers in three steps"),
       steps(
-        "Choose a scene with clear motion, such as a vehicle or a passing light. Keep the pointer over the center of the card. Then open the page and watch the progress indicator after playback starts.",
+        "Choose a scene with clear motion, such as a vehicle or a passing light. Keep the card in view. Then open the page and watch the progress indicator after playback starts.",
         "If you see only the poster, click **Play preview** when offered. Let the player finish trying. Record whether you saw a moving picture, a loading indicator or **Preview unavailable**.",
         "Try another wallpaper in a different collection. If the first scene was very dark, try [a brighter collection](/wallpapers/collections/sunset) so you can spot subtle movement. Compare both detail pages before drawing a conclusion from the grid."
       ),
@@ -341,7 +341,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         [
           [
             "Detail pages play, cards stay still",
-            "Hover behavior or a browser preference may explain it.",
+            "Check whether your browser limits autoplay.",
           ],
           [
             "One clip fails while another plays",
@@ -358,7 +358,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         ]
       ),
       p(
-        "After two failed hover previews, the current gallery page can stop requesting more of them. This avoids repeating a failing video request for every card you visit. If your connection has recovered, reload the page once and test one card again."
+        "If a preview fails, its card keeps the poster while other previews can still play. If your connection has recovered, reload the page once and test that card again."
       ),
       h2("Check the Mac app separately"),
       p(
@@ -390,7 +390,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       {
         question: "Why can I see movement on a phone only after tapping?",
         answer:
-          "The grid listens for mouse hover on supported devices. Tapping opens the dedicated wallpaper page, where you can use the preview controls.",
+          "Some phones limit automatic playback to save power or data. Tap a card to open its wallpaper page and use the preview controls.",
       },
     ],
   },

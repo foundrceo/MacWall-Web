@@ -11,9 +11,11 @@ import { Action } from "@/components/product/action"
 import { Faq } from "@/components/product/faq"
 import { Film } from "@/components/product/film.client"
 import { GetMacWall } from "@/components/product/get-macwall"
+import { MacBookPro } from "@/components/product/macbook-pro"
 import { PageHeader } from "@/components/product/page-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { webPageWithBreadcrumbsJsonLd } from "@/lib/legal-page-json-ld"
+import { productFilms } from "@/lib/marketing-assets-urls"
 import { createSeoPageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
 import { screenSaverMacPage } from "@/lib/seo/landing-pages"
@@ -96,23 +98,9 @@ export default function ScreenSaverMacPage() {
           </>
         }
         media={
-          <figure>
-            <Film
-              src="/media/home/lock-screen-live.mp4"
-              srcPhone="/media/home/lock-screen-live-phone.mp4"
-              poster="/media/home/lock-screen-live-poster.avif"
-              posterPhone="/media/home/lock-screen-live-phone-poster.avif"
-              endFrame="/media/home/lock-screen-live-end.avif"
-              label="The live wallpaper “Aurora Over the Lake” moving behind a drawn Mac Lock Screen: the date, the clock and Touch ID or Enter Password over green and violet light above a lake framed by trees"
-              tone="dark"
-              controls="overlay"
-              className="aspect-4/5 md:aspect-video"
-            />
-            <figcaption className="mt-4 text-center font-system text-fine text-pretty text-night-faint md:mt-5">
-              Illustration: the Lock Screen’s clock drawn over the live
-              wallpaper “Aurora Over the Lake” from the MacWall catalog.
-            </figcaption>
-          </figure>
+          <MacBookPro priority>
+            <Film {...productFilms.lock} fill fit="contain" priority tone="dark" controls="overlay" />
+          </MacBookPro>
         }
         className={headerAfterCrumbs}
       />

@@ -8,6 +8,7 @@ import { useMarketingPricing } from "@/components/pricing/pricing-context.client
 import { useSaleCountdown } from "@/components/pricing/use-sale-countdown.client"
 import { ChevronRightIcon } from "@/components/product/icons"
 import { macwall } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
 
 /** Pages with nothing to sell on them: a key, a hand-off, an opt-out. */
 const HIDDEN_UNDER: readonly string[] = [
@@ -20,14 +21,19 @@ const HIDDEN_UNDER: readonly string[] = [
   "/upload",
 ]
 
+// Flex into the space left over after the message, even on the last day.
+const winterEdge = (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none flex-1 self-stretch bg-[url('/media/winter-ridge.svg')] bg-size-[auto_100%] bg-left bg-no-repeat mask-r-from-50% last:-scale-x-100"
+  />
+)
+
 /**
  * The sale banner, above the global nav on every page that sells while a
  * `SITE_SALES` entry runs (lib/sale.shared.ts): one sentence, centred, and
- * one link (owner, 2026-12-20: "i want clean best"). Flat, as tall as the nav
- * under it, in the blue of every Buy button, so it shows on white pages and on
- * the black home alike; the whole line is the link. No price, icon, pill or
- * decoration: the pages have those. It scrolls away with the page (owner, same
- * day). It takes the release `Ribbon`'s place: one message at a time.
+ * one link. The holiday sales add winter artwork in the margins only.
+ * It scrolls away with the page and replaces the release `Ribbon`.
  *
  * The countdown is the hook, so no date is printed. It runs to the end of the
  * sale being named: the Christmas Sale's is the end of Dec 25, then the
@@ -43,18 +49,20 @@ export function SaleRibbon() {
   )
   if (!sale || hidden) return null
 
+  const winter = sale.theme === "christmas" || sale.theme === "new-year"
   return (
     <section
       aria-label={sale.name}
       data-tone="dark"
-      className="bg-action font-system text-white"
+      className={cn("font-system text-white", winter ? "bg-winter" : "bg-action")}
     >
       <TrackedPricingButton
         href="/pricing#plans"
         location="sale_ribbon"
         ariaLabel={`${sale.name}: ${sale.percentOff}% off ${macwall.name} Pro. Buy now`}
-        className="group flex h-11 items-center justify-center gap-[0.3em] px-4 text-[14px] leading-none tracking-[-0.016em] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:h-12 sm:text-[15px]"
+        className="group flex h-11 items-center justify-center gap-[0.3em] text-[14px] leading-none tracking-[-0.016em] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:h-12 sm:text-[15px]"
       >
+        {winter && winterEdge}
         <span className="font-semibold">
           {sale.percentOff}% off
           <span className="max-sm:hidden"> {macwall.name} Pro</span>.
@@ -74,6 +82,7 @@ export function SaleRibbon() {
           Buy<span className="max-sm:hidden"> now</span>
           <ChevronRightIcon className="size-[0.7em]" />
         </span>
+        {winter && winterEdge}
       </TrackedPricingButton>
       {countdown ? (
         <span className="sr-only">

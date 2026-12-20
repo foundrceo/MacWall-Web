@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Fragment, type ReactNode } from "react"
 
+import { ContentVideo } from "@/components/product/content-video.client"
 import type { ContentBlock, ContentTableBlock } from "@/lib/content/types"
 import { cn } from "@/lib/utils"
 
@@ -164,15 +165,7 @@ export function ContentBlockView({ block }: { block: ContentBlock }) {
     case "video":
       return (
         <figure>
-          <video
-            src={block.src}
-            poster={block.poster}
-            width={block.width}
-            height={block.height}
-            controls
-            playsInline
-            preload="none"
-          />
+          <ContentVideo block={block} />
           <figcaption>{block.caption}</figcaption>
         </figure>
       )

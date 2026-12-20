@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -10,67 +11,24 @@ import {
   type PointerEvent,
 } from "react"
 
-import { MacFrame } from "@/components/product/mac-frame"
-import { PlayMark, StepTrack } from "@/components/product/step-player.client"
 import {
-  afterPageLoadIdle,
-  prefersLightweightMedia,
-} from "@/lib/deferred-media"
+  FeaturePreview,
+  type PreviewName,
+} from "@/components/product/feature-preview"
+import { FilmGroupContext } from "@/components/product/film-group.client"
+import { PlayMark, StepTrack } from "@/components/product/step-player.client"
+import { prefersDataSaver } from "@/lib/deferred-media"
 import { cn } from "@/lib/utils"
 
-/** How long a slide without its own `seconds` stays before the gallery moves on. */
-const DEFAULT_SECONDS = 5
-
-/** One picture or film for one layout. */
-export type HighlightShot = {
-  /** A still (AVIF), when the slide has no film. */
-  still?: string
-  /** The film (H.264 MP4, no sound). */
-  video?: string
-  /** The film's first frame: what paints before it plays. */
-  poster?: string
-  /** The film's last frame: what reduced motion shows. */
-  endFrame?: string
-}
-
 export type Highlight = {
-  id: string
-  /** The two-line caption at the top of the card. */
-  lines: [string, string]
-  /** Optional small print under the caption (requirements). */
+  caption: string
   note?: string
   /** How long the slide stays: the film's length, so it is never cut off. */
-  seconds?: number
-  media: {
-    /** What the picture or film shows, for assistive tech. */
-    alt: string
-    /**
-     * Drawn over the screen and the tall picture: "lock-screen" puts the
-     * Lock Screen's date, clock, the playing song's lyrics and the sign-in
-     * row over the wallpaper film (LockScreenOverlay).
-     */
-    overlay?: "lock-screen"
-    /** Loop the film (default: play once and rest on the last frame). */
-    loop?: boolean
-    /** Full screen (3024:1964), on a drawn Mac lid from 768px up. */
-    screen?: HighlightShot
-    /** 4:5, full-bleed under the caption on phones. */
-    tall?: HighlightShot
-    /**
-     * Instead of screen/tall: two screens side by side, a desktop display
-     * (16:9) and a Mac laptop (3024:1964), each with its own film, drawn
-     * on the card's grey stage at every width.
-     */
-    pair?: {
-      display: HighlightShot & { alt: string }
-      laptop: HighlightShot & { alt: string }
-    }
-  }
+  seconds: number
+  media: PreviewName
 }
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)"
-const PHONE_QUERY = "(max-width: 767px)"
-const WIDE_QUERY = "(min-width: 768px)"
 
 function useMediaQuery(query: string) {
   return useSyncExternalStore(
@@ -90,280 +48,14 @@ function usePrefersReducedMotion() {
 
 const noSubscribe = () => () => {}
 
-/** Save-Data or a 2G/3G connection: films wait for a press. */
+/** Save-Data: films wait for a press. */
 function usePrefersLightweightMedia() {
-  return useSyncExternalStore(noSubscribe, prefersLightweightMedia, () => false)
+  return useSyncExternalStore(noSubscribe, prefersDataSaver, () => false)
 }
 
 /**
- * One slide's picture or film for one layout (`query`). The start frame is an
- * <img> under the video, so it paints first; the video gets its source only
- * when its slide is current or next and the gallery is near the screen, and
- * plays only while its slide is the current one and the gallery is playing.
- * A slide that stops being current rewinds, so it starts from the top the
- * next time. Reduced motion shows the end frame until the visitor presses
- * Play.
- */
-function SlideShot({
-  shot,
-  alt,
-  loop,
-  query,
-  current,
-  load,
-  play,
-  eager = false,
-}: {
-  shot: HighlightShot
-  alt: string
-  loop: boolean
-  query: string
-  current: boolean
-  load: boolean
-  play: boolean
-  /** The slide is current or next to it: its frames load now, so a slide
-   *  never arrives as a black screen. Only for the layout on screen. */
-  eager?: boolean
-}) {
-  const matches = useMediaQuery(query)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [started, setStarted] = useState(false)
-  const { video, poster, endFrame, still } = shot
-
-  // Attach the source once (only for the layout on screen).
-  useEffect(() => {
-    const element = videoRef.current
-    if (!element || !video || !matches || !load || element.dataset.attached) return
-    element.dataset.attached = "1"
-    element.preload = "auto"
-    element.src = video
-    element.load()
-  }, [video, matches, load])
-
-  // Play while current and playing; otherwise pause, and rewind once the
-  // slide is no longer the current one.
-  useEffect(() => {
-    const element = videoRef.current
-    if (!element || !video) return
-    if (matches && current && play && element.dataset.attached) {
-      element.muted = true
-      void element.play().catch(() => {
-        /* Low Power Mode or a browser policy: the start frame stays. */
-      })
-    } else {
-      element.pause()
-      if (!current && element.currentTime > 0) element.currentTime = 0
-    }
-  }, [video, matches, current, play, load])
-
-  const image = (src: string, className?: string) => (
-    // eslint-disable-next-line @next/next/no-img-element -- art-directed slide media, sized by its box
-    <img
-      src={src}
-      alt=""
-      loading={eager && matches ? "eager" : "lazy"}
-      decoding="async"
-      className={cn("absolute inset-0 size-full object-cover", className)}
-    />
-  )
-
-  return (
-    <div className="absolute inset-0" role="img" aria-label={alt}>
-      {still ? image(still) : null}
-      {poster ? image(poster, endFrame ? "motion-reduce:hidden" : undefined) : null}
-      {endFrame ? image(endFrame, "hidden motion-reduce:block") : null}
-      {video ? (
-        <video
-          ref={videoRef}
-          aria-hidden
-          muted
-          loop={loop}
-          playsInline
-          preload="none"
-          disablePictureInPicture
-          disableRemotePlayback
-          onPlaying={() => setStarted(true)}
-          className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-apple motion-reduce:transition-none",
-            started ? "opacity-100" : "opacity-0"
-          )}
-        />
-      ) : null}
-    </div>
-  )
-}
-
-/** The app's own demo song, "Midnight Echoes": the lines round the one being
- *  sung, which is cut into its sung and coming words. */
-const LOCK_LYRICS = {
-  before: "Rain keeps falling under neon stars",
-  sung: "Every heartbeat",
-  coming: "like a spark of fire",
-  after: "Drive into the ocean dream tonight",
-} as const
-
-/**
- * The Lock Screen drawn over a wallpaper film, with the song's words on it,
- * as MacWall lays them out there (the app's LockClearance, with the My
- * Wallpaper scene): the date and the big clock at the top, the lyrics in the
- * band between the clock and the sign-in row, the sung words lit, and Touch
- * ID or Enter Password at the bottom. Nothing to press: music on the Lock
- * Screen is for looking. A locked Mac can't be screen-recorded, so it is
- * drawn here, in HTML, and stays sharp at any size.
- *
- * On the lid the sign-in row sits a little higher than the app's 5%,
- * because the card's edge cuts the screen's lowest tenth. Sizes are in
- * container units of the screen.
- */
-function LockScreenOverlay({ layout }: { layout: "screen" | "tall" }) {
-  const tall = layout === "tall"
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 @container font-system text-night-ink select-none"
-    >
-      {/* A soft scrim at the top and bottom, as macOS darkens the
-          wallpaper behind the clock and the sign-in row. */}
-      <div className="absolute inset-0 bg-linear-to-b from-night/30 via-night/0 via-45% to-night/45" />
-
-      <div
-        className={cn(
-          "absolute inset-x-0 text-center",
-          tall ? "top-[7%]" : "top-[5.5%]"
-        )}
-      >
-        <p
-          className={cn(
-            "font-semibold text-night-ink/85",
-            tall ? "text-[4.4cqw]" : "text-[1.6cqw]"
-          )}
-        >
-          Tuesday 8 December
-        </p>
-        <p
-          className={cn(
-            "leading-[0.95] font-semibold tracking-[-0.02em] text-night-ink/90 tabular-nums",
-            tall ? "mt-[0.5cqw] text-[27cqw]" : "mt-[0.2cqw] text-[11cqw]"
-          )}
-        >
-          9:41
-        </p>
-      </div>
-
-      <div
-        className={cn(
-          "absolute inset-x-[8%] text-center font-semibold tracking-[-0.015em] text-balance text-shadow-lg/25",
-          tall
-            ? "top-[45%] space-y-[3cqw] text-[5cqw] leading-[1.2]"
-            : "top-[45%] space-y-[1.5cqw] text-[2cqw] leading-[1.2]"
-        )}
-      >
-        <p className="text-night-ink/60">{LOCK_LYRICS.before}</p>
-        <p
-          className={cn(
-            "leading-[1.12] text-night-ink",
-            tall ? "text-[8.4cqw]" : "text-[3.9cqw]"
-          )}
-        >
-          {LOCK_LYRICS.sung}{" "}
-          <span className="text-night-ink/60">{LOCK_LYRICS.coming}</span>
-        </p>
-        <p className="text-night-ink/60">{LOCK_LYRICS.after}</p>
-      </div>
-
-      <div
-        className={cn(
-          "absolute inset-x-0 flex flex-col items-center",
-          tall ? "bottom-[4.5%] gap-[2cqw]" : "bottom-[9.5%] gap-[0.8cqw]"
-        )}
-      >
-        <span
-          className={cn(
-            "grid place-items-center rounded-full bg-night-ink/25 backdrop-blur-md",
-            tall ? "size-[10cqw]" : "size-[3.3cqw]"
-          )}
-        >
-          <svg viewBox="0 0 20 20" className="size-1/2 fill-current text-night-ink/90">
-            <circle cx="10" cy="6.5" r="4" />
-            <path d="M2 18.2C2 14.3 5.6 11.8 10 11.8s8 2.5 8 6.4c0 .5-.4.8-.9.8H2.9c-.5 0-.9-.3-.9-.8Z" />
-          </svg>
-        </span>
-        <span
-          className={cn(
-            "font-medium text-night-ink/80",
-            tall ? "text-[3.2cqw]" : "text-[0.95cqw]"
-          )}
-        >
-          Touch ID or Enter Password
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Two screens on the card's grey stage: a desktop display and a Mac laptop,
- * each playing its own wallpaper. From 768px they stand 44px under the
- * caption, like the lid on the other cards, their feet cut by the card's
- * edge; on phones they sit in the 4:5 box under the caption.
- */
-function PairStage({
-  pair,
-  loop,
-  current,
-  load,
-  play,
-  eager,
-}: {
-  pair: NonNullable<Highlight["media"]["pair"]>
-  loop: boolean
-  current: boolean
-  load: boolean
-  play: boolean
-  eager: boolean
-}) {
-  const shot = (which: "display" | "laptop", query: string) => (
-    <SlideShot
-      shot={pair[which]}
-      alt={pair[which].alt}
-      loop={loop}
-      query={query}
-      current={current}
-      load={load}
-      play={play}
-      eager={eager}
-    />
-  )
-  return (
-    <>
-      <div className="relative aspect-[4/5] flex-1 bg-paper-sunk md:hidden">
-        <div className="absolute top-[12%] left-[8%] w-[76%]">
-          <MacFrame kind="display">{shot("display", PHONE_QUERY)}</MacFrame>
-        </div>
-        <div className="absolute right-[6%] bottom-[10%] w-[58%]">
-          <MacFrame>{shot("laptop", PHONE_QUERY)}</MacFrame>
-        </div>
-      </div>
-      <div className="relative hidden flex-1 md:block">
-        {/* 2:1, so the display (66% wide, 1.34 times as wide as it is
-            tall with its stand) is exactly as tall as the stage. */}
-        <div className="absolute top-11 left-1/2 aspect-[2/1] h-[calc((100%-2.75rem)*1.06)] -translate-x-1/2">
-        <div className="absolute bottom-0 left-0 w-[66%]">
-          <MacFrame kind="display">{shot("display", WIDE_QUERY)}</MacFrame>
-        </div>
-        <div className="absolute right-0 bottom-0 w-[44%]">
-          <MacFrame>{shot("laptop", WIDE_QUERY)}</MacFrame>
-        </div>
-        </div>
-      </div>
-    </>
-  )
-}
-
-/**
- * Apple-style highlights gallery: big cards on a horizontal scroll-snap
- * track (the next card peeks), a dot capsule whose active dot fills while
- * that slide plays, and a play/pause button.
+ * A centered MacBook with part of the neighboring screens visible. The
+ * track's inline padding centers the first and last snap points, too.
  *
  * Auto-advance runs only while the gallery is on screen, the visitor hasn't
  * paused it, the pointer or focus isn't on the cards, and reduced motion is
@@ -387,11 +79,10 @@ export function HighlightsGallery({
   const lightweight = usePrefersLightweightMedia()
   const [active, setActive] = useState(0)
   /** null until the visitor presses play or pause: then their choice wins. */
-  const [userPlaying, setUserPlaying] = useState<boolean | null>(null)
+  const [intent, setIntent] = useState<"play" | "pause" | null>(null)
+  const group = useMemo(() => ({ intent, setIntent }), [intent])
   const [ended, setEnded] = useState(false)
   const [inView, setInView] = useState(false)
-  /** The gallery has come within a window of the screen: films may load. */
-  const [near, setNear] = useState(false)
   const [hovering, setHovering] = useState(false)
   const [focused, setFocused] = useState(false)
 
@@ -400,13 +91,8 @@ export function HighlightsGallery({
     activeRef.current = active
   }, [active])
 
-  const playing = userPlaying ?? (!reducedMotion && !lightweight)
-  /** Films download only for visitors who will see them move: anyone
-   *  who asked for less motion or data gets the still until they press. */
-  const filmsLoad = near && playing
+  const playing = intent ? intent === "play" : !reducedMotion && !lightweight
   const running = playing && !ended && inView && !hovering && !focused
-  /** Films keep playing under the pointer or focus; only the clock waits. */
-  const filmsPlay = playing && inView
 
   const scrollToSlide = useCallback(
     (index: number) => {
@@ -451,28 +137,11 @@ export function HighlightsGallery({
     const root = rootRef.current
     if (!root || typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry?.isIntersecting ?? false),
+      ([entry]) => setInView(entry.intersectionRatio >= 0.4),
       { threshold: 0.4 }
     )
     observer.observe(root)
-    // Films may load once the gallery is near and the page itself has
-    // finished loading, so they never compete with the hero.
-    let cancelIdle: (() => void) | null = null
-    const nearby = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          nearby.disconnect()
-          cancelIdle = afterPageLoadIdle(() => setNear(true))
-        }
-      },
-      { rootMargin: "100% 0px" }
-    )
-    nearby.observe(root)
-    return () => {
-      observer.disconnect()
-      nearby.disconnect()
-      cancelIdle?.()
-    }
+    return () => observer.disconnect()
   }, [])
 
   // Swipes and trackpad scrolls: once the track settles, the card nearest
@@ -533,11 +202,11 @@ export function HighlightsGallery({
 
   const onToggle = () => {
     if (ended) {
-      setUserPlaying(true)
+      setIntent("play")
       goTo(0)
       return
     }
-    setUserPlaying(!playing)
+    setIntent(playing ? "pause" : "play")
   }
 
   const toggleLabel = ended
@@ -552,14 +221,14 @@ export function HighlightsGallery({
       role="region"
       aria-roledescription="carousel"
       aria-label="MacWall highlights"
-      className={cn("font-system", className)}
+      className={cn("relative font-system", className)}
     >
       {/* Every slide stays in the DOM (it's a scroller), so nothing changes
           for a live region to read; this line names the slide the visitor
           moved to while the gallery isn't auto-advancing. */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {focused || !playing
-          ? `Slide ${active + 1} of ${count}: ${items[active]?.lines.join(" ")}`
+          ? `Slide ${active + 1} of ${count}: ${items[active]?.caption}`
           : ""}
       </p>
       <div
@@ -575,105 +244,88 @@ export function HighlightsGallery({
         onBlur={() => setFocused(false)}
         onPointerEnter={onPointerEnter}
         onPointerLeave={() => setHovering(false)}
-        className="relative scrollbar-none flex snap-x snap-mandatory scroll-px-[6.25vw] gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[6.25vw] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:scroll-auto md:gap-5 lg:scroll-px-[max(6.25vw,calc((100vw_-_var(--container-wide))/2))] lg:px-[max(6.25vw,calc((100vw_-_var(--container-wide))/2))]"
+        className="relative scrollbar-none flex snap-x snap-mandatory gap-1.5 overflow-x-auto overscroll-x-contain scroll-smooth px-[10%] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:scroll-auto md:gap-[4vw] md:px-[16%] lg:px-[max(19%,calc(50%_-_28rem))]"
       >
-        {items.map((item, index) => (
-          <div
-            key={item.id}
-            ref={(node) => {
-              slideRefs.current[index] = node
-            }}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${count}`}
-            className="relative flex w-[87.5vw] max-w-wide shrink-0 snap-start snap-always flex-col overflow-hidden rounded-tile bg-paper squircle md:aspect-[1260/612]"
-          >
-            {/* The caption block is the same height on every card (on
-                phones it reserves three lines, or two and the note; wider,
-                the note hangs in the gap under the caption), so every
-                picture starts at the same place. */}
-            <div className="relative z-10 min-h-[7.75rem] px-6 pt-8 pb-5 text-center md:min-h-0 md:px-10 md:pt-10 md:pb-0 lg:pt-12">
-              <p className="text-[19px] leading-[1.21] font-semibold tracking-[0.012em] text-balance text-ink-strong/90 md:text-[28px] md:leading-[1.143] md:tracking-[0.007em]">
-                <span className="block">{item.lines[0]}</span>
-                <span className="block">{item.lines[1]}</span>
-              </p>
-              {item.note ? (
-                <p className="mt-2 text-fine text-ink-soft md:absolute md:inset-x-0 md:mt-2.5">
-                  {item.note}
-                </p>
-              ) : null}
-            </div>
-            {item.media.pair ? (
-              <PairStage
-                pair={item.media.pair}
-                loop={item.media.loop ?? false}
-                current={index === active}
-                load={filmsLoad && (index === active || index === active + 1)}
-                play={filmsPlay}
-                eager={near && Math.abs(index - active) <= 1}
-              />
-            ) : (
-              <>
-                {/* Phones: the 4:5 picture, full-bleed under the caption. */}
-                <div className="relative aspect-[4/5] flex-1 bg-paper-sunk md:hidden">
-                  <SlideShot
-                    shot={item.media.tall ?? {}}
-                    alt={item.media.alt}
-                    loop={item.media.loop ?? false}
-                    query={PHONE_QUERY}
-                    current={index === active}
-                    load={filmsLoad && (index === active || index === active + 1)}
-                    play={filmsPlay}
-                    eager={near && Math.abs(index - active) <= 1}
+        {items.map((item, index) => {
+          const wide =
+            item.media === "catalog" ||
+            item.media === "music" ||
+            item.media === "lock"
+          const selected = index === active
+          return (
+            <div
+              key={item.media}
+              ref={(node) => {
+                slideRefs.current[index] = node
+              }}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}`}
+              className="flex w-full shrink-0 snap-center flex-col items-center gap-5 md:gap-6"
+            >
+              {/* Hold the top edge steady as the recording aspect ratio changes. */}
+              <div className="relative flex aspect-[3200/2196] w-full items-start justify-center md:aspect-[3200/1955]">
+                <div
+                  className={cn(
+                    "w-full transition-opacity duration-300 ease-apple motion-reduce:transition-none",
+                    !wide && "md:w-[89%]",
+                    !selected && "opacity-60"
+                  )}
+                >
+                  <FilmGroupContext.Provider value={group}>
+                    <FeaturePreview
+                      name={item.media}
+                      active={selected}
+                      keyboard={wide ? "wide" : "standard"}
+                    />
+                  </FilmGroupContext.Provider>
+                </div>
+                {!selected && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`View ${item.caption}`}
+                    className="absolute inset-0 cursor-pointer"
+                    onClick={() => goTo(index)}
                   />
-                  {item.media.overlay === "lock-screen" ? (
-                    <LockScreenOverlay layout="tall" />
-                  ) : null}
-                </div>
-                {/* Wider: the full screen on a drawn Mac lid 44px under the
-                    caption, sized from the card's height so the card's
-                    edge cuts only its chin and the screen's lowest tenth,
-                    the way Apple crops through a device. */}
-                <div className="relative hidden flex-1 md:block">
-                  <div className="absolute top-11 left-1/2 aspect-[878/593] h-[calc((100%-2.75rem)*1.12)] -translate-x-1/2">
-                    <MacFrame kind="lid">
-                      <SlideShot
-                        shot={item.media.screen ?? {}}
-                        alt={item.media.alt}
-                        loop={item.media.loop ?? false}
-                        query={WIDE_QUERY}
-                        current={index === active}
-                        load={filmsLoad && (index === active || index === active + 1)}
-                        play={filmsPlay}
-                        eager={near && Math.abs(index - active) <= 1}
-                      />
-                      {item.media.overlay === "lock-screen" ? (
-                        <LockScreenOverlay layout="screen" />
-                      ) : null}
-                    </MacFrame>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        ))}
+                )}
+              </div>
+              <div
+                className={cn(
+                  "w-full max-w-copy text-center text-balance transition-opacity duration-300 ease-apple motion-reduce:transition-none",
+                  !selected && "opacity-0"
+                )}
+              >
+                <p className="text-[19px] leading-[1.21] font-semibold tracking-[0.012em] text-night-ink md:text-[24px] md:leading-[1.17] md:tracking-[0.009em] lg:text-title lg:leading-[1.143] lg:tracking-[0.007em]">
+                  {item.caption}
+                </p>
+                {item.note ? (
+                  <p className="mt-2 text-fine text-night-soft">{item.note}</p>
+                ) : null}
+              </div>
+            </div>
+          )
+        })}
       </div>
 
-      <div className="mt-6 flex items-center justify-center gap-3 px-4 md:mt-10 md:gap-3.5 md:px-6">
+      <div
+        id="home-highlights-controls"
+        className="mt-6 flex items-center justify-center gap-3 md:mt-8"
+      >
         {/* Bencho's step player (owner, 2026-12-09): the bar eases from
             dot to dot, the dots it crosses ripple in its wake, and the
             visited ones stay inked. The gallery keeps its own clock rules
             (on screen, not hovered, not keyboard-focused). */}
-        <div className="spl-tokens flex h-14 items-center rounded-full bg-paper-sunk/80 px-6 backdrop-blur-xl">
+        <div className="spl-tokens flex h-11 items-center rounded-full bg-night-tile/90 px-5 backdrop-blur-xl md:h-12">
           <StepTrack
             count={count}
             at={active}
             running={running}
-            pace={items[active]?.seconds ?? DEFAULT_SECONDS}
+            pace={items[active].seconds}
             onPick={goTo}
             onFull={() => advanceRef.current()}
             labelFor={(index) =>
-              `Show slide ${index + 1} of ${count}: ${items[index]?.lines[0] ?? ""}`
+              `Show slide ${index + 1} of ${count}: ${items[index].caption}`
             }
             dot={8}
             bar={48}
@@ -687,7 +339,7 @@ export function HighlightsGallery({
           type="button"
           onClick={onToggle}
           aria-label={toggleLabel}
-          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-paper-sunk/80 text-ink-strong backdrop-blur-xl transition-[background-color,scale] duration-200 ease-apple hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-[0.96] motion-reduce:transition-none"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-night-tile/90 text-night-ink backdrop-blur-xl transition-[background-color,scale] duration-200 ease-apple hover:bg-night-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action active:scale-[0.96] motion-reduce:transition-none md:size-12"
         >
           {ended ? (
             <svg

@@ -1,8 +1,12 @@
+import { MacWallAppIcon } from "@/components/brand/app-icon"
 import { Faq } from "@/components/product/faq"
-import { RenderWhenNear } from "@/components/product/layout"
+import { GetMacWall } from "@/components/product/get-macwall"
+import { Container, RenderWhenNear, Section } from "@/components/product/layout"
+import { PricingAction } from "@/components/product/tracked-action"
 import { macwallHomeFaq } from "@/lib/macwall-pricing-copy"
+import { macwallTrial } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
 
-import { CloserLook } from "./closer-look.client"
 import { Compare } from "./compare"
 import { Family } from "./family"
 import { Highlights } from "./highlights"
@@ -12,7 +16,7 @@ import { StoryCatalog } from "./story-catalog"
 import { StoryLockScreen } from "./story-lock-screen"
 import { StoryMusic } from "./story-music"
 import { StoryNotch } from "./story-notch"
-import { StoryPerformance } from "./story-performance"
+import { StoryBattery, StoryPerformance } from "./story-performance"
 
 /**
  * Everything on the landing page after the hero, shared by the home and the
@@ -29,9 +33,6 @@ export function LandingSections() {
         <StoryCatalog />
       </RenderWhenNear>
       <RenderWhenNear>
-        <CloserLook />
-      </RenderWhenNear>
-      <RenderWhenNear>
         <StoryLockScreen />
       </RenderWhenNear>
       <RenderWhenNear>
@@ -45,6 +46,7 @@ export function LandingSections() {
       </RenderWhenNear>
       <RenderWhenNear>
         <StoryPerformance />
+        <StoryBattery />
       </RenderWhenNear>
       <RenderWhenNear>
         <Family />
@@ -65,6 +67,48 @@ export function LandingSections() {
           }}
         />
       </RenderWhenNear>
+      <LandingCta />
     </>
+  )
+}
+
+function LandingCta() {
+  const pill =
+    "h-12 px-5 text-[15px] tracking-[-0.016em] max-[375px]:w-56 md:h-[52px] md:px-7"
+
+  return (
+    <Section
+      tone="light"
+      space="none"
+      aria-labelledby="landing-cta-title"
+      data-closing-cta=""
+      className="pb-24 md:pb-36"
+    >
+      <Container width="page" className="flex flex-col items-center text-center">
+        <MacWallAppIcon size={88} />
+        <h2
+          id="landing-cta-title"
+          className="mt-8 text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-headline-sm"
+        >
+          Ready to bring your desktop to life?
+        </h2>
+        <p className="mt-4 text-lede text-balance text-ink-soft md:text-[19px] md:leading-[1.42] md:tracking-[0.012em]">
+          Try MacWall free for {macwallTrial.hours}&nbsp;hours.{" "}
+          <span className="max-sm:block">Pay once to keep it.</span>
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 font-semibold">
+          <GetMacWall location="landing_closing" size="lg" className={pill}>
+            Download for macOS
+          </GetMacWall>
+          <PricingAction
+            location="landing_closing"
+            size="lg"
+            className={cn(pill, "bg-wash-deep text-link hover:bg-wash active:bg-wash-deep")}
+          >
+            See pricing
+          </PricingAction>
+        </div>
+      </Container>
+    </Section>
   )
 }

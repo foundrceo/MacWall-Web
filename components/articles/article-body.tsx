@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { ContentVideo } from "@/components/product/content-video.client"
 import { Container } from "@/components/product/layout"
 import { Prose } from "@/components/product/prose"
 import type {
@@ -214,21 +215,11 @@ function ArticleImage({ block }: { block: ContentImageBlock }) {
   )
 }
 
-/** A recording with native controls; only the poster loads until play. */
+/** A recording with native controls; the chapter links stay below the player. */
 function ArticleVideo({ block }: { block: ContentVideoBlock }) {
   return (
     <figure>
-      <video
-        src={block.src}
-        poster={block.poster}
-        width={block.width}
-        height={block.height}
-        controls
-        playsInline
-        preload="none"
-        aria-label={block.caption}
-        className="bg-paper-alt"
-      />
+      <ContentVideo block={block} className="bg-paper-alt" />
       <figcaption>{block.caption}</figcaption>
       {block.clips && block.clips.length > 0 ? (
         <ol

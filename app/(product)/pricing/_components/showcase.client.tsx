@@ -10,29 +10,19 @@ import {
   useSyncExternalStore,
 } from "react"
 
-import { Film } from "@/components/product/film.client"
+import { FeaturePreview, type PreviewName } from "@/components/product/feature-preview"
 import { FilmGroupContext } from "@/components/product/film-group.client"
-import { MacFrame } from "@/components/product/mac-frame"
 import { PlayMark, StepTrack } from "@/components/product/step-player.client"
-import { prefersLightweightMedia } from "@/lib/deferred-media"
+import { prefersDataSaver } from "@/lib/deferred-media"
 import { cn } from "@/lib/utils"
-
-type ShowcaseFilm = {
-  src: string
-  poster: string
-  endFrame: string
-  label: string
-}
 
 export type ShowcaseSlide = {
   title: string
   body: string
   /** How long the slide stays: its film's length. */
   seconds: number
-} & (
-  | { film: ShowcaseFilm; pair?: undefined }
-  | { film?: undefined; pair: { display: ShowcaseFilm; laptop: ShowcaseFilm } }
-)
+  media: PreviewName
+}
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
 
@@ -45,14 +35,13 @@ function subscribeReduce(onChange: () => void) {
 const noSubscribe = () => () => {}
 
 /**
- * A Mac on black that plays one feature after another, with its name under it
+ * A showcase that plays one feature after another, with its name under it
  * and the home highlights' step player at the foot.
  *
  * - It moves on only while it is on screen and nobody is pointing at it or
  *   has the keyboard in it, and never by itself under reduced motion or
  *   Save-Data. The round button stops and starts everything (WCAG 2.2.2).
- * - Only the current slide's film loads; the next slide's start frame is
- *   fetched ahead, so a change never shows an empty screen.
+ * - Only the current film loads; keep the adjacent posters warm.
  * - Every caption is in the HTML, in one grid cell, so the panel keeps its
  *   height. Only the current one is read out or shown.
  */
@@ -63,8 +52,6 @@ export function ShowcasePlayer({
 }) {
   const root = useRef<HTMLElement>(null)
   const [at, setAt] = useState(0)
-  /** The slide before, kept under the new one while it fades in. */
-  const [before, setBefore] = useState(0)
   const [intent, setIntent] = useState<"play" | "pause" | null>(null)
   const [seen, setSeen] = useState(false)
   const [held, setHeld] = useState(false)
@@ -75,7 +62,7 @@ export function ShowcasePlayer({
   )
   const lightweight = useSyncExternalStore(
     noSubscribe,
-    prefersLightweightMedia,
+    prefersDataSaver,
     () => false
   )
   const playing = intent ? intent === "play" : !reduced && !lightweight
@@ -84,7 +71,6 @@ export function ShowcasePlayer({
   const go = (index: number) => {
     const next = (index + slides.length) % slides.length
     if (next === at) return
-    setBefore(at)
     setAt(next)
   }
 
@@ -99,18 +85,7 @@ export function ShowcasePlayer({
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    if (!seen) return
-    const next = slides[(at + 1) % slides.length]
-    for (const film of next.film
-      ? [next.film]
-      : [next.pair.display, next.pair.laptop]) {
-      new Image().src = film.poster
-    }
-  }, [seen, at, slides])
-
   const slide = slides[at]
-  const last = slides[before]
   const round =
     "flex size-11 shrink-0 items-center justify-center rounded-full bg-night-tile text-night-ink transition-[background-color,scale] duration-200 ease-apple hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-night motion-reduce:transition-none"
 
@@ -132,68 +107,19 @@ export function ShowcasePlayer({
         className="flex h-full flex-col rounded-tile bg-night p-5 font-system text-night-ink squircle sm:p-8"
       >
         <div className="my-auto py-8 sm:py-10">
-          <div className="relative mx-auto max-w-[600px]">
-            <div
-              className={cn(
-                "transition-opacity duration-300 ease-out motion-reduce:transition-none",
-                slide.pair && "opacity-0"
-              )}
-              aria-hidden={slide.pair ? true : undefined}
-            >
-              <MacFrame finish="dark" shadow={false}>
-                <div className="relative size-full bg-night">
-                  {last.film ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={last.film.endFrame}
-                      alt=""
-                      className="absolute inset-0 size-full object-cover"
-                    />
-                  ) : null}
-                  {slide.film ? (
-                    <div
-                      key={at}
-                      className="absolute inset-0 transition-opacity duration-500 ease-out motion-reduce:transition-none starting:opacity-0"
-                    >
-                      <Film
-                        {...slide.film}
-                        fill
-                        tone="dark"
-                        shape="none"
-                        priority={at === 0}
-                      />
-                    </div>
-                  ) : null}
-                </div>
-              </MacFrame>
-            </div>
-            {slide.pair ? (
+          <div className="relative mx-auto aspect-[3664/2245] max-w-[600px]">
+            {slides.map(({ media }, index) => (
               <div
-                key={at}
-                className="absolute inset-0 flex items-end justify-center transition-opacity duration-500 ease-out motion-reduce:transition-none starting:opacity-0"
+                key={media}
+                aria-hidden={index !== at}
+                className={cn(
+                  "absolute inset-0 transition-opacity duration-500 ease-out motion-reduce:transition-none",
+                  index !== at && "opacity-0"
+                )}
               >
-                <div className="w-[68%]">
-                  <MacFrame kind="display" finish="dark" shadow={false}>
-                    <Film
-                      {...slide.pair.display}
-                      fill
-                      tone="dark"
-                      shape="none"
-                    />
-                  </MacFrame>
-                </div>
-                <div className="-ml-[14%] w-[46%]">
-                  <MacFrame finish="dark" shadow={false}>
-                    <Film
-                      {...slide.pair.laptop}
-                      fill
-                      tone="dark"
-                      shape="none"
-                    />
-                  </MacFrame>
-                </div>
+                <FeaturePreview name={media} active={index === at} priority={index === 0} />
               </div>
-            ) : null}
+            ))}
           </div>
           <div
             className="mx-auto mt-8 grid max-w-[22em] text-center text-[19px] leading-[1.42] tracking-[0.012em] sm:mt-10 sm:text-[21px] sm:leading-[1.38] sm:tracking-[0.011em]"

@@ -15,9 +15,8 @@ import { WallpaperCardVideo } from "./wallpaper-card-video.client"
  * some thumbs were cut with),
  * the name (17px 600) and category (14px, muted) under it, and optional
  * small badges. The whole card links to the wallpaper's page
- * (wallpaperDetailPath). Server component; the hover preview is a small
- * island (wallpaper-card-video.client.tsx): mouse hover only, motion-safe,
- * lazy, the preview file never the master.
+ * (wallpaperDetailPath). Visible cards play a muted preview on desktop and
+ * touch screens. Offscreen cards only show the poster. Never use the master.
  *
  * The root carries id `wallpaper-card-<id>` and `data-wallpaper-id`, which
  * the gallery's return-to-card scroll (lib/public-catalog/gallery-return-state)
@@ -31,7 +30,7 @@ import { WallpaperCardVideo } from "./wallpaper-card-video.client"
  *               pass it when you know)
  *   auto4k      add a "4K" badge when the resolution is 3840 wide or more
  *               (default true)
- *   preview     hover video preview (default true)
+ *   preview     inline video preview (default true)
  *   headingAs   element for the name: "h3" (default) | "h2" | "p"
  *   className   extra classes on the root
  */

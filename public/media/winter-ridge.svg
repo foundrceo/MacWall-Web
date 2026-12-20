@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 48" fill="none">
+  <defs>
+    <linearGradient id="haze" x2="1" y2="0">
+      <stop stop-color="#82d5ff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#82d5ff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="fir">
+      <path fill="#092956" d="M0 0-4 10-2 9-7 18-4 17-10 26-5 25-13 36 0 34 13 36 5 25 10 26 4 17 7 18 2 9 4 10Z"/>
+      <path fill="#d4edff" d="M0 0-4 10 0 7 3 9ZM-2 10-7 18-1 14 4 16 0 12ZM-4 17-10 26-2 21 3 23-1 19ZM-6 26-13 36-4 30 4 32-1 28Z"/>
+    </g>
+    <path id="arm" d="M0 0V-9M-3-7 0-4 3-7"/>
+    <g id="flake" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#arm"/><use href="#arm" transform="rotate(60)"/>
+      <use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/>
+      <use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <path fill="url(#haze)" d="M0 0H420V48H0Z"/>
+  <!-- Distant ice and the lit faces of the peaks. -->
+  <path fill="#94c9f5" opacity=".42" d="M0 32 54 19 85 34 141 12 165 26 183 20 206 34 234 27 276 48H0Z"/>
+  <path fill="#e5f6ff" opacity=".72" d="m111 24 30-12 18 11-19-7-2 5-4-2-12 7 3-5Zm55 4 17-8 12 8-13-5-9 6 3-5Z"/>
+  <path fill="#457fbf" d="m0 33 45-15 14 3L87 6l15 11 8-2 39 19 20-4 23 9 30 9H0Z"/>
+  <path fill="#f1faff" d="m15 28 30-10 14 3L87 6l15 11 8-2 39 19-32-12-8-4-4 4-10-5-7-7-3 10-4-3-15 14 4-10-17 6 4-4-12-2Z"/>
+  <path fill="#9ed5fb" d="M87 6 70 21 53 27l6-6Zm0 0 3 17 12 6-5-10-2-2-7-7Zm23 9 11 13 28 6Z"/>
+  <path fill="#144883" d="M0 32 30 26 65 35 109 26 152 41 193 38 243 48H0Z"/>
+  <g opacity=".75">
+    <use href="#fir" transform="translate(125 25) scale(.55)"/>
+    <use href="#fir" transform="translate(137 29) scale(.46)"/>
+    <use href="#fir" transform="translate(149 27) scale(.65)"/>
+    <use href="#fir" transform="translate(165 34) scale(.4)"/>
+  </g>
+  <path fill="#bcdeff" d="M0 33Q32 27 75 38T176 44L215 48H0Z"/>
+  <path fill="#17477e" d="M0 39Q30 25 83 41L155 48H0Z"/>
+  <use href="#fir" transform="translate(6 26) scale(.73)"/>
+  <use href="#fir" transform="translate(28 7) scale(1.22)"/>
+  <use href="#fir" transform="translate(50 18) scale(.92)"/>
+  <use href="#fir" transform="translate(65 28) scale(.63)"/>
+  <use href="#fir" transform="translate(92 20) scale(.88)"/>
+  <use href="#fir" transform="translate(108 31) scale(.52)"/>
+  <use href="#flake" transform="translate(11 13) scale(.7)"/>
+  <use href="#flake" transform="translate(223 12) rotate(15) scale(.68)" opacity=".8"/>
+  <use href="#flake" transform="translate(310 28) rotate(-12)" opacity=".9"/>
+  <path stroke="white" stroke-width="2" stroke-linecap="round" opacity=".78" d="M38 7h0m18 6h0m50-8h0m18 6h0m36-5h0m18 8h0m16-7h0m8 15h0m35 12h0m11-18h0m16 10h0m18-18h0m9 30h0m44-22h0m18 15h0m19-22h0m21 14h0m18 15h0"/>
+</svg>

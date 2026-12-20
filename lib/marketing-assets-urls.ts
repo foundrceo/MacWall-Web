@@ -59,12 +59,65 @@ export const MARKETING_HERO_VIDEO_MP4_720_PATH = marketingAssetPublicUrl(
 export const MARKETING_HERO_VIDEO_MP4_MOBILE_PATH = marketingAssetPublicUrl(
   "hero/hero-video-mobile.mp4"
 )
-export const MARKETING_BEND_VIDEO_MP4_URL =
-  marketingAssetPublicUrl("hero/bend-demo.mp4")
-export const MARKETING_LOCK_SCREEN_VIDEO_MP4_URL =
-  marketingAssetPublicUrl("hero/lockscreen.mp4")
-export const MARKETING_MUSIC_SYNC_VIDEO_MP4_URL =
-  marketingAssetPublicUrl("hero/music-sync.mp4")
+
+/** The December captures are 1920×1080. Serve the original at full size
+ * and a 768px H.264 cut on phones. Posters come from the same recordings. */
+function recording(name: string, label: string) {
+  return {
+    src: marketingAssetPublicUrl(`${name}.mp4`),
+    srcPhone: `/media/home/${name}-small.mp4`,
+    poster: `/media/home/${name}.avif`,
+    label,
+  }
+}
+
+export const productFilms = {
+  hero: {
+    src: MARKETING_HERO_VIDEO_MP4_PATH,
+    srcPhone: MARKETING_HERO_VIDEO_MP4_MOBILE_PATH,
+    poster: MARKETING_HERO_VIDEO_POSTER_PATH,
+    posterPhone: MARKETING_HERO_VIDEO_POSTER_SMALL_PATH,
+    label: "MacWall on a Mac: a lime-green BMW on the desktop, browsing the wallpaper collection and setting a rocket launch as the live wallpaper.",
+  },
+  collection: recording(
+    "WallpaperCollection",
+    "Scrolling through the wallpaper collection in MacWall on a Mac desktop"
+  ),
+  blossoms: recording(
+    "HomeScreen2",
+    "A silver sports car beneath cherry blossoms on a rain-soaked street"
+  ),
+  hills: recording(
+    "HomeScreen3",
+    "Clouds moving over a sunlit green hillside on the Mac desktop"
+  ),
+  sunset: recording(
+    "HomeScreen4",
+    "A car passing wind turbines at sunset on the Mac desktop"
+  ),
+  halo: recording(
+    "HomeScreen5",
+    "A blue-haired figure with a glowing halo on a dark Mac desktop"
+  ),
+  lock: recording(
+    "LockScreen1",
+    "Snow drifting through a misty forest behind the Mac Lock Screen clock"
+  ),
+  ink: recording(
+    "LockScreen2",
+    "Black-and-white portraits changing behind the Mac Lock Screen clock"
+  ),
+  music: recording(
+    "MusicSync",
+    "A spinning record beside the album cover and lyrics appearing word by word on the desktop"
+  ),
+  // A cut of hero/bend-demo.mp4 with the browser sidebar and tabs obscured.
+  bend: {
+    src: "/media/home/bend-camera.mp4",
+    poster: "/media/home/bend-camera-poster.avif",
+    label: "A MacBook screen frosting and dimming as the lid closes, then clearing as it opens",
+  },
+} as const
 
 export type MarketingVideoSource = {
   src: string

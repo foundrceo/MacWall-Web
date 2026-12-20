@@ -1,3 +1,4 @@
+import { ContentVideo } from "@/components/product/content-video.client"
 import type { ContentBlock } from "@/lib/content/types"
 
 import { renderInlineMarkdown } from "./inline-markdown"
@@ -103,15 +104,7 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
           case "video":
             return (
               <figure key={key}>
-                <video
-                  src={block.src}
-                  poster={block.poster}
-                  width={block.width}
-                  height={block.height}
-                  controls
-                  playsInline
-                  preload="none"
-                />
+                <ContentVideo block={block} />
                 <figcaption>{block.caption}</figcaption>
               </figure>
             )
