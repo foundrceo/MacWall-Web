@@ -50,6 +50,54 @@ export function MacBookKeyboard({
   )
 }
 
+/** Silver keyboard view the owner attached on 2026-12-20 for the Music
+ * story. Cropped to the laptop (1594 × 1370). The screen opening is
+ * 1408 × 931 at (93, 8); the film sits 2px under the bezel.
+ * `wide` drops 139 straight rows from the screen so the opening is
+ * 1408 × 792, matching 16:9 footage. Corners, bezel and keyboard stay. */
+export function MacBookSilver({
+  children,
+  sizes = "(max-width: 767px) 87.5vw, min(87.5vw, 980px)",
+  screen = "standard",
+}: {
+  children: ReactNode
+  sizes?: string
+  screen?: "standard" | "wide"
+}) {
+  const wide = screen === "wide"
+  const height = wide ? 1231 : 1370
+  const base = wide ? "/media/macbook-silver-wide" : "/media/macbook-silver"
+  return (
+    <div
+      data-macbook-pro="silver"
+      className="relative isolate w-full"
+      style={{ aspectRatio: `1594 / ${height}` }}
+    >
+      <div
+        className="absolute overflow-hidden bg-night"
+        style={{
+          inset: `${(6 / height) * 100}% ${(91 / 1594) * 100}% ${(429 / height) * 100}%`,
+          borderRadius: wide ? "2.4% / 4.3%" : "2.4% / 3.6%",
+        }}
+      >
+        {children}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered frame of the supplied mockup */}
+      <img
+        src={`${base}-1594.webp`}
+        srcSet={`${base}-800.webp 800w, ${base}-1594.webp 1594w`}
+        sizes={sizes}
+        width={1594}
+        height={height}
+        alt=""
+        loading="lazy"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 z-10 size-full select-none"
+      />
+    </div>
+  )
+}
+
 // The supplied PROLED frame has a 3024×1986 opening at (320, 46).
 // Only the straight rails change: −285 rows for 16:9, +282 for 4:3.
 // Allow a few pixels of bleed under the bezel to avoid seams.

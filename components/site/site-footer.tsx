@@ -2,7 +2,6 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { MacWallAppIcon } from "@/components/brand/app-icon"
-import { GetMacWall } from "@/components/product/get-macwall"
 import { AFFILIATE_UI_VISIBLE } from "@/lib/macwall-affiliate"
 import { LICENSE_OFFERS } from "@/lib/license/offers.shared"
 import { MAX_EXTRA_SEATS, MACS_PER_KEY } from "@/lib/pricing/mac-seats"
@@ -166,7 +165,6 @@ const directory: FooterGroup[][] = [
       links: [
         { label: "Privacy Policy", href: "/legal/privacy" },
         { label: "Terms of Service", href: "/legal/terms" },
-        { label: "Refund Policy", href: "/legal/refund" },
         { label: "Cookie Policy", href: "/legal/cookies" },
         { label: "All policies", href: "/legal" },
       ],
@@ -306,19 +304,8 @@ export function SiteFooter({
           ))}
         </nav>
 
-        {/* A div: the link is a button with its own sheet on phones. */}
         <div className="pt-5 pb-[11px] md:pt-1">
-          More ways to get {macwall.name}:{" "}
-          <GetMacWall
-            location="site_footer"
-            variant="link"
-            size="sm"
-            sendLabel="send it to your Mac"
-            className="text-fine text-link underline"
-          >
-            download it here
-          </GetMacWall>{" "}
-          or email{" "}
+          Questions: email{" "}
           <a
             href={mailtoSupport}
             className={cn(linkClass, "text-link underline")}

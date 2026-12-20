@@ -3,6 +3,7 @@ import { Film } from "@/components/product/film.client"
 import { productFilms } from "@/lib/marketing-assets-urls"
 import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
 import { Container, Section } from "@/components/product/layout"
+import { MacBookSilver } from "@/components/product/macbook-pro"
 import { MediaSlot } from "@/components/product/media-slot"
 import { SubTitle } from "@/components/product/section-title"
 import { Em, StoryHeader } from "@/components/product/story-header"
@@ -38,6 +39,7 @@ type Card = {
   poster?: string
   /** Where a card's crop holds on narrow phones (default centre). */
   mediaClassName?: string
+  slotClassName?: string
   /** The phone film and start frame (a cut that keeps the subject in). */
   videoPhone?: string
   posterPhone?: string
@@ -72,39 +74,47 @@ const ROWS: readonly Row[] = [
         mediaClassName: "max-sm:object-left",
       },
       {
+        big: true,
         title: "Edge Glow.",
         body: "A band of light in the cover’s colors travels around your screen and follows the notch, brightest as the beat lands.",
-        media: "A dark desktop edged in warm light from the cover",
-        size: "870×1380",
-        alt: "Edge Glow: a band of light in the cover’s colors running along the edge of the screen",
-        video: `${M}/music-edge-glow.mp4`,
-        poster: `${M}/music-edge-glow-poster.avif`,
+        media: "A MacBook screen with Edge Glow along the edge",
+        size: "1200×920",
+        alt: "Edge Glow: a white band of light along the edge of a MacBook screen, following the notch",
+        src: `${M}/music-edge-glow-owner.avif`,
       },
       {
+        big: true,
         title: "Sleeve, Turntable, Big Record.",
         body: "The record slides out, the arm comes down, and it plays what you play.",
         media: "The desktop with the record sliding out of its sleeve",
-        size: "870×1380",
-        alt: "A record spinning on the desktop, the cover of “Midnight Echoes” beside it with the title and artist below",
-        video: `${M}/music-record.mp4`,
-        poster: `${M}/music-record-poster.avif`,
-        mediaClassName: "object-center",
+        size: "814×546",
+        alt: "A record sliding out of its sleeve, the cover of “Loser” by Tame Impala with the title and artist below",
+        src: `${M}/music-record-sleeve.avif`,
+        // On a phone the card is nearly square. Show the whole still so the
+        // sleeve, the record and the title all stay in.
+        mediaClassName: "max-sm:object-contain",
+        slotClassName: "bg-night",
       },
       {
+        big: true,
         title: "Listening Journal.",
         body: "An opt-in recap of today and the last 7 and 30 days, kept only on your Mac and saved as a picture when you like.",
         media:
-          "A Listening Journal recap card for the last 7 days: plays, time listened, top songs and artists",
-        size: "870×1380",
-        alt: "A Listening Journal “My Week in Music” card: plays, time listened, top songs and top artists on a purple gradient (demo data)",
-        src: `${M}/music-listening-journal.avif`,
+          "Spotify open on the Aura Songs playlist, with the playing song and a lyrics preview",
+        size: "1200×926",
+        alt: "Spotify on the Aura Songs playlist by foundrceo: Top Dawg by ALBLAK 52 and Icegergert playing, with a lyrics preview",
+        src: `${M}/music-listening-journal-spotify.avif`,
+        // The Spotify window is a little taller than the card. Keep the
+        // playlist, the song and the lyrics preview all in.
+        mediaClassName: "object-contain",
+        slotClassName: "bg-night",
       },
     ],
   },
   {
     id: "music-lyrics",
     title: "Lyrics, wherever you look.",
-    subtitle: "On the desktop, in a window, in the menu bar.",
+    subtitle: "On the desktop and in a window.",
     label: "Lyrics features",
     cards: [
       {
@@ -132,28 +142,23 @@ const ROWS: readonly Row[] = [
         mediaClassName: "max-sm:object-left",
       },
       {
-        title: "A floating lyrics window.",
-        body: "A small window floats over your apps. Drag it anywhere, or let clicks pass straight through.",
+        big: true,
+        title: "Compatible with Apple Music and Spotify.",
+        body: "The floating lyrics window follows the song in either app.",
         media:
-          "A compact lyrics window floating over the desktop, the current line highlighted",
-        size: "870×1380",
-        alt: "MacWall’s floating lyrics window over a live wallpaper, showing the line being sung",
-        src: `${M}/music-floating-lyrics-card.avif`,
+          "Apple Music and Spotify playing the same song, shown as the owner sent the shot",
+        size: "1200×920",
+        alt: "Apple Music and Spotify playing Cloud 9 by Megan Thee Stallion",
+        src: `${M}/music-floating-phones-card.avif`,
+        slotClassName: "bg-paper-alt",
       },
       {
-        title: "A lyric line in the menu bar.",
-        body: "The line being sung shows at the top of the screen, so the words stay in view while you work.",
-        media: "Tight crop of the menu bar with the line being sung in it",
-        size: "870×1380",
-        alt: "The menu bar of a Mac with the line being sung in it, over a live wallpaper",
-        src: `${M}/music-menu-bar-line-card.avif`,
-      },
-      {
+        big: true,
         title: "Lyrics Editor.",
         body: "Tap along to time a song by line or by word, and import or export LRC files.",
         media:
           "The Lyrics Editor window: a song’s timestamped lines in the Timing pane, one line being timed word by word with the Lines and Words tap bar",
-        size: "870×1380",
+        size: "870×667",
         alt: "MacWall’s Lyrics Editor timing “Midnight Echoes” word by word: timestamped lines, the line “Calling back the way we knew” selected, the Lines and Words tap bar",
         src: `${M}/music-lyrics-editor.avif`,
       },
@@ -161,10 +166,41 @@ const ROWS: readonly Row[] = [
   },
 ]
 
-/* On phones every card is 320 tall: the big cards' crop then keeps the
-   middle of the Music page, and the tall cards hold their top edge
-   (the menu bar line, the editor's title, the journal's heading). */
+/* Every card in both rows is the wide card, 600×460 from lg and 320 tall
+   on phones. The crops hold the subject: the Music page, the record, the
+   Spotify window, and the floating lyrics over Apple Music and Spotify. */
 function FamilyCard({ card }: { card: Card }) {
+  if (card.title === "Edge Glow." && card.src) {
+    return (
+      <figure className="w-[84vw] max-w-[600px] sm:w-[520px] lg:w-[600px]">
+        <div className="squircle flex h-[320px] w-full flex-col overflow-hidden rounded-tile bg-night sm:h-[420px] lg:h-[460px]">
+          <p className="px-6 pt-6 text-[22px] leading-[1.15] font-semibold tracking-[-0.02em] text-pretty sm:px-8 sm:pt-8 sm:text-[28px]">
+            <span className="text-night-ink">Edge Glow, </span>
+            <span className="text-night-soft">for the late night sessions</span>
+          </p>
+          <div className="relative mt-4 min-h-0 flex-1 sm:mt-5">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the owner’s Edge Glow picture, cropped to the card */}
+            <img
+              src={card.src}
+              alt={card.alt ?? card.media}
+              className="absolute inset-0 size-full object-cover object-left-top"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+        <figcaption className="mt-5 pr-4 font-system">
+          <p className="text-lede font-semibold text-pretty text-ink-strong">
+            {card.title}
+          </p>
+          <p className="mt-1 text-lede text-pretty text-ink-soft">
+            {card.body}
+          </p>
+        </figcaption>
+      </figure>
+    )
+  }
+
   return (
     <figure
       className={cn(
@@ -185,7 +221,10 @@ function FamilyCard({ card }: { card: Card }) {
         posterPhone={card.posterPhone}
         alt={card.alt}
         mediaClassName={cn(!card.big && "object-top", card.mediaClassName)}
-        className="h-[320px] w-full sm:h-[420px] lg:h-[460px]"
+        className={cn(
+          "h-[320px] w-full sm:h-[420px] lg:h-[460px]",
+          card.slotClassName
+        )}
       />
       <figcaption className="mt-5 pr-4 font-system">
         <p className="text-lede font-semibold text-pretty text-ink-strong">
@@ -226,7 +265,16 @@ export function StoryMusic() {
       </Container>
 
       <Container width="page" className="mt-12 md:mt-20">
-        <Film {...productFilms.music} ratio="16 / 9" />
+        <FilmGroup>
+          <MacBookSilver screen="wide">
+            {/* The wide screen matches the 16:9 film, so the desktop fills
+                it with no black bars and no crop. */}
+            <Film {...productFilms.music} fill fit="cover" tone="dark" />
+          </MacBookSilver>
+          <div className="mt-4 flex justify-end md:mt-5">
+            <FilmGroupButton label="the Music film" size="md" />
+          </div>
+        </FilmGroup>
       </Container>
 
       {ROWS.map((row) => (

@@ -8,8 +8,7 @@ import { Tile } from "@/components/product/tile"
 import { cn } from "@/lib/utils"
 
 /**
- * Notch Hub: a film of the real hub, two tiles on how it behaves, then a
- * bento of its tools.
+ * Notch Hub: a film of the real hub, then a bento of its tools.
  *
  * Every picture is the app's own drawing: the hub's production views
  * rendered offscreen at 2x by the app's notch render tests (demo song
@@ -162,66 +161,9 @@ export function StoryNotch() {
         </div>
       </Container>
 
-      <Container width="wide" className="mt-6 md:mt-8">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-          <Tile tone="paper" padding="none">
-            <div className="p-7 md:p-10">
-              <CardText title="Tells you, then steps aside.">
-                A new song, your headphones, the charger, the meeting about to
-                start: it shows at the notch for a moment, then goes. It can
-                wait while a Focus is on.
-              </CardText>
-            </div>
-            <NotchPicture
-              file="notch-card"
-              alt="A card under the notch over a stormy sky: “Design review, in 1 min” with a Join button"
-              className="mt-auto"
-              imgClassName="aspect-[840/460] object-top md:aspect-[1230/740]"
-            />
-          </Tile>
-
-          <Tile tone="paper" padding="none">
-            <div className="p-7 md:p-10">
-              <CardText title="No camera? Your choice.">
-                On a display without a notch, choose a floating pill in the
-                menu bar, a notch of its own, or nothing at all. The same hub
-                opens from it.
-              </CardText>
-            </div>
-            <NotchPicture
-              file="notch-pill"
-              alt="Notch Hub open as a floating pill at the top of a display without a notch: the cover of “Midnight Echoes”, its progress and the controls, with the bar for Home, Shelf and More below"
-              className="mt-auto"
-              imgClassName="aspect-[840/540] object-top md:aspect-[1230/740]"
-            />
-          </Tile>
-        </div>
-      </Container>
-
       <Container width="wide" className="mt-20 md:mt-28">
         <SubTitle title="Small tools, close by." muted="Pin the ones you use." />
         <ul className="mt-8 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-6 md:gap-8">
-          <Tile
-            tone="paper"
-            padding="none"
-            as="li"
-            className="md:col-span-6 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-          >
-            <div className="p-7 md:self-center md:p-10 lg:p-14">
-              <CardText title="Everything you copied.">
-                Search your last 20 copies, filter them, and see colors and
-                pictures before you paste. They stay in memory on your Mac,
-                and passwords are never kept.
-              </CardText>
-            </div>
-            <NotchPicture
-              file="notch-clipboard"
-              alt="Notch Hub’s Clipboard: a search field, filters for Text, Links, Images, Files and Colors, and three copies: an orange color, an image and a PDF"
-              className="md:relative md:min-h-[440px]"
-              imgClassName="aspect-[840/700] object-top md:absolute md:inset-0 md:aspect-auto md:h-full"
-            />
-          </Tile>
-
           <ToolTile
             className="md:col-span-2"
             file="notch-prompter"
