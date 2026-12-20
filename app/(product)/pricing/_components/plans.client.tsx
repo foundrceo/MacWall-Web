@@ -403,7 +403,9 @@ export function PricingPlans() {
               {...(first ? priceSlot("permanentLocalHint") : {})}
               className="mt-1.5 min-h-[1.34em] text-fine text-ink-soft tabular-nums"
             >
-              {license.usdHint}
+              {/* Never empty: the Worker writes the hint into this slot, and
+                  React can only keep text where it has text of its own. */}
+              {license.usdHint ?? "\u00a0"}
             </p>
           </div>
         </div>
