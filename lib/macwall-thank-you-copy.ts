@@ -14,12 +14,12 @@ export const macwallThankYouCopy = {
       body: "Your license key, receipt, and activation steps arrive within a few minutes. Check spam if you don't see them.",
     },
     {
-      title: "Activate Pro in one tap",
-      body: "After checkout you land on macwall.app/activate. MacWall opens on its own and Pro activates with your key. Nothing to copy or paste.",
-    },
-    {
       title: "Download MacWall",
       body: "Haven't installed it yet? Download the app first, then use the activation link from your email.",
+    },
+    {
+      title: "Activate Pro in one tap",
+      body: "After checkout you land on macwall.app/activate. MacWall opens on its own and Pro activates with your key. Nothing to copy or paste.",
     },
   ],
   downloadCta: "Download for Mac",

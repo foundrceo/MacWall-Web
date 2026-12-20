@@ -4,12 +4,14 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import { MacWallBar } from "@/components/gallery/macwall-bar.client"
+import { useClosingBand } from "@/components/gallery/use-closing-band.client"
 import {
   trackSiteEventAfterPaint,
   trackSiteEventClient,
 } from "@/lib/analytics/client"
 import { hasDownloadedInstaller } from "@/lib/installer-seen"
 import { macwall } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
 
 /*
  * The wallpaper-route purchase banner. Trigger logic, storage keys and
@@ -24,7 +26,8 @@ import { macwall } from "@/lib/macwall-site"
  * - cta_click { source: wallpaper_purchase_banner_shown | _dismiss, variant,
  *   view_count, view_threshold } as before.
  * - Marks <html data-macwall-purchase-banner-open> while open; the gallery's
- *   floating download bar gives way to it.
+ *   floating download bar gives way to it. It steps aside itself while the
+ *   page's closing call to action is on screen.
  */
 const DWELL_MS = 15_000
 const PURCHASE_COMPLETE_KEY = "macwall_purchase_complete"
@@ -185,6 +188,7 @@ export function WallpaperPurchaseBanner() {
   }, [onWallpaper, purchased, ready, hidden])
 
   const open = onWallpaper && ready && !hidden && !purchased
+  const atClosingBand = useClosingBand(open)
   // Only read while open, which is never true on the server.
   const variant: "try" | "buy" =
     open && !hasDownloadedInstaller() ? "try" : "buy"
@@ -227,13 +231,22 @@ export function WallpaperPurchaseBanner() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] font-system sm:px-5 sm:pb-10"
+      inert={atClosingBand}
+      className={cn(
+        "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] font-system transition-[opacity,translate] duration-300 ease-apple motion-reduce:transition-opacity sm:px-5 sm:pb-5",
+        // Out of the way of the page's own closing buttons.
+        atClosingBand && "translate-y-4 opacity-0 motion-reduce:translate-y-0"
+      )}
     >
       {open ? (
         <MacWallBar
           role="dialog"
           label={`Unlock ${macwall.name} Pro`}
-          title="Want this one on your desktop?"
+          title={
+            isWallpaperDetailPath(pathname)
+              ? "Want this one on your desktop?"
+              : "Like these on your Mac?"
+          }
           downloadLocation="wallpaper_purchase_banner_try"
           buyLocation="wallpaper_purchase_banner"
           onDismiss={dismiss}

@@ -6,12 +6,14 @@ import { Action } from "@/components/product/action"
 import { Container, Section } from "@/components/product/layout"
 import { JsonLd } from "@/components/seo/json-ld"
 import { webPageWithBreadcrumbsJsonLd } from "@/lib/legal-page-json-ld"
+import { getCurrentRelease } from "@/lib/release/current-release"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import {
   macwall,
   macwallMinimumMacOSVersion,
   macwallTrial,
 } from "@/lib/macwall-site"
+import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { downloadPage } from "@/lib/seo/landing-pages"
 import { createSeoPageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
@@ -74,7 +76,11 @@ function orderGroups(groups: SectionGroup[]): SectionGroup[] {
  * before (lib/seo/landing-pages: downloadPage) laid out as install steps,
  * feature tiles, a requirements list, guide links and the FAQ.
  */
-export default function DownloadPage() {
+/** The version line follows the released version (see the ribbon). */
+export const revalidate = 3600
+
+export default async function DownloadPage() {
+  const release = await getCurrentRelease()
   const origin = canonicalSiteOrigin()
 
   const webPageLd = webPageWithBreadcrumbsJsonLd({
@@ -105,7 +111,7 @@ export default function DownloadPage() {
             <AppMark size={120} />
           </div>
           <p className="mt-8 text-[17px] leading-[1.18] font-semibold tracking-[-0.022em] md:text-eyebrow">
-            {macwall.name} {macwall.currentVersion}
+            {macwall.name} {release.version}
           </p>
           <h1
             id="page-title"
@@ -133,7 +139,7 @@ export default function DownloadPage() {
           <p className="mt-6 text-fine text-ink-soft md:text-[14px] md:leading-[1.43] md:tracking-[-0.016em]">
             Free for {macwallTrial.hours} hours. Requires{" "}
             {macwallMinimumMacOSVersion} or later. Released{" "}
-            {macwall.currentVersionReleasedLabel}.
+            {release.dateLabel}.
           </p>
           {downloadPage.updatedAt ? (
             <p className="mt-2 text-fine text-ink-soft">
@@ -165,7 +171,7 @@ export default function DownloadPage() {
         intro={macwallMarketingCopy.underFooter.lead}
         location="bottom_cta"
         primaryLabel="Download for Mac"
-        pricing={{ label: "Get License" }}
+        pricing={{ label: MARKETING_GET_PRO_CTA }}
       />
     </>
   )

@@ -29,7 +29,7 @@ import {
  * Each answer leads with a 40 to 60 word direct answer (plain text: it is the
  * lead paragraph and the FAQPage answer), then details and links into the
  * docs. Product facts come from the constants in lib/macwall-site.ts, checked
- * against the shipped app (4.1.0); prices come from the sale-aware helper and
+ * against the shipped app (4.3.2); prices come from the sale-aware helper and
  * are computed when the page renders. A question whose answer is a whole docs
  * page (uninstalling, for one) links to that page instead of getting its own.
  */
@@ -156,7 +156,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Synced lyrics in Music and the Notch Hub are not part of Pro: they keep working for everyone.`,
+          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Synced lyrics and the Notch Hub are not part of Pro: they keep working for everyone.`,
         },
         { type: "h2", text: "What Pro costs" },
         {
@@ -368,7 +368,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           href: "/docs/performance-and-battery",
           label: "Performance and battery",
-          description: `Every pause rule in ${name} 4.1.0 and how to measure CPU and energy use yourself.`,
+          description: `Every pause rule in ${name} and how to measure CPU and energy use yourself.`,
         },
         {
           href: "/blog/live-wallpaper-cpu-usage-mac",
@@ -419,6 +419,11 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
             `**${appPlayback.setting}** (${appPlayback.marketing}) converts the Lock Screen video for macOS to play. The first conversion can take a moment.`,
             "In either mode, set the desktop first. To give the Lock Screen its own video, open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**.",
           ],
+        },
+        { type: "h2", text: "Your song and its lyrics" },
+        {
+          type: "p",
+          text: "While music plays, the Lock Screen can also show the scene and lyrics you picked in Music, between the clock and the password field. Turn it on with the lock button on the Music page, or in Settings → Lock Screen. It has no playback buttons.",
         },
         {
           type: "p",
@@ -479,7 +484,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           type: "ol",
           items: [
             `In ${name}, click **Add Wallpaper** and choose **Private**, or press **⌘O**.`,
-            "Drag in up to 10 videos at a time, or click **Choose Videos**.",
+            "Drag in up to 10 videos at a time, or click **Choose Files**.",
             "Click **Add to Library**, then open a video and click **Set Wallpaper**.",
           ],
         },
@@ -548,13 +553,13 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           items: [
             "Choose **All Displays** from the Set Wallpaper menu to synchronize one loop across your screens.",
             "**One display**: open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display under Display.",
-            "**Settings → Displays** lets you choose whether Set Wallpaper changes every display or just the one with the MacWall window. Automatic rotation changes them all.",
+            "**Same wallpaper on all displays** in **Settings → Wallpaper** decides whether Set Wallpaper changes every display or just the one with the MacWall window. Shuffle and Playlists change them all.",
           ],
         },
         { type: "h2", text: "Ultrawide and mixed sizes" },
         {
           type: "p",
-          text: "**Fill screen**, the default, crops the edges so the wallpaper fills each display; **Fit to screen** shows the whole wallpaper (Settings → Wallpaper). For 21:9 and 32:9 monitors, Explore in the app has an Ultrawide filter, and the web gallery has [ultrawide live wallpapers](/wallpapers/display/ultrawide).",
+          text: "**Screen fit** is in Settings → Wallpaper. **Fill** crops the edges so the wallpaper fills each display; **Fit** shows the whole wallpaper. For 21:9 and 32:9 monitors, Explore in the app has an Ultrawide filter, and the web gallery has [ultrawide live wallpapers](/wallpapers/display/ultrawide).",
         },
         { type: "h2", text: "Pausing with several displays" },
         {
@@ -567,7 +572,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/docs/set-a-live-wallpaper",
           label: "Set a live wallpaper",
           description:
-            "Set a wallpaper on every display or just one, plus Shuffle and Day Schedule.",
+            "Set a wallpaper on every display or just one, plus Shuffle and Playlists.",
         },
         {
           href: "/wallpapers/display/ultrawide",
@@ -612,7 +617,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           type: "ol",
           items: [
-            `Update ${name}: Settings → About → **Check Now**, or download the current build from [macwall.app/download](/download).`,
+            `Update ${name}: Settings → Help & About → **Check Now**, or download the current build from [macwall.app/download](/download).`,
             `If the desktop is black, check that ${name} is running (its icon is in the menu bar) and click **Set Wallpaper** again.`,
             `If the Lock Screen or screen saver stopped moving, open System Settings → Wallpaper → Screen Saver: a screen saver picked after ${name} set its own replaces it.`,
           ],
@@ -671,7 +676,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "The one exception" },
         {
           type: "p",
-          text: "[Bend](/bend), which folds the desktop as you close the lid, reads the lid angle of Apple silicon MacBooks, so it isn't offered on Intel Macs.",
+          text: "[Bend](/bend), which frosts and dims the desktop as you close the lid, reads the lid angle of Apple silicon MacBooks, so it isn't offered on Intel Macs.",
         },
         { type: "h2", text: "Playback on Intel" },
         {
@@ -731,7 +736,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           type: "ul",
           items: [
             "Every wallpaper you've downloaded or added yourself, on the desktop, the Lock Screen and the screen saver.",
-            "Shuffle and Day Schedule, with wallpapers already on your Mac. A scheduled one that isn't downloaded yet waits until you're back online.",
+            "Shuffle and Playlists, with wallpapers already on your Mac. A scheduled one that isn't downloaded yet waits until you're back online.",
           ],
         },
         { type: "h2", text: "Going offline for a while" },

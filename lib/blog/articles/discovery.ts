@@ -213,6 +213,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "If the menu bar looks sharp but the scene behind it looks soft, check one edge in the original file before changing your display.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "blurry wallpaper Mac",
       "wallpaper pixelated MacBook",
@@ -261,12 +262,12 @@ export const discoveryArticles: BlogArticleInput[] = [
       ),
       h2("Check the two playback limits in MacWall"),
       steps(
-        "Open **Settings → Playback → Screen fit**. Compare **Fit** with **Fill**. Fit keeps all the edges and can add bars. Fill removes the bars by cropping. Look at the same roofline or tree in both views.",
-        "If you use **MacWall App** playback, note your current **Quality** and **Resolution** choices. For a quick comparison, choose **High Quality** with **Native (Match Display)**. On System Wallpaper, these app rendering controls are hidden.",
-        "Try the same clip with the Mac plugged in. If the change follows the power cable, check **Settings → Battery & Performance → Lower quality on battery**. Restore the setting you prefer after testing."
+        "Open **Settings → Wallpaper → Screen fit**. Compare **Fit** with **Fill**. Fit keeps all the edges and can add bars. Fill removes the bars by cropping. Look at the same roofline or tree in both views.",
+        "On macOS 15, open **More options** on the same page and note your current **Quality** and **Resolution** choices. For a quick comparison, choose **High Quality** with **Native (Match Display)**. On macOS 26 and later these two are not shown.",
+        "Try the same clip with the Mac plugged in. If the change follows the power cable, check **Settings → Battery → Lower quality on battery**. Restore the setting you prefer after testing."
       ),
       p(
-        "In MacWall 4.2.1 a specific resolution cap takes priority over the quality preset. For example, the 1080p limit can still apply after you select High Quality. When Resolution is Native, Balanced limits the longest edge to 1920 pixels and Performance Mode to 1280 pixels."
+        "On macOS 15, a specific resolution cap takes priority over the quality preset. For example, the 1080p limit can still apply after you select High Quality. When Resolution is Native, Balanced limits the longest edge to 1920 pixels and Performance Mode to 1280 pixels."
       ),
       p(
         "If one homemade video still looks soft, compare it with the camera original. Export again from that file using the [video import guide](/docs/import-your-own-videos). Resizing an already compressed copy cannot restore missing texture."
@@ -291,7 +292,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       {
         question: "Why does the picture look blurred only while music plays?",
         answer:
-          "Artwork Ambience can enlarge and soften the album cover behind a sharp square. Switch it off briefly and compare your usual background.",
+          "Then you are looking at a music scene, not at your wallpaper. Its background is made from the colors of the album cover. Turn off Show on Desktop on MacWall’s Music page, or choose the My Wallpaper scene, and compare again.",
       },
       {
         question: "Can I crop a picture without stretching it?",
@@ -311,6 +312,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "Compare one gallery card, its full page and a second clip to narrow down a playback problem.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "Mac wallpaper preview not playing",
       "MacWall gallery thumbnails",
@@ -360,7 +362,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       ),
       h2("Check the Mac app separately"),
       p(
-        "In MacWall, open **Settings → Playback → Play previews while browsing**. With this switch off, the app shows a still until you open a wallpaper. That can be useful on a limited connection. The browser has its own playback rules, so changing this app preference won’t change a website tab."
+        "In MacWall, open **Settings → Wallpaper → Play previews while browsing**. With this switch off, the app shows a still until you open a wallpaper. That can be useful on a limited connection. The browser has its own playback rules, so changing this app preference won’t change a website tab."
       ),
       p(
         "When browsing a large collection, compare [the colors on the posters](/blog/find-wallpapers-by-color-mac) first. Open two candidates and watch each through its loop point. If the preview works and applying the wallpaper stalls, use the [download troubleshooting guide](/blog/mac-wallpaper-download-stuck)."

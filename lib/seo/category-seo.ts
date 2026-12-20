@@ -13,7 +13,7 @@ import type { ContentBlock, ContentFaq } from "@/lib/content/types"
  * category, and no FAQ quotes a price (prices change with sales and region;
  * /pricing is the one place they live).
  *
- * Product facts here match the shipped app (4.2.1): macOS 15 or later on
+ * Product facts here match the shipped app (4.3.2): macOS 15 or later on
  * Apple silicon and Intel, Lock Screen and screen saver on macOS 26 or
  * later, "Set Wallpaper" with a per-display menu, imports in MP4, MOV or
  * M4V during the trial or with Pro.
@@ -77,7 +77,7 @@ export const categorySeo = {
       {
         question: "Do anime live wallpapers work on a MacBook?",
         answer:
-          "Yes. MacWall plays them on any Mac with macOS 15 Sequoia or later, MacBook Air and MacBook Pro included, on Apple silicon and Intel. On battery, Settings → Battery & Performance can pause the wallpaper or lower its quality.",
+          "Yes. MacWall plays them on any Mac with macOS 15 Sequoia or later, MacBook Air and MacBook Pro included, on Apple silicon and Intel. On battery, Settings → Battery can pause the wallpaper or lower its quality.",
       },
       {
         question: "Can I use my Wallpaper Engine anime wallpapers on a Mac?",
@@ -121,12 +121,12 @@ export const categorySeo = {
       {
         question: "Do nature live wallpapers drain a MacBook battery?",
         answer:
-          "Any video wallpaper uses some power. MacWall pauses behind full-screen apps by default, and in Settings → Battery & Performance you can turn on Pause on battery, which holds the frame whenever your Mac is unplugged, or Lower quality on battery. Activity Monitor shows what it uses on your Mac.",
+          "Any video wallpaper uses some power. MacWall pauses behind full-screen apps by default, and in Settings → Battery you can turn on Pause on battery, which holds the frame whenever your Mac is unplugged, or Lower quality on battery. Activity Monitor shows what it uses on your Mac.",
       },
       {
         question: "Can a nature wallpaper change with the time of day?",
         answer:
-          "MacWall's Day Schedule picks a wallpaper by time of day, so a sunrise loop can play in the morning and a night scene later. It switches between whole loops; for one scene whose light shifts slowly, use Apple's built-in dynamic wallpapers.",
+          "MacWall's Playlists picks a wallpaper by time of day, so a sunrise loop can play in the morning and a night scene later. It switches between whole loops; for one scene whose light shifts slowly, use Apple's built-in dynamic wallpapers.",
       },
     ],
     collectionSlugs: [
@@ -200,7 +200,7 @@ export const categorySeo = {
       {
         question: "Does a live wallpaper slow down games on a Mac?",
         answer:
-          "MacWall pauses the wallpaper behind full-screen apps by default. Settings → Battery & Performance also has Pause when your Mac is busy, which gives games, exports and builds the full processor. Activity Monitor shows what it uses on your Mac.",
+          "MacWall pauses the wallpaper behind full-screen apps by default. Settings → Battery also has Pause when your Mac is busy, which gives games, exports and builds the full processor. Activity Monitor shows what it uses on your Mac.",
       },
       {
         question: "Are these wallpapers from the game studios?",
@@ -267,7 +267,7 @@ export const categorySeo = {
       {
         question: "Can I use a different superhero on the Lock Screen?",
         answer:
-          "Yes, on macOS 26 Tahoe or later with MacWall App playback (Settings → Wallpaper → Playback): open a wallpaper and choose Lock Screen Only from the menu next to Set Wallpaper. With System Wallpaper playback, the desktop, Lock Screen and screen saver share one wallpaper.",
+          "Yes, on macOS 26 Tahoe or later, in both playback modes: set your desktop wallpaper first, then open another one and choose Lock Screen Only from the menu next to Set Wallpaper.",
       },
     ],
     collectionSlugs: ["spider-man", "miles-morales", "batman", "marvel"],
@@ -298,7 +298,7 @@ export const categorySeo = {
       {
         question: "Can I keep a dark wallpaper for the Lock Screen only?",
         answer:
-          "Yes, on macOS 26 Tahoe or later with MacWall App playback: open the wallpaper and choose Lock Screen Only from the menu next to Set Wallpaper, and the desktop keeps its own wallpaper.",
+          "Yes, on macOS 26 Tahoe or later: set your desktop wallpaper first, then open the dark one and choose Lock Screen Only from the menu next to Set Wallpaper. The desktop keeps its own wallpaper.",
       },
     ],
     collectionSlugs: ["city", "cyberpunk", "neon", "hacker", "red", "black"],

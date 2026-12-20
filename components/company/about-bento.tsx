@@ -84,7 +84,8 @@ export function AboutBento({ data }: { data: AboutData }) {
               </h2>
               <div
                 className={cn(
-                  "mt-4 max-w-[52rem] space-y-4",
+                  // Two columns on a laptop: a readable measure, no empty side.
+                  "mt-4 max-w-[52rem] space-y-4 lg:max-w-none lg:columns-2 lg:gap-14",
                   type.body,
                   type.links
                 )}
@@ -159,13 +160,9 @@ export function AboutBento({ data }: { data: AboutData }) {
               </h2>
               <Bullets
                 className="mt-5"
-                items={data.checks.map((c) => (
-                  <span key={c.label}>
-                    <strong>{c.label}</strong>
-                    <span className="text-ink-soft">
-                      {": "}
-                      <Rich text={c.value} />
-                    </span>
+                items={data.checks.map((check) => (
+                  <span key={check} className="text-ink-soft">
+                    <Rich text={check} />
                   </span>
                 ))}
               />

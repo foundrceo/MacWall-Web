@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react"
 
 import { actionVariants } from "@/components/product/action"
+import { ChevronDownIcon } from "@/components/product/icons"
 import { cn } from "@/lib/utils"
 
 /**
@@ -52,7 +53,14 @@ export const inlineLink =
   "text-link hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
 
 export const selectClass =
-  "h-11 w-full min-w-0 rounded-full border border-line bg-paper px-4 text-[17px] tracking-[-0.022em] text-ink-strong transition-[border-color,box-shadow] duration-200 ease-apple focus:outline-none focus-visible:border-action focus-visible:ring-4 focus-visible:ring-action/20"
+  "h-11 w-full min-w-0 appearance-none truncate rounded-full border border-line bg-paper pr-11 pl-4 text-[17px] tracking-[-0.022em] text-ink-strong transition-[border-color,box-shadow] duration-200 ease-apple focus:outline-none focus-visible:border-action focus-visible:ring-4 focus-visible:ring-action/20"
+
+/** The kit's chevron over a `selectClass` select; wrap both in a relative box. */
+export function SelectChevron() {
+  return (
+    <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-soft" />
+  )
+}
 
 export const primaryButton = actionVariants({ variant: "primary", size: "md" })
 export const secondaryButton = actionVariants({

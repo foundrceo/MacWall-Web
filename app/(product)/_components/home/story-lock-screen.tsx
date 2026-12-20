@@ -11,26 +11,21 @@ import {
 /**
  * Immersive dark story (the MacBook page's "Think vast." pattern): eyebrow,
  * punchy headline, a film that runs edge to edge on wide screens, body copy
- * beside two stats, then two night tiles: the Lock Screen music player and
- * the two playback modes, each a short paragraph rather than a list.
+ * beside two stats, then two night tiles: music on the Lock Screen and the
+ * two playback modes, each a short paragraph rather than a list.
  *
- * Shipped: live Lock Screen and screen saver (4.0.1–4.0.9), the two modes
- * (4.0.8), Play only on the Lock Screen (4.1.0), the glass Lock Screen
- * player with working buttons, its small card or full-screen cover with
- * live lyrics or what's playing next, Lock Screen Only and Shuffle on the
- * Lock Screen with System Wallpaper (4.1.1). The player's 4.2 changes: on
- * for everyone, and named layouts in Settings › Lock Screen. The 0% CPU figure lives in the Performance story only, so
- * each figure appears once on the page.
+ * Music on the Lock Screen is the Music page's scene and lyrics
+ * (MusicLockSurface): it has no buttons, is off until turned on, keeps the
+ * display on while a song plays (LockScreenAwake) and takes Edge Glow along.
+ * The 0% CPU figure lives in the Performance story only, so each figure
+ * appears once on the page.
  *
  * Media (public/media/home), presented as what it is: the film is the
  * catalog's own "Aurora Over the Lake" playing, with the Lock Screen's
- * date, clock and Touch ID row drawn over it after the app's own Lock
- * Screen render (LockScreenPlayerSceneTests), because a locked Mac can't
+ * date, clock and Touch ID row drawn over it, because a locked Mac can't
  * be screen-recorded; the caption under it says so. Phones get the centre
  * 4:5 cut of the same film (lock-screen-live-phone.mp4), so the clock and
- * date stay readable. The player still is the app's own Lock Screen player
- * render, framed on the player (lock-screen-player-crop.avif), so the clock
- * isn't shown twice in a row.
+ * date stay readable.
  */
 
 const { systemWallpaper, app } = macwallPlaybackModes
@@ -104,18 +99,24 @@ export function StoryLockScreen() {
         </div>
       </Container>
 
-      {/* The Lock Screen player: the app's own render beside its text. */}
+      {/* Music on the Lock Screen: the Music page's scene beside its text. */}
       <Container width="page" className="mt-20 md:mt-28">
-        <div className="squircle grid overflow-hidden rounded-tile bg-night-tile md:grid-cols-2">
-          <MediaSlot
-            tone="dark"
-            shape="none"
-            label="The MacWall Lock Screen player: cover art, the song’s synced lyrics and Touch ID, over the song’s colours"
-            alt="MacWall’s Lock Screen player, drawn by the app: the song “Midnight Echoes” with its cover and progress, its synced lyrics with the sung line lit, and Touch ID or Enter Password below"
-            ratio="4 / 3"
-            size="860×645"
-            src="/media/home/lock-screen-player-crop.avif"
-          />
+        <div className="squircle grid overflow-hidden rounded-tile bg-night-tile lg:grid-cols-[minmax(0,8fr)_minmax(0,7fr)]">
+          {/* 4:3 above the text; beside it, it takes the row's height. */}
+          <div className="relative aspect-[4/3] lg:aspect-auto">
+            <MediaSlot
+              tone="dark"
+              shape="none"
+              label="MacWall's Sleeve scene on a Lock Screen: the record out of its sleeve, the lyrics beside it, the clock above and Touch ID below"
+              alt="A song on the Mac’s Lock Screen, illustrated: the record of “Midnight Echoes” half out of its sleeve with the lyrics beside it, the line being sung lit, the clock above and Touch ID or Enter Password below"
+              ratio="4 / 3"
+              size="1720×1290"
+              video="/media/home/lock-screen-music.mp4"
+              poster="/media/home/lock-screen-music-poster.avif"
+              endFrame="/media/home/lock-screen-music-end.avif"
+              className="absolute inset-0 size-full"
+            />
+          </div>
 
           <div className="grid content-center p-6 font-system md:p-10 lg:p-12">
             <h3 className="text-[24px] leading-[1.17] font-semibold tracking-[0.009em] text-balance md:text-title">
@@ -123,14 +124,16 @@ export function StoryLockScreen() {
               on the Lock Screen.
             </h3>
             <p className="mt-4 text-lede text-pretty text-night-soft">
-              <Em>Play, pause and skip without unlocking.</Em> Keep a small
-              glass card in the corner, or fill the screen with the cover and{" "}
-              <Em>synced lyrics</Em> that light up line by line, or what’s
-              playing next.
+              The scene you pick in Music plays here too, between the clock
+              and the password field, with{" "}
+              <Em>lyrics that light up as they’re sung.</Em> Edge Glow can
+              run around it, and <Em>your display stays on</Em> for as long
+              as the song does.
             </p>
             <p className="mt-6 border-t border-night-line pt-5 text-[14px] leading-[1.43] tracking-[-0.016em] text-pretty text-night-soft">
-              The player is on for everyone. Choose Compact, Full Art, Lyrics
-              or Playing Next, or turn it off, in Settings › Lock Screen.
+              Off until you click the lock button on the Music page. With a
+              low battery, the display may sleep as usual. Picture
+              illustrated.
             </p>
           </div>
         </div>

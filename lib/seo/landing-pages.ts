@@ -67,7 +67,7 @@ export const downloadPage: SeoContentPage = {
         "Open the disk image and drag MacWall to Applications.",
         "Open MacWall from Applications. macOS asks you to confirm an app downloaded from the internet; click Open.",
         "Follow the short setup, then choose **Try Free · 24h** on the last screen, or enter the license key from your purchase email.",
-        "Pick a wallpaper and click Set Wallpaper. Your first loop is playing in a few seconds.",
+        "Pick a wallpaper and click Set Wallpaper. Your desktop stays as it is until you do.",
       ],
     },
     { type: "h2", text: "Getting started" },
@@ -89,7 +89,7 @@ export const downloadPage: SeoContentPage = {
         `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} and later`,
         "Hardware-decoded playback that pauses behind full-screen apps",
         "Menu bar control: play, pause, stop, switch",
-        "Music Sync visuals from the album cover in Apple Music and Spotify, and Bend on Apple silicon MacBooks",
+        "Music scenes with synced lyrics for Apple Music and Spotify, the Notch Hub, and Bend on Apple silicon MacBooks",
         `Import your own ${macwallImportFormatsLabel} clips during the trial or with Pro`,
       ],
     },
@@ -529,7 +529,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         ],
         [
           "Rotation",
-          "Shuffle and a time-of-day Day Schedule",
+          "Shuffle, and Playlists by time of day",
           "Playlists with scheduling and shuffle",
         ],
         ["Full-screen apps", "Pauses behind them", "Pauses behind them"],
@@ -554,7 +554,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
           ? `You want a one-time price below Backdrop's $29.99 lifetime plan: ${price.proText} for ${price.proMacs} Macs.`
           : `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
         "You like the categories in the [catalog](/wallpapers): anime, cars, nature, space, dark and more.",
-        "You want Bend on an Apple silicon MacBook, Music Sync, or a live Screen Saver as well as the Lock Screen.",
+        "You want Bend on an Apple silicon MacBook, music scenes with synced lyrics, or a live Screen Saver as well as the Lock Screen.",
       ],
     },
     { type: "h2", text: "Performance" },
@@ -684,8 +684,8 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
       type: "ul",
       items: [
         `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
-        "You want Bend, Music Sync, or a live Screen Saver as well as the Lock Screen.",
-        "You want rotation by time of day with Day Schedule.",
+        "You want Bend, music scenes with synced lyrics, or a live Screen Saver as well as the Lock Screen.",
+        "You want rotation by time of day with Playlists.",
         "You like what is in the [MacWall catalog](/wallpapers).",
       ],
     },
@@ -895,15 +895,20 @@ export const screenSaverMacPage: SeoContentPage = {
     { type: "h2", text: "What changes with each playback mode" },
     {
       type: "p",
-      text: "Choose a mode in Settings → Wallpaper → Playback. The screen saver behaves a little differently in each.",
+      text: "Choose a mode in Settings → Wallpaper. The screen saver behaves a little differently in each.",
     },
     {
       type: "ul",
       items: [
-        "With **System Wallpaper**, macOS plays the video even after you quit MacWall. In **Settings → Lock Screen → Wallpaper moves**, choose **Only when locked** to keep the desktop on a still frame and let the loop move when the Mac locks or the screen saver starts.",
+        "**System Wallpaper**: macOS plays the video even after you quit MacWall. In **Settings → Lock Screen → Wallpaper moves**, choose **Only when locked** to keep the desktop on a still frame and let the loop move when the Mac locks or the screen saver starts.",
         "**MacWall App**: MacWall plays the desktop while it's open, and Apple's own Aerials player plays a converted copy of the video, without sound, on the Lock Screen and as the screen saver. Turn it on with **Show on Lock Screen and screen saver** in Settings → Lock Screen. The first time a 4K loop goes on the Lock Screen, converting it takes several seconds.",
         "In either mode, set a desktop wallpaper first. For a separate Lock Screen and screen saver video, open a second loop and choose **Lock Screen Only** from the menu next to Set Wallpaper.",
       ],
+    },
+    { type: "h2", text: "Your song on the Lock Screen" },
+    {
+      type: "p",
+      text: "While music plays, MacWall can show the [song's cover and its lyrics on the Lock Screen](/blog/mac-lock-screen-music-player), between the clock and the password field. It is off until you turn it on with the lock button on the Music page. It steps aside when a screen saver starts, and the display stays on while the song plays. To keep the display on for the wallpaper too, turn on **With the wallpaper** in **Settings → Lock Screen**; that uses more battery.",
     },
     { type: "h2", text: "MacWall or Apple's aerial screen savers" },
     {

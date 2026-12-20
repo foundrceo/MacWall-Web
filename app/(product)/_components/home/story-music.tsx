@@ -8,25 +8,21 @@ import { Em, StoryHeader } from "@/components/product/story-header"
 import { cn } from "@/lib/utils"
 
 /**
- * Music story, in Apple's "All in the family" format: a headline and a
- * film of Music Sync (shipped in 4.0.7, stated plainly), then two card rows
- * of features new in MacWall 4.2. One plain line above the rows says so
- * (one line for the lot, not one per card).
+ * Music story, in Apple's "All in the family" format: a headline, a film of
+ * the Music page setting a scene on the desktop, then two card rows: the
+ * scenes and their light, and the lyrics wherever they show.
  *
- * The Music Sync film is frameless, cut from the capture at 1.25x toward
- * the song chip in its corner (desktop) and as a 4:5 phone cut on the chip,
- * so the song the colours come from can be read. The capture's own chip
- * credits the song; it is not repeated under the film.
+ * Facts, from the app: one Music page with eight scenes (MusicScene) and 13
+ * lyric styles (LyricStyleRegistry.galleryIDs), set with Show on Desktop;
+ * Edge Glow follows the beat, the scenes don't, so the copy never says they
+ * do. The floating lyrics window, the menu bar line, the Lyrics Editor and
+ * the Listening Journal are the app's own extras. Everything here is off
+ * until turned on.
  *
- * All media is captured from the app itself (a Debug build, 2026-12-10)
- * playing an original demo track, "Midnight Echoes" by "MacWall Demo", so
- * no label's cover art or lyrics appear. Films play only while on screen
- * and rest on a still under reduced motion; each gallery's films share one
- * play/pause button beside its arrows.
- *
- * Snowfall is built too, but its window is hidden from screenshots and
- * screen recordings by design, so it waits for a camera take (owner step)
- * rather than showing an empty frame.
+ * All media plays the app's own demo song, "Midnight Echoes" by "MacWall
+ * Demo", so no label's cover art or lyrics appear. Films play only while on
+ * screen and rest on a still under reduced motion; each gallery's films
+ * share one play/pause button beside its arrows.
  */
 
 type Card = {
@@ -58,24 +54,70 @@ type Row = {
 
 const M = "/media/home"
 
-const SYNC_LABEL =
-  "Music Sync filling a Mac desktop with slow purple and orange light drawn from the cover of “Midnight Echoes” by MacWall Demo, which is named with its cover in the bottom left corner"
+const FILM_LABEL =
+  "MacWall’s Music page: Big Record, Turntable and Sleeve are tried on the demo song, then Show on Desktop is clicked and the cover, the spinning record and the lyrics of “Midnight Echoes” fill the Mac’s desktop"
 
 const ROWS: readonly Row[] = [
+  {
+    id: "music-scenes",
+    title: "Eight scenes. One click.",
+    subtitle: "Records, covers, colors, or just your wallpaper.",
+    label: "Music scenes and Edge Glow",
+    cards: [
+      {
+        big: true,
+        title: "The whole desktop, for a song.",
+        body: "Melt, Full Cover, Cover, Colors, three kinds of record, or your own wallpaper with only the words. Click one, then Show on Desktop.",
+        media: "The Scenes cards on the Music page of the MacWall window",
+        size: "1800×1380",
+        alt: "The eight scenes on MacWall’s Music page: Melt, Full Cover, Cover, Colors, Sleeve, Turntable, Big Record and My Wallpaper",
+        src: `${M}/music-scenes.avif`,
+        mediaClassName: "max-sm:object-left",
+      },
+      {
+        title: "Edge Glow.",
+        body: "A band of light in the cover’s colors travels around your screen and follows the notch, brightest as the beat lands.",
+        media: "A dark desktop edged in warm light from the cover",
+        size: "870×1380",
+        alt: "Edge Glow: a band of light in the cover’s colors running along the edge of the screen",
+        video: `${M}/music-edge-glow.mp4`,
+        poster: `${M}/music-edge-glow-poster.avif`,
+      },
+      {
+        title: "Sleeve, Turntable, Big Record.",
+        body: "The record slides out, the arm comes down, and it plays what you play.",
+        media: "The desktop with the record sliding out of its sleeve",
+        size: "870×1380",
+        alt: "A record spinning on the desktop, the cover of “Midnight Echoes” beside it with the title and artist below",
+        video: `${M}/music-record.mp4`,
+        poster: `${M}/music-record-poster.avif`,
+        mediaClassName: "object-center",
+      },
+      {
+        title: "Listening Journal.",
+        body: "An opt-in recap of today and the last 7 and 30 days, kept only on your Mac and saved as a picture when you like.",
+        media:
+          "A Listening Journal recap card for the last 7 days: plays, time listened, top songs and artists",
+        size: "870×1380",
+        alt: "A Listening Journal “My Week in Music” card: plays, time listened, top songs and top artists on a purple gradient (demo data)",
+        src: `${M}/music-listening-journal.avif`,
+      },
+    ],
+  },
   {
     id: "music-lyrics",
     title: "Lyrics, wherever you look.",
     subtitle: "On the desktop, in a window, in the menu bar.",
-    label: "Lyrics features, new in MacWall 4.2",
+    label: "Lyrics features",
     cards: [
       {
         big: true,
-        title: "Desktop lyrics, in 24 styles.",
-        body: "Synced lyrics sit behind your windows, just above the wallpaper. Styles range from Aura, which keeps the cover and words clear of your icons, to Typewriter and Liquid Metal.",
+        title: "Lyrics, in 13 styles.",
+        body: "Synced words land as they’re sung, behind your windows. Drift, Big Word, Typewriter, Chat and Receipts are only five of them.",
         media:
-          "A MacBook Pro desktop mid-song: the album cover and word-by-word synced lyrics in the Aura style, in a column clear of the Finder icons, over a dimmed live wallpaper",
+          "A desktop mid-song: synced lyrics in the Drift style over a live wallpaper",
         size: "1800×1380",
-        alt: "Desktop lyrics in the Swell style over the live Sunset at Mount Fuji wallpaper: the lines of “Aura” by Shubh, the one being sung lit word by word",
+        alt: "Lyrics over a live wallpaper of a stormy sky: “Midnight lights across the city sky”, each word landing as it is sung",
         video: `${M}/music-desktop-lyrics.mp4`,
         poster: `${M}/music-desktop-lyrics-poster.avif`,
         // Phones get a square cut on the lyric column, so no line is cut.
@@ -83,21 +125,30 @@ const ROWS: readonly Row[] = [
         posterPhone: `${M}/music-desktop-lyrics-phone-poster.avif`,
       },
       {
+        big: true,
+        title: "Choose by looking.",
+        body: "Every style plays on the Music page before you pick it. Size, font, colors and glow are right beside it.",
+        media: "The Music page of the MacWall window with the All Styles cards",
+        size: "1800×1380",
+        alt: "MacWall’s Music page with the Drift lyric style chosen: Show on Desktop, and below it the cards for Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars and Vine",
+        src: `${M}/music-page.avif`,
+        mediaClassName: "max-sm:object-left",
+      },
+      {
         title: "A floating lyrics window.",
         body: "A small window floats over your apps. Drag it anywhere, or let clicks pass straight through.",
         media:
-          "A compact lyrics window floating over a Safari window, the current line highlighted",
+          "A compact lyrics window floating over the desktop, the current line highlighted",
         size: "870×1380",
-        alt: "MacWall’s floating lyrics window over a mountain-lake wallpaper at sunset, showing the line being sung, “Hold the moment till the sunrise glow”",
+        alt: "MacWall’s floating lyrics window over a live wallpaper, showing the line being sung",
         src: `${M}/music-floating-lyrics-card.avif`,
       },
       {
         title: "A lyric line in the menu bar.",
-        body: "The line being sung shows at the top of the screen, in the menu bar or beside the notch, so the words stay in view while you work.",
-        media:
-          "Tight crop of the top of the screen: the line being sung in the menu bar next to the MacWall icon, or beside the notch when the menu bar is full",
+        body: "The line being sung shows at the top of the screen, so the words stay in view while you work.",
+        media: "Tight crop of the menu bar with the line being sung in it",
         size: "870×1380",
-        alt: "The top of a Mac screen: beside the notch, the song’s cover on the left and the line being sung, “Every colour…”, on the right, over a mountain-lake wallpaper at sunset",
+        alt: "The menu bar of a Mac with the line being sung in it, over a live wallpaper",
         src: `${M}/music-menu-bar-line-card.avif`,
       },
       {
@@ -111,57 +162,10 @@ const ROWS: readonly Row[] = [
       },
     ],
   },
-  {
-    id: "music-extras",
-    title: "Music Studio, and more.",
-    subtitle: "Light, scenes and a look back.",
-    label: "Music Studio and desktop extras, new in MacWall 4.2",
-    cards: [
-      {
-        big: true,
-        title: "Music Studio.",
-        body: "One tab brings together Now Playing, lyrics and your Listening Journal. Tiles turn each place your music shows on or off, with a mini player close by.",
-        media:
-          "The Music Studio tab in the MacWall window: Now Playing with large cover art, the scrubber and controls, and the Where your music shows tiles",
-        size: "1800×1380",
-        alt: "MacWall’s Music Studio, Now Playing: the cover of “Aura” by Shubh, the scrubber and controls, and the Where your music shows tiles",
-        src: `${M}/music-studio.avif`,
-      },
-      {
-        title: "Edge Glow.",
-        body: "Light runs around the edges of your screen in the album’s colors and moves with the music, in four looks: Glow, Comet, Spectrum and Aurora.",
-        media:
-          "A dark MacBook Pro screen edged in soft light taken from the album cover in Now Playing",
-        size: "870×1380",
-        alt: "Edge Glow: light in the album’s colours running along the edges of the screen, over the blue Mac OS Tahoe wallpaper",
-        video: `${M}/music-edge-glow.mp4`,
-        poster: `${M}/music-edge-glow-poster.avif`,
-      },
-      {
-        title: "Desktop Stage.",
-        body: "A turntable, a record sleeve, the cover with its lyrics or one of 12 live scenes plays behind your windows while music plays.",
-        media:
-          "The desktop showing a turntable spinning with the album sleeve leaning beside the deck, the title and progress below",
-        size: "870×1380",
-        alt: "Desktop Stage: a turntable spinning on the desktop with the sleeve of “Aura” by Shubh beside it, the title and progress below",
-        video: `${M}/music-desktop-stage.mp4`,
-        poster: `${M}/music-desktop-stage-poster.avif`,
-      },
-      {
-        title: "Listening Journal.",
-        body: "An opt-in recap of today and the last 7 and 30 days, kept only on your Mac and saved as a picture when you like.",
-        media:
-          "A Listening Journal recap card for the last 7 days: plays, time listened, top songs and artists",
-        size: "870×1380",
-        alt: "A Listening Journal “My Week in Music” card: plays, time listened, top songs and top artists on a purple gradient (demo data)",
-        src: `${M}/music-listening-journal.avif`,
-      },
-    ],
-  },
 ]
 
 /* On phones every card is 320 tall: the big cards' crop then keeps the
-   Music Studio window's tile row, and the tall cards hold their top edge
+   middle of the Music page, and the tall cards hold their top edge
    (the menu bar line, the editor's title, the journal's heading). */
 function FamilyCard({ card }: { card: Card }) {
   return (
@@ -216,24 +220,25 @@ export function StoryMusic() {
           }
           intro={
             <p className="max-md:text-left">
-              <Em>Music Sync turns the cover art into a moving visual,</Em> in
-              time with the beat. It works with{" "}
-              <Em>Apple Music and Spotify,</Em> and it’s in MacWall today.
+              <Em>Pick a scene, pick a lyric style, click Show on Desktop.</Em>{" "}
+              Your song fills the desktop behind your windows, with words that
+              move as they’re sung. It works with{" "}
+              <Em>Apple Music and Spotify.</Em>
             </p>
           }
         />
       </Container>
 
-      {/* Frameless, so the colours fill the width; phones get their own
+      {/* Frameless, so the scene fills the width; phones get their own
           4:5 cut. Only the shown one loads (a hidden film never comes
           near the viewport). */}
       <Container width="page" className="mt-12 md:mt-20">
         <div className="hidden md:block">
           <Film
-            src="/media/home/music-sync-wide.mp4"
-            poster="/media/home/music-sync-wide-poster.avif"
-            endFrame="/media/home/music-sync-wide-end.avif"
-            label={SYNC_LABEL}
+            src="/media/home/music-film-wide.mp4"
+            poster="/media/home/music-film-wide-poster.avif"
+            endFrame="/media/home/music-film-wide-end.avif"
+            label={FILM_LABEL}
             tone="dark"
             shape="tile"
             ratio="16 / 9"
@@ -241,10 +246,10 @@ export function StoryMusic() {
         </div>
         <div className="md:hidden">
           <Film
-            src="/media/home/music-sync-phone.mp4"
-            poster="/media/home/music-sync-phone-poster.avif"
-            endFrame="/media/home/music-sync-phone-end.avif"
-            label={SYNC_LABEL}
+            src="/media/home/music-film-phone.mp4"
+            poster="/media/home/music-film-phone-poster.avif"
+            endFrame="/media/home/music-film-phone-end.avif"
+            label={FILM_LABEL}
             tone="dark"
             shape="tile"
             ratio="4 / 5"
@@ -252,19 +257,8 @@ export function StoryMusic() {
         </div>
       </Container>
 
-      <Container width="wide" className="mt-20 md:mt-28">
-        <div className="flex flex-wrap items-center gap-3 font-system">
-          <p className="text-lede font-semibold text-night-soft">
-            Everything below is new in MacWall 4.2.
-          </p>
-        </div>
-      </Container>
-
-      {ROWS.map((row, index) => (
-        <div
-          key={row.id}
-          className={index === 0 ? "mt-10 md:mt-12" : "mt-20 md:mt-28"}
-        >
+      {ROWS.map((row) => (
+        <div key={row.id} className="mt-20 md:mt-28">
           <Container width="wide">
             <SubTitle
               title={row.title}

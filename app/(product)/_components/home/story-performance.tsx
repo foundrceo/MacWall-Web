@@ -1,3 +1,4 @@
+import { Film } from "@/components/product/film.client"
 import { Container, Section } from "@/components/product/layout"
 import { Stat } from "@/components/product/stat"
 import { Em, StoryHeader } from "@/components/product/story-header"
@@ -9,22 +10,22 @@ import {
 } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
-import { PerformanceFilm } from "./performance-film.client"
-
 /**
  * "Performance and battery": Apple's stats-heavy story, then the battery
- * sub-block. Every figure is a setting's own threshold in the shipped app
- * (4.1.1): Lower quality on battery caps playback at 1080p; Pause when
+ * sub-block. Every figure is a setting's own threshold in the shipped app: Lower quality on battery caps playback at 1080p; Pause when
  * windows cover the desktop waits at 75% covered and plays again under
  * 60%; Pause when your Mac is busy waits at 80% load and plays again under
  * 55%. The catalog's "most in 4K" is lib/macwall-site.ts. "0% after you
  * quit" belongs to the Lock Screen story and is not repeated here. No
  * measured-only-in-a-lab or target numbers belong here.
  *
- * The film is a real take with a line that follows it
- * (performance-film.client.tsx). It plays once and rests on its last
- * frame.
+ * The film is the catalog's own "Autumn Train At Golden Sunset", a 16 s
+ * seamless cut of its 4K file. It replaced a take of a text window going
+ * full screen, which left a blank dark tile for half its length.
  */
+
+const FILM_LABEL =
+  "The live wallpaper “Autumn Train At Golden Sunset”: a small train crosses a stone bridge over a lake at sunset"
 
 const SWITCHES = [
   {
@@ -120,7 +121,30 @@ export function StoryPerformance() {
       </Container>
 
       <Container width="wide" className="mt-14 md:mt-20">
-        <PerformanceFilm />
+        <div className="relative">
+          <div className="hidden md:block">
+            <Film
+              shape="tile"
+              ratio="16 / 9"
+              label={FILM_LABEL}
+              src="/media/home/performance-train-wide.mp4"
+              poster="/media/home/performance-train-wide-poster.avif"
+            />
+          </div>
+          <div className="md:hidden">
+            <Film
+              shape="tile"
+              ratio="1 / 1"
+              label={FILM_LABEL}
+              src="/media/home/performance-train-phone.mp4"
+              poster="/media/home/performance-train-phone-poster.avif"
+            />
+          </div>
+          {/* Sits in the play button's row (56px tall), on its left. */}
+          <p className="pointer-events-none absolute bottom-0 left-0 flex h-14 max-w-[calc(100%-4.5rem)] items-center font-system text-[14px] leading-[1.29] tracking-[-0.016em] text-pretty text-ink-soft">
+            Open a full-screen app and it pauses. Come back and it plays on.
+          </p>
+        </div>
       </Container>
 
       <Container className="mt-20 md:mt-28">
@@ -151,7 +175,7 @@ export function StoryPerformance() {
               {macwallBatteryPolicy.settingsPath}
             </p>
             <ul
-              aria-label="Battery and Performance settings and their defaults"
+              aria-label="Battery settings and their defaults"
               className="squircle mt-3 divide-y divide-line rounded-tile bg-paper-alt px-5 md:px-6"
             >
               {SWITCHES.map((item) => (

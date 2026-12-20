@@ -30,7 +30,7 @@ import {
  * `/docs` answers *how to use MacWall*; `/blog` explains concepts and
  * covers comparisons and news.
  *
- * Every product fact here matches the shipped app (4.2.1) and comes from the
+ * Every product fact here matches the shipped app (4.3.2) and comes from the
  * constants in lib/macwall-site.ts where one exists. Give a page a new
  * `updatedAt` only when its own text changes.
  */
@@ -104,7 +104,7 @@ export const docsPages: DocsPage[] = [
       "macwall macos 27",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -126,7 +126,7 @@ export const docsPages: DocsPage[] = [
         type: "ol",
         items: [
           "Click the MacWall menu bar icon, then **Open MacWall**.",
-          "Pick any wallpaper from **Home** or **Explore**, or press **⌘K** to search.",
+          "Pick any wallpaper from **Home** or **Explore**, or press **⌘K** to search. Your desktop stays as it is until you choose.",
           "Click **Set Wallpaper**. MacWall downloads the video once, then plays it on your desktop with hardware decoding.",
         ],
       },
@@ -138,16 +138,16 @@ export const docsPages: DocsPage[] = [
       {
         type: "ul",
         items: [
-          `**Setting a wallpaper** requires no ${macwallPermissions.never.join(", no ")}. Review optional access in **Settings → Permissions**.`,
+          `**Setting a wallpaper** requires no ${macwallPermissions.never.join(", no ")}. Review optional access in **Settings → Privacy & Permissions**.`,
           "**Music** uses Automation to read and control Apple Music or Spotify. System Audio Recording lets the [music visualizer](/blog/music-visualizer-mac) react to sound. It does not save audio or capture your screen.",
-          "The [Notch Hub](/blog/macbook-notch-external-monitor) uses Accessibility for system popups. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt.",
-          "**Notifications and Open at login (optional)**: offered during setup. Change them later in System Settings → Notifications and in MacWall → Settings → General.",
+          "The [Notch Hub](/blog/macbook-notch-external-monitor) uses Accessibility for system popups. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt. To-Do uses Reminders, and Copy Text uses Screen Recording to read the words in the area you select. Everything is read on your Mac.",
+          "**Notifications and Open MacWall at login (optional)**: change them any time in MacWall → **Settings → General**.",
         ],
       },
       { type: "h2", text: "Updates" },
       {
         type: "p",
-        text: "MacWall can download updates in the background and install them when you quit. Use **Settings → About → Check Now** to check for updates. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
+        text: "MacWall updates itself: it downloads in the background and installs while you are away from your Mac, or when you quit, then opens the way you left it. Change this, or click **Check Now**, in **Settings → Help & About**. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
       },
     ],
     faq: [
@@ -167,7 +167,7 @@ export const docsPages: DocsPage[] = [
       {
         question: "Where does MacWall store downloaded wallpapers?",
         answer:
-          "In the MacWall folder inside ~/Library/Application Support. Settings → Storage shows how much space it uses. See [Uninstall MacWall](/docs/uninstall-macwall) to remove it.",
+          "In the MacWall folder inside ~/Library/Application Support. Settings → Storage & Reset shows how much space it uses. See [Uninstall MacWall](/docs/uninstall-macwall) to remove it.",
       },
     ],
     sources: [appleSources.macOS27Compatibility, appleSources.findMacOSVersion],
@@ -181,7 +181,7 @@ export const docsPages: DocsPage[] = [
     title: "MacWall Menu Bar Controls",
     headline: "Control playback from the menu bar",
     description:
-      "Play, pause, skip, mute, shuffle and stop live wallpapers from the MacWall menu bar icon without opening the full window.",
+      "Play, pause, skip, mute and shuffle live wallpapers from the MacWall menu bar icon without opening the full window, and choose its quick switches.",
     keywords: [
       "macwall menu bar",
       "pause live wallpaper mac",
@@ -189,11 +189,11 @@ export const docsPages: DocsPage[] = [
       "quit macwall",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
-        text: "Click the MacWall icon in the menu bar to pause a wallpaper before a call, switch loops or adjust playback without opening the main window.",
+        text: "Click the MacWall icon in the menu bar to pause a wallpaper before a call, switch loops or adjust playback without opening the main window. Right-click it for a short menu.",
       },
       { type: "h2", text: "What the menu offers" },
       {
@@ -202,26 +202,28 @@ export const docsPages: DocsPage[] = [
           "**Play / Pause**: a paused wallpaper keeps its last frame and decodes nothing until you press Play.",
           "**Previous and Next**: switch to the previous or next wallpaper.",
           "**Sound**: turns the wallpaper's sound on or off. Only wallpapers with sound play audio.",
-          "**Favorite** and **recent wallpapers**: save the one that's playing, or click a recent one to set it again.",
-          "**Shuffle** and **Music Sync** switches, and a **Displays** menu showing what plays on each display.",
-          "**Open MacWall** and the **⋯** menu: Keyboard Shortcuts, Settings, Stop Wallpaper and Quit MacWall.",
+          "**Speed**: from 0.5× to 2×.",
+          "**Favorites**: click one to set it.",
+          "**Six switches** you choose in Settings → General → Menu bar switches. New Macs start with Notch Hub, Edge Glow, Floating Lyrics, Shuffle, Pause on Battery and Keep Awake.",
+          "**Displays**, with more than one connected: what plays on each.",
+          "**Open MacWall** and the **⋯** menu: Open Music, Keyboard Shortcuts, Settings and Quit MacWall.",
         ],
       },
       { type: "h2", text: "Music and lyrics" },
       {
         type: "p",
-        text: "While music plays, use **Desktop lyrics** to show words behind your windows. To see [synced lyrics over apps or in the menu bar](/blog/spotify-apple-music-lyrics-mac), open **Music → Lyrics → Where**. For songs without a timed match, you can [create an LRC file](/blog/create-lrc-file-mac) in the Lyrics Editor.",
+        text: "While music plays, **Show on desktop** puts your song and its words behind your windows. To see [synced lyrics over apps or in the menu bar](/blog/spotify-apple-music-lyrics-mac), open **Settings → Music**. For songs without a timed match, you can [create an LRC file](/blog/create-lrc-file-mac) in the Lyrics Editor.",
       },
       { type: "h2", text: "Good to know" },
       {
         type: "ul",
         items: [
           "Closing the MacWall window doesn't quit MacWall or stop the wallpaper. MacWall keeps running in the menu bar.",
-          "**Stop Wallpaper** gives your own macOS wallpaper back. **Pause** keeps the current frame instead.",
+          "**Stop Wallpaper**, in MacWall's **Wallpaper** menu at the top of the screen, gives your own macOS wallpaper back. **Pause** keeps the current frame instead.",
           `**Quit MacWall** depends on the playback mode (${playbackPath}): with ${systemPlayback.setting} playback (${systemPlayback.minimumMacOS}+) the wallpaper keeps moving after you quit and after a restart; with ${appPlayback.setting} playback the desktop holds a still frame until MacWall opens again.`,
-          `**Open at login** (Settings → General) starts MacWall when you log in, which ${appPlayback.setting} playback needs to keep your desktop moving.`,
+          `**Open MacWall at login** (Settings → General) starts MacWall when you log in, which ${appPlayback.setting} playback needs to keep your desktop moving.`,
           "**Shortcuts in every app**: ⌃⌥⌘P plays or pauses, ⌃⌥⌘M turns sound on or off.",
-          "Hid the icon? Open MacWall from Applications, then turn on **Show MacWall in the menu bar** in Settings → General.",
+          "Hid the icon? MacWall keeps its Dock icon instead. Turn on **Show MacWall in the menu bar** in Settings → General to bring the menu bar icon back.",
         ],
       },
       {
@@ -233,7 +235,7 @@ export const docsPages: DocsPage[] = [
       {
         question: "Can I hide the MacWall menu bar icon?",
         answer:
-          "Yes. Turn off Show MacWall in the menu bar in Settings → General. MacWall keeps working; to get back to it, open MacWall from Applications.",
+          "Yes. Turn off Show MacWall in the menu bar in Settings → General. MacWall keeps working and keeps its Dock icon, so you can always get back to it.",
       },
       {
         question: "Does pausing keep the wallpaper on screen?",
@@ -242,7 +244,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Does the wallpaper keep playing after I quit MacWall?",
-        answer: `With ${systemPlayback.setting} playback on ${systemPlayback.minimumMacOS} or later, yes: macOS plays it, even after a restart. With ${appPlayback.setting} playback the desktop holds a still frame until MacWall opens again. To get your own wallpaper back, choose Stop Wallpaper.`,
+        answer: `With ${systemPlayback.setting} playback on ${systemPlayback.minimumMacOS} or later, yes: macOS plays it, even after a restart. With ${appPlayback.setting} playback the desktop holds a still frame until MacWall opens again. To get your own wallpaper back, choose Stop Wallpaper in MacWall's Wallpaper menu.`,
       },
     ],
   }),
@@ -263,7 +265,7 @@ export const docsPages: DocsPage[] = [
       "macwall system wallpaper",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -291,7 +293,7 @@ export const docsPages: DocsPage[] = [
         type: "ul",
         items: [
           `**${systemPlayback.setting}** (${systemPlayback.minimumMacOS}+, the default for new installs): ${systemPlayback.summary} ${systemPlaybackCpuSentence}`,
-          `**${appPlayback.setting}** (${appPlayback.minimumMacOS}+): ${appPlayback.summary} Turn on Open at login (Settings → General) to keep it running.`,
+          `**${appPlayback.setting}** (${appPlayback.minimumMacOS}+): ${appPlayback.summary} Turn on Open MacWall at login (Settings → General) to keep it running.`,
         ],
       },
       { type: "h2", text: "From the web gallery" },
@@ -305,12 +307,12 @@ export const docsPages: DocsPage[] = [
         items: [
           "Choose **All Displays** from the Set Wallpaper menu to use the same loop across your screens.",
           "**One display**: open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display under Display.",
-          "**Settings → Displays** lets you choose whether Set Wallpaper changes all displays or just the display with the MacWall window.",
+          "With two displays or more, **Same wallpaper on all displays** in **Settings → Wallpaper** decides whether Set Wallpaper changes all displays or just the one with the MacWall window.",
           "MacWall remembers each display's wallpaper for each monitor setup, so unplugging and reconnecting a display brings its wallpaper back.",
-          "**Fill screen** crops the edges and **Fit to screen** shows the whole wallpaper (Settings → Wallpaper).",
+          "**Screen fit** (Settings → Wallpaper): **Fill** crops the edges and **Fit** shows the whole wallpaper.",
         ],
       },
-      { type: "h2", text: "Shuffle and Day Schedule" },
+      { type: "h2", text: "Shuffle and Playlists" },
       {
         type: "p",
         text: `${macwallRotation.summary} Both modes update all displays, even if you normally set wallpapers on one display at a time.`,
@@ -361,7 +363,7 @@ export const docsPages: DocsPage[] = [
       "mov wallpaper mac",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -372,7 +374,7 @@ export const docsPages: DocsPage[] = [
         type: "ol",
         items: [
           "Click **Add Wallpaper** in the MacWall toolbar or press **⌘O**.",
-          "Pick **Private**, then drag your videos in or click **Choose Videos**. You can add up to 10 at a time.",
+          "Pick **Private**, then drag your videos in or click **Choose Files**. You can add up to 10 at a time.",
           "Click **Add to Library**, then open a video in Library and click **Set Wallpaper**.",
         ],
       },
@@ -393,7 +395,7 @@ export const docsPages: DocsPage[] = [
           "**Frame rate**: 24–30 fps is plenty for ambient motion and noticeably cheaper than 60 fps.",
           "**Codec**: HEVC (H.265) for the smallest file at equal quality; H.264 for maximum compatibility.",
           "**Length**: 5–30 seconds that loops cleanly. Short seamless loops beat long clips with a visible jump.",
-          "**Audio**: keep it only if you want sound. MacWall plays a wallpaper's sound only when you turn it on (player bar, menu bar or Settings → Sound) and remembers that for each wallpaper. Otherwise strip the track to keep the file small.",
+          "**Audio**: keep it only if you want sound. MacWall plays a wallpaper's sound only when you turn it on (player bar, menu bar or Settings → Wallpaper) and remembers that for each wallpaper. Otherwise strip the track to keep the file small.",
         ],
       },
       { type: "h2", text: "Why seamless loops matter" },
@@ -404,7 +406,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Share a wallpaper with everyone" },
       {
         type: "p",
-        text: "To submit a video from the app with Pro, choose **Add Wallpaper → Public**. You can also use the [website submission form](/upload). Every upload is reviewed before it appears in Community, and **Submissions** shows whether each one is pending, approved or rejected. Public uploads need at least 1920×1080 and at most 300 MB.",
+        text: "To submit a video from the app with Pro, choose **Add Wallpaper → Public**. You can also use the [website submission form](/upload). Every upload is reviewed before it appears in Explore, and **Submissions** shows whether each one is pending, approved or rejected. Public uploads need at least 1920×1080 and at most 300 MB.",
       },
     ],
     faq: [
@@ -445,7 +447,7 @@ export const docsPages: DocsPage[] = [
       "macwall lock screen",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -476,10 +478,19 @@ export const docsPages: DocsPage[] = [
         type: "p",
         text: "**Lock Screen only** in Settings → Lock Screen makes Set Wallpaper change only the Lock Screen. macOS then shows a still of that wallpaper on the desktop, because it uses one picture for both.",
       },
-      { type: "h2", text: "Music controls on the Lock Screen" },
+      { type: "h2", text: "Music on the Lock Screen" },
       {
         type: "p",
-        text: "The [Lock Screen music player](/blog/mac-lock-screen-music-player) works independently of wallpaper video. While MacWall is running, the clickable player can appear on supported Macs running macOS 15 or later. Choose a player style in **Settings → Lock Screen**. A macOS update can affect availability.",
+        text: "While a song plays, MacWall can show the scene and lyrics you picked in Music [between the clock and the password field](/blog/mac-lock-screen-music-player). Turn it on with the lock button on the Music page, or with **Music on the Lock Screen** in **Settings → Lock Screen**. It has no playback buttons. MacWall has to be open.",
+      },
+      { type: "h2", text: "Keep the screen on" },
+      {
+        type: "ul",
+        items: [
+          "**While music plays**: the display doesn't turn off while a song plays on the Lock Screen. It is on once music shows there.",
+          "**With the wallpaper**: the display stays on the whole time your Mac is locked. It is off until you turn it on, and it uses more battery.",
+          "Both are in **Settings → Lock Screen**. On battery, the display may turn off again when the charge gets low.",
+        ],
       },
       { type: "h2", text: "How macOS handles it" },
       {
@@ -496,7 +507,7 @@ export const docsPages: DocsPage[] = [
         items: [
           "Confirm you are on macOS 26 or later: Apple menu → About This Mac.",
           "Confirm Pro (or the trial) is active in MacWall → Settings → MacWall Pro.",
-          "Update MacWall (Settings → About → Check Now), then set the wallpaper again.",
+          "Update MacWall (Settings → Help & About → Check Now), then set the wallpaper again.",
           "On macOS 26 and 27, check System Settings → Wallpaper → Screen Saver: if you picked another screen saver after MacWall set its own, macOS shows that one.",
           "Log out and back in, then lock your Mac again.",
           "If motion plays at first but the Lock Screen goes black after you unlock, read [how Lock Screen video works on macOS Tahoe](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works).",
@@ -635,11 +646,11 @@ export const docsPages: DocsPage[] = [
       "pause on battery",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
-        text: "MacWall pauses behind full-screen apps by default. If you usually work in several overlapping windows, there is a separate setting for that. Both options are in **Settings → Battery & Performance**.",
+        text: "MacWall pauses behind full-screen apps by default. If you usually work in several overlapping windows, there is a separate setting for that. Both options are in **Settings → Battery**.",
       },
       { type: "h2", text: "Pause rules" },
       {
@@ -734,7 +745,7 @@ export const docsPages: DocsPage[] = [
       "mac wallpaper black screen",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -744,7 +755,7 @@ export const docsPages: DocsPage[] = [
       {
         type: "ol",
         items: [
-          "Update MacWall (Settings → About → Check Now). Most apply errors are fixed in the latest version.",
+          "Update MacWall (Settings → Help & About → Check Now). Most apply errors are fixed in the latest version.",
           "Make sure MacWall is in Applications and opened from there, not from the disk image, and quit other live wallpaper apps.",
           "Check the MacWall menu bar icon. If the wallpaper is paused, press Play.",
           `Check the pause rules: a full-screen app in front, ${power.pauseOnBattery.label} while unplugged, or ${power.pauseWhenBusy.label} during heavy work.`,
@@ -762,7 +773,7 @@ export const docsPages: DocsPage[] = [
         type: "ul",
         items: [
           "Catalog videos are served over HTTPS from a CDN. A VPN, corporate proxy, or content filter can block them, so try with it off.",
-          "Confirm free disk space. 4K loops are large, and Settings → Storage → Clear Cache can free room.",
+          "Confirm free disk space. 4K loops are large. Settings → Storage & Reset → Caches can free room.",
           "Retry from the wallpaper's page; MacWall resumes where the download stopped rather than starting from zero.",
         ],
       },
@@ -784,7 +795,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Still stuck" },
       {
         type: "p",
-        text: `Use **Settings → Help & Support** inside MacWall, or email ${supportLink} with your macOS version, Mac model, MacWall version and what you already tried. The [Discord community](${macwall.discordInvite}) is often faster for setup questions.`,
+        text: `Ask on [Discord](${macwall.discordInvite}), where the team and other people answer, or email ${supportLink} with your macOS version, Mac model, MacWall version and what you already tried. **Settings → Help & About → Support report** saves a file you can attach to an email. It has no license key, and nothing is sent by itself. Discord is public, so use email for payments and license keys.`,
       },
     ],
     faq: [
@@ -795,7 +806,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "How do I report a bug?",
-        answer: `Email ${supportLink} with your macOS and MacWall versions and steps to reproduce. Fixes ship in the next release and are listed in [the changelog](/changelog).`,
+        answer: `Email ${supportLink} with your macOS and MacWall versions and steps to reproduce, and attach the support report from Settings → Help & About. Fixes ship in the next release and are listed in [the changelog](/changelog).`,
       },
     ],
   }),
@@ -815,7 +826,7 @@ export const docsPages: DocsPage[] = [
       "delete live wallpaper app mac",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-11-05",
+    updatedAt: "2026-12-20",
     sections: [
       {
         type: "p",
@@ -825,8 +836,8 @@ export const docsPages: DocsPage[] = [
       {
         type: "ol",
         items: [
-          "Click the MacWall menu bar icon → **⋯** → **Settings**.",
-          "Open **General** and click **Uninstall…** next to Uninstall MacWall, then confirm.",
+          "Click the MacWall menu bar icon → **⋯** → **Settings…**.",
+          "Open **Storage & Reset** and click **Uninstall…** next to Uninstall MacWall, then confirm.",
           "MacWall lists anything it couldn't remove, then quits. Empty the Trash when you're ready.",
         ],
       },
@@ -834,12 +845,12 @@ export const docsPages: DocsPage[] = [
       {
         type: "ol",
         items: [
-          "In the menu bar choose **⋯** → **Stop Wallpaper**. This gives your own macOS wallpaper back; quitting alone doesn't, because with System Wallpaper playback the wallpaper keeps playing after you quit.",
-          "Choose **⋯** → **Quit MacWall**.",
+          "With MacWall open, choose **Wallpaper → Stop Wallpaper** at the top of the screen. This gives your own macOS wallpaper back; quitting alone doesn't, because with System Wallpaper playback the wallpaper keeps playing after you quit.",
+          "Click the MacWall menu bar icon and choose **⋯** → **Quit MacWall**.",
           "Open **Applications** and move **MacWall** to the Trash.",
           "In Finder press **Shift-Command-G**, go to `~/Library/Application Support/` and delete the **MacWall** folder, where downloaded and added videos are kept. Do the same in `~/Library/Caches/`.",
           "To clear settings too, delete `com.macwall.ogapps.plist` from `~/Library/Preferences/`.",
-          "If you turned on Open at login, remove MacWall in System Settings → General → Login Items & Extensions.",
+          "If you turned on Open MacWall at login, remove MacWall in System Settings → General → Login Items & Extensions.",
         ],
       },
       { type: "h2", text: "Your license after uninstalling" },
@@ -852,7 +863,7 @@ export const docsPages: DocsPage[] = [
       {
         question: "Does uninstalling change my desktop wallpaper back?",
         answer:
-          "Yes, with Uninstall MacWall in Settings → General, or with Stop Wallpaper in the menu bar before you remove the app by hand. Both put back the wallpaper you had before MacWall.",
+          "Yes, with Uninstall MacWall in Settings → Storage & Reset, or with Stop Wallpaper in MacWall's Wallpaper menu before you remove the app by hand. Both put back the wallpaper you had before MacWall.",
       },
       {
         question: "Do I lose imported videos?",
@@ -862,7 +873,7 @@ export const docsPages: DocsPage[] = [
       {
         question: "What's the difference between Reset and Uninstall?",
         answer:
-          "Reset MacWall (Settings → General) removes downloads, your own videos and settings but keeps your license and favorites, so you can start over. Uninstall MacWall removes the app and its files completely.",
+          "Reset MacWall (Settings → Storage & Reset) removes downloads, your own videos, the listening journal and settings but keeps your license, favorites and the lyrics you edited, so you can start over. Uninstall MacWall removes the app and its files completely.",
       },
     ],
   }),

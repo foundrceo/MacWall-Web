@@ -1,5 +1,4 @@
 import { LeadBand, SourcesBand } from "@/components/landings/bands"
-import { Film } from "@/components/landings/film.client"
 import { layoutGroups } from "@/components/landings/group-bands"
 import { LandingCta } from "@/components/landings/landing-cta"
 import {
@@ -10,11 +9,11 @@ import {
 import { splitSections } from "@/components/landings/sections"
 import { Action } from "@/components/product/action"
 import { Faq } from "@/components/product/faq"
+import { Film } from "@/components/product/film.client"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { PageHeader } from "@/components/product/page-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { webPageWithBreadcrumbsJsonLd } from "@/lib/legal-page-json-ld"
-import { MARKETING_LOCK_SCREEN_VIDEO_MP4_URL } from "@/lib/marketing-assets-urls"
 import { createSeoPageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
 import { screenSaverMacPage } from "@/lib/seo/landing-pages"
@@ -29,9 +28,6 @@ export const metadata = createSeoPageMetadata(page)
 
 /** Analytics location the legacy SeoLandingPage CTAs used. Never rename. */
 const LOCATION = "seo_landing"
-
-/** The site's Lock Screen recording (the legacy Lock Screen feature's). */
-const LOCK_SCREEN_POSTER_SRC = "/hero/lockscreen-poster.avif"
 
 const HOW_TO = "How to set a video screen saver on Mac"
 const MODES = "What changes with each playback mode"
@@ -100,12 +96,23 @@ export default function ScreenSaverMacPage() {
           </>
         }
         media={
-          <Film
-            src={MARKETING_LOCK_SCREEN_VIDEO_MP4_URL}
-            poster={LOCK_SCREEN_POSTER_SRC}
-            label="A MacWall live wallpaper playing on the Mac Lock Screen"
-            tone="dark"
-          />
+          <figure>
+            <Film
+              src="/media/home/lock-screen-live.mp4"
+              srcPhone="/media/home/lock-screen-live-phone.mp4"
+              poster="/media/home/lock-screen-live-poster.avif"
+              posterPhone="/media/home/lock-screen-live-phone-poster.avif"
+              endFrame="/media/home/lock-screen-live-end.avif"
+              label="The live wallpaper “Aurora Over the Lake” moving behind a drawn Mac Lock Screen: the date, the clock and Touch ID or Enter Password over green and violet light above a lake framed by trees"
+              tone="dark"
+              controls="overlay"
+              className="aspect-4/5 md:aspect-video"
+            />
+            <figcaption className="mt-4 text-center font-system text-fine text-pretty text-night-faint md:mt-5">
+              Illustration: the Lock Screen’s clock drawn over the live
+              wallpaper “Aurora Over the Lake” from the MacWall catalog.
+            </figcaption>
+          </figure>
         }
         className={headerAfterCrumbs}
       />

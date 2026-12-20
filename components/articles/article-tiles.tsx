@@ -23,8 +23,12 @@ export type BlogTileArticle = Pick<
 
 type HeadingLevel = "h2" | "h3" | "h4"
 
-/** Grid tiles: a third of the row on desktop, half on tablets, full on phones. */
-const GRID_SIZES = "(min-width: 1068px) 400px, (min-width: 734px) 45vw, 88vw"
+/**
+ * Grid tiles: a third of the row on desktop, half on tablets. Phones show
+ * them full width but ask for 48vw, so they take the 640 copy (1.9 pixels per
+ * point) and not the 1200: 63 covers are 1.6 MB instead of 5.6.
+ */
+const GRID_SIZES = "(min-width: 1068px) 400px, (min-width: 734px) 45vw, 48vw"
 
 /**
  * A grid of tiles (`<ul>`): 1 column on phones, 2 from 734px, `columns` from

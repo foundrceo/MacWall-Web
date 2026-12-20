@@ -16,7 +16,11 @@ export function InlineText({ text }: { text: string }) {
       {parts.map((part, index): ReactNode => {
         if (!part) return null
         if (part.startsWith("**") && part.endsWith("**")) {
-          return <strong key={index}>{part.slice(2, -2)}</strong>
+          return (
+            <strong key={index}>
+              <InlineText text={part.slice(2, -2)} />
+            </strong>
+          )
         }
         const link = part.match(LINK)
         if (link) {

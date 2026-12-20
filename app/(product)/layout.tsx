@@ -5,6 +5,7 @@ import { WallpaperPurchaseBannerMount } from "@/components/gallery/purchase-bann
 import { ClosingCta } from "@/components/site/closing-cta"
 import { GlobalNav } from "@/components/site/global-nav"
 import { InstallGuide } from "@/components/site/install-guide.client"
+import { SendOnArrival } from "@/components/site/send-on-arrival.client"
 import { SiteFooter } from "@/components/site/site-footer"
 import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
 
@@ -27,6 +28,8 @@ export default function ProductLayout({
           <ClosingCta />
         </main>
         <SiteFooter />
+        {/* Opens when /download/latest sent a phone or PC back here. */}
+        <SendOnArrival />
         {/* Opens when a Mac visitor starts the installer download. */}
         <InstallGuide />
         {/* Path-gated to /wallpapers and /wallpaper pages; mounted once here

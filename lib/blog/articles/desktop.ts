@@ -249,6 +249,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Use a short clip when the Mac sits idle and keep your desktop quiet while you work.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "video screen saver Mac",
       "MP4 screensaver Mac",
@@ -273,7 +274,7 @@ export const desktopArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "Open MacWall Settings and search for **Plays with**. Check whether you are using System Wallpaper or MacWall App.",
+          "Open MacWall’s **Settings → Wallpaper**. The first two rows show whether you are using System Wallpaper or MacWall App.",
           "With **System Wallpaper**, go to **Settings → Lock Screen → Wallpaper moves**. Choose **Only when locked** for a still desktop, or **Everywhere** if the forest should move too.",
           "With **MacWall App**, turn on **Show on Lock Screen and screen saver** in Lock Screen settings. Give MacWall time to prepare the movie the first time you set it.",
           "Open the pier clip and use **Lock Screen Only**. If you choose **Desktop & Lock Screen**, the new clip replaces the forest on the desktop as well.",
@@ -539,6 +540,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "A bright patch behind the clock can spoil an otherwise excellent wallpaper. Try a system setting or change the crop.",
     category: "macos",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "Mac menu bar wallpaper contrast",
       "Reduce transparency Mac",
@@ -596,7 +598,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Check which setting you are changing" },
       {
         type: "p",
-        text: "On macOS 15, MacWall has a **Tint the menu bar with wallpaper colors** switch under **Settings → General → Menu bar and Dock**. MacWall hides that row on macOS 26 and later. Reduce transparency is a macOS setting and also changes other translucent areas. If the Dock looks different after your test, that is expected.",
+        text: "On macOS 15, MacWall has a **Tint the menu bar with wallpaper colors** switch in **Settings → General**. MacWall hides that row on macOS 26 and later. Reduce transparency is a macOS setting and also changes other translucent areas. If the Dock looks different after your test, that is expected.",
       },
       {
         type: "p",
@@ -637,6 +639,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Learn what your laptop remembers when you take it from a home display to an office monitor and back.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "Mac wallpaper external monitor reconnect",
       "MacBook dock wallpaper changes",
@@ -646,7 +649,7 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "To keep separate wallpapers when you reconnect a monitor, set the display to extend your desktop in **System Settings → Displays**. In **MacWall → Settings → Displays**, turn off **Same wallpaper on all displays**. Use the menu beside **Set Wallpaper** to choose a specific display. MacWall remembers the assignment for that combination of screens.",
+        text: "To keep separate wallpapers when you reconnect a monitor, set the display to extend your desktop in **System Settings → Displays**. In **MacWall → Settings → Wallpaper**, under **Displays**, turn off **Same wallpaper on all displays**. The section shows up once a second display is connected. Use the menu beside **Set Wallpaper** to choose a specific display. MacWall remembers the assignment for that combination of screens.",
       },
       { type: "h2", text: "Try one laptop and two desks" },
       {
@@ -657,7 +660,7 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "ol",
         items: [
           "With the laptop alone, set the lake. Let it finish downloading and check that it plays.",
-          "Connect the home monitor. In MacWall’s Displays settings, check that both screens are listed. Open the ocean, then select the home monitor by name from the Set Wallpaper menu.",
+          "Connect the home monitor. In MacWall’s **Settings → Wallpaper**, check that both screens are listed under **Displays**. Open the ocean, then select the home monitor by name from the Set Wallpaper menu.",
           "With both displays still connected, open the forest and select just the built-in display. Disconnect the monitor and check for the lake on the laptop.",
           "At the office, extend the desktop to the work monitor and set the skyline on that display alone. On your next visit home, reconnect the same home monitor with the laptop open and check both screens.",
         ],
@@ -696,7 +699,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "If the old picture still comes back" },
       {
         type: "p",
-        text: "Temporarily turn off automatic changes. Confirm that the two monitors show an extended desktop and that the expected video is still in your Library. Check **Settings → Displays → Remembered setups**. The **Forget** action clears the stored combinations together while leaving the current pictures in place. Write down your other desk arrangements before using it. Reassigning one display is usually quicker.",
+        text: "Temporarily turn off automatic changes. Confirm that the two monitors show an extended desktop and that the expected video is still in your Library. Then look at **Displays** in MacWall’s **Settings → Wallpaper**: each screen shows the name of its wallpaper. Set the right one again for the screen that is wrong, by name, from the menu beside **Set Wallpaper**. MacWall replaces what it remembered for this combination of screens, and your other desk arrangements stay as they are.",
       },
       {
         type: "p",
@@ -728,6 +731,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Turn a twelve-second waterfall into a gentler sixteen-second loop without editing the video.",
     category: "features",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "live wallpaper speed Mac",
       "slow down video wallpaper",
@@ -737,7 +741,7 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "Right-click MacWall’s **wallpaper player bar** while a wallpaper is active. Choose **0.75×** to slow it down a little or **0.5×** for half speed. Select **1×** to return to the original pace. On macOS 26 and later the choice follows that wallpaper. On macOS 15 the speed setting applies across your library.",
+        text: "Click **1×** in MacWall’s **player bar** while a wallpaper is active. Choose **0.75×** to slow it down a little or **0.5×** for half speed. Select **1×** to return to the original pace. The MacWall menu bar icon has the same speeds. On macOS 26 and later the choice follows that wallpaper. On macOS 15 the speed setting applies across your library.",
       },
       { type: "h2", text: "Start with a motion you can time" },
       {
@@ -765,13 +769,13 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Find the controls for your version of macOS" },
       {
         type: "p",
-        text: "If you cannot see the wallpaper bar, enable **Settings → General → Show the player bar**. Look for the artwork and name of the active background. The music controls belong to your song. Open the context menu on the wallpaper bar to change the desktop video.",
+        text: "If you cannot see the player bar at the bottom of MacWall’s window, choose **View → Show Player Bar** in the menu bar. Look for the picture and the name of the active background: the bar controls your wallpaper, not your song.",
       },
       {
         type: "ul",
         items: [
-          "**macOS 15 Sequoia.** In Playback settings, the Speed slider runs from 0.25× to 4× in quarter steps. A change also affects the next wallpaper you choose. Return to 1× before comparing two new clips.",
-          "**macOS 26 and later.** Set the rate from the player bar. Once a wallpaper has its own rate, the Motion section in Playback settings shows **Own speed**. **Reset All** there removes all individual speed choices. For just one scene, pick 1× on its bar.",
+          "**macOS 15 Sequoia.** In **Settings → Wallpaper**, the Speed slider runs from 0.25× to 4× in quarter steps. A change also affects the next wallpaper you choose. Return to 1× before comparing two new clips.",
+          "**macOS 26 and later.** Set the rate from the player bar. Once a wallpaper has its own rate, **Settings → Wallpaper** shows **Own speed**. **Reset All** there removes all individual speed choices. For just one scene, pick 1× on its bar.",
         ],
       },
       {
@@ -813,6 +817,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Check your operating system and Mac model before you plan an upgrade for a single wallpaper feature.",
     category: "macos",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "MacWall compatibility",
       "live wallpaper macOS 15",
@@ -860,12 +865,12 @@ export const desktopArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "Desktop wallpaper playback also requires the 24-hour trial or Pro. Music controls have their own compatibility requirements.",
+          "Desktop wallpaper playback also requires the 24-hour trial or Pro. Synced lyrics and the Notch Hub work without either.",
       },
       { type: "h2", text: "Three upgrade decisions" },
       {
         type: "p",
-        text: "**A MacBook Air with M1 on Sequoia.** If all you want is a moving desktop, you already meet the requirement. Keep MacWall running and use **Settings → General → Open at login** if you want it to start with your session. A [personal video screen saver](/blog/video-screen-saver-mac) is a reason to check your upgrade options.",
+        text: "**A MacBook Air with M1 on Sequoia.** If all you want is a moving desktop, you already meet the requirement. Keep MacWall running and use **Settings → General → Open MacWall at login** if you want it to start with your session. A [personal video screen saver](/blog/video-screen-saver-mac) is a reason to check your upgrade options.",
       },
       {
         type: "p",
@@ -880,14 +885,14 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "ol",
         items: [
           "Before the upgrade, [save your settings and original clips](/blog/mac-wallpaper-backup-restore). Note which scene belongs on each monitor.",
-          "Afterward, open **MacWall → Settings → About → Check Now**. Open the Library and test a familiar clip on your main screen.",
-          "On Tahoe and later, search Settings for **Plays with**. System Wallpaper can continue playing after you quit MacWall. MacWall App needs to stay running for the desktop to move.",
+          "Afterward, open **MacWall → Settings → Help & About → Check Now**. Open the Library and test a familiar clip on your main screen.",
+          "On Tahoe and later, the first choice in **Settings → Wallpaper** is how it plays. System Wallpaper can continue playing after you quit MacWall. MacWall App needs to stay running for the desktop to move.",
           "Apply a Lock Screen video if you want one. Lock the Mac with Control-Command-Q, then unlock it and check the desktop again. If you use a dock, reconnect it and confirm both assignments.",
         ],
       },
       {
         type: "p",
-        text: "You can see music controls above the password field on a Mac that only shows a still Lock Screen picture. Those features work independently. For music controls, check the [Lock Screen player guide](/blog/mac-lock-screen-music-player). For video on Golden Gate, follow the [macOS 27 checks](/blog/macos-27-lock-screen-live-wallpaper).",
+        text: "The wallpaper and the music on the Lock Screen are separate features. To show the song that plays and its lyrics there, see [songs and lyrics on the Lock Screen](/blog/mac-lock-screen-music-player). For video on Golden Gate, follow the [macOS 27 checks](/blog/macos-27-lock-screen-live-wallpaper).",
       },
       ...sourcesBlocks([
         macwallPage("Install MacWall on Mac", "docs/install-macwall"),
@@ -928,6 +933,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Your settings file leaves out video files and display assignments. Here’s what to save before the old Mac goes away.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "back up MacWall settings",
       "transfer wallpapers new Mac",
@@ -938,7 +944,7 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "Open **MacWall → Settings → Advanced → Export settings** and save the file with your backups. Keep a separate copy of every personal video or photo you want on the new Mac. MacWall exports your preferences. Your wallpapers, license and display assignments stay on the original computer.",
+        text: "Open **MacWall → Settings → Storage & Reset**, click **Export…** beside Export settings and save the file with your backups. Keep a separate copy of every personal video or photo you want on the new Mac. MacWall exports your preferences. Your wallpapers, license and display assignments stay on the original computer.",
       },
       { type: "h2", text: "What to put in the backup" },
       {
@@ -985,7 +991,7 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "ol",
         items: [
           "[Install MacWall](/docs/install-macwall) on the destination Mac. If it already has preferences you want to keep, export those to a separate file before importing another set.",
-          "Choose **Settings → Advanced → Import settings**. Select the file from the old Mac and read the summary. If MacWall says it came from a newer version, update the app first.",
+          "Open **Settings → Storage & Reset** and click **Import…** beside Import settings. Select the file from the old Mac and read the summary. If MacWall says it came from a newer version, update the app first.",
           "Check [license and activation](/docs/license-and-activation). Bring your original files across and add them with **Add Wallpaper → Private**. For catalog items, open the [saved wallpaper links](/blog/set-wallpaper-from-browser-mac) on the destination Mac.",
           "Choose your playback mode, set the desktop and Lock Screen and rebuild the times in Playlists. Reapply any [individual speed choices](/blog/wallpaper-speed-mac) to the new Library items.",
           "Connect the monitors you normally use and [assign each display](/blog/wallpaper-external-display-reconnect-mac). Review permissions and privacy choices on this computer.",
@@ -1033,6 +1039,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Keep the exact scene you found on your phone and open it in MacWall on your desktop.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "set wallpaper from browser Mac",
       "MacWall Set on Mac",
@@ -1086,7 +1093,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Control what downloads when you follow a link" },
       {
         type: "p",
-        text: "In **MacWall → Settings → General**, look for **Wallpapers opened from the website**. For an eligible wallpaper you have yet to save, **Ask First** puts Download and Set on the detail page. **Download** starts fetching the wallpaper as the link opens. **Just Open** lets you inspect the scene first. That last setting is useful when you are comparing several choices on a limited connection.",
+        text: "In **MacWall → Settings → Wallpaper**, look for **Wallpapers opened from the website**. For an eligible wallpaper you have yet to save, **Ask First** puts Download and Set on the detail page. **Download** starts fetching the wallpaper as the link opens. **Just Open** lets you inspect the scene first. That last setting is useful when you are comparing several choices on a limited connection.",
       },
       {
         type: "p",

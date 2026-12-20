@@ -9,6 +9,7 @@
  */
 
 import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
+import largePreviews from "@/lib/public-catalog/large-previews.json" with { type: "json" }
 
 /** Bucket-relative path encoded per segment (`foo/bar baz` → encoded segments). */
 function encodeObjectPath(trimmedPath: string): string {
@@ -74,16 +75,37 @@ export function catalogPublicVideoUrlFromKey(videoKey: string): string {
 }
 
 /**
- * Web preview: width-capped, silent Media Transformation of the master.
- * Grid cards never fall back to the master: they show the poster. The detail
- * player loads the master only after the preview fails and the visitor taps
- * Play.
+ * Cloudflare won't transform a bigger file (error 9402, HTTP 400). 100 of the
+ * 1,440 wallpapers were over it on 2026-12-20.
+ */
+const PREVIEW_SOURCE_MAX_BYTES = 100 * 1024 * 1024
+
+/**
+ * Their previews are cut ahead of time (scripts/generate-large-previews.mjs)
+ * and served from public/previews, by the video's file name.
+ */
+const LARGE_PREVIEWS: ReadonlySet<string> = new Set(largePreviews)
+
+/** `/previews/<name>.mp4` for a file too big to transform, "" without one. */
+function largePreviewPath(videoKey: string): string {
+  const name = videoKey.match(/^videos\/([\w-]+)\.\w+$/)?.[1]
+  return name && LARGE_PREVIEWS.has(name) ? `/previews/${name}.mp4` : ""
+}
+
+/**
+ * Web preview: width-capped, silent Media Transformation of the master, or
+ * the ready-made one when the master is too big to transform. "" when there
+ * is neither: the site then shows the poster, and never streams the master
+ * itself (up to hundreds of MB, and the paid Pro asset).
  */
 export function catalogPreviewVideoUrlFromKey(
   videoKey: string,
-  width: 854 | 1280 = 1280
+  width: 854 | 1280 = 1280,
+  fileSizeBytes = 0
 ): string {
   if (!videoKey.trim()) return ""
+  if (fileSizeBytes > PREVIEW_SOURCE_MAX_BYTES)
+    return largePreviewPath(videoKey)
   try {
     const url = new URL(catalogPublicVideoUrlFromKey(videoKey))
     if (isLocalMediaOrigin(url.origin)) return url.toString()

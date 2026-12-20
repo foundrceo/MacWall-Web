@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { macwall, macwallAppIconPath } from "@/lib/macwall-site"
+import { MacWallAppIcon } from "@/components/brand/app-icon"
+import { macwall } from "@/lib/macwall-site"
 
 /**
  * The frame for the root 404 and error pages. They render under the root
@@ -34,13 +34,7 @@ export function StatusPage({
             prefetch={false}
             className="-mx-1.5 inline-flex items-center gap-2 rounded-md px-1.5 py-1 text-[14px] font-semibold tracking-[-0.016em] text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
-            <Image
-              src={macwallAppIconPath}
-              alt=""
-              width={20}
-              height={20}
-              className="size-5 rounded-[22.37%]"
-            />
+            <MacWallAppIcon size={20} />
             {macwall.name}
           </Link>
         </div>

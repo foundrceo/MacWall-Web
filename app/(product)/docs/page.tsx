@@ -148,7 +148,7 @@ export default function HelpCenterPage() {
               </h2>
               <p className="mt-3 text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft">
                 A real person replies within 1 to 2 business days, usually
-                sooner. You can also ask from inside the app.
+                sooner. Or ask on Discord, where other people answer too.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

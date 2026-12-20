@@ -4,6 +4,7 @@ import { Container, Section } from "@/components/product/layout"
 import { SectionTitle } from "@/components/product/section-title"
 import { Tile } from "@/components/product/tile"
 import type { ContentBlock } from "@/lib/content/types"
+import { loneTile } from "@/lib/lone-tile"
 import { cn } from "@/lib/utils"
 
 import { BlockFlow } from "./content-blocks"
@@ -259,7 +260,10 @@ export function LinkTiles({
           {items.map((item) => {
             const link = parseLinkItem(item)
             return (
-              <li key={item} className="flex">
+              <li
+                key={item}
+                className={cn("flex", loneTile(items.length, "sm:2", "lg:3"))}
+              >
                 {link ? (
                   <Tile
                     href={link.href}

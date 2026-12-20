@@ -23,7 +23,7 @@ export const macosArticles: BlogArticleInput[] = [
       "Every wallpaper category in macOS 27, Tahoe, Sequoia and Sonoma, where the files live, how they changed, and how to add motion.",
     category: "macos",
     publishedAt: "2026-11-06",
-    updatedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
       "macos wallpapers",
       "macos 27 wallpaper",
@@ -184,7 +184,7 @@ export const macosArticles: BlogArticleInput[] = [
         items: [
           "**Dynamic Wallpapers** brighten and darken with the time of day where you are. They are still images; [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains how they work and how to make your own.",
           "**Aerials** are Apple's slow-motion footage: on macOS 26 and 27 they move as you lock or unlock, not while you work.",
-          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} 4K loops, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too.`,
+          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too.`,
         ],
       },
       {
@@ -262,7 +262,7 @@ export const macosArticles: BlogArticleInput[] = [
       "What macOS 27 does on its own, how to put your own video on the Lock Screen and screen saver with MacWall, and what to do if it stops after a macOS update.",
     category: "macos",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
       "macos 27 lock screen live wallpaper",
       "macos 27 live wallpaper",
@@ -356,7 +356,7 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "**Update MacWall first (Settings → About → Check Now), make sure it is running from Applications, then click Set Wallpaper again.** Most cases end there. A major macOS release can change how the system wallpaper and the Lock Screen work, and updates can invalidate wallpaper files the system had cached. The macOS 27 beta did both: Lock Screen and screen saver video built only for macOS 26 could stop without an error. Today MacWall's Lock Screen and screen saver video works on macOS 26 Tahoe and macOS 27 Golden Gate, in both playback modes. Apple lists macOS 27.2 as the latest release.",
+        text: "**Update MacWall first (Settings → Help & About → Check Now), make sure it is running from Applications, then click Set Wallpaper again.** Most cases end there. A major macOS release can change how the system wallpaper and the Lock Screen work, and updates can invalidate wallpaper files the system had cached. The macOS 27 beta did both: Lock Screen and screen saver video built only for macOS 26 could stop without an error. Today MacWall's Lock Screen and screen saver video works on macOS 26 Tahoe and macOS 27 Golden Gate, in both playback modes. Apple lists macOS 27.2 as the latest release.",
       },
       { type: "h3", text: "What you might be seeing" },
       {
@@ -372,7 +372,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "**Update MacWall.** Open Settings → About and click **Check Now**. MacWall updates itself while it is open, and fixes for new macOS versions arrive this way; a frozen Lock Screen after waking is fixed in the latest version.",
+          "**Update MacWall.** Open Settings → Help & About and click **Check Now**. MacWall also updates itself at a quiet moment, and fixes for new macOS versions arrive this way; a frozen Lock Screen after waking is fixed in the latest version.",
           "**Open it from Applications.** If MacWall runs from the DMG, eject the disk image and open the copy in your Applications folder. Running it from the DMG is a common cause of black flashes.",
           "**Quit other live wallpaper apps.** Two apps setting the wallpaper at once fight over it.",
           "**Set the wallpaper again.** Make sure MacWall is running (its icon is in the menu bar), open your wallpaper and click **Set Wallpaper**. After a macOS update this rewrites the wallpaper files the system had cached.",
@@ -387,7 +387,7 @@ export const macosArticles: BlogArticleInput[] = [
           `**Check your macOS version and license**: Lock Screen video needs ${macwallLockScreenMacOSVersion} or later (on macOS 15 the Lock Screen shows a still from your wallpaper) and Pro or the trial, shown in MacWall's Settings → MacWall Pro.`,
           `**Check the playback mode** in ${macwallPlaybackModes.settingsPath}. With ${macwallPlaybackModes.systemWallpaper.setting}, the Lock Screen shares the desktop wallpaper by default. With ${macwallPlaybackModes.app.setting}, **Show on Lock Screen and screen saver** must be on in Settings → Lock Screen.`,
           "**Frozen on purpose?** With System Wallpaper, choosing **Desktop only** under **Wallpaper moves** makes the Lock Screen hold its frame to save battery.",
-          "**The screen goes dark after a few seconds**: that is macOS turning the display off on the Lock Screen. Lengthen **Turn display off on battery when inactive** and **on power adapter when inactive** in System Settings > Lock Screen.",
+          "**The screen goes dark after a few seconds**: that is macOS turning the display off on the Lock Screen. In MacWall, turn on **With the wallpaper** under **Keep the screen on** in Settings → Lock Screen; it uses more battery. Or change macOS's own times. Lengthen **Turn display off on battery when inactive** and **on power adapter when inactive** in System Settings > Lock Screen.",
         ],
       },
       { type: "h3", text: "If only your own video is black" },
@@ -398,11 +398,11 @@ export const macosArticles: BlogArticleInput[] = [
       { type: "h3", text: "Last resort: reset MacWall" },
       {
         type: "p",
-        text: "If nothing above helps, open MacWall's Settings → General and choose **Reset MacWall**. It removes downloaded wallpapers, your own videos and MacWall's settings, and gives your Mac its own wallpaper back; your license, favorites and support chats stay. Keep copies of your own videos before you reset, then set a wallpaper again. **Uninstall MacWall** in the same place also puts your own wallpaper back before it moves the app to the Trash.",
+        text: "If nothing above helps, open MacWall's Settings → Storage & Reset and choose **Reset MacWall**. It removes downloaded wallpapers, your own videos, the listening journal and MacWall's settings, and gives your Mac its own wallpaper back; your license, favorites and the lyrics you edited stay. Keep copies of your own videos before you reset, then set a wallpaper again. **Uninstall MacWall** in the same place also puts your own wallpaper back before it moves the app to the Trash.",
       },
       {
         type: "p",
-        text: "Still stuck? In MacWall choose Help > **Chat with Support**, or email support@macwall.app with your macOS version and MacWall version. Fixed issues are listed in the [changelog](/changelog), and the general guide is [troubleshooting](/docs/troubleshooting).",
+        text: "Still stuck? Ask on [Discord](https://discord.gg/EbYkKAhWsG), or email support@macwall.app with your macOS version and MacWall version. Fixed issues are listed in the [changelog](/changelog), and the general guide is [troubleshooting](/docs/troubleshooting).",
       },
       { type: "h3", text: "Before the next macOS update" },
       {
@@ -459,7 +459,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "How do I get Apple's default Lock Screen back?",
         answer:
-          "Choose Stop Wallpaper from the MacWall menu bar icon and pick a wallpaper in System Settings > Wallpaper. Reset MacWall and Uninstall MacWall in MacWall's Settings → General also put your own wallpaper back.",
+          "With MacWall open, choose Wallpaper > Stop Wallpaper in the menu bar and pick a wallpaper in System Settings > Wallpaper. Reset MacWall and Uninstall MacWall in MacWall's Settings → Storage & Reset also put your own wallpaper back.",
       },
     ],
   },

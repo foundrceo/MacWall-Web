@@ -1,7 +1,4 @@
-import {
-  splitChapters,
-  parseFactItems,
-} from "@/components/company/content-blocks"
+import { splitChapters } from "@/components/company/content-blocks"
 import type {
   ContentBlock,
   ContentTableBlock,
@@ -57,6 +54,11 @@ function table(blocks: readonly ContentBlock[]): ContentTableBlock {
   return found
 }
 
+/** The page data writes these after a colon; on their own tile they open a line. */
+function sentenceCase(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 export type AboutData = ReturnType<typeof getAboutData>
 
 export function getAboutData(now: number = Date.now()) {
@@ -64,16 +66,15 @@ export function getAboutData(now: number = Date.now()) {
 
   const whatParas = paragraphs(chapterBlocks(about, `What ${macwall.name} is`))
   const whoParas = paragraphs(chapterBlocks(about, `Who makes ${macwall.name}`))
-  const checks =
-    parseFactItems(
-      listItems(chapterBlocks(about, "How we check what this site says"))
-    ) ?? []
+  const checks = listItems(
+    chapterBlocks(about, "How we check what this site says")
+  )
   const contactItems = listItems(chapterBlocks(about, "Contact"))
   const moreLinks = listItems(
     chapterBlocks(about, `More about ${macwall.name}`)
   )
     .map((item) => item.match(/^\[([^\]]+)\]\(([^)]+)\):\s+(.+)$/))
-    .flatMap((m) => (m ? [{ label: m[1], href: m[2], detail: m[3] }] : []))
+    .flatMap((m) => (m ? [{ label: m[1], href: m[2], detail: sentenceCase(m[3]) }] : []))
 
   const factSheet = table(chapterBlocks(about, "Fact sheet"))
   const assetNote = paragraphs(chapterBlocks(about, "Logo and images"))[0] ?? ""

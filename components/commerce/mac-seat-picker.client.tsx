@@ -287,7 +287,8 @@ export function MacSeatPicker({
         onLostPointerCapture={() => {
           dragging.current = false
         }}
-        // Half the knob each side, so the knob's centre spans the track.
+        // Half the knob each side: its centre spans the track and its edge
+        // stops at the column's.
         className="group relative cursor-pointer touch-pan-y px-4 py-1 outline-none select-none"
       >
         <div ref={trackRef} className="relative h-8">

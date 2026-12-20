@@ -35,7 +35,7 @@ export function llmsTxtFactLines(
   return [
     `Published by ${macwall.name} (${macwall.legalCompanyName}). Canonical site: ${origin}. Current app version: ${macwall.currentVersion} (released ${macwall.currentVersionReleasedIso}). Product information last reviewed: ${macwall.productInfoLastReviewedIso}.`,
     macwallRotation.summary,
-    "Synced lyrics for Spotify and Apple Music can appear on the desktop, over apps or in the menu bar. The Notch Hub includes a file shelf and a floating pill for displays without a notch. Synced lyrics and the Notch Hub work without Pro.",
+    "The Music page puts the song playing in Spotify or Apple Music on the desktop, in 8 scenes and 13 synced lyric styles; lyrics can also appear on the Lock Screen, over apps or in the menu bar. The Notch Hub, off until turned on, includes a file shelf, a clipboard, a timer and other tools, and a floating pill for displays without a notch. Synced lyrics and the Notch Hub work without Pro.",
     ...currentPromotionLines(now),
   ]
 }

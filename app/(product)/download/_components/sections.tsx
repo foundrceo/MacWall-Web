@@ -10,6 +10,8 @@ import { MediaSlot } from "@/components/product/media-slot"
 import { Prose } from "@/components/product/prose"
 import { SectionTitle } from "@/components/product/section-title"
 import type { ContentBlock } from "@/lib/content/types"
+import { loneTile } from "@/lib/lone-tile"
+import { cn } from "@/lib/utils"
 
 /**
  * The /download page's body, rendered from the same content module the
@@ -73,7 +75,7 @@ const STEP_MEDIA: readonly string[] = [
   "The opened MacWall disk image window: the MacWall icon on the left, an arrow, and the Applications folder shortcut on the right",
   "macOS's first-open confirmation for MacWall (“downloaded from the Internet. Are you sure you want to open it?”) with Open highlighted",
   "MacWall's last setup screen: the Try Free · 24h button and the field for a license key",
-  "A wallpaper's page in MacWall, the Set Wallpaper button reading On Your Mac, the desktop behind already playing the loop",
+  "A wallpaper's page in MacWall, the Set Wallpaper button reading In Use, the desktop behind already playing the loop",
 ]
 
 /**
@@ -84,7 +86,7 @@ const STEP_MEDIA: readonly string[] = [
 const STEP_STILLS: Readonly<Record<number, { file: string; alt: string }>> = {
   0: {
     file: "install-step-1-download",
-    alt: "The MacWall download page: the app icon, MacWall 4.2.0, “Download MacWall for Mac” and the Download for Mac button",
+    alt: "The MacWall download page: the app icon, “Download MacWall for Mac” and the Download for Mac button",
   },
   2: {
     file: "install-step-3-first-open",
@@ -100,7 +102,7 @@ const STEP_STILLS: Readonly<Record<number, { file: string; alt: string }>> = {
   },
   4: {
     file: "install-step-5-set-wallpaper",
-    alt: "The Sunset at Mount Fuji page in MacWall with its button reading In Use, the same wallpaper playing on the desktop behind",
+    alt: "The Aerial Ocean Waves page in MacWall with its button reading In Use, the same wallpaper playing on the desktop behind",
   },
 }
 
@@ -118,7 +120,7 @@ export function InstallSteps({ group }: { group: SectionGroup }) {
           {steps.map((step, index) => (
             <article
               key={step}
-              className="flex w-[min(78vw,340px)] flex-col overflow-hidden rounded-tile bg-paper font-system squircle lg:w-[372px]"
+              className="flex h-full w-[min(78vw,340px)] flex-col overflow-hidden rounded-tile bg-paper font-system squircle lg:w-[372px]"
             >
               <div className="p-7 md:p-8">
                 <p className="text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-ink-soft">
@@ -258,7 +260,10 @@ export function FeatureGrid({ group }: { group: SectionGroup }) {
           {items.map((item) => (
             <li
               key={item}
-              className="flex flex-col rounded-tile bg-paper-alt p-7 squircle md:p-10"
+              className={cn(
+                "flex flex-col rounded-tile bg-paper-alt p-7 squircle md:p-10",
+                loneTile(items.length, "sm:2", "lg:3")
+              )}
             >
               <CommerceGlyph name={glyphFor(item)} />
               <p className="mt-10 text-[19px] leading-[1.32] font-semibold tracking-[0.012em] text-pretty md:text-[21px] md:leading-[1.29] [&_a]:text-link">

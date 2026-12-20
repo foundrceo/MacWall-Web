@@ -21,7 +21,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       "Live video wallpapers, Dynamic Wallpapers and Apple's aerials compared: what each file is, when it moves, what it costs, and how to make your own dynamic wallpaper.",
     category: "comparisons",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-20",
     keywords: [
       "dynamic wallpaper mac",
       "mac dynamic wallpaper",
@@ -174,7 +174,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       { type: "h3", text: "Live wallpapers on macOS" },
       {
         type: "p",
-        text: `macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with ${macwallCatalog.liveCountLabel} 4K live wallpapers across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
+        text: `macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
       },
       {
         type: "p",
@@ -277,7 +277,7 @@ export const comparisonArticles: BlogArticleInput[] = [
           "**Choose a Dynamic Wallpaper** if you want a calm desktop that tracks the day, with nothing to install.",
           "**Choose an aerial** if you like motion at lock and unlock, and a still desktop while you work.",
           "**Choose a live wallpaper** if you want motion on the desktop itself, your own clips, or a different loop on each display. Browse the [wallpaper gallery](/wallpapers) to see what that looks like.",
-          "**Mix them**: MacWall's Day Schedule picks a wallpaper by time of day, which gives a live wallpaper some of the feel of a Dynamic one.",
+          "**Mix them**: MacWall's Playlists picks a wallpaper by time of day, which gives a live wallpaper some of the feel of a Dynamic one.",
         ],
       },
       { type: "h2", text: "What each one costs in CPU and battery" },
@@ -343,7 +343,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       {
         question: "Can a live wallpaper have sound?",
         answer:
-          "It can, but sound under everything you do is rarely wanted. MacWall plays a wallpaper's sound only when you turn it on (from the player bar, the menu bar or Settings → Sound), and only wallpapers with sound play audio.",
+          "It can, but sound under everything you do is rarely wanted. MacWall plays a wallpaper's sound only when you turn it on (from the player bar, the menu bar or Settings → Wallpaper), and only wallpapers with sound play audio.",
       },
       {
         question: "Is a live wallpaper the same as a screen saver?",
@@ -377,7 +377,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       "Decoding, resolution, frame rate, displays and pause rules decide what a live wallpaper costs. How to keep it low and measure your own Mac.",
     category: "comparisons",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-20",
     keywords: [
       "live wallpaper cpu usage mac",
       "do live wallpapers drain battery mac",
@@ -451,7 +451,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `All of these are in **${macwallBatteryPolicy.settingsPath}**. A paused wallpaper keeps its last frame and starts again on its own. On the Lock Screen, ${macwallPlaybackModes.systemWallpaper.setting} keeps playing unless you turn off **Play the wallpaper while locked**, which holds the frame.`,
+        text: `All of these are in **${macwallBatteryPolicy.settingsPath}**. A paused wallpaper keeps its last frame and starts again on its own. On the Lock Screen, ${macwallPlaybackModes.systemWallpaper.setting} keeps playing unless you choose **Desktop only** under **Wallpaper moves** in Settings → Lock Screen, which holds the frame.`,
       },
       { type: "h2", text: "Measure it on your own Mac" },
       {
@@ -461,7 +461,7 @@ export const comparisonArticles: BlogArticleInput[] = [
           "Open Activity Monitor (Applications > Utilities) and click **CPU** to see each process's CPU use.",
           "Click **Energy**. Apple describes **Energy Impact** as a relative measure of an app's current energy use, lower is better; on a Mac laptop, **12 hr Power** averages it over the last 12 hours.",
           "Open any app full screen and watch MacWall's numbers drop while the wallpaper is covered.",
-          "Compare with the wallpaper stopped (Stop Wallpaper in the menu bar), or with a still wallpaper, over the same stretch of time.",
+          "Compare with the wallpaper stopped (Wallpaper → Stop Wallpaper in the menu bar, with MacWall open), or with a still wallpaper, over the same stretch of time.",
         ],
       },
       {

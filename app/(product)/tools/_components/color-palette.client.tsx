@@ -22,12 +22,15 @@ type Swatch = { hex: string; rgb: [number, number, number]; share: number }
 const toHex = (rgb: number[]) =>
   `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`
 
+/** Colours shown, at most. */
+const SWATCHES = 6
+
 /**
  * Six main colours by k-means on a 96 px wide copy, seeded from evenly spaced
  * pixels so the same image always gives the same palette. Same approach as
  * scripts/generate-wallpaper-palettes.mjs.
  */
-function extract(img: HTMLImageElement, k = 6): Swatch[] {
+function extract(img: HTMLImageElement, k = SWATCHES): Swatch[] {
   const width = 96
   const height = Math.max(
     1,
@@ -152,6 +155,7 @@ export function ColorPalette() {
     () => (image ? extract(image) : []),
     [image]
   )
+  const reading = !image && !error
   const matches = useMemo(
     () => matchingCollections(swatches, collections),
     [swatches, collections]
@@ -170,7 +174,7 @@ export function ColorPalette() {
   return (
     <section aria-label="Color palette extractor" className={toolPanel}>
       <ImageDropTarget onFile={handleFile}>
-        <div className="squircle overflow-hidden rounded-media bg-black">
+        <div className="overflow-hidden rounded-media bg-black squircle">
           {image ? (
             // A local object URL or the bundled sample; next/image can't take either.
             // eslint-disable-next-line @next/next/no-img-element
@@ -184,16 +188,14 @@ export function ColorPalette() {
           ) : (
             <div className="aspect-video w-full" />
           )}
-          {swatches.length > 0 ? (
-            <div aria-hidden className="flex h-4 w-full">
-              {swatches.map((s) => (
-                <span
-                  key={s.hex}
-                  style={{ backgroundColor: s.hex, flexGrow: s.share }}
-                />
-              ))}
-            </div>
-          ) : null}
+          <div aria-hidden className="flex h-4 w-full">
+            {swatches.map((s) => (
+              <span
+                key={s.hex}
+                style={{ backgroundColor: s.hex, flexGrow: s.share }}
+              />
+            ))}
+          </div>
         </div>
       </ImageDropTarget>
 
@@ -210,10 +212,22 @@ export function ColorPalette() {
       <ul
         aria-live="polite"
         aria-label="Colors in the image"
-        className="squircle divide-y divide-line rounded-tile-sm bg-paper px-3 sm:px-4"
+        className="divide-y divide-line rounded-tile-sm bg-paper px-3 squircle sm:px-4"
       >
+        {/* Rows of the same height while the sample loads: nothing moves. */}
+        {reading
+          ? Array.from({ length: SWATCHES }, (_, index) => (
+              <li
+                key={index}
+                aria-hidden
+                className="flex h-[67px] items-center"
+              >
+                <span className="size-10 rounded-full bg-paper-alt" />
+              </li>
+            ))
+          : null}
         {swatches.map((s) => (
-          <li key={s.hex} className="flex items-center gap-3 py-3">
+          <li key={s.hex} className="flex min-h-[67px] items-center gap-3 py-3">
             <span
               aria-hidden
               className="size-10 shrink-0 rounded-full ring-1 ring-black/10"
@@ -235,6 +249,7 @@ export function ColorPalette() {
         ))}
       </ul>
 
+      {reading ? <div aria-hidden className="h-[4.25rem]" /> : null}
       {matches.length > 0 ? (
         <div className="flex flex-col gap-3">
           <p className={fineText}>Live wallpapers in these colors:</p>

@@ -126,7 +126,7 @@ export function CloserLook() {
 
           <div
             id={stageId}
-            className="relative isolate mt-5 aspect-4/5 overflow-hidden squircle rounded-media bg-night-tile md:mt-6 md:aspect-4/3 lg:mt-0 lg:rounded-tile"
+            className="relative isolate mt-5 aspect-4/5 overflow-hidden squircle rounded-tile bg-night-tile md:mt-6 md:aspect-4/3 lg:mt-0"
           >
             {slides.map((slide) => {
               const shown = slide.id === openId
@@ -149,7 +149,7 @@ export function CloserLook() {
             id={captionId}
             aria-live="polite"
             className={cn(
-              "mt-5 font-system text-[17px] leading-[1.47] font-semibold tracking-[-0.022em] text-pretty text-ink-faint md:mt-6 md:max-w-copy lg:hidden",
+              "mt-5 font-system text-[17px] leading-[1.47] font-semibold tracking-[-0.022em] text-pretty text-ink-soft md:mt-6 md:max-w-copy lg:hidden",
               active && "min-h-[4lh]"
             )}
           >

@@ -316,7 +316,7 @@ function pricingMarkdownPage(now: number): SeoContentPage {
       { type: "ul", items: [...copy.pro.features] },
       {
         type: "p",
-        text: "Synced lyrics in Music and the Notch Hub are not part of Pro: they work for everyone.",
+        text: "Synced lyrics and the Notch Hub are not part of Pro: they work for everyone.",
       },
       { type: "h2", text: "Paying and activating" },
       {
@@ -552,6 +552,7 @@ canonical: "${origin}/contact"
 ${CONTACT_SUMMARY}
 
 - Email: ${macwall.supportEmail}
+- Discord, for questions and ideas (it is public, so use email for payments and license keys): ${macwall.discordInvite}
 - Help and troubleshooting: ${origin}/docs
 
 ---

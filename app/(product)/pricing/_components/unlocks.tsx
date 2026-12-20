@@ -54,13 +54,13 @@ const FEATURES: readonly {
   {
     glyph: "music",
     title: "Synced lyrics",
-    body: "Lyrics follow your music line by line, on the desktop or in a small window.",
+    body: "Words that light up as they are sung, on the desktop, the Lock Screen or in a small window.",
     who: "everyone",
   },
   {
     glyph: "laptop",
     title: "The Notch Hub",
-    body: "Now Playing, a timer and more open from the space around the notch.",
+    body: "Your music, a file shelf, clipboard, timer and more, around the notch.",
     who: "everyone",
   },
   {
@@ -87,7 +87,7 @@ export function PricingUnlocks() {
               className="flex min-h-[15rem] flex-col rounded-tile bg-paper-alt p-7 squircle md:min-h-[17.5rem] md:p-10"
             >
               <CommerceGlyph name={item.glyph} />
-              <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-10 text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-ink-soft">
+              <p className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 md:mt-12 text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-ink-soft">
                 {WHO_LABEL[item.who]}
               </p>
               <h3 className="mt-1 text-[24px] leading-[1.167] font-semibold tracking-[0.009em] text-balance md:text-title">

@@ -25,7 +25,7 @@ export function renderInline(text: string): ReactNode[] {
   return text.split(INLINE_PATTERN).map((part, index) => {
     if (!part) return null
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>
+      return <strong key={index}>{renderInline(part.slice(2, -2))}</strong>
     }
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
       return <code key={index}>{part.slice(1, -1)}</code>
@@ -76,7 +76,7 @@ export function ContentTableFigure({
   className?: string
 }) {
   return (
-    <figure className={cn("[&_tbody_th]:align-top", className)}>
+    <figure className={className}>
       <div
         className="-mx-[6.25vw] overflow-x-auto px-[6.25vw] md:mx-0 md:px-0"
         role="region"

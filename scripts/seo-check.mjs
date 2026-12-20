@@ -1337,8 +1337,9 @@ if (enabled("source-dates")) {
   const reviewed = siteSource.match(
     /productInfoLastReviewedIso:\s*"([^"]+)"/
   )?.[1]
-  const released = siteSource.match(
-    /currentVersionReleasedIso:\s*"([^"]+)"/
+  // The released version comes from the updater feed (scripts/sync-release.mjs).
+  const released = readSource("lib/release/current-release.json").match(
+    /"dateIso":\s*"([^"]+)"/
   )?.[1]
   if (!reviewed || !released)
     fail(

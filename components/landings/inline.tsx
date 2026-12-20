@@ -31,7 +31,7 @@ export function renderInline(
     if (part.startsWith("**") && part.endsWith("**")) {
       return [
         <strong key={index} className={strongClassName}>
-          {part.slice(2, -2)}
+          {renderInline(part.slice(2, -2), { externalRel })}
         </strong>,
       ]
     }

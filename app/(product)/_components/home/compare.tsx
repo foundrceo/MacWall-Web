@@ -14,12 +14,10 @@ import type { ReactNode } from "react"
 
 import { Action } from "@/components/product/action"
 import { FootnoteRef } from "@/components/product/footnote-ref"
+import { GetMacWall } from "@/components/product/get-macwall"
 import { Container, Section } from "@/components/product/layout"
 import { MacFrame } from "@/components/product/mac-frame"
-import {
-  DownloadAction,
-  PricingAction,
-} from "@/components/product/tracked-action"
+import { PricingAction } from "@/components/product/tracked-action"
 import {
   LICENSE_OFFERS,
   licenseOfferCheckoutPath,
@@ -143,9 +141,9 @@ const PLANS: readonly Plan[] = [
       </>
     ),
     primary: (
-      <DownloadAction location="home_compare_trial" variant="primary" size="md">
+      <GetMacWall location="home_compare_trial" variant="primary" size="md">
         Download
-      </DownloadAction>
+      </GetMacWall>
     ),
     learnMore: { href: "/download", label: "Learn more about the trial" },
     specs: {

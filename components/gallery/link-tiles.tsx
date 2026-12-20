@@ -12,7 +12,11 @@ import {
   wallpaperCollectionPath,
   type WallpaperCollection,
 } from "@/lib/seo/wallpaper-collections"
+import { loneTile } from "@/lib/lone-tile"
 import { cn } from "@/lib/utils"
+
+/** Links a long strip shows on phones (49 text rows made the page 15,000px). */
+const PHONE_LINKS = 10
 
 export type LinkTile = { href: string; label: string; caption?: ReactNode }
 
@@ -70,8 +74,19 @@ export function LinkTiles({
               dense ? "lg:grid-cols-4 xl:grid-cols-5" : "xl:grid-cols-4"
             )}
           >
-            {links.map((link) => (
-              <li key={link.href} className="min-w-0">
+            {links.map((link, index) => (
+              <li
+                key={link.href}
+                className={cn(
+                  "min-w-0",
+                  dense
+                    ? loneTile(links.length, "md:3", "lg-xl:4", "xl:5")
+                    : loneTile(links.length, "xs:2", "md-xl:3", "xl:4"),
+                  // A phone gets the first ten and "All collections"; the
+                  // rest stay in the HTML for wider screens and crawlers.
+                  dense && index >= PHONE_LINKS && "max-md:hidden"
+                )}
+              >
                 <Tile
                   href={link.href}
                   tone={tone === "alt" ? "paper" : "alt"}

@@ -40,8 +40,10 @@ const base = [
   // Tables
   "[&_table]:w-full [&_table]:border-collapse [&_table]:text-[15px] [&_table]:leading-[1.4] [&_table]:tracking-[-0.016em]",
   "[&_th]:border-b [&_th]:border-line [&_th]:py-3 [&_th]:pr-4 [&_th]:text-left [&_th]:align-bottom [&_th]:font-semibold",
+  // A row's own name sits with its values: same top, same light rule.
+  "[&_tbody_th]:border-line-soft [&_tbody_th]:align-top",
   "[&_td]:border-b [&_td]:border-line-soft [&_td]:py-3 [&_td]:pr-4 [&_td]:align-top [&_td]:[overflow-wrap:anywhere]",
-  "on-dark:[&_th]:border-night-line on-dark:[&_td]:border-night-line",
+  "on-dark:[&_th]:border-night-line on-dark:[&_tbody_th]:border-night-line on-dark:[&_td]:border-night-line",
   // Quotes
   "[&_blockquote]:border-l-[3px] [&_blockquote]:border-line [&_blockquote]:pl-5 [&_blockquote]:text-ink-soft [&_blockquote_p+p]:mt-3 on-dark:[&_blockquote]:border-night-line on-dark:[&_blockquote]:text-night-soft",
   // Code

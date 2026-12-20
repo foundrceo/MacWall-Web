@@ -53,6 +53,10 @@ export function generateMetadata(): Metadata {
  * eyebrow ties back to the clip; the buttons keep the `tiktok_landing`
  * analytics location the page has always used.
  */
+/** The ribbon follows the released version: hourly, and at once by the
+ * site-release cron when a new one ships. */
+export const revalidate = 3600
+
 export default function TikTokLandingPage() {
   return (
     <>

@@ -28,7 +28,7 @@ function iconSource(size: number): string {
 
 /**
  * The MacWall app icon, clipped to the macOS icon corner (22.37% of the
- * side). A plain <img> of a pre-sized PNG: no image optimizer round trip, no
+ * side), with a hairline edge on light surfaces. A plain <img> of a pre-sized PNG: no image optimizer round trip, no
  * client runtime, and no preload unless `priority`. Decorative by default;
  * pass `alt` when it is the only label.
  */
@@ -42,7 +42,10 @@ export function MacWallAppIcon({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22.37%]",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22.37%] squircle",
+        // The icon's tile is white: a hairline keeps its edge on white and
+        // grey, and goes on dark, where the tile shows by itself.
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-line-soft after:ring-inset after:squircle on-dark:after:hidden",
         className
       )}
       style={{ width: size, height: size }}

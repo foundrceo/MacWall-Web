@@ -8,6 +8,7 @@ import { BlogThumb } from "@/components/articles/blog-thumb"
 import { formatArticleDate } from "@/components/articles/date"
 import { RelatedBlogArticles } from "@/components/articles/related"
 import { BlogNav } from "@/components/articles/section-nav"
+import { ChevronDownIcon } from "@/components/product/icons"
 import { Container, Section } from "@/components/product/layout"
 import { JsonLd } from "@/components/seo/json-ld"
 import {
@@ -200,15 +201,16 @@ export default async function BlogArticlePage({ params }: PageProps) {
       <Section tone="light" space="none" className="pb-20 md:pb-28">
         {contents.length > 2 ? (
           <Container width="copy" className="mb-8 font-system">
-            <details className="border-y border-current/15 py-4">
-              <summary className="cursor-pointer text-[17px] font-semibold">
+            <details className="group border-y border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-[17px] leading-[1.24] font-semibold tracking-[-0.022em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action [&::-webkit-details-marker]:hidden">
                 In this article
+                <ChevronDownIcon className="size-4 shrink-0 text-ink-soft transition-transform duration-300 ease-apple group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
               <nav aria-label="In this article">
-                <ol className="mt-3 space-y-2 text-[16px] text-ink-soft">
+                <ol className="space-y-2.5 pt-1 pb-5 text-[17px] leading-[1.29] tracking-[-0.022em] text-ink-soft">
                   {contents.map(({ id, label }) => (
                     <li key={id}>
-                      <a href={`#${id}`} className="hover:underline">
+                      <a href={`#${id}`} className="rounded-sm hover:text-ink-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                         {label}
                       </a>
                     </li>

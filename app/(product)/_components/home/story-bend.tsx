@@ -11,10 +11,8 @@ import { Em, StoryHeader } from "@/components/product/story-header"
  * Bend story (Apple's "Whatever shape your day takes" pattern): the lid
  * closing on scroll, then a gallery of Bend's beats, frame by frame. Bend
  * only: the displays story lives in the highlights.
- * Shipped: Bend 4.0.1. Bend's strength, blur, darkness and Preview are new
- * in 4.2. Bend only frosts and dims the
- * screen from the top (BendOverlay); nothing folds, so the copy never says
- * it does.
+ * Bend only frosts and dims the screen from the top (BendOverlay); nothing
+ * folds, so the copy never says it does.
  *
  * Bend can't be screen-recorded (its window is hidden from capture), so it
  * is drawn, and the caption under the stage says so: our own MacFrame lid
@@ -61,24 +59,7 @@ export function StoryBend() {
       </Container>
 
       <Container width="page" className="mt-12 md:mt-16">
-        <figure className="mx-auto max-w-[50rem]">
-          <ScrollStage pin={false} className={CLOSE_RANGE}>
-            <MacFrame
-              lid={`calc(${LID_FOLD} * ${CLOSING})`}
-              src={STAGE_WALLPAPER}
-              alt="Bend, illustrated: a Mac laptop’s lid tips towards closed and frost and shade creep down from the top of the live wallpaper “Island Cottage At Dawn”, a white cottage on a still lake under towering clouds, while the bottom stays sharp"
-            >
-              <BendVeil
-                src={STAGE_WALLPAPER}
-                progress={`calc(${VEIL_REACH} * ${CLOSING})`}
-              />
-            </MacFrame>
-          </ScrollStage>
-          <figcaption className="mt-5 text-center font-system text-fine text-pretty text-ink-soft">
-            Illustration: Bend drawn with MacWall’s own frost and shade, over
-            the live wallpaper “Island Cottage At Dawn”.
-          </figcaption>
-        </figure>
+        <BendStage />
       </Container>
 
       <Container width="copy" className="mt-12 md:mt-16">
@@ -146,6 +127,35 @@ export function StoryBend() {
         </CardGallery>
       </div>
     </Section>
+  )
+}
+
+/**
+ * The drawn Mac whose lid closes as it scrolls through the window, frost and
+ * shade creeping down its screen, with the caption that says it is drawn.
+ * Shared with /bend, which shows it on its dark opening.
+ */
+export function BendStage({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return (
+    <figure className="mx-auto max-w-[50rem]">
+      <ScrollStage pin={false} className={CLOSE_RANGE}>
+        <MacFrame
+          finish={tone}
+          lid={`calc(${LID_FOLD} * ${CLOSING})`}
+          src={STAGE_WALLPAPER}
+          alt="Bend, illustrated: a Mac laptop’s lid tips towards closed and frost and shade creep down from the top of the live wallpaper “Island Cottage At Dawn”, a white cottage on a still lake under towering clouds, while the bottom stays sharp"
+        >
+          <BendVeil
+            src={STAGE_WALLPAPER}
+            progress={`calc(${VEIL_REACH} * ${CLOSING})`}
+          />
+        </MacFrame>
+      </ScrollStage>
+      <figcaption className="mt-5 text-center font-system text-fine text-pretty text-ink-soft on-dark:text-night-faint">
+        Illustration: Bend drawn with MacWall’s own frost and shade, over the
+        live wallpaper “Island Cottage At Dawn”.
+      </figcaption>
+    </figure>
   )
 }
 

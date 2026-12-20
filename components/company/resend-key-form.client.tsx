@@ -78,7 +78,7 @@ export function ResendKeyForm({ className }: { className?: string }) {
           required
           autoComplete="email"
           maxLength={254}
-          placeholder="Email you paid with, or receipt #1234-5678"
+          placeholder="Email or receipt number"
           value={query}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? errorId : undefined}

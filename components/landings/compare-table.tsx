@@ -1,11 +1,12 @@
-import Image from "next/image"
 
+import { MacWallAppIcon } from "@/components/brand/app-icon"
 import type { ContentTableBlock } from "@/lib/content/types"
 import { macwall } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
 import { CheckGlyph, DashGlyph, cellMark } from "./glyphs"
 import { plainInline, renderInline } from "./inline"
+import { ScrollRegion } from "./scroll-region.client"
 
 /**
  * Comparison tables in Apple's compare-page style. Every cell's words come
@@ -64,13 +65,7 @@ function Cell({
 function ProductMark({ name }: { name: string }) {
   if (name === macwall.name) {
     return (
-      <Image
-        src="/MacWall.png"
-        alt=""
-        width={44}
-        height={44}
-        className="size-9 rounded-[22.37%] squircle md:size-11"
-      />
+      <MacWallAppIcon size={44} className="max-md:size-9!" />
     )
   }
   return (
@@ -217,16 +212,10 @@ export function SpecTable({
   const highlightBg = surface === "paper" ? "bg-paper-alt" : "bg-paper-sunk"
   return (
     <figure className={cn("font-system", className)}>
-      {/* Focusable so keyboard users can scroll it sideways when it's
-          wider than the window. */}
-      <div
-        role="region"
-        aria-label={label}
-        tabIndex={0}
-        className={cn(
-          "overflow-x-auto overscroll-x-contain rounded-tile squircle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
-          bg
-        )}
+      <ScrollRegion
+        label={label}
+        fade={surface === "paper" ? "from-paper" : "from-paper-alt"}
+        className={cn("rounded-tile squircle", bg)}
       >
         <table
           className={cn(
@@ -290,7 +279,7 @@ export function SpecTable({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       {block.caption ? <Caption text={block.caption} /> : null}
     </figure>
   )

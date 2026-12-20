@@ -1,6 +1,7 @@
 import { AsciiWake } from "@/components/product/ascii-wake.client"
 import { CtaBand } from "@/components/product/cta-band"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
+import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 
 import { ClosingCtaGate } from "./closing-cta-gate.client"
 
@@ -31,8 +32,7 @@ const HIDDEN_UNDER = ["/alternatives/", "/wallpaper/"] as const
 /**
  * The closing call to action at the end of every product page, as the
  * legacy marketing layout appended it (MacWallMarketingBottomCta): same
- * title and lead, Download for Mac (Send to my Mac elsewhere) and Get
- * License, analytics location `bottom_cta`.
+ * title and lead, Download for Mac (Send to my Mac elsewhere) and Get Pro, analytics location `bottom_cta`.
  */
 export function ClosingCta() {
   return (
@@ -44,7 +44,7 @@ export function ClosingCta() {
         intro={macwallMarketingCopy.underFooter.lead}
         location="bottom_cta"
         primaryLabel="Download for Mac"
-        pricing={{ label: "Get License" }}
+        pricing={{ label: MARKETING_GET_PRO_CTA }}
         className="pb-56 md:pb-64 lg:pb-72"
         backdrop={
           /* Bencho's ASCII wake as halftone mountains along the band's

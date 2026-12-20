@@ -70,6 +70,8 @@ export function CtaBand({
       tone={tone}
       space="loose"
       aria-labelledby={id}
+      // The gallery's floating bars give way to this band.
+      data-closing-cta=""
       className={cn(
         backdrop ? "relative isolate overflow-hidden" : null,
         className

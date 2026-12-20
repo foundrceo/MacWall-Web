@@ -15,6 +15,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       "Set a bright morning scene and a darker one for the evening, then check what happens when your Mac sleeps through a change.",
     category: "guides",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
       "schedule wallpaper Mac",
       "change Mac wallpaper at specific times",
@@ -52,7 +53,7 @@ export const scheduleArticles: BlogArticleInput[] = [
           ],
           [
             "A new video every 30 minutes",
-            "MacWall → Settings → Playback → Auto Change → Shuffle",
+            "MacWall → Settings → Wallpaper → Change wallpaper automatically → Shuffle",
             "Time elapsed since the last wallpaper change.",
           ],
           [
@@ -119,7 +120,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       { type: "h2", text: "Rotate saved wallpapers instead", id: "shuffle" },
       {
         type: "p",
-        text: `Search MacWall Settings for **Change wallpaper automatically** and choose **Shuffle**. In **Change every**, pick an interval of ${macwallRotation.intervals}. Under **Play from**, select ${macwallRotation.sources}. Choose an order and enable **Change on wake** if opening the lid should bring up a fresh wallpaper.`,
+        text: `In MacWall’s **Settings → Wallpaper**, set **Change wallpaper automatically** to **Shuffle**. In **Change every**, pick an interval of ${macwallRotation.intervals}. Under **Play from**, select ${macwallRotation.sources}. Choose an order and enable **Change on wake** if opening the lid should bring up a fresh wallpaper.`,
       },
       {
         type: "p",
@@ -149,7 +150,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       {
         question: "Why did the scene change but the video stayed still?",
         answer:
-          "Check Settings → Battery & Performance. Pause on battery can hold a still frame while unplugged. Also check whether Wallpaper moves is set to Only when locked in Lock Screen settings.",
+          "Check Settings → Battery. Pause on battery can hold a still frame while unplugged. Also check whether Wallpaper moves is set to Only when locked in Lock Screen settings.",
       },
     ],
   },

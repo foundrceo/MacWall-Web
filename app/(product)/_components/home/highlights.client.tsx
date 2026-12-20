@@ -46,8 +46,8 @@ export type Highlight = {
     alt: string
     /**
      * Drawn over the screen and the tall picture: "lock-screen" puts the
-     * Lock Screen's date, clock, MacWall's small glass music card and the
-     * sign-in row over the wallpaper film (LockScreenOverlay).
+     * Lock Screen's date, clock, the playing song's lyrics and the sign-in
+     * row over the wallpaper film (LockScreenOverlay).
      */
     overlay?: "lock-screen"
     /** Loop the film (default: play once and rest on the last frame). */
@@ -193,23 +193,27 @@ function SlideShot({
   )
 }
 
+/** The app's own demo song, "Midnight Echoes": the lines round the one being
+ *  sung, which is cut into its sung and coming words. */
+const LOCK_LYRICS = {
+  before: "Rain keeps falling under neon stars",
+  sung: "Every heartbeat",
+  coming: "like a spark of fire",
+  after: "Drive into the ocean dream tonight",
+} as const
+
 /**
- * The Lock Screen drawn over a wallpaper film, after the app's own layout
- * for MacWall 4.1.1's Compact player (LockScreenClassicLayout and
- * LiveCompactCard in the app): the date and the big clock at the top, one
- * small dark glass card centred just above the sign-in row with the cover,
- * the song, its progress and previous / pause / next, and Touch ID or Enter
- * Password at the bottom. A locked Mac can't be screen-recorded, so it is
- * drawn here, in HTML, so it stays sharp at any size; the song is the app's
- * own demo, "Midnight Echoes" by MacWall Demo, with its demo cover.
+ * The Lock Screen drawn over a wallpaper film, with the song's words on it,
+ * as MacWall lays them out there (the app's LockClearance, with the My
+ * Wallpaper scene): the date and the big clock at the top, the lyrics in the
+ * band between the clock and the sign-in row, the sung words lit, and Touch
+ * ID or Enter Password at the bottom. Nothing to press: music on the Lock
+ * Screen is for looking. A locked Mac can't be screen-recorded, so it is
+ * drawn here, in HTML, and stays sharp at any size.
  *
- * On the lid the card and the sign-in row sit a little higher than the
- * app's 15% and 5%, because the card's edge cuts the screen's lowest tenth.
- *
- * Sizes are in container units of the screen. The card is drawn in the
- * app's design points (`--u` per point: 320 × 152 at the app's 1440-wide
- * scale), about 1.3 times its true size on the Mac lid and close to
- * phone size in the tall cut, so its words can be read.
+ * On the lid the sign-in row sits a little higher than the app's 5%,
+ * because the card's edge cuts the screen's lowest tenth. Sizes are in
+ * container units of the screen.
  */
 function LockScreenOverlay({ layout }: { layout: "screen" | "tall" }) {
   const tall = layout === "tall"
@@ -248,64 +252,23 @@ function LockScreenOverlay({ layout }: { layout: "screen" | "tall" }) {
 
       <div
         className={cn(
-          "absolute left-1/2 w-[calc(var(--u)*320)] -translate-x-1/2",
+          "absolute inset-x-[8%] text-center font-semibold tracking-[-0.015em] text-balance text-shadow-lg/25",
           tall
-            ? "bottom-[19%] [--u:0.24cqw]"
-            : "bottom-[21%] [--u:0.075cqw]"
+            ? "top-[45%] space-y-[3cqw] text-[5cqw] leading-[1.2]"
+            : "top-[45%] space-y-[1.5cqw] text-[2cqw] leading-[1.2]"
         )}
       >
-        <div className="relative overflow-hidden rounded-[calc(var(--u)*24)] bg-night/40 p-[calc(var(--u)*16)] ring-1 ring-night-ink/25 backdrop-blur-xl ring-inset squircle">
-          <div className="absolute inset-0 bg-linear-to-b from-night-ink/15 to-night-ink/3" />
-          <div className="relative">
-            <div className="flex h-[calc(var(--u)*48)] items-center gap-[calc(var(--u)*12)]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the app's demo cover, drawn at the card's scale */}
-              <img
-                src="/media/home/music-cover.avif"
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-[calc(var(--u)*48)] shrink-0 rounded-[calc(var(--u)*8)] object-cover"
-              />
-              <div className="min-w-0 text-left">
-                <p className="flex items-center gap-[calc(var(--u)*4)] text-[calc(var(--u)*14)] leading-[1.2] font-semibold">
-                  Midnight Echoes
-                  <svg
-                    viewBox="0 0 12 10"
-                    className="h-[calc(var(--u)*9)] w-[calc(var(--u)*11)] fill-current"
-                  >
-                    <rect x="0" y="3.5" width="1.6" height="3" rx="0.8" />
-                    <rect x="2.6" y="1.5" width="1.6" height="7" rx="0.8" />
-                    <rect x="5.2" y="0" width="1.6" height="10" rx="0.8" />
-                    <rect x="7.8" y="2" width="1.6" height="6" rx="0.8" />
-                    <rect x="10.4" y="3.5" width="1.6" height="3" rx="0.8" />
-                  </svg>
-                </p>
-                <p className="mt-[calc(var(--u)*2)] text-[calc(var(--u)*12)] leading-[1.2] text-night-ink/60">
-                  MacWall Demo
-                </p>
-              </div>
-            </div>
-            <div className="mt-[calc(var(--u)*12)] flex h-[calc(var(--u)*16)] items-center gap-[calc(var(--u)*8)] text-[calc(var(--u)*11)] font-medium text-night-ink/60 tabular-nums">
-              <span className="w-[calc(var(--u)*36)]">1:08</span>
-              <span className="relative h-[calc(var(--u)*4)] flex-1 overflow-hidden rounded-full bg-night-ink/25">
-                <span className="absolute inset-y-0 left-0 w-[32%] rounded-full bg-night-ink" />
-              </span>
-              <span className="w-[calc(var(--u)*36)] text-right">−2:25</span>
-            </div>
-            <div className="mt-[calc(var(--u)*8)] flex h-[calc(var(--u)*36)] items-center justify-center gap-[calc(var(--u)*20)]">
-              <svg viewBox="0 0 24 16" className="h-[calc(var(--u)*13)] fill-current">
-                <path d="M11 1.6v12.8a.8.8 0 0 1-1.25.66L.9 8.66a.8.8 0 0 1 0-1.32L9.75.94A.8.8 0 0 1 11 1.6Zm12 0v12.8a.8.8 0 0 1-1.25.66L12.9 8.66a.8.8 0 0 1 0-1.32L21.75.94A.8.8 0 0 1 23 1.6Z" />
-              </svg>
-              <svg viewBox="0 0 14 18" className="h-[calc(var(--u)*18)] fill-current">
-                <rect x="1" y="1" width="4" height="16" rx="1.2" />
-                <rect x="9" y="1" width="4" height="16" rx="1.2" />
-              </svg>
-              <svg viewBox="0 0 24 16" className="h-[calc(var(--u)*13)] fill-current">
-                <path d="M1 1.6v12.8a.8.8 0 0 0 1.25.66L11.1 8.66a.8.8 0 0 0 0-1.32L2.25.94A.8.8 0 0 0 1 1.6Zm12 0v12.8a.8.8 0 0 0 1.25.66L23.1 8.66a.8.8 0 0 0 0-1.32L14.25.94A.8.8 0 0 0 13 1.6Z" />
-              </svg>
-            </div>
-          </div>
-        </div>
+        <p className="text-night-ink/60">{LOCK_LYRICS.before}</p>
+        <p
+          className={cn(
+            "leading-[1.12] text-night-ink",
+            tall ? "text-[8.4cqw]" : "text-[3.9cqw]"
+          )}
+        >
+          {LOCK_LYRICS.sung}{" "}
+          <span className="text-night-ink/60">{LOCK_LYRICS.coming}</span>
+        </p>
+        <p className="text-night-ink/60">{LOCK_LYRICS.after}</p>
       </div>
 
       <div
@@ -373,7 +336,7 @@ function PairStage({
   )
   return (
     <>
-      <div className="relative aspect-[4/5] bg-paper-sunk md:hidden">
+      <div className="relative aspect-[4/5] flex-1 bg-paper-sunk md:hidden">
         <div className="absolute top-[12%] left-[8%] w-[76%]">
           <MacFrame kind="display">{shot("display", PHONE_QUERY)}</MacFrame>
         </div>
@@ -652,7 +615,7 @@ export function HighlightsGallery({
             ) : (
               <>
                 {/* Phones: the 4:5 picture, full-bleed under the caption. */}
-                <div className="relative aspect-[4/5] bg-paper-sunk md:hidden">
+                <div className="relative aspect-[4/5] flex-1 bg-paper-sunk md:hidden">
                   <SlideShot
                     shot={item.media.tall ?? {}}
                     alt={item.media.alt}
@@ -716,7 +679,7 @@ export function HighlightsGallery({
             bar={48}
             gap={12}
             // A 44px-tall, 20px-wide tap area round each 8px dot.
-            className="[&_.spl-dot]:after:-inset-x-[6px] [&_.spl-dot]:after:-inset-y-[18px]"
+            className="[&_.spl-dot]:after:-inset-x-[6px] [&_.spl-dot]:after:-inset-y-[18px] [&_.spl-dot:focus-visible]:shadow-none [&_.spl-dot:focus-visible]:outline-2 [&_.spl-dot:focus-visible]:outline-offset-2 [&_.spl-dot:focus-visible]:outline-action"
           />
         </div>
 

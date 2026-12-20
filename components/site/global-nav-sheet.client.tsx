@@ -9,8 +9,8 @@ import {
   type RefObject,
 } from "react"
 
+import { GetMacWall } from "@/components/product/get-macwall"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/product/icons"
-import { DownloadAction } from "@/components/product/tracked-action"
 import { cn } from "@/lib/utils"
 
 import type { GlobalNavItem, GlobalNavLink } from "./global-nav.client"
@@ -227,14 +227,14 @@ export function GlobalNavSheet({
           </p>
           <ul aria-labelledby={`${id}-quick-links`}>
             <li>
-              <DownloadAction
+              <GetMacWall
                 location="global_nav_menu"
                 variant="link"
                 size="text"
                 className={cn(smallLink, "hover:no-underline")}
               >
                 Download MacWall
-              </DownloadAction>
+              </GetMacWall>
             </li>
             <li>
               <SheetLink

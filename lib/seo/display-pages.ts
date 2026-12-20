@@ -1,3 +1,4 @@
+import { chooseCovers } from "@/lib/seo/collection-covers"
 import type {
   ContentBlock,
   ContentFaq,
@@ -1331,6 +1332,15 @@ export function buildDisplayIndex(
   catalog: readonly PublicWallpaper[] | null
 ): DisplayIndexData {
   const plans = catalog ? planDisplayGrids(catalog) : null
+  // The grids overlap, so two displays could lead with the same loop.
+  const keys: PlanKey[] = [
+    macbookHubDef.slug,
+    ...displayPageDefs.map((def) => def.slug),
+  ]
+  const covers = chooseCovers(
+    keys.map((slug) => ({ slug, members: plans?.get(slug)?.grid ?? [] })),
+    {}
+  )
   const entryFor = (
     key: PlanKey,
     href: string,
@@ -1343,7 +1353,7 @@ export function buildDisplayIndex(
       label,
       summary,
       count: plan ? plan.fits.length : null,
-      cover: plan?.grid[0] ?? null,
+      cover: covers[keys.indexOf(key)] ?? null,
     }
   }
 

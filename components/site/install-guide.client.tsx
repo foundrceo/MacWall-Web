@@ -15,7 +15,7 @@ import { DownloadAction } from "@/components/product/tracked-action"
 import { INSTALL_GUIDE_EVENT } from "@/lib/install-guide-event"
 import {
   macwall,
-  macwallAppIconPath,
+  macwallAppIconSmallPath,
   macwallAppIconRadiusClass,
   macwallTrial,
 } from "@/lib/macwall-site"
@@ -48,8 +48,10 @@ function AppIcon({
   className,
 }: Readonly<{ size: number; className?: string }>) {
   return (
-    <Image
-      src={macwallAppIconPath}
+    // A plain <img>: the 192 px copy is already small enough to send as is.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={macwallAppIconSmallPath}
       alt=""
       width={size}
       height={size}

@@ -104,7 +104,7 @@ export const explainerArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "For two different video loops, choose a display in MacWall before setting each one. The [dual monitor wallpaper guide](/blog/multi-monitor-wallpaper-mac) also covers how to split a single wide photo across a pair of screens.",
+        text: "For two different video loops, pick the display from the menu beside Set Wallpaper in MacWall. The [dual monitor wallpaper guide](/blog/multi-monitor-wallpaper-mac) also covers how to split a single wide photo across a pair of screens.",
       },
       { type: "h2", text: "What happens when you quit MacWall?" },
       {
@@ -132,9 +132,9 @@ export const explainerArticles: BlogArticleInput[] = [
           "MacWall supports video on the desktop in macOS 15 Sequoia. Its Lock Screen and screen saver video features require macOS 26 or later.",
       },
       {
-        question: "Why do I see music controls over a still background?",
+        question: "Can my Mac Lock Screen show the song that plays?",
         answer:
-          "MacWall’s Lock Screen Player is independent of video playback. On supported Macs the clickable player can appear over an ordinary desktop picture.",
+          "Yes, with MacWall. The song’s cover and its synced lyrics can show between the clock and the password field, over a video or an ordinary picture. It is off until you turn it on with the lock button on the Music page.",
       },
       {
         question: "What should I check if a wallpaper stops after an update?",

@@ -889,7 +889,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     faq: {
       question: "Can a lofi wallpaper react to my music?",
       answer:
-        "The lofi loops are silent videos and don't react to sound. MacWall's separate Music Sync feature puts your music on the desktop instead, with visuals in the album cover's colours for Apple Music and Spotify.",
+        "The lofi loops are silent videos and don't react to sound. MacWall's Music page puts your song on the desktop instead, in the album cover's colors and with its lyrics, for Apple Music and Spotify.",
     },
     related: ["rain", "aesthetic", "japanese", "city"],
   }),
@@ -995,7 +995,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     faq: {
       question: "Is there a fall wallpaper that changes with the season?",
       answer:
-        "Not by season. A loop plays until you change it, or until Shuffle or the Day Schedule switches it during the day. To follow the seasons, set an autumn loop now and pick one from the Christmas or snow collections in December.",
+        "Not by season. A loop plays until you change it, or until Shuffle or Playlists switches it during the day. To follow the seasons, set an autumn loop now and pick one from the Christmas or snow collections in December.",
     },
     related: ["forest", "christmas", "snow", "orange"],
   }),
@@ -1033,7 +1033,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     faq: {
       question: "Is there a winter live wallpaper for Mac?",
       answer:
-        "Yes. Snowfall, winter cabins and frozen landscapes are grouped here and update as new seasonal loops are added. For the holidays, see the Christmas collection.",
+        "Yes. Snowfall, winter cabins and frozen landscapes are grouped here and update as new seasonal loops are added. For the holidays, see the Christmas collection. MacWall can also let snow fall over any wallpaper: turn on Snowfall in Settings → Desktop Extras.",
     },
     related: ["christmas", "forest", "mountain", "lofi"],
   }),

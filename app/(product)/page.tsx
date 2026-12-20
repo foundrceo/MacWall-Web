@@ -1,5 +1,4 @@
 import { JsonLd } from "@/components/seo/json-ld"
-import { MARKETING_HERO_VIDEO_MP4_PATH } from "@/lib/marketing-assets-urls"
 import { macwallMarketingCopy } from "@/lib/macwall-marketing-copy"
 import { macwall, macwallCatalog, macwallSocialProof } from "@/lib/macwall-site"
 import { macwallHomeFaq, macwallPricingCopy } from "@/lib/macwall-pricing-copy"
@@ -89,20 +88,14 @@ export const metadata: Metadata = {
   },
 }
 
-/**
- * The hero film, as `hero.tsx` plays it: a 16-second seamless loop of the 4K
- * wallpaper "Autumn Train At Golden Sunset", cut from the catalog's own file
- * to the capture Mac's 3024×1964 screen and encoded at 1920×1246 on
- * 2026-12-12.
- * Keep this in step with `HERO_FILM` in hero.tsx.
- */
+/** The hero film. Keep this in step with `HERO_FILM` in hero.tsx. */
 const HERO_VIDEO = {
-  name: `${macwall.name} on a Mac: a live BMW wallpaper on the desktop`,
-  description: `A screen recording of ${macwall.name} on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, under the menu bar and the Dock.`,
-  contentUrl: MARKETING_HERO_VIDEO_MP4_PATH,
+  name: `${macwall.name} on a Mac: live wallpapers and music on the desktop`,
+  description: `${macwall.name} recorded on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, one click sets an ocean wallpaper in its place, then a song fills the desktop with its record and its lyrics.`,
+  contentUrl: "/media/home/hero-app-film.mp4",
   poster: "/hero/hero-video-poster.jpg",
-  uploadDate: "2026-10-07",
-  durationSeconds: 24,
+  uploadDate: "2026-12-20",
+  durationSeconds: 19,
   width: 1662,
   height: 1080,
 } as const
@@ -153,6 +146,10 @@ function homeJsonLd() {
     faqPageJsonLd(HOME_FAQ_STRUCTURED)
   )
 }
+
+/** The ribbon follows the released version: hourly, and at once by the
+ * site-release cron when a new one ships. */
+export const revalidate = 3600
 
 export default function Page() {
   return (

@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { Tile } from "@/components/product/tile"
+import { loneTile } from "@/lib/lone-tile"
 import { cn } from "@/lib/utils"
 import {
   accessedLabel,
@@ -92,7 +93,7 @@ export function ToolTiles({
             className="min-h-[16rem] w-full md:min-h-[20rem]"
           >
             <ToolIcon slug={tool.slug} size={56} />
-            <Heading className="mt-auto pt-10 text-[24px] leading-[1.1667] font-semibold tracking-[0.009em] md:text-title">
+            <Heading className="mt-10 text-[24px] leading-[1.1667] font-semibold tracking-[0.009em] md:text-title">
               {tool.name}
             </Heading>
             <p className="mt-2 text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft">
@@ -117,11 +118,23 @@ export function FactTiles({
     <dl
       className={cn(
         "grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5",
-        facts.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+        facts.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+        // Five: three, then two that share the row.
+        facts.length === 5 &&
+          "lg:grid-cols-6 *:lg:col-span-2 *:lg:nth-[n+4]:col-span-3"
       )}
     >
       {facts.map((fact) => (
-        <Tile key={fact.label} tone={tone} padding="md">
+        <Tile
+          key={fact.label}
+          tone={tone}
+          padding="md"
+          className={loneTile(
+            facts.length,
+            "sm:2",
+            ...(facts.length === 4 ? [] : ["lg:3" as const])
+          )}
+        >
           <dt className="text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-ink-soft">
             {fact.label}
           </dt>

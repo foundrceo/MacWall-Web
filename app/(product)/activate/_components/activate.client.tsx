@@ -14,11 +14,15 @@ import {
   SuccessMark,
 } from "@/components/commerce/status-marks"
 import { Action, actionVariants } from "@/components/product/action"
+import { OnPlatform, platformHideClass } from "@/components/product/on-platform"
+import { SendToMacAction } from "@/components/product/send-to-mac.client"
 import {
   macwall,
   macwallInstallerLatestPath,
   macwallLicenseActivationDeepLink,
 } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
+import { canOpenMacApp } from "@/lib/visitor-platform"
 
 type VerifyState =
   | { status: "idle" }
@@ -179,6 +183,7 @@ export function ActivateRedirect() {
   useEffect(() => {
     if (!licenseKey) return
     if (sessionId && verify.status !== "paid") return
+    if (!canOpenMacApp()) return
     window.location.replace(deepLink)
   }, [deepLink, licenseKey, sessionId, verify.status])
 
@@ -242,23 +247,48 @@ export function ActivateRedirect() {
       <StatusPage
         live
         mark={licenseKey || verify.status === "paid" ? <SuccessMark /> : <AppMark />}
-        title={licenseKey ? "Opening MacWall…" : "Activate MacWall Pro"}
+        title={
+          licenseKey ? (
+            <>
+              <OnPlatform only="mac" as="span">
+                Opening MacWall…
+              </OnPlatform>
+              <OnPlatform only="not-mac" as="span">
+                Activate it on your Mac
+              </OnPlatform>
+            </>
+          ) : (
+            "Activate MacWall Pro"
+          )
+        }
         actions={
           <>
             <Link
               href={deepLink}
               referrerPolicy="no-referrer"
-              className={actionVariants({ variant: "primary", size: "lg" })}
+              className={cn(
+                actionVariants({ variant: "primary", size: "lg" }),
+                platformHideClass("mac")
+              )}
             >
               Open MacWall
             </Link>
             <TrackedDownloadButton
               href={macwallInstallerLatestPath}
               location="activate_page"
-              className={actionVariants({ variant: "secondary", size: "lg" })}
+              className={cn(
+                actionVariants({ variant: "secondary", size: "lg" }),
+                platformHideClass("mac")
+              )}
             >
               Download for Mac
             </TrackedDownloadButton>
+            {/* Neither works on a phone or a PC: email the download. */}
+            <SendToMacAction
+              location="activate_page"
+              size="lg"
+              className={platformHideClass("not-mac")}
+            />
           </>
         }
         footnote={
@@ -273,7 +303,12 @@ export function ActivateRedirect() {
           </>
         }
       >
-        <p>
+        <p className={platformHideClass("not-mac")}>
+          {licenseKey
+            ? "MacWall runs on a Mac. Install it there, then enter the key below. It is in your purchase email too."
+            : "MacWall runs on a Mac. Install it there, then paste the license key from your purchase email."}
+        </p>
+        <p className={platformHideClass("mac")}>
           {licenseKey
             ? "Your license is activating automatically. If MacWall did not open, tap the button below."
             : verify.status === "error"

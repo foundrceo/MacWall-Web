@@ -30,7 +30,7 @@ const guides = [
   ["spotify-apple-music-lyrics-mac", "Show Spotify or Apple Music lyrics"],
   ["create-lrc-file-mac", "Create a timed LRC file"],
   ["music-visualizer-mac", "Set up a music visualizer"],
-  ["mac-lock-screen-music-player", "Control music on the Lock Screen"],
+  ["mac-lock-screen-music-player", "Show lyrics on the Lock Screen"],
   ["how-to-use-video-as-wallpaper-mac", "Use your own video as wallpaper"],
 ] as const
 

@@ -81,7 +81,7 @@ export function MacWallBar({
           className={cn(
             SECONDARY,
             "max-sm:flex-1",
-            platformHideClass("desktop")
+            platformHideClass("mac")
           )}
         >
           Download
@@ -89,7 +89,7 @@ export function MacWallBar({
         <SendToMacAction
           location={downloadLocation}
           variant="secondary"
-          className={cn("max-sm:flex-1", platformHideClass("mobile"))}
+          className={cn("max-sm:flex-1", platformHideClass("not-mac"))}
         >
           Send to Mac
         </SendToMacAction>

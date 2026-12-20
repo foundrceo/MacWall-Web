@@ -326,46 +326,42 @@ export function PricingPlans() {
               </p>
             </header>
 
-            {/* The app's slider row: count and price per Mac on the left,
-                the price and the saving per Mac on the right. */}
-            <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-              <p className="min-w-0">
-                <span className="block text-[24px] leading-[1.167] font-semibold tracking-[0.009em] tabular-nums sm:text-[28px] sm:leading-[1.143] sm:tracking-[0.007em]">
-                  {macsLabel(seat.macs)}
-                </span>
-                <span className="mt-1 block text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft tabular-nums">
-                  <span {...slotAt3(seat.macs, "permanentPerMacPrice")}>
-                    {seat.perMac}
-                  </span>{" "}
-                  per Mac
-                </span>
+            {/* The app's slider row: the count and the price on one
+                baseline, the price and the saving per Mac under them. */}
+            <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1">
+              <p className="self-baseline text-[24px] leading-[1.167] font-semibold tracking-[0.009em] tabular-nums sm:text-[28px] sm:leading-[1.143] sm:tracking-[0.007em]">
+                {macsLabel(seat.macs)}
               </p>
-              <div className="ml-auto min-w-0 text-right">
-                <p className="flex flex-wrap items-baseline justify-end gap-x-3 text-[28px] leading-[1.1] font-semibold tracking-[0em] sm:text-[40px] md:text-stat">
-                  {regular ? (
-                    <>
-                      <s className="text-[19px] leading-none font-normal tracking-[0.011em] text-ink-faint sm:text-[21px]">
-                        <span className="sr-only">Was </span>
-                        <span {...slotAt3(seat.macs, "sale.permanentPrice")}>
-                          {regular}
-                        </span>
-                      </s>
-                      <span className="sr-only">now </span>
-                    </>
-                  ) : null}
-                  <AnimatedPrice
-                    price={seat.charge}
-                    priceMajor={seat.chargeMajor}
-                    currency={seat.currency}
-                    locale={seat.locale}
-                    slot={seat.macs === MIN_MACS ? "permanentPrice" : undefined}
-                  />
-                </p>
-                {/* Always holds a line, so the slider doesn't jump at 4 → 5%. */}
-                <p className="mt-1 min-h-[1.43em] text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-action tabular-nums">
-                  {seat.savePercent ? `Save ${seat.savePercent}% per Mac` : null}
-                </p>
-              </div>
+              <p className="flex flex-wrap items-baseline justify-end gap-x-3 self-baseline text-right text-[28px] leading-[1.1] font-semibold tracking-[0em] sm:text-[40px] md:text-stat">
+                {regular ? (
+                  <>
+                    <s className="text-[19px] leading-none font-normal tracking-[0.011em] text-ink-faint sm:text-[21px]">
+                      <span className="sr-only">Was </span>
+                      <span {...slotAt3(seat.macs, "sale.permanentPrice")}>
+                        {regular}
+                      </span>
+                    </s>
+                    <span className="sr-only">now </span>
+                  </>
+                ) : null}
+                <AnimatedPrice
+                  price={seat.charge}
+                  priceMajor={seat.chargeMajor}
+                  currency={seat.currency}
+                  locale={seat.locale}
+                  slot={seat.macs === MIN_MACS ? "permanentPrice" : undefined}
+                />
+              </p>
+              <p className="text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft tabular-nums">
+                <span {...slotAt3(seat.macs, "permanentPerMacPrice")}>
+                  {seat.perMac}
+                </span>{" "}
+                per Mac
+              </p>
+              {/* Always holds a line, so the slider doesn't jump at 4 → 5%. */}
+              <p className="min-h-[1.43em] text-right text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-action tabular-nums">
+                {seat.savePercent ? `Save ${seat.savePercent}% per Mac` : null}
+              </p>
             </div>
 
             <MacSeatPicker
@@ -374,7 +370,7 @@ export function PricingPlans() {
               max={MAX_MACS}
               onChange={setMacs}
               valueText={`${macsLabel(seat.macs)}, ${seat.charge}, ${seat.perMac} per Mac`}
-              className="mt-4 -mx-4"
+              className="mt-4"
             />
 
             <div className="mt-6">

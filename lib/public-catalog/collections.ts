@@ -2,6 +2,7 @@ import "server-only"
 
 import { listPublicWallpapersForCollections } from "@/lib/public-catalog/fetch"
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
+import { chooseCovers } from "@/lib/seo/collection-covers"
 import {
   COLLECTION_MIN_WALLPAPERS,
   collectionPublishable,
@@ -60,14 +61,21 @@ export async function listCollectionWallpapers(
 export async function listCollectionSummaries(): Promise<CollectionSummary[]> {
   const all = await listPublicWallpapersForCollections()
 
-  return wallpaperCollections.map((collection) => {
-    const publishable = collectionPublishable(collection)
-    const matches = publishable ? collectionMembersFrom(all, collection) : []
-    return {
-      collection,
-      count: matches.length,
-      cover: matches[0] ?? null,
-      indexable: publishable && matches.length >= COLLECTION_MIN_WALLPAPERS,
-    }
-  })
+  const entries = wallpaperCollections.map((collection) => ({
+    collection,
+    slug: collection.slug,
+    members: collectionPublishable(collection)
+      ? collectionMembersFrom(all, collection)
+      : [],
+  }))
+  const covers = chooseCovers(entries)
+
+  return entries.map(({ collection, members }, index) => ({
+    collection,
+    count: members.length,
+    cover: covers[index],
+    indexable:
+      collectionPublishable(collection) &&
+      members.length >= COLLECTION_MIN_WALLPAPERS,
+  }))
 }

@@ -6,23 +6,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { StatusPage } from "@/components/commerce/status-page"
 import { AppMark, Spinner } from "@/components/commerce/status-marks"
 import { actionVariants } from "@/components/product/action"
-import {
-  macwallInstallerLatestPath,
-  macwallWallpaperDeepLink,
-} from "@/lib/macwall-site"
+import { GetMacWall } from "@/components/product/get-macwall"
+import { platformHideClass } from "@/components/product/on-platform"
+import { macwallWallpaperDeepLink } from "@/lib/macwall-site"
+import { cn } from "@/lib/utils"
+import { canOpenMacApp } from "@/lib/visitor-platform"
 
 const APP_OPEN_WAIT_MS = 2500
 
 type OpenState = "opening" | "needs-install"
 
+/** Download on a Mac, Send to my Mac anywhere else. */
 function DownloadLink({ variant }: { variant: "primary" | "secondary" }) {
   return (
-    <a
-      href={macwallInstallerLatestPath}
-      className={actionVariants({ variant, size: "lg" })}
-    >
+    <GetMacWall location="open_page" variant={variant} size="lg">
       Download MacWall
-    </a>
+    </GetMacWall>
   )
 }
 
@@ -68,6 +67,11 @@ export function OpenWallpaperRedirect() {
 
   const fireDeepLink = useCallback(() => {
     if (!wallpaperId) return
+    // A phone or a PC can't open the app: straight to the install card.
+    if (!canOpenMacApp()) {
+      timerRef.current = window.setTimeout(() => setState("needs-install"), 0)
+      return
+    }
     settledRef.current = false
 
     const deepLink = macwallWallpaperDeepLink(wallpaperId)
@@ -141,14 +145,22 @@ export function OpenWallpaperRedirect() {
           <button
             type="button"
             onClick={handleRetry}
-            className={actionVariants({ variant: "secondary", size: "lg" })}
+            className={cn(
+              actionVariants({ variant: "secondary", size: "lg" }),
+              platformHideClass("mac")
+            )}
           >
             Try again
           </button>
         </>
       }
     >
-      <p>
+      <p className={platformHideClass("not-mac")}>
+        {wallpaperName === "this wallpaper" ? "This" : wallpaperName} plays on a
+        Mac. Send yourself the link, install MacWall there, then open this page
+        on it.
+      </p>
+      <p className={platformHideClass("mac")}>
         The app isn&rsquo;t installed on this Mac yet. Download it, then come
         back and open this wallpaper.
       </p>

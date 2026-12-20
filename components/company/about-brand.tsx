@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import type { AboutData } from "@/components/company/about-data"
 import { bento, bentoPad, type } from "@/components/company/about-parts"
 import type { BrandColor } from "@/lib/company/about-press"
-import { macwallAppIconPath } from "@/lib/macwall-site"
+import { macwallAppIconSmallPath } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
 /*
@@ -137,7 +137,7 @@ function RuleCard({
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- the icon itself, shown as an example */}
         <img
-          src={macwallAppIconPath}
+          src={macwallAppIconSmallPath}
           alt=""
           width={72}
           height={72}

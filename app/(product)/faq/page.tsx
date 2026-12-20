@@ -55,7 +55,7 @@ export default function FaqHubPage() {
     <>
       <JsonLd payload={faqHubJsonLd(faqAnswers(), canonicalSiteOrigin())} />
       <HelpNav current="/faq" />
-      <Container width="page" className="pt-6 md:pt-8">
+      <Container width="wide" className="pt-5 md:pt-6">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -84,14 +84,16 @@ export default function FaqHubPage() {
 
       <Section tone="alt" aria-label="Questions by topic">
         <Container width="wide">
-          <div className="grid gap-5 md:gap-6 lg:grid-cols-2">
+          {/* Columns, not rows: a topic with one question sits under a long
+              one instead of stretching to its height. */}
+          <div className="-mb-5 gap-5 md:-mb-6 md:gap-6 lg:columns-2">
             {groups.map((group) => (
               <Tile
                 key={group.topic}
                 as="article"
                 tone="paper"
                 padding="lg"
-                className="min-w-0"
+                className="mb-5 min-w-0 break-inside-avoid md:mb-6"
               >
                 <h2
                   id={`faq-index-${group.topic}`}

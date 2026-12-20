@@ -17,8 +17,10 @@ import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
  * "Compare plans": Apple's spec-compare table for the free trial and Pro
  * (one license, 3 to 99 Macs). A real <table> (caption, column and row
  * headers), so screen readers read each cell with its plan and feature.
- * Below ~720px it scrolls sideways inside its own focusable region with the
- * feature column pinned.
+ * On phones each row folds: the feature takes its own line above the two
+ * plans, so both columns always show and nothing scrolls sideways. Folding
+ * changes `display`, which drops table semantics in some browsers, so the
+ * roles are written out.
  *
  * Every cell is a fact from lib/ (offers, mac-seats, macwall-site,
  * friend-credit) or the app; nothing here is a promise the app doesn't
@@ -85,7 +87,7 @@ const ROWS: readonly Row[] = [
   {
     feature: "Import your own videos",
     detail: macwallImportFormatsLabel,
-    trial: <No />,
+    trial: `For ${macwallTrial.hours} hours`,
     pro: <Yes />,
   },
   {
@@ -137,24 +139,23 @@ export function PricingCompare() {
         intro={`The trial and Pro run the same app. One Pro license covers any number of Macs from ${minMacs} to ${maxMacs}, paid once.`}
       />
       <Container width="wide" className="mt-10 md:mt-14">
-        <div
-          role="region"
-          aria-labelledby="compare-title"
-          tabIndex={0}
-          className="overflow-x-auto overscroll-x-contain rounded-tile bg-paper squircle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-        >
-          <table className="w-full min-w-[32rem] border-collapse font-system text-[14px] leading-[1.43] tracking-[-0.016em] md:text-[17px] md:leading-[1.47] md:tracking-[-0.022em]">
+        <div className="rounded-tile bg-paper squircle">
+          <table
+            role="table"
+            className="w-full border-collapse max-md:block font-system text-[14px] leading-[1.43] tracking-[-0.016em] md:text-[17px] md:leading-[1.47] md:tracking-[-0.022em]"
+          >
             <caption className="sr-only">
               What the free trial and Pro include
             </caption>
-            <thead>
-              <tr>
-                <td className="sticky left-0 z-10 w-[34%] bg-paper" />
+            <thead role="rowgroup" className="max-md:block">
+              <tr role="row" className="max-md:grid max-md:grid-cols-2">
+                <td role="cell" className="w-[34%] max-md:hidden" />
                 {PLAN_COLUMNS.map((plan) => (
                   <th
                     key={plan.key}
                     scope="col"
-                    className="px-4 pt-10 pb-6 text-center align-bottom md:pt-14"
+                    role="columnheader"
+                    className="px-4 pt-8 pb-6 text-center align-bottom md:pt-14"
                   >
                     <span className="block text-[21px] leading-[1.19] font-semibold tracking-[0.011em] md:text-[24px] md:leading-[1.167] md:tracking-[0.009em]">
                       {plan.name}
@@ -166,12 +167,17 @@ export function PricingCompare() {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-md:block">
               {ROWS.map((row, index) => (
-                <tr key={index} className="border-t border-line-soft">
+                <tr
+                  key={index}
+                  role="row"
+                  className="border-t border-line-soft max-md:grid max-md:grid-cols-2 max-md:px-2"
+                >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-paper py-5 pr-4 pl-6 text-left align-middle font-semibold md:pl-10"
+                    role="rowheader"
+                    className="px-4 pt-5 pb-1 text-center align-middle font-semibold text-balance max-md:col-span-2 md:py-5 md:pr-4 md:pl-10 md:text-left"
                   >
                     {row.feature}
                     {row.detail ? (
@@ -180,8 +186,16 @@ export function PricingCompare() {
                       </span>
                     ) : null}
                   </th>
-                  <td className="px-4 py-5 text-center align-middle">{row.trial}</td>
-                  <td className="px-4 py-5 text-center align-middle md:pr-10">
+                  <td
+                    role="cell"
+                    className="px-3 pt-1 pb-5 text-center align-middle text-pretty md:px-4 md:py-5"
+                  >
+                    {row.trial}
+                  </td>
+                  <td
+                    role="cell"
+                    className="px-3 pt-1 pb-5 text-center align-middle text-pretty md:px-4 md:py-5 md:pr-10"
+                  >
                     {row.pro}
                   </td>
                 </tr>

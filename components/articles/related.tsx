@@ -6,6 +6,7 @@ import { Container, Section } from "@/components/product/layout"
 import { SectionTitle } from "@/components/product/section-title"
 import type { RelatedGuide } from "@/lib/blog/partition-articles"
 import type { BlogArticle } from "@/lib/content/types"
+import { cn } from "@/lib/utils"
 
 import { BlogTile, GuideTile, TileGrid } from "./article-tiles"
 
@@ -143,7 +144,18 @@ export function GuideTileSection({
     <Section aria-labelledby={id} tone={tone}>
       <SectionTitle id={id} title={title} intro={intro} />
       <Container width="wide" className="mt-10 md:mt-14">
-        <TileGrid columns={columns}>
+        {/* Four make two rows of two; a tile left alone fills its row. */}
+        <TileGrid
+          columns={items.length === 4 ? 2 : columns}
+          className={cn(
+            columns === 3 &&
+              items.length !== 4 &&
+              items.length % 3 === 1 &&
+              "lg:[&>li:last-child]:col-span-3",
+            items.length % 2 === 1 &&
+              "sm:max-lg:[&>li:last-child]:col-span-2"
+          )}
+        >
           {items.map((item) => (
             <GuideTile
               key={item.href}

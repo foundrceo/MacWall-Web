@@ -21,6 +21,7 @@ import {
   primaryButton,
   SAMPLE_IMAGE,
   Segmented,
+  SelectChevron,
   selectClass,
   toolPanel,
 } from "./tool-controls.client"
@@ -151,18 +152,21 @@ export function WallpaperResizer() {
         <label htmlFor="resizer-mac" className={fieldLabel}>
           Mac
         </label>
-        <select
-          id="resizer-mac"
-          value={displayId}
-          onChange={(event) => setDisplayId(event.target.value)}
-          className={selectClass}
-        >
-          {macDisplays.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}, {displayResolutionLabel(d)}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id="resizer-mac"
+            value={displayId}
+            onChange={(event) => setDisplayId(event.target.value)}
+            className={selectClass}
+          >
+            {macDisplays.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}, {displayResolutionLabel(d)}
+              </option>
+            ))}
+          </select>
+          <SelectChevron />
+        </div>
       </div>
 
       <ImageDropTarget onFile={handleFile}>

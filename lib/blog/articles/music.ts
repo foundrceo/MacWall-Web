@@ -3,12 +3,14 @@ import type { BlogArticleInput } from "@/lib/content/types"
 import { macwallMinimumMacOSVersion } from "@/lib/macwall-site"
 
 const publishedAt = "2026-12-15"
+/** Last checked against the app: MacWall 4.3.2. */
+const updatedAt = "2026-12-20"
 
 const releaseNotes: PageSource = {
   name: "MacWall changelog and release notes",
   url: "https://macwall.app/changelog",
   publisher: "MacWall",
-  accessed: "2026-12-14",
+  accessed: updatedAt,
 }
 
 const lrcReference: PageSource = {
@@ -30,6 +32,7 @@ export const musicArticles: BlogArticleInput[] = [
       "Keep a line of lyrics in view while you work and fix the timing when the words fall behind.",
     category: "guides",
     publishedAt,
+    updatedAt,
     keywords: [
       "floating lyrics mac",
       "Spotify lyrics overlay Mac",
@@ -40,11 +43,11 @@ export const musicArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**To keep lyrics visible while you work, play a song in Spotify or Apple Music, then open MacWall → Settings → Lyric Stage and turn on Floating lyrics window.** Drag the card beside your document. To click through the words to the app underneath, turn on **Clicks pass through the floating window** after you position it.",
+        text: "**To keep lyrics visible while you work, play a song in Spotify or Apple Music, then open MacWall → Settings → Music and turn on Floating lyrics window.** Drag the card beside your document. To click through the words to the app underneath, turn on **Let clicks pass through it** after you position it.",
       },
       {
         type: "p",
-        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work without Pro, even after the wallpaper trial ends. These steps use MacWall 4.2.1.`,
+        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work without Pro, even after the wallpaper trial ends. These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "How to see lyrics inside the player" },
       {
@@ -59,24 +62,25 @@ export const musicArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "Open the Spotify or Music app on your Mac and start a song. In MacWall, open **Settings → Music Sources** and check that your player is on.",
-          "Open **Music Studio → Now Playing**. Check the title and artist. If the song is missing, open **Settings → Permissions** in MacWall and review Automation for the player you’re using. It lets MacWall read the current song and control playback.",
-          "If Music and Spotify are both playing, use **When several play** in Music Sources to pick the one to follow. For a browser player, check **Other apps** and see whether macOS recognizes the track.",
-          "Open **Music Studio → Lyrics**. Once the line follows the song, choose where else to show it in **Settings → Lyric Stage**.",
+          "Open the Spotify or Music app on your Mac and start a song. In MacWall, open **Settings → Music** and check that your player is on.",
+          "Click the MacWall icon in the menu bar and check the title and artist. If the song is missing, open **Settings → Privacy & Permissions** in MacWall and review Automation for the player you’re using. It lets MacWall read the current song and control playback.",
+          "If Music and Spotify are both playing, use **When several play** in **Settings → Music** to pick the one to follow. For a browser player, check **Other apps** and see whether macOS recognizes the track.",
+          "Open **Music** in MacWall and choose **Read Lyrics** in the **…** menu. Once the line follows the song, choose where else to show it.",
         ],
       },
       {
         type: "table",
-        columns: ["Where you want the words", "Lyric Stage setting"],
+        columns: ["Where you want the words", "What to turn on"],
         rows: [
-          ["Over your open apps", "Floating lyrics window"],
-          ["On the wallpaper behind your windows", "Lyrics on the desktop"],
-          ["Next to MacWall’s icon", "Lyric line in the menu bar"],
+          ["Over your open apps", "Settings → Music → Floating lyrics window"],
+          ["On the desktop behind your windows", "Music → Show on Desktop"],
+          ["Next to MacWall’s icon", "Settings → Music → Lyric line in the menu bar"],
+          ["On the Lock Screen", "The lock button on the Music page"],
         ],
       },
       {
         type: "p",
-        text: "On a two-screen desk, use **Show lyrics on** to put desktop lyrics on the second display. For a smaller view, the [Notch Hub on an external monitor](/blog/macbook-notch-external-monitor) can show the current line under the song. The [Lock Screen player](/blog/mac-lock-screen-music-player) has its own settings.",
+        text: "On a two-screen desk, use **Show music on** in **Settings → Music → More options** to put desktop lyrics on the second display. For a smaller view, the [Notch Hub on an external monitor](/blog/macbook-notch-external-monitor) can show the current line under the song. [Lyrics on the Lock Screen](/blog/mac-lock-screen-music-player) have their own switch.",
       },
       { type: "h2", text: "Why are the lyrics out of sync?" },
       {
@@ -87,7 +91,7 @@ export const musicArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           "**The words are always half a second late.** With MacWall active, choose **Music → Lyrics Earlier** five times. Each step moves the words by a tenth of a second for this recording. Use **Lyrics Later** if the words arrive early.",
-          "**The first verse fits, then the chorus drifts.** A live take or radio edit can have a different intro or a shorter bridge. In **Music Studio → Lyrics → Fix Lyrics**, click **Choose Different Lyrics…** when available. Compare the album, timing and length, then click **Use** on a closer match.",
+          "**The first verse fits, then the chorus drifts.** A live take or radio edit can have a different intro or a shorter bridge. On the Music page, open **… → Fix Lyrics** and click **Choose Different Lyrics…**. Compare the album, timing and length, then click **Use** on a closer match.",
           "**The track is right but no line moves.** Open **Fix Lyrics → Look Again**. If all you have is plain text, [time the lines in an LRC file](/blog/create-lrc-file-mac) and choose **Fix Lyrics → Add Lyrics File…** while the song plays.",
         ],
       },
@@ -112,17 +116,17 @@ export const musicArticles: BlogArticleInput[] = [
       {
         question: "Can I use my own lyrics without an online lookup?",
         answer:
-          "Yes. In MacWall, set Settings → Lyric Stage → Lyrics source to Only on this Mac. This uses your saved lyrics, local lyric files and the Music app’s lyrics. With online lyrics enabled, MacWall can send the title, artist, album and duration to LRCLIB to find a match.",
+          "Yes. In MacWall, open Settings → Music → More options and set Where lyrics come from to Only on this Mac. This uses your saved lyrics, local lyric files and the Music app’s lyrics. With online lyrics enabled, MacWall can send the title, artist, album and duration to LRCLIB to find a match.",
       },
       {
         question: "Why can’t I drag the floating lyrics window?",
         answer:
-          "Open Settings → Lyric Stage and turn off Clicks pass through the floating window. Drag the card to its new position, then turn click-through back on if you want to select text underneath.",
+          "Open Settings → Music and turn off Let clicks pass through it. Drag the card to its new position, then turn it back on if you want to select text underneath.",
       },
       {
         question: "What if every song has the same delay?",
         answer:
-          "Use Timing for every song in Settings → Lyric Stage. Songs you adjusted individually keep their own timing. Try a song you haven’t changed to check the new setting.",
+          "Use Timing for every song in Settings → Music → More options. Songs you adjusted individually keep their own timing. Try a song you haven’t changed to check the new setting.",
       },
     ],
   },
@@ -137,6 +141,7 @@ export const musicArticles: BlogArticleInput[] = [
       "Learn what each timestamp means, tap along to your recording and save a reusable lyrics file.",
     category: "guides",
     publishedAt,
+    updatedAt,
     keywords: [
       "how to create an LRC file on Mac",
       "LRC timestamp format",
@@ -181,13 +186,13 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "To preview your file in [MacWall](/download), start the matching recording and open **Music Studio → Lyrics → Fix Lyrics → Add Lyrics File…**. MacWall saves the imported lyrics for the current recording. Check the title first, especially if your queue is about to advance.",
+        text: "To preview your file in [MacWall](/download), start the matching recording and open **Music** in MacWall, then **… → Fix Lyrics → Add Lyrics File…**. MacWall saves the imported lyrics for the current recording. Check the title first, especially if your queue is about to advance.",
       },
       { type: "h2", text: "Time the words by ear in MacWall" },
       {
         type: "ol",
         items: [
-          "Play your song, bring MacWall to the front and choose **Music → Edit Lyrics…** from the menu bar. These controls are in MacWall 4.2.1.",
+          "Play your song, bring MacWall to the front and choose **Music → Edit Lyrics…** from the menu bar. This needs MacWall 4.2 or later.",
           "In **Text**, type your own lyrics with one phrase per line. If you already have a timed file to correct, open the **…** menu and choose **Import Lyrics File…**.",
           "Click **Time These Lyrics** or switch to **Timing**. Choose **Lines**, return to the start of the recording and check which line is highlighted.",
           "With the line list in focus, press **Space** as the first word of each line starts. The highlight advances after each tap. Press **Command-Z** to undo a tap and the left arrow to replay the last five seconds.",
@@ -244,11 +249,12 @@ export const musicArticles: BlogArticleInput[] = [
     headline:
       "How to Use a Music Visualizer on Mac With Apple Music or Spotify",
     description:
-      "Start Apple Music’s built-in visualizer or use MacWall to show album art, a moving desktop scene or spectrum bars that follow Spotify and Apple Music.",
+      "Start Apple Music’s built-in visualizer, or use MacWall for album art, synced lyrics and light on the beat with Spotify and Apple Music.",
     excerpt:
-      "Play a light show in Music, match your wallpaper to the album cover or put a spectrum around the screen.",
+      "Play a light show in Music, match your wallpaper to the album cover or run light around the screen.",
     category: "guides",
     publishedAt,
+    updatedAt,
     keywords: [
       "music visualizer Mac",
       "Apple Music visualizer Mac",
@@ -260,7 +266,7 @@ export const musicArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**To start the built-in Mac visualizer, play a song in Apple’s Music app and choose Window → Visualizer.** Press **Esc** to exit. For a visualizer that follows Spotify or Apple Music while you work, MacWall can put a spectrum around the display or a music scene behind your windows.",
+        text: "**To start the built-in Mac visualizer, play a song in Apple’s Music app and choose Window → Visualizer.** Press **Esc** to exit. For a visualizer that follows Spotify or Apple Music while you work, MacWall can run light or a spectrum around the display, and put the cover, a spinning record and the lyrics behind your windows.",
       },
       { type: "h2", text: "What kind of visualizer do you want?" },
       {
@@ -270,15 +276,15 @@ export const musicArticles: BlogArticleInput[] = [
           ["A light show in Apple Music", "Music → Window → Visualizer"],
           [
             "Bars that rise from the screen edges",
-            "MacWall → Settings → Edge Glow",
+            "MacWall → Music → Glow → Spectrum",
           ],
           [
-            "Wallpaper in the album’s colors",
-            "MacWall → Settings → Artwork Ambience",
+            "The album cover or its colors as wallpaper",
+            "MacWall → Music → Cover, Melt or Colors",
           ],
           [
-            "A moving scene behind the desktop icons",
-            "MacWall → Settings → Desktop Stage",
+            "A spinning record behind the desktop icons",
+            "MacWall → Music → Sleeve, Turntable or Big Record",
           ],
         ],
       },
@@ -290,37 +296,37 @@ export const musicArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          `Open Spotify or Music and start a track with a steady beat. In [MacWall](/download) 4.2.1 on ${macwallMinimumMacOSVersion} or later, open **Settings → Music Sources** and check that the player is on.`,
-          "Check the song in **Music Studio → Now Playing**. If you see a different title, pause the other player or set **When several play** in Music Sources.",
-          "Open **Settings → Edge Glow** and turn on **Edge Glow**. Choose **Spectrum** under **Style** and **Music** under **Motion**.",
-          "For bars that respond to the sound, review **Settings → Permissions → System Audio Recording**. MacWall analyzes audio for the beat without saving a recording or capturing the screen.",
-          "Set **Show** to **Over All Apps** to keep the bars in sight while you work. Choose **Desktop Only** to keep them behind your windows. Use **Displays** to choose which screens light up.",
+          `Open Spotify or Music and start a track with a steady beat. In [MacWall](/download) 4.3 on ${macwallMinimumMacOSVersion} or later, open **Settings → Music** and check that the player is on.`,
+          "Click the MacWall icon in the menu bar and check the song. If you see a different title, pause the other player or set **When several play** in **Settings → Music**.",
+          "Open **Music** in MacWall and click **Glow** at the top. Turn on **Edge Glow** and choose **Spectrum**. The other looks are Glow, Comet and Aurora.",
+          "For bars that respond to the sound, review **Settings → Privacy & Permissions → System Audio Recording**. MacWall analyzes audio for the beat without saving a recording or capturing the screen.",
+          "Choose **Over Everything** to keep the bars in sight while you work, or **Desktop Only** to keep them behind your windows.",
         ],
       },
       {
         type: "p",
-        text: "Try the quiet opening of a song and then its busiest chorus. If the bars overwhelm the rest of the screen, lower **Thickness** or **Glow**. To soften the response across MacWall’s music effects, lower **Beat sensitivity** under **Settings → Music Sources**. The center of the screen stays clear for [floating lyrics](/blog/spotify-apple-music-lyrics-mac).",
+        text: "Try the quiet opening of a song and then its busiest chorus. If the bars overwhelm the rest of the screen, lower **Thickness**. To soften the response, lower **Beat sensitivity** in **Settings → Music → More options**. The center of the screen stays clear for [floating lyrics](/blog/spotify-apple-music-lyrics-mac).",
       },
       { type: "h2", text: "Make the desktop change with the album art" },
       {
         type: "p",
-        text: "Turn on **Settings → Artwork Ambience** and choose **Album** for a sharp cover against a blurred background. Choose **Silk** for flowing color or **Orbs** for drifting lights. Set **Colors** to **Album Colors** and **Move with the beat** to **Subtle**. Play a track from a different album to check the color change.",
+        text: "On the Music page, choose **Cover** for the sleeve on its own colors, **Full Cover** for the art edge to edge, or **Colors** for the colors alone, then click **Show on Desktop**. Play a track from a different album to check the change.",
       },
       {
         type: "p",
-        text: "For an audio-reactive wallpaper, turn on **Settings → Desktop Stage** and select **Scene**. Adjust **Reaction** and **Scene speed** separately. Try a slow scene with a stronger reaction so the background moves gently between beats. Desktop Stage sits above Artwork Ambience, so switch off Desktop Stage to see the cover again.",
+        text: "The scenes follow the song, not the sound: the cover changes, the record turns and the words light up as they are sung. Edge Glow is the part that [reacts to the beat](/blog/audio-reactive-wallpaper-mac). The two work together, so you can have a [spinning record](/blog/record-player-wallpaper-mac) with light running around it.",
       },
       {
         type: "h2",
-        text: "Why does the picture move without following the beat?",
+        text: "Why does the light move without following the beat?",
       },
       {
         type: "p",
-        text: "The song title and the sound come through separate permissions. **Automation** lets MacWall read and control Music or Spotify. **System Audio Recording** lets it measure the beat. If the cover changes with every song but the image drifts through a drum break, check audio access first.",
+        text: "The song title and the sound come through separate permissions. **Automation** lets MacWall read and control Music or Spotify. **System Audio Recording** lets it measure the beat. If the colors change with every song but the light drifts through a drum break, check audio access first.",
       },
       {
         type: "p",
-        text: "Find both entries in **MacWall → Settings → Permissions**. In macOS, you can review audio access in **System Settings → Privacy & Security → Screen & System Audio Recording**. The audio-only option is enough for beat detection.",
+        text: "Find both entries in **MacWall → Settings → Privacy & Permissions**. In macOS, you can review audio access in **System Settings → Privacy & Security → Screen & System Audio Recording**. The audio-only option is enough for beat detection.",
       },
       ...sourcesBlocks([
         {
@@ -342,17 +348,17 @@ export const musicArticles: BlogArticleInput[] = [
       {
         question: "Can I keep my wallpaper while the music plays?",
         answer:
-          "Yes. Turn on Edge Glow alone and leave Desktop Stage and Artwork Ambience off. Edge Glow draws around the edges while your existing wallpaper stays visible.",
+          "Yes. Turn on Edge Glow alone and leave Show on Desktop off. Edge Glow draws around the edges while your existing wallpaper stays visible. For the words too, choose the My Wallpaper scene.",
       },
       {
         question: "Why does the visualizer disappear in a full-screen app?",
         answer:
-          "Desktop Stage sits behind your windows. For Edge Glow, check Show and Hide Over Full-Screen Apps. Desktop Only keeps the glow behind windows on that display.",
+          "Music scenes sit behind your windows, so a full-screen app covers them. For Edge Glow, choose Over Everything: Desktop Only keeps the light behind your windows.",
       },
       {
         question: "Can I read lyrics and see a visualizer together?",
         answer:
-          "Yes. Use Edge Glow and turn on Floating lyrics window in Settings → Lyric Stage. Drag the window away from the screen edges so the bars stay visible.",
+          "Yes. Use Edge Glow and turn on Floating lyrics window in Settings → Music. Drag the window away from the screen edges so the bars stay visible.",
       },
     ],
   },

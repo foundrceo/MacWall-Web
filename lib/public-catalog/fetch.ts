@@ -110,7 +110,11 @@ function mapListRow(row: WallpaperListRow): PublicWallpaper {
     fileSizeBytes: row.file_size_bytes ?? 0,
     videoKey: row.video_key,
     thumbKey: row.thumb_key,
-    videoUrl: catalogPreviewVideoUrlFromKey(row.video_key),
+    videoUrl: catalogPreviewVideoUrlFromKey(
+      row.video_key,
+      1280,
+      row.file_size_bytes ?? 0
+    ),
     thumbUrl: catalogPublicThumbUrlFromKey(row.thumb_key),
     likeCount: row.like_count ?? 0,
     createdAt: row.created_at,

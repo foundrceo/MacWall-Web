@@ -51,6 +51,7 @@ import { cn } from "@/lib/utils"
  * - The first page (24 cards) is in the server HTML. `?q=&tag=&sort=` are read
  *   on the client (in their own Suspense boundary, so the grid prerenders)
  *   and refetched from /api/wallpapers; those URLs are noindex (next.config).
+ * - The field searches after a short pause in typing, and on Return.
  * - "Show more" appends the next page from /api/wallpapers.
  * - Back from a wallpaper restores the expanded list and scrolls to the card
  *   (lib/public-catalog/gallery-return-state, sessionStorage key
@@ -133,6 +134,9 @@ function galleryFilterKey(
 /** Same columns as WallpaperGrid: 1, 2 from 640px, 3 from 1024px, 4 from 1280px. */
 const GRID_CLASS =
   "grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 md:gap-y-10 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4"
+
+/** How long the search field rests before it searches. */
+const SEARCH_PAUSE_MS = 300
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
@@ -291,6 +295,7 @@ export function CatalogFeed({
   // SSR + first client paint must match `initial` (no sessionStorage in RSC).
   // The cache is applied before paint when returning from a detail page.
   const [query, setQuery] = useState(qParam)
+  const searchField = useRef<HTMLInputElement>(null)
   const [wallpapers, setWallpapers] = useState(initial.wallpapers)
   /** Filters the current `wallpapers` list was loaded for (`initial` = defaults). */
   const [listFilterKey, setListFilterKey] = useState(() =>
@@ -364,7 +369,8 @@ export function CatalogFeed({
           ? current
           : next
       )
-      setQuery(next.q)
+      // While someone types, the field is ahead of the URL: leave it alone.
+      if (document.activeElement !== searchField.current) setQuery(next.q)
       const saved = getGalleryReturnForFilters({
         pathname: galleryPathname,
         category: activeCategory,
@@ -532,6 +538,23 @@ export function CatalogFeed({
     [pathname, router]
   )
 
+  // Search as you type: a short pause is enough, Return still works.
+  useEffect(() => {
+    const typed = query.trim()
+    if (
+      !filtersReady ||
+      typed === qParam ||
+      document.activeElement !== searchField.current
+    ) {
+      return
+    }
+    const id = window.setTimeout(
+      () => updateParams({ q: typed || null }),
+      SEARCH_PAUSE_MS
+    )
+    return () => window.clearTimeout(id)
+  }, [filtersReady, query, qParam, updateParams])
+
   const onSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     updateParams({ q: query.trim() || null })
@@ -638,6 +661,7 @@ export function CatalogFeed({
             aria-hidden
           />
           <input
+            ref={searchField}
             type="text"
             role="searchbox"
             enterKeyHint="search"

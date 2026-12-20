@@ -18,6 +18,7 @@ import {
   WALLPAPER_COLLECTIONS_HUB_PATH,
   wallpaperCollectionPath,
   wallpaperCollections,
+  type WallpaperCollectionGroup,
 } from "@/lib/seo/wallpaper-collections"
 import {
   canonicalSitePath,
@@ -30,6 +31,11 @@ import { ogImageForPath } from "@/lib/seo/og-images"
 import type { Metadata } from "next"
 
 export const revalidate = 21600
+
+/** Where a group with a single collection shows its card. */
+const LONE_GROUP_HOST: Partial<
+  Record<WallpaperCollectionGroup, WallpaperCollectionGroup>
+> = { gaming: "moods", sports: "cars" }
 
 const TITLE = "Live Wallpaper Collections for Mac"
 const DESCRIPTION = `Browse ${wallpaperCollections.length} curated live wallpaper collections for Mac: Gojo, Naruto, Spider-Man, BMW, F1, rain, lofi, galaxy, and more. 4K loops for your desktop.`
@@ -96,10 +102,23 @@ export default async function WallpaperCollectionsHubPage() {
           indexable: true,
         }))
 
-  const groups = COLLECTION_GROUP_ORDER.map((group) => ({
-    group,
-    items: visible.filter((summary) => summary.collection.group === group),
-  })).filter((entry) => entry.items.length > 0)
+  const inGroup = (group: WallpaperCollectionGroup) =>
+    visible.filter((summary) => summary.collection.group === group)
+  // A heading over one card reads as an unfinished page: a lone topic joins
+  // its nearest neighbour until its own group grows.
+  const hosted = (group: WallpaperCollectionGroup) =>
+    group in LONE_GROUP_HOST && inGroup(group).length < 2
+  const groups = COLLECTION_GROUP_ORDER.filter((group) => !hosted(group))
+    .map((group) => ({
+      group,
+      items: [
+        ...inGroup(group),
+        ...COLLECTION_GROUP_ORDER.filter(
+          (guest) => hosted(guest) && LONE_GROUP_HOST[guest] === group
+        ).flatMap(inGroup),
+      ],
+    }))
+    .filter((entry) => entry.items.length > 0)
 
   return (
     <>

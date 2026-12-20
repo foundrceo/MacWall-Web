@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 import { TrackedLink } from "@/components/analytics/tracked-link"
 import { MacWallAppIcon } from "@/components/brand/app-icon"
 import { actionVariants } from "@/components/product/action"
-import { DownloadAction } from "@/components/product/tracked-action"
+import { GetMacWall } from "@/components/product/get-macwall"
 import { cn } from "@/lib/utils"
 
 /**
@@ -94,7 +94,7 @@ export function ProductNav({
           <MacWallAppIcon size={28} alt="" />
           <span
             className={cn(
-              "truncate text-lede leading-[1.24] font-semibold transition-colors duration-300 ease-apple motion-reduce:transition-none",
+              "truncate text-lede leading-[1.24] font-semibold max-[374px]:sr-only transition-colors duration-300 ease-apple motion-reduce:transition-none",
               overDark ? "text-night-ink" : "text-ink-strong"
             )}
           >
@@ -111,8 +111,9 @@ export function ProductNav({
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           {/* Download as the outline pill, Get Pro filled (owner, 2026-12-09). */}
-          <DownloadAction
+          <GetMacWall
             location="product_nav"
+            sendLabel="Send to Mac"
             variant="secondary"
             size="sm"
             className={cn(
@@ -123,7 +124,7 @@ export function ProductNav({
             )}
           >
             Download
-          </DownloadAction>
+          </GetMacWall>
           <TrackedLink
             href="/api/checkout/create-session?offer=permanent"
             eventName="pricing_click"

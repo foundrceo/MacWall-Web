@@ -13,7 +13,7 @@ export const featureArticles: BlogArticleInput[] = [
       "What macOS documents for multiple displays, how to span an image, and live wallpapers per display with MacWall.",
     category: "features",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
       "dual monitor wallpaper",
       "dual monitor wallpaper mac",
@@ -26,7 +26,7 @@ export const featureArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**To put a different live wallpaper on each display of a Mac, select the display in MacWall and set a wallpaper while it is focused; to use one wallpaper on every display with Apple's own settings, turn on Show on all Spaces in System Settings > Wallpaper.** Apple's help pages document that second option, but they do not spell out steps for a different still picture on each display.",
+        text: "**To put a different live wallpaper on each display of a Mac, open a wallpaper in MacWall, click the arrow next to Set Wallpaper and pick the display; to use one wallpaper on every display with Apple's own settings, turn on Show on all Spaces in System Settings > Wallpaper.** Apple's help pages document that second option, but they do not spell out steps for a different still picture on each display.",
       },
       {
         type: "p",
@@ -77,8 +77,8 @@ export const featureArticles: BlogArticleInput[] = [
         items: [
           "[Download MacWall](/download), install it, and start the free 24-hour trial.",
           "Connect your displays.",
-          "To use one loop everywhere, set a wallpaper for all displays.",
-          "For a different loop on each screen, select a display in MacWall, then set a wallpaper while that display is focused. Repeat for the next display.",
+          "To use one loop everywhere, open a wallpaper and click **Set Wallpaper**, or choose **All Displays** from the menu beside it.",
+          "For a different loop on each screen, open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display by name. Repeat with another wallpaper for the next display.",
         ],
       },
       {
@@ -87,7 +87,7 @@ export const featureArticles: BlogArticleInput[] = [
           "**Assignments stick.** If you disconnect a display, MacWall keeps its wallpaper, and it returns when you reconnect.",
           "**Pausing is per display.** When a full-screen app covers one screen, that screen's wallpaper pauses while the others keep playing.",
           "**Ultrawide and portrait screens.** The catalog has an Ultrawide filter, and for a vertical display a dedicated portrait loop looks better than a cropped landscape one.",
-          "**Menu bar control.** Pause, resume, stop, or switch wallpapers from the menu bar without opening the main window.",
+          "**Menu bar control.** Pause, resume or switch wallpapers from the menu bar without opening the main window.",
         ],
       },
       {
@@ -208,7 +208,7 @@ export const featureArticles: BlogArticleInput[] = [
       {
         question: "Can a Mac show a different wallpaper on each monitor?",
         answer:
-          "With MacWall, yes: select a display and set a wallpaper while it is focused, and each screen keeps its own loop. Apple's help pages document Show on all Spaces for using one wallpaper everywhere, but they do not give steps for a different picture per display.",
+          "With MacWall, yes: open a wallpaper, click the arrow next to Set Wallpaper and pick a display, and each screen keeps its own loop. Apple's help pages document Show on all Spaces for using one wallpaper everywhere, but they do not give steps for a different picture per display.",
       },
       {
         question: "How do I use the same wallpaper on every display?",

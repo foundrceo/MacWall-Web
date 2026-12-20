@@ -39,7 +39,7 @@ const MAX_LICENSE_MACS = MACS_PER_KEY + maxExtraSeats(1)
 export const ABOUT_PATH = "/about" as const
 
 /** The day the text of the About page last changed. */
-export const COMPANY_PAGES_UPDATED_ISO = "2026-12-12"
+export const COMPANY_PAGES_UPDATED_ISO = "2026-12-20"
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -75,7 +75,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
       },
       {
         type: "p",
-        text: `It plays a catalog of ${macwallCatalog.liveCountLabel} loops in ${macwall.categories.length} categories, browsable in the app and in the [gallery](/wallpapers), and your own ${macwallImportFormatsLabel} files, which stay on your Mac. ${macwallTrial.imports} Pro users can also [upload a wallpaper](/upload) to the community catalog with a rights declaration; a person on the team reviews each one before it appears in Explore. Around the loop: one wallpaper on every display or a different one per display, Shuffle and Day Schedule, Music Sync for Apple Music and Spotify, Bend on Apple silicon MacBooks, and menu bar controls with shortcuts that work in every app. It plays video loops only, not interactive scenes or web pages.`,
+        text: `It plays a catalog of ${macwallCatalog.liveCountLabel} loops in ${macwall.categories.length} categories, browsable in the app and in the [gallery](/wallpapers), and your own ${macwallImportFormatsLabel} files, which stay on your Mac. ${macwallTrial.imports} Pro users can also [upload a wallpaper](/upload) to the community catalog with a rights declaration; a person on the team reviews each one before it appears in Explore. Around the loop: one wallpaper on every display or a different one per display, Shuffle and Playlists, music scenes and synced lyrics for Apple Music and Spotify, the Notch Hub, Bend on Apple silicon MacBooks, and menu bar controls with shortcuts that work in every app. It plays video loops only, not interactive scenes or web pages.`,
       },
       {
         type: "p",

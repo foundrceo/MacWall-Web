@@ -69,7 +69,7 @@ export const macwallPricingCopy = {
   /**
    * Only what a Pro license actually unlocks in the app (EntitlementPolicy:
    * playing and setting wallpapers, the live Lock Screen, Private import and
-   * Public upload). Bend, Music Sync, Favorites, Shuffle and Day Schedule
+   * Public upload). Bend, the Music page, Favorites, Shuffle and Playlists
    * have no Pro check, so they are not listed as Pro features.
    */
   pro: {
@@ -143,7 +143,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Where do I get help?",
-      a: `Email ${macwall.supportEmail} with your macOS version, Mac model, and a short screen recording if something looks off.`,
+      a: `Email ${macwall.supportEmail} with your macOS version, Mac model, and a short screen recording if something looks off, or ask on our Discord, where other people answer too.`,
     },
   ] as const,
 
@@ -166,8 +166,12 @@ export const macwallPricingCopy = {
       a: `Yes, with ${systemPlayback.setting} playback (${systemPlayback.marketing}) on ${systemPlayback.minimumMacOS} or later: macOS plays it itself, even after a restart, and ${systemPlayback.cpu}. With ${appPlayback.setting} playback (${appPlayback.marketing}) the desktop holds a still frame until MacWall opens again.`,
     },
     {
+      q: "Will installing MacWall change my wallpaper?",
+      a: "No. Your desktop stays as it is until you pick a wallpaper and click Set Wallpaper. To get your own back, choose Stop Wallpaper in MacWall's Wallpaper menu.",
+    },
+    {
       q: "Do wallpapers have sound?",
-      a: "Some do; most are silent. Turn sound on from the player bar or the MacWall menu bar icon, and set the level in Settings → Sound. MacWall remembers on or off for each wallpaper.",
+      a: "Some do; most are silent. Turn sound on from the player bar or the MacWall menu bar icon, and set the level in Settings → Wallpaper. MacWall remembers on or off for each wallpaper.",
     },
     {
       q: "Why did my wallpaper stop moving?",
@@ -179,7 +183,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "I clicked Set Wallpaper and nothing changed. What now?",
-      a: `Update to the latest ${macwall.name}, make sure it's in your Applications folder and opened from there, then set it again. If the message mentions System Wallpaper, one click switches to MacWall App playback. Still stuck? Use Help inside the app.`,
+      a: `Update to the latest ${macwall.name}, make sure it's in your Applications folder and opened from there, then set it again. If the message mentions System Wallpaper, one click switches to MacWall App playback. Still stuck? Ask on our Discord or email ${macwall.supportEmail}.`,
     },
     {
       q: "Will it slow down my Mac or drain the battery?",
@@ -195,7 +199,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "How do I remove MacWall?",
-      a: "In the menu bar choose Stop Wallpaper, then Quit MacWall, then drag MacWall from Applications to the Trash. Your previous wallpaper comes back.",
+      a: "Open Settings → Storage & Reset and click Uninstall next to Uninstall MacWall. Your own wallpaper comes back, MacWall's downloads and settings are removed, and the app moves to the Trash. Keep your license key to use Pro again later.",
     },
   ] as const,
 
@@ -298,6 +302,7 @@ export const macwallHomeFaq: readonly { q: string; a: string }[] = [
   ]),
   ...faqItems(supportFaqByQuestion, [
     "Will I be charged when the free trial ends?",
+    "Will installing MacWall change my wallpaper?",
   ]),
   ...faqItems(pricingFaqByQuestion, ["Where is my license key?"]),
   ...faqItems(supportFaqByQuestion, [

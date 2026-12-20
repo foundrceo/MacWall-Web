@@ -11,6 +11,7 @@ import { macwallTrial } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
 import { MacWallBar } from "./macwall-bar.client"
+import { useClosingBand } from "./use-closing-band.client"
 
 /** Same keys as the legacy GalleryDownloadCta, so a dismissal carries over. */
 const DISMISS_KEY = "macwall_gallery_bar_dismissed"
@@ -18,9 +19,9 @@ const DISMISS_KEY = "macwall_gallery_bar_dismissed"
 const BAR_OPEN_ATTR = "macwallDownloadBarOpen"
 
 /**
- * Download on desktops, "Send to my Mac" on phones and tablets, picked by
- * CSS before paint. The same split (and labels) as the legacy gallery CTA:
- * Windows desktops keep the Download pill here.
+ * Download on Macs, "Send to my Mac" everywhere else, picked by CSS before
+ * paint: the site's one split (get-macwall.tsx), so a Windows visitor never
+ * gets a download that can't open.
  */
 function PlatformPill({
   location,
@@ -34,14 +35,14 @@ function PlatformPill({
       <DownloadAction
         location={location}
         size={size}
-        className={platformHideClass("desktop")}
+        className={platformHideClass("mac")}
       >
         Download free for Mac
       </DownloadAction>
       <SendToMacAction
         location={location}
         size={size}
-        className={platformHideClass("mobile")}
+        className={platformHideClass("not-mac")}
       />
     </>
   )
@@ -109,7 +110,8 @@ export function GalleryCta({
     }
   }, [])
 
-  const barOpen = !inlineVisible && !dismissed && !purchaseBannerOpen
+  const wanted = !inlineVisible && !dismissed && !purchaseBannerOpen
+  const barOpen = !useClosingBand(wanted) && wanted
 
   useEffect(() => {
     const root = document.documentElement

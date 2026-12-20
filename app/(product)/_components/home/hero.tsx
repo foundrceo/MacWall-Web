@@ -13,8 +13,6 @@ import { PricingAction } from "@/components/product/tracked-action"
 import { WaveText } from "@/components/product/wave-text.client"
 import { licenseOfferCheckoutPath } from "@/lib/license/offers.shared"
 import {
-  MARKETING_HERO_VIDEO_MP4_MOBILE_PATH,
-  MARKETING_HERO_VIDEO_MP4_PATH,
   MARKETING_HERO_VIDEO_POSTER_PATH,
   MARKETING_HERO_VIDEO_POSTER_SMALL_PATH,
 } from "@/lib/marketing-assets-urls"
@@ -22,22 +20,22 @@ import { macwallCatalog, macwallTrial } from "@/lib/macwall-site"
 import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
 
 /**
- * The hero film (owner, 2026-12-13: "use our video ... that video of
- * screenrecord we did of our app ... that bmw"): the screen recording of
- * MacWall on a Mac, a live wallpaper of a lime-green BMW on a motorway at
- * night playing on the desktop under the menu bar and Dock, 24 s, 1662×1080
- * (the drawn Mac's screen ratio). It streams from the catalog CDN
- * (`lib/marketing-assets-urls.ts`); phones get its 1.4 MB cut. Reduced motion
- * rests on the poster. Keep `HERO_VIDEO` in app/(product)/page.tsx in step.
+ * The hero film: MacWall itself, recorded on a Mac (1662×1080, the drawn
+ * Mac's screen ratio; the owner chose the lime-green BMW it opens on,
+ * 2026-12-13). The BMW plays on the desktop, MacWall opens, one click sets
+ * “Aerial Ocean Waves”, then a song starts and its record and lyrics fill
+ * the desktop; it loops back to the BMW. Served from /public; phones get
+ * their own cut. Reduced motion rests on the poster. Keep `HERO_VIDEO` in
+ * app/(product)/page.tsx in step.
  */
 const HERO_FILM = {
-  src: MARKETING_HERO_VIDEO_MP4_PATH,
+  src: "/media/home/hero-app-film.mp4",
   poster: MARKETING_HERO_VIDEO_POSTER_PATH,
-  srcPhone: MARKETING_HERO_VIDEO_MP4_MOBILE_PATH,
+  srcPhone: "/media/home/hero-app-film-phone.mp4",
   posterPhone: MARKETING_HERO_VIDEO_POSTER_SMALL_PATH,
   endFrame: MARKETING_HERO_VIDEO_POSTER_PATH,
   label:
-    "A screen recording of MacWall on a Mac: a live wallpaper of a lime-green BMW driving down a motorway at night plays on the desktop, under the menu bar and the Dock",
+    "MacWall on a Mac: a live wallpaper of a lime-green BMW on a motorway at night plays on the desktop; MacWall opens and sets an ocean wallpaper with one click; then a song plays, and its record and lyrics fill the desktop",
 } as const
 
 /**
@@ -212,7 +210,10 @@ function BuyPill({
   return (
     <div className="flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full bg-night-tile/85 py-1.5 pr-1.5 pl-4 font-system shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-2xl backdrop-saturate-[1.8] sm:py-2 sm:pr-2 sm:pl-6">
       <p className="mr-1 text-[14px] leading-[1.29] font-semibold tracking-[-0.016em] whitespace-nowrap text-night-ink sm:text-[17px] sm:tracking-[-0.022em]">
-        From <Price offer="permanent" strike={false} />, once.
+        {/* The smallest phones keep the price alone, so the pill always fits. */}
+        <span className="max-[389px]:hidden">From </span>
+        <Price offer="permanent" strike={false} />
+        <span className="max-[389px]:hidden">, once.</span>
       </p>
       <PricingAction
         href={licenseOfferCheckoutPath("permanent")}
@@ -225,7 +226,7 @@ function BuyPill({
       <GetMacWall
         location={`${tryLocation}_pill`}
         size="md"
-        sendLabel="Send to my Mac"
+        sendLabel="Send to Mac"
         className="h-9 bg-night-ink px-4 text-[14px] text-action hover:bg-paper active:bg-night-ink sm:h-11 sm:px-6 sm:text-[17px]"
       >
         Download

@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
 }
 
-const STEP_GLYPHS = ["mail", "wand", "download"] as const
+const STEP_GLYPHS = ["mail", "download", "wand"] as const
 
 /**
  * After checkout: Apple's order-confirmation layout. The success mark, the

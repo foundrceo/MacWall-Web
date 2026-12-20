@@ -62,7 +62,7 @@ function aiInfoFaq(now: number): ContentFaq[] {
   return [
     {
       question: "What is MacWall?",
-      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It also includes synced lyrics for the music you play and the Notch Hub, which work without Pro.`,
+      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It can also put the song you play and its synced lyrics on the desktop, and add the Notch Hub; synced lyrics and the Notch Hub work without Pro.`,
     },
     {
       question: "Is MacWall free?",
@@ -115,15 +115,15 @@ function aiInfoFaq(now: number): ContentFaq[] {
     },
     {
       question: "How do I see Spotify or Apple Music lyrics over other Mac apps?",
-      answer: "Play a song, open Music Studio → Lyrics → Where in MacWall and turn on Floating window. Drag the lyrics into place before enabling Click-through. Desktop puts lyrics behind your windows instead. Timing and availability vary by recording.",
+      answer: "Play a song, then turn on Floating lyrics window in MacWall → Settings → Music. Drag it into place before turning on Let clicks pass through it. To put lyrics behind your windows instead, open Music and click Show on Desktop. Timing and availability vary by recording.",
     },
     {
       question: "Can I use the Notch Hub on a Mac without a notch?",
-      answer: "Yes. Open MacWall → Settings → Notch Hub and choose Floating pill under Shape. Use Displays to choose where it appears, including an external monitor.",
+      answer: "Yes. Open MacWall → Settings → Notch Hub, turn it on, and choose Floating pill or Notch under Displays without a notch. Use Displays to choose where it appears, including an external monitor. New Macs start with the Notch Hub off.",
     },
     {
-      question: "Does the MacWall Lock Screen player need macOS 26?",
-      answer: "The clickable music player can work on supported macOS 15 Macs while MacWall is running. Look in Settings → Lock Screen. A macOS update can affect availability. Live Lock Screen wallpaper and screen saver video require macOS 26 or later.",
+      question: "Can MacWall show music on the Mac Lock Screen?",
+      answer: "Yes. While a song plays, the scene and lyrics chosen in Music can show between the clock and the password field. Turn it on with the lock button on the Music page. It is for looking, not controlling: it has no playback buttons. Live Lock Screen wallpaper and screen saver video need macOS 26 or later.",
     },
     {
       question: "How do I change my Mac wallpaper automatically?",
@@ -172,7 +172,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       { type: "h2", text: "What MacWall is" },
       {
         type: "p",
-        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Playlists, sound, playback speed, Artwork Ambience, Bend, and pause settings that cut unnecessary work. Around the wallpapers it adds a Live Lock Screen on ${macwallLockScreenMacOSVersion} or later, synced lyrics for the music you play and the Notch Hub; lyrics and the Notch Hub work without Pro. Updates are free. ${macwallSupportedMacOS.summary}`,
+        text: `${macwall.name} is a native Mac app that plays looping video as the wallpaper behind desktop windows. It combines a curated cloud catalog with imports of your own videos, per-display playback, menu bar controls, favorites, Shuffle and Playlists, sound, playback speed, music scenes, Edge Glow, Bend, and pause settings that cut unnecessary work. Around the wallpapers it adds a Live Lock Screen on ${macwallLockScreenMacOSVersion} or later, synced lyrics for the music you play and the Notch Hub; lyrics and the Notch Hub work without Pro. Updates are free. ${macwallSupportedMacOS.summary}`,
       },
       {
         type: "p",
@@ -209,18 +209,20 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `Curated cloud catalog of ${macwallCatalog.liveCountLabel} live wallpapers (most in 4K) across ${macwall.categories.length} categories, plus ${macwallCatalog.stillCount} still images, with search, filters, featured, newest and popular views.`,
+          `Curated cloud catalog of ${macwallCatalog.liveCountLabel} live wallpapers (most in 4K) across ${macwall.categories.length} categories, plus ${macwallCatalog.stillCount} still images, with search, filters for 4K, ultrawide and sound, and newest and most loved sorting.`,
           "Native macOS desktop playback of H.264 and HEVC video with hardware decoding, including 4K sources where the Mac and display setup support them.",
           `Universal app for ${macwallSupportedMacOS.architectures}.`,
           "Per-display playback with synced or independent wallpaper choices.",
           `Add Wallpaper → Private accepts ${macwallImportFormatsLabel} videos and JPG, PNG or HEIC pictures. Only public submissions enter the review queue.`,
           macwallRotation.summary,
           "Playback speed from 0.5× to 2×, and sound for wallpapers that have it (most are silent).",
-          "Menu bar actions for play, pause, skip, sound and switching wallpapers.",
-          "Music Sync: visuals made from the album cover of the song playing in Apple Music or Spotify, moving on the beat.",
+          "Menu bar actions for play, pause, skip, sound and speed, your Favorites, and six quick switches you choose.",
+          "Music on the desktop: 8 scenes and 13 synced lyric styles for the song playing in Apple Music or Spotify, plus Edge Glow, a band of light that follows the beat. The same scene and lyrics can show on the Lock Screen. Off until turned on.",
           "Bend: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close the lid.",
           `Live Lock Screen and screen saver video through Apple's wallpaper system on ${macwallLockScreenMacOSVersion} or later.`,
-          "Synced lyrics for the song playing, and the Notch Hub at the top of the screen. Both work without Pro.",
+          "The Notch Hub at the top of the screen, off until turned on: the player, a file Shelf, Clipboard, Timer, Calendar, Weather, To-Do, System, Drives, Colors, Launcher, Prompter, Note, Mirror, Keep Awake and Copy Text. Displays without a notch can show a floating pill, a notch or nothing.",
+          "Synced lyrics and the Notch Hub work without Pro.",
+          "Desktop Extras: Snowfall, Key Clicks, the Typing Buddy and Bend, each off until turned on.",
           "Web gallery previews and Set on Mac links that hand a selected wallpaper to the installed app.",
         ],
       },
@@ -229,11 +231,11 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ul",
         items: [
           "[Schedule a wallpaper by time of day](/blog/schedule-wallpaper-mac). Use Playlists for fixed times or Shuffle for intervals. Automatic changes apply to every display.",
-          "[Show Spotify and Apple Music lyrics](/blog/spotify-apple-music-lyrics-mac) on the desktop, over apps or in the menu bar. Settings → Lyric Stage → Lyrics source → Only on this Mac limits lyrics to local sources.",
+          "[Show Spotify and Apple Music lyrics](/blog/spotify-apple-music-lyrics-mac) on the desktop, over apps or in the menu bar. Settings → Music → Where lyrics come from → Only on this Mac limits lyrics to local sources.",
           "[Create an LRC file](/blog/create-lrc-file-mac) with Music → Edit Lyrics…. Use LRC for line timing and Enhanced LRC for word timing. Licensed provider text cannot be exported.",
-          "[Set up a Mac music visualizer](/blog/music-visualizer-mac). Edge Glow places light around the screen. Desktop Stage shows a record or a scene while music plays.",
-          "[Use the Notch Hub on a MacBook or external monitor](/blog/macbook-notch-external-monitor). The Shelf holds files between apps. Open More to pin a timer, a note or another tool to the bar.",
-          "[Control music on the Mac Lock Screen](/blog/mac-lock-screen-music-player). Playing Next uses the Apple Music queue. Spotify shows Full Art instead.",
+          "[Set up a Mac music visualizer](/blog/music-visualizer-mac). Edge Glow places light around the screen and follows the beat. The Sleeve, Turntable and Big Record scenes show a record while music plays.",
+          "[Use the Notch Hub on a MacBook or external monitor](/blog/macbook-notch-external-monitor). The Shelf holds files between apps. Open More to pin the Clipboard, a timer or another tool to the bar.",
+          "[Show your song and its lyrics on the Mac Lock Screen](/blog/mac-lock-screen-music-player). The same scene as on the desktop, off until turned on.",
         ],
       },
       { type: "h2", text: "Playback modes" },

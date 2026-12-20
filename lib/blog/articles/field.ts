@@ -233,6 +233,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "Use one video and a short checklist to decide which app fits your daily routine.",
     category: "comparisons",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
       "choose live wallpaper app Mac",
       "compare Mac wallpaper apps",
@@ -299,7 +300,7 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "A musician may care more about the time between switching tracks and seeing the right cover. Try two songs with different artwork and one local recording with none. See how [MacWall’s music workspace](/blog/macwall-4-music-desktop) handles that handoff. If you mostly want an image that darkens at sunset, try a built-in [dynamic wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) first.",
+        text: "A musician may care more about the time between switching tracks and seeing the right cover. Try two songs with different artwork and one local recording with none. See how [MacWall’s Music page](/blog/macwall-4-music-desktop) handles that handoff. If you mostly want an image that darkens at sunset, try a built-in [dynamic wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) first.",
       },
       {
         type: "h2",
@@ -338,44 +339,43 @@ export const fieldArticles: BlogArticleInput[] = [
   {
     slug: "macwall-4-music-desktop",
     pathname: "/blog/macwall-4-music-desktop",
-    title: "MacWall 4.2 Music Studio and Notch Hub",
-    headline: "A Tour of Music Studio and Notch Hub in MacWall 4.2",
+    title: "MacWall 4.3: A Tour of Music and the Notch Hub",
+    headline: "A Tour of Music and the Notch Hub in MacWall 4.3",
     description:
-      "Try MacWall 4.2 with a single song. Set up a record sleeve, time a lyric, choose an Edge Glow effect and use the updated Notch Hub controls.",
+      "Try MacWall 4.3 with a single song. Pick a scene and a lyric style, put them on your desktop and Lock Screen, then turn on the rebuilt Notch Hub.",
     excerpt:
-      "A one-song tour through the new Music Studio, Lyrics Editor and Notch Hub in releases 4.2.0 and 4.2.1.",
+      "A one-song tour through the new Music page, the Lock Screen and the Notch Hub in releases 4.3.0 and 4.3.2.",
     category: "features",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-20",
     keywords: [
-      "MacWall 4.2",
-      "MacWall Music Studio",
+      "MacWall 4.3",
+      "MacWall Music",
       "MacWall Notch Hub",
-      "Lyrics Editor Mac",
+      "what’s new in MacWall",
     ],
     sections: [
       {
         type: "p",
-        text: "MacWall 4.2 brings the song, its words and the effects that follow it together in **Music Studio**. Version 4.2.1 updates the Notch Hub, including what you can do when playback stops. To try the changes, pick a track with a quiet opening, a clear first line and a chorus you recognize. Leave your existing wallpaper in place for the first pass.",
-      },
-      {
-        type: "h2",
-        text: "Start with the track you can hear",
+        text: "MacWall 4.3 turns five music pages into one. Pick a scene, pick a lyric style, click **Show on Desktop**. Version 4.3.2 rebuilds the Notch Hub and gives it nine new tools. To try it all, pick a track with a quiet opening, a clear first line and a chorus you recognize. Leave your wallpaper in place: it comes back by itself when the music stops.",
       },
       {
         type: "p",
-        text: "Open Music Studio in the MacWall sidebar. Look at Now Playing before you switch on any effects. Check the artist, the title and the art. If you hear a song from one player and see a different one, [check the music source](/blog/music-sources-mac) first. Every surface will be easier to judge once the same song is driving it.",
+        text: "Coming from 4.2? Music Studio, Desktop Stage, Artwork Ambience and Lyric Stage are gone as separate pages. MacWall carries your choices over to the closest scene and lyric style.",
+      },
+      { type: "h2", text: "Start with the demo, then your own song" },
+      {
+        type: "p",
+        text: "Open **Music** in MacWall’s toolbar, or press **Command-4**. A big demo plays a built-in song, so you can see every style before you choose. Below it are **All Styles**, with 13 ways to show the words, and **Scenes**, with eight pictures to put them in. A click applies at once.",
       },
       {
         type: "p",
-        text: "Open **Settings → Desktop Stage** and try Sleeve. A square cover works particularly well when you want the artwork to anchor one side of a wide display. Switch to Turntable and play the chorus again. The rotating record gives the screen its own motion. If you find yourself watching the record instead of working, keep Sleeve and put the playback controls up by the camera.",
+        text: "Start with **Sleeve**: the record slides out of its cover and spins. Then try **Melt**, where the cover fades into its own colors, and **My Wallpaper**, which keeps your wallpaper and adds only the words. Click **Show on Desktop**, play your track and move the window aside. If a different song shows, [check the music source](/blog/music-sources-mac).",
       },
-      {
-        type: "h2",
-        text: "Let one surface do most of the work",
-      },
+      { type: "h2", text: "Let one place do most of the work" },
       {
         type: "p",
-        text: "The Surfaces view collects the places where the song can appear. Begin with one. The following combinations each solve a different problem.",
+        text: "The same song can show in several places. Begin with one. These combinations each solve a different problem.",
       },
       {
         type: "table",
@@ -383,53 +383,64 @@ export const fieldArticles: BlogArticleInput[] = [
         rows: [
           [
             "Reading a long document",
-            "Notch Hub player",
-            "Open the hub to skip a track",
+            "The Notch Hub player",
+            "The lyric line in the menu bar",
           ],
           [
             "Practicing your own song",
-            "Floating lyrics",
+            "The floating lyrics window",
             "Correct a line in the editor",
           ],
           [
             "Playing an album across the room",
-            "Desktop artwork",
-            "Try one Edge Glow effect",
+            "Turntable on the desktop",
+            "Edge Glow around the screen",
+          ],
+          [
+            "Stepping away from the Mac",
+            "The lock button on the Music page",
+            "A larger lyric size",
           ],
         ],
       },
       {
         type: "p",
-        text: "In Visualizer, compare Glow, Comet, Spectrum and Aurora against the same passage. Edge Glow picks up colors from the album. If a second display is showing a presentation, keep the effect on your personal screen. For a closer look at how each treatment responds, see [the music visualizer walkthrough](/blog/music-visualizer-mac).",
+        text: "The last one is new. With the lock button on, the scene and its lyrics show [on your Lock Screen](/blog/mac-lock-screen-music-player), between the clock and the password field, and the display stays on while the song plays.",
       },
-      {
-        type: "h2",
-        text: "Correct a line in your own recording",
-      },
+      { type: "h2", text: "Add light on the beat" },
       {
         type: "p",
-        text: "Choose **Music → Edit Lyrics** for a track you made. Type two short phrases, start the recording and mark when each phrase begins. Play back from a few seconds before the second phrase. If the text changes too early, correct that mark before adding more words. The [LRC guide](/blog/create-lrc-file-mac) includes a timed example you can compare against your export.",
+        text: "Click **Glow** at the top of the Music page and turn on **Edge Glow**. Light in the cover’s colors runs around your screen and follows the notch. In 4.3.2 it rises as the beat comes and is brightest the moment you hear it. Compare Glow, Comet, Spectrum and Aurora against the same chorus. The [beat walkthrough](/blog/audio-reactive-wallpaper-mac) covers the permission it needs.",
       },
-      {
-        type: "h2",
-        text: "Try the controls after the song ends",
-      },
+      { type: "h2", text: "Correct a line in your own recording" },
       {
         type: "p",
-        text: "In 4.2.1 the player stays available when nothing is playing. Right-click the notch for track controls or Keep Mac Awake. The latter can run for a timed interval, useful during rehearsal when your hands are busy. On an external screen, try the [floating pill](/blog/macbook-notch-external-monitor). Change its open width in **Settings → Notch Hub → Size and curves** if longer titles feel cramped.",
+        text: "Choose **Music → Edit Lyrics…** in the menu bar for a track you made. Type two short phrases, start the recording and mark when each phrase begins. Play back from a few seconds before the second phrase. If the text changes too early, correct that mark before adding more words. The [LRC guide](/blog/create-lrc-file-mac) includes a timed example you can compare against your export.",
       },
+      { type: "h2", text: "Turn on the Notch Hub" },
       {
         type: "p",
-        text: "The full [release history](/changelog) separates the Studio changes in 4.2.0 from the Hub refinements in 4.2.1. Keep the setup that helped you finish the song. You can revisit the rest on the next listen.",
-      },
-      {
-        type: "h2",
-        text: "Sources",
+        text: "New Macs start with the hub off. Turn it on in **Settings → Notch Hub**, then point at the notch. The bar holds **Home** and the **Shelf**, where files you drop on the notch wait. **More** holds the rest, and you can pin any of it.",
       },
       {
         type: "ul",
         items: [
-          "[MacWall 4.2.0 and 4.2.1 release notes](https://macwall.app/changelog)",
+          "**Copy Text**: select an area of the screen and paste its words anywhere.",
+          "**Prompter**: read your script right under the camera.",
+          "**Clipboard**: search your last 20 copies, with colors and pictures.",
+          "**Drives**: eject a disk and see when it is safe to remove.",
+          "**To-Do, Launcher, Colors and System**: today’s reminders, the apps you open often, a color picker, and how busy your Mac is.",
+        ],
+      },
+      {
+        type: "p",
+        text: "On a screen without a camera, choose a [floating pill, a drawn notch or nothing](/blog/macbook-notch-external-monitor). Keep the setup that helped you finish the song. The full [release history](/changelog) lists everything else.",
+      },
+      { type: "h2", text: "Sources" },
+      {
+        type: "ul",
+        items: [
+          "[MacWall 4.3.0 and 4.3.2 release notes](https://macwall.app/changelog)",
           "[MacWall menu bar controls](https://macwall.app/docs/menu-bar-controls)",
         ],
       },
@@ -438,12 +449,17 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         question: "Where can I check which release I have?",
         answer:
-          "Open Settings → About in MacWall. Check Now looks for a newer version.",
+          "Open Settings → Help & About in MacWall. Check Now looks for a newer version. MacWall also updates itself at a quiet moment.",
       },
       {
         question: "Can I try this without changing my entire desktop?",
         answer:
-          "Yes. Begin with the Notch Hub player or a floating lyric window and leave the desktop artwork surface off.",
+          "Yes. Begin with the Notch Hub player or the floating lyrics window, and leave Show on Desktop off.",
+      },
+      {
+        question: "Do the music scenes need Pro?",
+        answer:
+          "No. Your song, its lyrics and the Notch Hub work without Pro. Setting live wallpapers needs the free trial or Pro.",
       },
     ],
   },

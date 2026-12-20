@@ -16,6 +16,7 @@ import {
   mailtoSupport,
 } from "@/lib/macwall-site"
 import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
+import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { canonicalSiteOrigin } from "@/lib/site-url"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
@@ -72,7 +73,7 @@ export default function PricingPage() {
         size="display"
         title={macwallPricingCopy.heroH1}
         intro={
-          <p>
+          <p className="text-balance">
             {macwallCatalog.liveCountLabel} live wallpapers, a live Lock
             Screen and your own videos, on every Mac you use. One license
             covers {MACS_PER_KEY} to {MAX_MACS} Macs.{" "}
@@ -140,7 +141,7 @@ export default function PricingPage() {
         intro={macwallMarketingCopy.underFooter.lead}
         location="bottom_cta"
         primaryLabel="Download for Mac"
-        pricing={{ label: "Get License", href: `#${PLANS_ANCHOR_ID}` }}
+        pricing={{ label: MARKETING_GET_PRO_CTA, href: `#${PLANS_ANCHOR_ID}` }}
       />
     </>
   )

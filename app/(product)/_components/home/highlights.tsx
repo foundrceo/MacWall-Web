@@ -4,20 +4,20 @@ import { macwallCatalog, macwallLockScreenMacOSVersion } from "@/lib/macwall-sit
 import { HighlightsGallery, type Highlight } from "./highlights.client"
 
 /**
- * "Get the highlights.": six shipped features (MacWall 4.1.1 or earlier) as
- * an auto-advancing gallery of big white cards. Captions and media live here
- * (server); the gallery island handles scrolling, timing, films and controls.
+ * "Get the highlights.": eight shipped features as an auto-advancing gallery
+ * of big white cards. Captions and media live here (server); the gallery
+ * island handles scrolling, timing, films and controls.
  *
- * Media (public/media/home), all real captures from the capture Mac
- * (3024×1964) made on 2026-12-10, or the catalog's own wallpaper files:
+ * Media (public/media/home), real captures of the app on a 3024×1964 screen,
+ * or the catalog's own wallpaper files:
  * - `screen`: the full screen at 1920×1246, shown on a drawn Mac lid on
  *   tablets and wider.
  * - `tall`: a 4:5 crop at 1080×1350 for phones (full-bleed under the caption).
- * - `pair`: a drawn display and laptop, each with its own wallpaper film
- *   (the displays slide: the 4.2-only Settings › Displays page isn't shown).
+ * - `pair`: a drawn display and laptop, each with its own wallpaper film.
  * - The Lock Screen slide plays the catalog's own "Mount Fuji" (8 s seamless
- *   loops cut from its 4K file) under the Lock Screen drawn in HTML after
- *   the app's 4.1.1 Compact player layout (`overlay: "lock-screen"`).
+ *   loops cut from its 4K file) under the Lock Screen and the song's lyrics,
+ *   drawn in HTML after the app's own layout (`overlay: "lock-screen"`),
+ *   because a locked Mac can't be recorded.
  * Films carry a start frame (poster) and an end frame (what reduced motion
  * shows); `seconds` is how long the slide stays, so a film is never cut off.
  */
@@ -47,12 +47,31 @@ const HIGHLIGHTS: Highlight[] = [
     },
   },
   {
+    id: "music",
+    lines: ["Your song, on your desktop.", "Word by word."],
+    seconds: 10.4,
+    media: {
+      alt: "A song fills a Mac’s desktop: the live wallpaper gives way to the cover and the spinning record of “Midnight Echoes”, and its lyrics land word by word beside them",
+      loop: true,
+      screen: {
+        video: m("highlight-music-screen.mp4"),
+        poster: m("highlight-music-screen-poster.avif"),
+        endFrame: m("highlight-music-screen-end.avif"),
+      },
+      tall: {
+        video: m("highlight-music-tall.mp4"),
+        poster: m("highlight-music-tall-poster.avif"),
+        endFrame: m("highlight-music-tall-end.avif"),
+      },
+    },
+  },
+  {
     id: "lock-screen",
-    lines: ["Live on your Lock Screen.", "Play music without unlocking."],
+    lines: ["Live on your Lock Screen.", "With the words of your song."],
     note: `Requires ${macwallLockScreenMacOSVersion} or later.`,
     seconds: 8,
     media: {
-      alt: "A Mac’s Lock Screen with the live wallpaper “Mount Fuji” at sunset moving behind the date and the clock, and MacWall’s small glass music card above Touch ID or Enter Password, playing “Midnight Echoes” by MacWall Demo with previous, pause and next",
+      alt: "A Mac’s Lock Screen: the live wallpaper “Mount Fuji” at sunset moving behind the date and the clock, and the lyrics of “Midnight Echoes” between the clock and Touch ID or Enter Password, the words being sung lit",
       loop: true,
       overlay: "lock-screen",
       screen: {
@@ -64,6 +83,25 @@ const HIGHLIGHTS: Highlight[] = [
         video: m("highlight-lock-fuji-tall.mp4"),
         poster: m("highlight-lock-fuji-tall-poster.avif"),
         endFrame: m("highlight-lock-fuji-tall-end.avif"),
+      },
+    },
+  },
+  {
+    id: "notch",
+    lines: ["A notch that does more.", "Music, files, timers and tools."],
+    seconds: 10,
+    media: {
+      alt: "The top of a Mac screen: the Notch Hub opens from the camera to the playing song, then to the Shelf with files on it, then to its other tools, and closes again",
+      loop: true,
+      screen: {
+        video: m("highlight-notch-screen.mp4"),
+        poster: m("highlight-notch-screen-poster.avif"),
+        endFrame: m("highlight-notch-screen-end.avif"),
+      },
+      tall: {
+        video: m("highlight-notch-tall.mp4"),
+        poster: m("highlight-notch-tall-poster.avif"),
+        endFrame: m("highlight-notch-tall-end.avif"),
       },
     },
   },
@@ -95,7 +133,7 @@ const HIGHLIGHTS: Highlight[] = [
     lines: ["Morning, noon and night.", "Each with its own wallpaper."],
     seconds: 11,
     media: {
-      alt: "MacWall’s Playlists with Change on schedule on: 7:00 Island Cottage At Dawn, 12:00 Sunlit Coastal Village, 6:00 PM Retro Ocean Sunset and 10:00 PM Snowy Cabin At Night; then the desktop plays each of those four wallpapers in turn, ending on the snowy cabin at night",
+      alt: "One desktop through a day: a cottage on a still lake in the morning, a village by the sea at noon, a mountain lake at sunset and a snowy cabin at night",
       loop: true,
       screen: {
         video: m("highlight-day-schedule-screen.mp4"),
@@ -112,9 +150,9 @@ const HIGHLIGHTS: Highlight[] = [
   {
     id: "battery",
     lines: ["Pauses behind full-screen apps.", "And on battery, if you like."],
-    seconds: 12,
+    seconds: 10.5,
     media: {
-      alt: "MacWall Settings › Battery & Performance over a live ocean wallpaper: the pointer turns on Pause on battery and the wallpaper holds its frame",
+      alt: "MacWall Settings › Battery over a live ocean wallpaper: Pause on battery is turned on and the wallpaper holds its frame",
       screen: {
         video: m("highlight-battery-screen.mp4"),
         poster: m("highlight-battery-screen-poster.avif"),

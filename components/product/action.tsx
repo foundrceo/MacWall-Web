@@ -19,7 +19,7 @@ export const actionVariants = cva(
         primary:
           "rounded-full bg-action text-white hover:bg-action-hover active:bg-action",
         secondary:
-          "rounded-full border border-action text-action hover:bg-action hover:text-white",
+          "rounded-full border border-action text-link hover:bg-action hover:text-white",
         "secondary-night":
           "rounded-full border border-link-night text-link-night hover:bg-link-night hover:text-black",
         ink: "rounded-full bg-ink-strong text-white hover:bg-black",

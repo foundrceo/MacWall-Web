@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { DownloadAction } from "@/components/product/tracked-action"
+import { MacWallAppIcon } from "@/components/brand/app-icon"
+import { GetMacWall } from "@/components/product/get-macwall"
 import { AFFILIATE_UI_VISIBLE } from "@/lib/macwall-affiliate"
 import { LICENSE_OFFERS } from "@/lib/license/offers.shared"
 import { MAX_EXTRA_SEATS, MACS_PER_KEY } from "@/lib/pricing/mac-seats"
@@ -256,13 +256,7 @@ export function SiteFooter({
                 aria-label={`${macwall.name} home`}
                 className={cn(linkClass, "flex items-center")}
               >
-                <Image
-                  src="/MacWall.png"
-                  alt=""
-                  width={14}
-                  height={14}
-                  className="size-3.5 rounded-[22.37%] squircle"
-                />
+                <MacWallAppIcon size={14} />
               </Link>
             </li>
             {breadcrumbs.map((crumb, index) => {
@@ -315,16 +309,18 @@ export function SiteFooter({
           ))}
         </nav>
 
-        <p className="pt-5 pb-[11px] md:pt-1">
+        {/* A div: the link is a button with its own sheet on phones. */}
+        <div className="pt-5 pb-[11px] md:pt-1">
           More ways to get {macwall.name}:{" "}
-          <DownloadAction
+          <GetMacWall
             location="site_footer"
             variant="link"
             size="sm"
+            sendLabel="send it to your Mac"
             className="text-fine text-link underline"
           >
             download it here
-          </DownloadAction>{" "}
+          </GetMacWall>{" "}
           or email{" "}
           <a
             href={mailtoSupport}
@@ -333,7 +329,7 @@ export function SiteFooter({
             {macwall.supportEmail}
           </a>
           .
-        </p>
+        </div>
 
         <div className="flex flex-col gap-y-2 border-t border-line pt-2 pb-[21px] lg:flex-row lg:items-baseline lg:pt-[9px]">
           <p className="lg:mr-[30px]">

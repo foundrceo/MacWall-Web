@@ -325,6 +325,7 @@ export const creatorArticles: BlogArticleInput[] = [
       "See which files come back as you browse, which stay on your Mac and why a smaller download limit can leave the total unchanged.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-20",
     keywords: [
       "Mac wallpaper storage space",
       "MacWall cache",
@@ -335,7 +336,7 @@ export const creatorArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "Open **MacWall → Settings → Storage** and wait for **Used by MacWall** to finish calculating. Start with the largest section of the bar. If Previews takes most of the space, clearing that cache keeps your downloaded wallpapers. If Downloads is largest, look at the individual videos and decide which ones you still need on this Mac.",
+        text: "Open **MacWall → Settings → Storage & Reset** and wait for **Used by MacWall** to finish calculating. Start with the largest section of the bar. If Previews takes most of the space, clearing that cache keeps your downloaded wallpapers. If Downloads is largest, look at the individual videos and decide which ones you still need on this Mac.",
       },
       { type: "h2", text: "Estimate what you could recover" },
       {

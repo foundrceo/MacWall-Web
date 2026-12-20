@@ -10,7 +10,9 @@ import { CatalogImage } from "./catalog-image"
 import { WallpaperCardVideo } from "./wallpaper-card-video.client"
 
 /**
- * A catalog wallpaper in Apple's style: a 16:9 poster in a 20px squircle,
+ * A catalog wallpaper in Apple's style: a 16:9 poster in a 20px squircle
+ * with a hairline edge (a hair over size, which also hides stray edge lines
+ * some thumbs were cut with),
  * the name (17px 600) and category (14px, muted) under it, and optional
  * small badges. The whole card links to the wallpaper's page
  * (wallpaperDetailPath). Server component; the hover preview is a small
@@ -99,7 +101,7 @@ export function WallpaperCard({
             priority={priority}
             fetchPriority={priority ? (leading ? "high" : "auto") : undefined}
             draggable={false}
-            className="object-cover transition-transform duration-500 ease-apple [-webkit-user-drag:none] motion-safe:group-hover:scale-[1.03]"
+            className="scale-[1.02] object-cover transition-transform duration-500 ease-apple [-webkit-user-drag:none] motion-safe:group-hover:scale-[1.04]"
           />
           {preview && wallpaper.videoUrl ? (
             <WallpaperCardVideo
@@ -107,6 +109,11 @@ export function WallpaperCard({
               videoUrl={wallpaper.videoUrl}
             />
           ) : null}
+          {/* Near-white wallpapers keep their edge on the white page. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-line-soft ring-inset squircle on-dark:hidden"
+          />
         </div>
         <Name className="mt-3 truncate text-[17px] leading-[1.24] font-semibold tracking-[-0.022em] text-ink-strong transition-colors duration-200 group-hover:text-link on-dark:text-night-ink on-dark:group-hover:text-link-night">
           {wallpaper.name}

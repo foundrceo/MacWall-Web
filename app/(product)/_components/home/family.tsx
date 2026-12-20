@@ -10,8 +10,7 @@ import { FamilyRow } from "./family-row.client"
 
 /**
  * "All in the family": the everyday features every MacWall user touches,
- * grouped into rows of cards. Everything here has shipped (4.1.1 or
- * earlier). The pictures are real captures of the app
+ * grouped into rows of cards. The pictures are real captures of the app
  * (`public/media/home/family-*`), each at its card's export size with an
  * AVIF twin and a half-size pair. Search and Set from the web are left to
  * the closer look above, so no feature is shown twice in a row.
@@ -124,13 +123,13 @@ const BLOCKS: readonly Block[] = [
           file: "family-shuffle",
           width: 1920,
           height: 1200,
-          alt: "MacWall's Library › Favorites with the player's shuffle menu open: play from Favorites, Downloaded or All Saved, Random or In Order, change every 5 minutes to 1 week, beside Seaside Cottage Garden, Sunlit Forest Meadow and Island Cottage At Dawn",
+          alt: "MacWall's Library with the player's shuffle menu open: play from Favorites, Downloaded or All Saved, Random or In Order, change every 5 minutes to 1 week",
           focus: "object-right",
         },
         wide: true,
       },
       {
-        title: "Day Schedule.",
+        title: "Change on schedule.",
         body: "In Playlists, give each part of the day its own wallpaper, set like alarms. Mornings can look different from nights.",
         still: {
           file: "family-day-schedule",
@@ -147,7 +146,7 @@ const BLOCKS: readonly Block[] = [
           file: "family-favorites",
           width: 900,
           height: 1200,
-          alt: "The “Mountain Lake Sunrise” wallpaper page in MacWall with its heart filled beside Set Wallpaper",
+          alt: "The “Aerial Ocean Waves” page in MacWall: Set Wallpaper, with the heart and its 109 likes beside it",
           focus: "object-bottom",
         },
       },
@@ -158,7 +157,7 @@ const BLOCKS: readonly Block[] = [
           file: "family-remove-download",
           width: 900,
           height: 1200,
-          alt: "Library › Downloaded in MacWall with a card's menu open: View Details, Remove from Favorites, Set as Wallpaper and Remove Download (89.1 MB) highlighted",
+          alt: "Library › Downloaded in MacWall with a card's menu open: View Details, Add to Favorites, Set as Wallpaper and Remove Download (77.2 MB) highlighted",
           focus: "object-top",
         },
       },
@@ -167,7 +166,7 @@ const BLOCKS: readonly Block[] = [
   {
     id: "yours",
     lead: "Make it yours.",
-    follow: "Your clips, your sound, your keys.",
+    follow: "Your clips, your cards, your keys.",
     cards: [
       {
         title: "Import your own videos and pictures.",
@@ -176,7 +175,7 @@ const BLOCKS: readonly Block[] = [
           file: "family-import",
           width: 1920,
           height: 1200,
-          alt: "MacWall's Upload Wallpaper, Private: drop videos or pictures (MP4, MOV, M4V, JPG, PNG or HEIC), any size, up to 10 at once, and “Stays on this Mac”",
+          alt: "MacWall's Upload Wallpaper, Private: “Beach Sunset.mp4” with its name and category, two files in the queue, “Stays on this Mac” and Add 2 to Library",
           focus: "object-left",
         },
         wide: true,
@@ -193,17 +192,6 @@ const BLOCKS: readonly Block[] = [
         pro: true,
       },
       {
-        title: "Sound, per wallpaper.",
-        body: "Some wallpapers come with sound. One switch turns it on, and MacWall remembers your choice for each one.",
-        still: {
-          file: "family-sound",
-          width: 900,
-          height: 1200,
-          alt: "Settings › Sound with Wallpaper sound on for “Green Meadow Under Blue Sky”, volume at 100%, over that wallpaper's page",
-          focus: "object-top",
-        },
-      },
-      {
         title: "Share cards.",
         body: "Every wallpaper has a card with a link and a QR code, ready to send to a friend.",
         still: {
@@ -216,7 +204,7 @@ const BLOCKS: readonly Block[] = [
       },
       {
         title: "Shortcuts from any app.",
-        body: "Play or pause the wallpaper, or turn its sound on and off, without opening MacWall.",
+        body: "Play or pause the wallpaper, or turn its sound on and off, without opening MacWall. It remembers the sound you chose for each one.",
         art: <ShortcutKeys />,
       },
     ],
@@ -238,20 +226,18 @@ export function Family() {
         />
       </Container>
 
-      {/* The family shot: the real MacWall window, active, floating over a
-          live MacWall wallpaper (Mac OS Tahoe), the way Apple shows its Mac
-          apps. Phones show its left part: the window corner, the title and
-          Preview. */}
+      {/* The family shot: the real MacWall window over the house wallpaper,
+          the way Apple shows its Mac apps. Phones show its left part. */}
       <Container width="wide" className="mt-12 md:mt-16">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-night squircle md:aspect-[16/10]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-tile bg-night squircle md:aspect-[16/10]">
           <HomePicture
             file="family-hero-home"
             width={2520}
             height={1575}
             sizes="(min-width: 768px) min(87.5vw, 1260px), 87.5vw"
-            alt="MacWall’s Home tab floating on a blue desktop: Kazuha Autumn Breeze featured in 4K with Preview, and Recommended for you below"
+            alt="MacWall’s Library over a live wallpaper of clouds above a green hill: Seaside Cottage Garden, Aurora Over the Lake, Sunset at Mount Fuji, Mountain Lake Sunrise and more, with the player bar below"
             className="absolute inset-0"
-            imgClassName="object-[18%_50%] md:object-center"
+            imgClassName="object-[14%_50%] md:object-center"
           />
         </div>
       </Container>

@@ -143,13 +143,13 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         `You want a live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
         `You want the whole catalog for one price: ${price.proText} once for up to ${price.proMacs} Macs, against $29.99 or $69.99 for 24 Hour Wallpaper's lifetime options.`,
         "You want to import your own MP4, MOV and M4V clips during the trial or with Pro.",
-        "You want Music Sync visuals from Apple Music and Spotify, or Bend on an Apple silicon MacBook.",
+        "You want music scenes with synced lyrics for Apple Music and Spotify, or Bend on an Apple silicon MacBook.",
       ],
     },
     { type: "h2", text: "Can MacWall follow the time of day?" },
     {
       type: "p",
-      text: "Partly. MacWall's Day Schedule picks a wallpaper by time of day, so you can run a bright loop in the morning and a darker one at night. It switches between whole loops; it does not shift the light within one image the way a time-of-day wallpaper does. If that gradual change is what you want, 24 Hour Wallpaper or Apple's own dynamic wallpapers are the better tools.",
+      text: "Partly. MacWall's Playlists picks a wallpaper by time of day, so you can run a bright loop in the morning and a darker one at night. It switches between whole loops; it does not shift the light within one image the way a time-of-day wallpaper does. If that gradual change is what you want, 24 Hour Wallpaper or Apple's own dynamic wallpapers are the better tools.",
     },
     { type: "h2", text: "The free option built into macOS" },
     {
@@ -197,7 +197,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
     {
       question: "Can MacWall change the wallpaper by time of day?",
       answer:
-        "Yes, with Day Schedule, which picks a wallpaper by time of day. It switches between whole video loops rather than gradually changing the light in one scene.",
+        "Yes, with Playlists, which picks a wallpaper by time of day. It switches between whole video loops rather than gradually changing the light in one scene.",
     },
   ],
 }))
@@ -431,7 +431,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
       items: [
         "You want moving video on the desktop.",
         `You want motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
-        "You want a different loop on each display, Shuffle, or a time-of-day Day Schedule that switches between loops.",
+        "You want a different loop on each display, Shuffle, or Playlists that switch between loops by time of day.",
         `You are fine paying once: ${price.proText} for up to ${price.proMacs} Macs, after a free 24-hour trial.`,
       ],
     },
@@ -604,7 +604,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
         `You want a live Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later; iWallpaper's listing doesn't mention the Lock Screen. See [live video screen savers](/screen-saver-mac).`,
         "You want a curated catalog you can preview on the web first: the [MacWall gallery](/wallpapers) shows every loop by category.",
         "You want to import your own videos; iWallpaper's listing doesn't mention it.",
-        `You want one license for up to ${price.proMacs} Macs, Bend on an Apple silicon MacBook, Music Sync, or a time-of-day Day Schedule.`,
+        `You want one license for up to ${price.proMacs} Macs, Bend on an Apple silicon MacBook, music scenes with synced lyrics, or Playlists by time of day.`,
         `Recent updates matter to you: MacWall ${macwall.currentVersion} shipped on ${macwall.currentVersionReleasedLabel}, while iWallpaper's latest listed version, 1.1.3, is from June 12, 2025.`,
       ],
     },
@@ -908,10 +908,10 @@ export const comparisonPages: readonly SeoContentPage[] = [
 
 export const COMPARE_TABLE_COLUMNS = [
   "App",
-  "Type",
-  "Developer",
   "Price model (US)",
+  "Type",
   "Platforms",
+  "Developer",
   "Details",
 ] as const
 
@@ -935,10 +935,10 @@ export function compareAppTable(
     columns: [...COMPARE_TABLE_COLUMNS],
     rows: apps.map((app) => [
       app.name === "MacWall" ? "**MacWall**" : app.name,
-      app.type,
-      app.developer,
       app.priceModel,
+      app.type,
       app.platforms,
+      app.developer,
       compareDetailsCell(app),
     ]),
     caption: `US prices as listed on each developer's site, the US Mac App Store, Steam or GitHub, read on ${CHECKED} or, where the Sources list says so, ${RECHECKED}. Some sites show local prices by region.`,
@@ -1027,7 +1027,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
       items: [
         `**Price**: ${price.proText} once covers ${price.proMacs} personal Macs. No subscription.`,
         "**Bend**: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close it.",
-        "**Music Sync**: visuals from the album cover in Apple Music and Spotify.",
+        "**Music on the desktop**: eight scenes and 13 synced lyric styles for Apple Music and Spotify.",
         "**Per-display wallpapers**: a different loop on each screen, or the same loop on all of them.",
         `**Live Lock Screen and Screen Saver** on ${macwallLockScreenMacOSVersion} and later; see [live video screen savers](/screen-saver-mac).`,
         `**[Wallpaper rotation](/blog/schedule-wallpaper-mac)**. ${macwallRotation.summary}`,
@@ -1041,7 +1041,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
         "It needs macOS 15 Sequoia or later, while several apps above run on macOS 10.13 to 14.",
         macwallTrial.imports,
         "Its library is smaller than the figures Hanami, Dynamic Wallpaper Studio, Paper, Backdrop and Wallper publish.",
-        "MacWall shows weather and timers in the [Notch Hub](/blog/macbook-notch-external-monitor). It has no interactive clock widget built into the wallpaper.",
+        "MacWall shows the time, weather and timers in the [Notch Hub](/blog/macbook-notch-external-monitor). It has no interactive clock widget built into the wallpaper.",
         "It can't play Wallpaper Engine scenes; WallpaperMachine can.",
       ],
     },

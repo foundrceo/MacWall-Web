@@ -42,8 +42,6 @@ export const macwallMarketingCopy = {
     },
   },
   interact: {
-    chipTag: "New",
-    chip: "Coming soon to Windows",
     /** The H1 names the product ("app") and keeps 4K; the caption under the CTAs is fixed. */
     title: "The live wallpaper app for Mac,",
     titleMuted: "in cinematic 4K.",
@@ -88,7 +86,7 @@ export const macwallMarketingCopy = {
         },
         {
           title: "Your choice",
-          body: "Turn it on in Settings → Bend. Needs an Apple silicon MacBook.",
+          body: "Turn it on in Settings → Desktop Extras. Needs an Apple silicon MacBook.",
         },
       ] as const,
     },
@@ -145,12 +143,12 @@ export const macwallMarketingCopy = {
         {
           icon: "explore",
           title: "Home and Explore",
-          body: "Recommended for you, 9 categories, and an Ultrawide filter.",
+          body: "A fresh mix of the best each time, 9 categories, and filters for 4K, ultrawide and sound.",
         },
         {
           icon: "set",
           title: "Set Wallpaper",
-          body: "Shows Downloading, Applying, then On Your Mac. Right on the button.",
+          body: "Shows Downloading, Applying, then In Use. Right on the button.",
         },
         {
           icon: "search",
@@ -182,7 +180,7 @@ export const macwallMarketingCopy = {
         {
           icon: "stills",
           title: "Stills",
-          body: "Still images for your desktop, light on battery.",
+          body: "Still pictures for your desktop, in Cars, Space, Motivation and Scenery.",
         },
         {
           icon: "library",
@@ -201,20 +199,19 @@ export const macwallMarketingCopy = {
         },
         {
           icon: "help",
-          title: "Help in the app",
-          body: "Instant answers, and a real person in chat when you need one.",
+          title: "Help on Discord",
+          body: "Ask the community and the people who make MacWall. Or email us.",
         },
       ] as const,
     },
-    /** One section for the app's headline features; two only MacWall has. */
+    /** One section for the app's headline features. */
     showcase: {
       title: "One app. Every screen.",
-      lead: "Desktop, Lock Screen and screen saver from one native Mac app, plus two things no other wallpaper app does.",
-      exclusive: "Only on MacWall",
+      lead: "Desktop, Lock Screen and screen saver from one native Mac app, plus your music and a smarter notch.",
       music: {
-        eyebrow: "Music Sync",
-        title: "Your music, on your wallpaper",
-        body: "Apple Music or Spotify turns your desktop into a visual made from the song's cover, moving on the beat.",
+        eyebrow: "Music",
+        title: "Your song, on your desktop",
+        body: "Pick a scene and a lyric style, and what plays in Apple Music or Spotify fills the desktop behind your windows.",
       },
       lockScreen: {
         eyebrow: "Lock Screen",

@@ -13,7 +13,8 @@ import { ChevronDownIcon } from "./icons"
  * frosted white once stuck, that sticks to the top of the window
  * once the global nav scrolls away, with the section title on the left and
  * its pages on the right (12px), plus an optional primary pill. A hairline
- * appears under it once it is stuck. Under 768px the links fold behind a
+ * appears under it once it is stuck, and over a dark band (the closing CTA)
+ * it turns night, as the home product bar does. Under 768px the links fold behind a
  * chevron next to the title and drop down as a list.
  *
  * Every link is in the server HTML (only the open state is client state).
@@ -25,13 +26,16 @@ import { ChevronDownIcon } from "./icons"
  *   titleHref  where the title links (the section's overview)
  *   links      { label, href }[], in order
  *   current    href of the page being shown: that link gets
- *              aria-current="page" and the muted style
+ *              aria-current="page", full ink and semibold
  *   action     optional pill, e.g. <DownloadAction location="…" size="sm">
  *              or <GetMacWall location="…" size="sm">
  *   tone       "light" (default) | "dark"
  *   label      nav landmark name (default `${title} pages`)
  */
 export type LocalNavLink = { label: string; href: string }
+
+/** The bar's middle once stuck, from the top of the window (52px / 2). */
+const BAR_MIDDLE = 26
 
 export function LocalNav({
   title,
@@ -55,7 +59,8 @@ export function LocalNav({
   const sentinel = useRef<HTMLDivElement>(null)
   const nav = useRef<HTMLElement>(null)
   const listId = useId()
-  const dark = tone === "dark"
+  const [overDark, setOverDark] = useState(false)
+  const dark = tone === "dark" || (stuck && overDark && !open)
 
   // Stuck = the spot the bar started from has scrolled above the window.
   useEffect(() => {
@@ -67,6 +72,35 @@ export function LocalNav({
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  // Over a dark band a frosted white bar reads as grey, so it goes night.
+  useEffect(() => {
+    if (!stuck) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const bands = document.querySelectorAll<HTMLElement>(
+        'section[data-tone^="dark"]'
+      )
+      setOverDark(
+        Array.from(bands).some((band) => {
+          const { top, bottom } = band.getBoundingClientRect()
+          return top <= BAR_MIDDLE && bottom >= BAR_MIDDLE
+        })
+      )
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [stuck])
 
   // Esc closes the menu; so does growing past the phone layout.
   useEffect(() => {
@@ -180,12 +214,13 @@ export function LocalNav({
                       className={cn(
                         "block rounded-sm py-3 text-[17px] leading-[1.24] tracking-[-0.022em] transition-colors duration-200 ease-apple md:py-0 md:text-nav motion-reduce:transition-none",
                         isCurrent
-                          ? dark
-                            ? "text-night-faint"
-                            : "text-ink-faint"
+                          ? cn(
+                              "font-semibold",
+                              dark ? "text-night-ink" : "text-ink-strong"
+                            )
                           : dark
-                            ? "text-night-ink/90 hover:text-link-night"
-                            : "text-ink-strong/90 hover:text-link",
+                            ? "text-night-ink/80 hover:text-link-night"
+                            : "text-ink-strong/80 hover:text-link",
                         focusRing
                       )}
                     >

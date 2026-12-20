@@ -57,6 +57,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Let the charger decide when the animation runs, with a temporary override for the times you want to show it off.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "pause live wallpaper on battery",
@@ -65,7 +66,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "Open **MacWall → Settings → Battery & Performance** and turn on **Pause on battery**. Unplug the charger. The last frame stays behind your windows. Connect power again and the video resumes, provided no other pause rule is active. For a wallpaper that keeps moving on the train, leave that switch off and choose **Lower quality on battery** instead."
+        "Open **MacWall → Settings → Battery** and turn on **Pause on battery**. Unplug the charger. The last frame stays behind your windows. Connect power again and the video resumes, provided no other pause rule is active. For a wallpaper that keeps moving on the train, leave that switch off and choose **Lower quality on battery** instead."
       ),
       h2("Choose what happens away from your desk"),
       p(
@@ -137,6 +138,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Read memory pressure alongside app memory, then test the one change that matters on a desk with two displays.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "Mac live wallpaper RAM usage",
@@ -157,7 +159,7 @@ export const performanceArticles: BlogArticleInput[] = [
       h2("Run a comparison you can reproduce"),
       steps(
         "Save a loop locally first. Let the download finish, close the gallery window and give any other work on the Mac time to settle.",
-        "Use **Stop Wallpaper** in the MacWall menu to get your standard desktop back. Choose a still image as your baseline. Keep Activity Monitor in a small window so it leaves the desktop visible.",
+        "With MacWall open, choose **Wallpaper → Stop Wallpaper** in the menu bar to get your standard desktop back. Choose a still image as your baseline. Keep Activity Monitor in a small window so it leaves the desktop visible.",
         "Note Memory Pressure, Memory Used, Compressed and Swap Used. Find MacWall in the list and record its Memory value separately. Clear the search to see the other processes again.",
         "Set the downloaded clip and close the gallery again. Wait for several passes through the loop. Take the same readings without opening new apps.",
         "Repeat after pausing. The picture remains on screen, so the player may keep resources ready for when you press Play. Stopping and pausing answer different questions."
@@ -292,6 +294,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "The moment the picture stops tells you whether to check the file, the player or an automatic pause.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "live wallpaper Mac frozen",
@@ -337,17 +340,17 @@ export const performanceArticles: BlogArticleInput[] = [
         "Switch back to the troublesome clip. If it is your own import, play the original in QuickTime Player and note whether it stops at the same instant."
       ),
       p(
-        "Imagine the clip shows headlights crossing a bridge. If the picture catches just as the headlights reach the third lamp every time, inspect the file around that point. If the headlights freeze in a different spot every time you start an export, review **Pause when your Mac is busy** in Settings → Battery & Performance."
+        "Imagine the clip shows headlights crossing a bridge. If the picture catches just as the headlights reach the third lamp every time, inspect the file around that point. If the headlights freeze in a different spot every time you start an export, review **Pause when your Mac is busy** in Settings → Battery."
       ),
       h2("Check where motion belongs"),
       p(
         "On macOS 26 or later, the desktop can stay still by design while the Lock Screen moves. Look in **Settings → Lock Screen** to see where motion is enabled. A separate Lock Screen picture selected from the Set Wallpaper menu is a different choice. You can assign that picture without making it the desktop wallpaper."
       ),
       p(
-        "If every local clip fails on the desktop, check **Settings → About → Check Now**. With System Wallpaper selected, a message that macOS could not start playback may offer **Use MacWall App**. Try that mode with MacWall open. Keep the same clip and display so the result narrows the cause."
+        "If every local clip fails on the desktop, check **Settings → Help & About → Check Now**. With System Wallpaper selected, a message that macOS could not start playback may offer **Use MacWall App**. Try that mode with MacWall open. Keep the same clip and display so the result narrows the cause."
       ),
       p(
-        "For a reproducible freeze, open **Settings → Help & Support** and copy the system information. Include the playback mode, the first action that stops playback and whether the second clip kept moving. Those observations are more useful than the number of times you restarted."
+        "For a reproducible freeze, open **Settings → Help & About** and save the **Support report**, a file you can attach to an email. It has no license key, and nothing is sent by itself. Include the playback mode, the first action that stops playback and whether the second clip kept moving. Those observations are more useful than the number of times you restarted."
       ),
       ...sourcesBlocks([
         help,
@@ -452,6 +455,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Use one downloaded wallpaper and a stopwatch to separate the time it takes to open MacWall from the time it takes to play a video.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "MacWall slow startup",
@@ -506,7 +510,7 @@ export const performanceArticles: BlogArticleInput[] = [
         "Closing the main window leaves MacWall running. Reopening it from the menu bar tests an already running app. For two comparable launches, use **Quit MacWall** between runs and open the same installed copy. If you are only missing a window after signing in, check [how MacWall opens at login](/blog/wallpaper-launch-at-login-mac). A quiet menu bar launch can be intentional."
       ),
       p(
-        "Keep both sets of timings, including the faster run. If every app feels sluggish, check [memory pressure](/blog/live-wallpaper-memory-mac) and wait for other heavy work to finish. For a repeatable delay in MacWall alone, include your timings with the system information from **Settings → Help & Support**."
+        "Keep both sets of timings, including the faster run. If every app feels sluggish, check [memory pressure](/blog/live-wallpaper-memory-mac) and wait for other heavy work to finish. For a repeatable delay in MacWall alone, include your timings with the **Support report** from **Settings → Help & About**."
       ),
       ...sourcesBlocks([install, menu, setup, help]),
     ],
@@ -519,7 +523,7 @@ export const performanceArticles: BlogArticleInput[] = [
       {
         question: "Should I reinstall before timing the problem?",
         answer:
-          "Start with the installed version and check for updates in Settings → About. A saved local loop gives you a repeatable test without replacing any files.",
+          "Start with the installed version and check for updates in Settings → Help & About. A saved local loop gives you a repeatable test without replacing any files.",
       },
     ],
   },
@@ -533,6 +537,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "A favorite can still need a download. Here is how to pack a morning, afternoon and evening scene before you leave Wi-Fi.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "live wallpaper offline Mac",
@@ -558,14 +563,14 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       h2("Which files survive a cleanup?"),
       p(
-        "In **Settings → Storage**, the download limit can make space by removing older downloads you are no longer using. The separate **Remove unused downloads** action protects favorites, scenes in Playlists and active wallpapers. Save and favorite any extra catalog scene you want to keep available outside your schedule."
+        "In **Settings → Storage & Reset**, the download limit can make space by removing older downloads you are no longer using. The separate **Remove unused downloads** action protects favorites, scenes in Playlists and active wallpapers. Save and favorite any extra catalog scene you want to keep available outside your schedule."
       ),
       p(
         "Clearing a preview cache leaves downloaded wallpapers in place. Deleting a download removes the local video, even if the title still appears in your library. Test again after housekeeping. If a scheduled file is unavailable, the scheduler can retry after five minutes, but it still needs a connection to fetch a missing catalog file."
       ),
       h2("Plan for license checks on a longer trip"),
       p(
-        "Starting the free trial and activating Pro require a connection. Downloading movies ahead of time does not extend the 24-hour trial. In MacWall 4.2.1, the normal offline allowance for Pro is seven days from the last successful license check. The clock may already be running when you disconnect."
+        "Starting the free trial and activating Pro require a connection. Downloading movies ahead of time does not extend the 24-hour trial. The offline allowance for Pro is seven days from the last successful license check. The clock may already be running when you disconnect."
       ),
       p(
         "For a long trip, open the app online before leaving and plan an opportunity to reconnect. If a license check is overdue, reconnect to verify your existing [MacWall license](/docs/license-and-activation). If just one scene is missing while the rest play, use the [download troubleshooting guide](/blog/mac-wallpaper-download-stuck) instead."
@@ -603,6 +608,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "A 100% download can still be preparing to play. Find the stage that stalled and test it without changing your desktop.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "MacWall download stuck",
@@ -628,7 +634,7 @@ export const performanceArticles: BlogArticleInput[] = [
           ],
           [
             "Not enough free disk space",
-            "Read the amount requested. Check Settings → Storage and the space available on your Mac before trying again.",
+            "Read the amount requested. Check Settings → Storage & Reset and the space available on your Mac before trying again.",
           ],
           [
             "Download was incomplete",
@@ -684,6 +690,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "One full-screen film and two ordinary windows can hide the same amount of wallpaper. MacWall treats them differently.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "pause wallpaper full screen Mac",
@@ -692,7 +699,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "In **MacWall → Settings → Battery & Performance**, leave **Pause behind full-screen apps** on for games and video. It is enabled by default. If you work in several ordinary windows that cover most of the screen, turn on **Pause when windows cover the desktop** as well. The second rule is off initially."
+        "In **MacWall → Settings → Battery**, leave **Pause behind full-screen apps** on for games and video. It is enabled by default. If you work in several ordinary windows that cover most of the screen, turn on **Pause when windows cover the desktop** as well. The second rule is off initially."
       ),
       h2("A full-screen movie and a tiled desktop"),
       p(
@@ -703,7 +710,7 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       h2("Why pulling a window back a little may do nothing"),
       p(
-        "MacWall 4.2.1 uses two thresholds for ordinary windows. At about 75% coverage the wallpaper can pause. Once paused, it waits for coverage to fall below 60% before resuming. That gap prevents the video starting and stopping repeatedly when you adjust a window by a few pixels."
+        "MacWall uses two thresholds for ordinary windows. At about 75% coverage the wallpaper can pause. Once paused, it waits for coverage to fall below 60% before resuming. That gap prevents the video starting and stopping repeatedly when you adjust a window by a few pixels."
       ),
       {
         type: "table",
@@ -767,6 +774,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "The wallpaper can be moving even if MacWall never opened. Check the app and the desktop separately after signing in.",
     publishedAt,
+    updatedAt: "2026-12-20",
     category: "guides",
     keywords: [
       "Mac wallpaper launch at login",
@@ -775,7 +783,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "Open **MacWall → Settings → General → Startup** and turn on **Open MacWall at login**. Finish the first-run setup and make sure you opened the copy in Applications. The next time you sign in, look for MacWall in the menu bar. With that icon enabled, a successful login launch can leave the main window closed."
+        "Open **MacWall → Settings → General** and turn on **Open MacWall at login**. Finish the first-run setup and make sure you opened the copy in Applications. The next time you sign in, look for MacWall in the menu bar. With that icon enabled, a successful login launch can leave the main window closed."
       ),
       h2("Decide whether you need the app to start"),
       p(
@@ -800,7 +808,7 @@ export const performanceArticles: BlogArticleInput[] = [
         ],
       },
       p(
-        "Check your player under **Settings → Wallpaper → Playback**. Before macOS 26, MacWall uses its own player. If a scene moves when you open the app by hand and stays still after a restart, enabling the login item is a good first test."
+        "On macOS 26 and later, check your player at the top of **Settings → Wallpaper**. Before macOS 26, MacWall uses its own player. If a scene moves when you open the app by hand and stays still after a restart, enabling the login item is a good first test."
       ),
       h2("If the switch turns itself off"),
       steps(
@@ -817,7 +825,7 @@ export const performanceArticles: BlogArticleInput[] = [
         "Check the MacWall icon first and the wallpaper second. If the icon is there, open its menu and confirm which wallpaper is currently assigned. If you hid the icon, launch MacWall from Applications and use **Show MacWall in the menu bar** under General for the next test. If the icon appears promptly but the gallery loads slowly, [time those stages separately](/blog/wallpaper-app-slow-start-mac)."
       ),
       p(
-        "When quitting from the menu bar, leave **Also stop opening at login** unchecked if you want MacWall back tomorrow. To stop only the background, use **Stop Wallpaper** from the [menu bar controls](/docs/menu-bar-controls). That leaves your startup preference alone."
+        "When quitting from the menu bar, leave **Also stop opening at login** unchecked if you want MacWall back tomorrow. To stop only the background, choose **Wallpaper → Stop Wallpaper** at the top of the screen while MacWall is open. That leaves your startup preference alone."
       ),
       ...sourcesBlocks([login, install, menu, setup]),
     ],

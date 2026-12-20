@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -12,8 +11,9 @@ import {
 } from "react"
 
 import { ChevronDownIcon } from "@/components/product/icons"
-import { DownloadAction } from "@/components/product/tracked-action"
 import { actionVariants } from "@/components/product/action"
+import { GetMacWall } from "@/components/product/get-macwall"
+import { MacWallAppIcon } from "@/components/brand/app-icon"
 import { TrackedLink } from "@/components/analytics/tracked-link"
 import { cn } from "@/lib/utils"
 
@@ -177,15 +177,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                   focusRing
                 )}
               >
-                <Image
-                  src="/MacWall.png"
-                  alt=""
-                  width={18}
-                  height={18}
-                  // No priority: an 18px icon must not take a preload slot
-                  // from the page's hero image.
-                  className="size-[18px] rounded-[22.37%] squircle"
-                />
+                <MacWallAppIcon size={18} />
               </Link>
             </li>
 
@@ -255,7 +247,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
             <li
               className={cn("max-md:ml-auto", sheetOpen && "max-md:invisible")}
             >
-              <DownloadAction
+              <GetMacWall
                 location="global_nav"
                 variant="link"
                 size="sm"
@@ -263,7 +255,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
               >
                 {/* A word, not an icon (owner, 2026-12-09). */}
                 Download
-              </DownloadAction>
+              </GetMacWall>
             </li>
 
             {/* Buy Pro straight to checkout (owner, 2026-12-09). */}

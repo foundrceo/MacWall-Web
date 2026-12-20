@@ -14,6 +14,8 @@ export function formatTileDateCurated(iso?: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
+    // Content dates are calendar days: the visitor's time zone must not shift them.
+    timeZone: "UTC",
   })
 }
 
@@ -21,9 +23,9 @@ export function formatTileDateAbsolute(iso?: string): string {
   if (!iso) return ""
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ""
-  const day = date.getDate().toString().padStart(2, "0")
-  const month = date.toLocaleDateString("en-GB", { month: "long" })
-  const year = date.getFullYear()
+  const day = date.getUTCDate().toString().padStart(2, "0")
+  const month = date.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })
+  const year = date.getUTCFullYear()
   return `${day} ${month} ${year}`
 }
 
