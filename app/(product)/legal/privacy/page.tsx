@@ -490,10 +490,10 @@ export default function LegalPrivacyPage() {
             </li>
             <li>
               <strong>Community submissions:</strong> while under review or
-              published. The record of who submitted a wallpaper, its rights
-              declaration and its moderation history is kept after removal so
-              we can answer copyright notices and enforce our repeat-infringer
-              policy.
+              published. The record of who submitted a wallpaper, when they
+              agreed to our terms and its moderation history is kept after
+              removal so we can answer copyright notices and enforce our
+              repeat-infringer policy.
             </li>
             <li>
               <strong>Discord member codes:</strong> your Discord user ID and
