@@ -56,8 +56,8 @@ export default function LegalAcceptableUsePage() {
             <li>
               Submit wallpapers you created, or that you have permission or a
               license to share, through the App&apos;s upload flow. Every
-              submission needs a rights declaration and is reviewed by a person
-              before it is published.
+              submission is reviewed by a person before it is published, and
+              uploading one confirms you may share it.
             </li>
           </ul>
         </LegalSection>
@@ -96,8 +96,8 @@ export default function LegalAcceptableUsePage() {
               content designed to deceive, phish or impersonate.
             </li>
             <li>
-              Misrepresent who made a submission or where it came from, or give
-              a false rights declaration.
+              Misrepresent who made a submission or where it came from, or
+              publish under a name that impersonates someone.
             </li>
             <li>
               Share license keys beyond the Mac limit for your plan, or use
@@ -136,8 +136,7 @@ export default function LegalAcceptableUsePage() {
             <a href={`mailto:${macwall.supportEmail}`}>
               {macwall.supportEmail}
             </a>
-            . Last updated{" "}
-            {macwall.legalEffectiveDate}.
+            . Last updated {macwall.legalEffectiveDate}.
           </p>
         </LegalSection>
       </LegalPage>

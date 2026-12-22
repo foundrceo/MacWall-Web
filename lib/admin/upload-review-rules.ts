@@ -1,6 +1,6 @@
 /**
  * Moderation rules shared by the admin review UI and the upload routes:
- * the preset rejection reasons (the uploader always gets one) and the rights
+ * the preset rejection reasons (the uploader always gets one) and the franchise
  * and category checks that make a moderator confirm before approving.
  *
  * Pure TypeScript with no imports, so client components can use it too.
@@ -40,7 +40,7 @@ export const REJECTION_REASONS: ReadonlyArray<{
     id: "rights_unclear",
     label: "Rights unclear",
     message:
-      "We couldn't confirm you have the rights to publish this. Add the original source and license, then submit again.",
+      "We couldn't confirm you have the rights to publish this. If you made it or have permission, write to support@macwall.app.",
   },
   {
     id: "low_quality",
@@ -74,11 +74,8 @@ const CATEGORY_FOR_IP_GROUP: Record<string, string> = {
   "Cars / brands": "Cars",
 }
 
-export type RightsCheckInput = {
+export type ApprovalCheckInput = {
   category: string
-  rightsBasis: "own_work" | "licensed" | null
-  licenseType: string | null
-  sourceUrl: string | null
   /** From ipKeywordFlags: "Group: word, word". */
   ipFlags: string[]
   /** Other uploads from the same install with the same size and length. */
@@ -90,33 +87,15 @@ export type RightsCheckInput = {
  * double-check, not a verdict; approving with warnings needs a second,
  * explicit confirmation.
  */
-export function approvalWarnings(upload: RightsCheckInput): string[] {
+export function approvalWarnings(upload: ApprovalCheckInput): string[] {
   const warnings: string[] = []
   const groups = upload.ipFlags.map((flag) => flag.split(":")[0]!.trim())
   const named = upload.ipFlags.map((flag) => flag.split(":")[1]?.trim() || "")
   const franchise = named.filter(Boolean).join(", ")
 
-  if (groups.length && upload.rightsBasis === "own_work") {
+  if (groups.length) {
     warnings.push(
-      `The title names ${franchise}, but the uploader says it's their own work.`
-    )
-  }
-  if (
-    (upload.licenseType === "creative_commons" ||
-      upload.licenseType === "free_stock_license") &&
-    !upload.sourceUrl?.trim()
-  ) {
-    warnings.push(
-      "Creative Commons or free stock license with no source link to check it."
-    )
-  }
-  if (
-    groups.length &&
-    (upload.licenseType === "creative_commons" ||
-      upload.licenseType === "free_stock_license")
-  ) {
-    warnings.push(
-      `The title names ${franchise}, which is rarely under a free license.`
+      `The title names ${franchise}. Check the uploader may publish it.`
     )
   }
   const expected = [

@@ -234,7 +234,8 @@ export default function LegalPrivacyPage() {
               <strong>Catalog.</strong> Browsing and downloading wallpapers
               sends ordinary requests (with your IP address) to our database
               (Supabase) and media storage (Cloudflare). Likes are stored with
-              your install ID.
+              your install ID and, once you have a license, a hash of its key,
+              so they follow you to a new Mac.
             </li>
             <li>
               <strong>App analytics (PostHog).</strong> The App sends usage
@@ -265,16 +266,23 @@ export default function LegalPrivacyPage() {
             <li>
               <strong>Community submissions.</strong> If you submit a
               wallpaper, we receive the video or image, its thumbnail, title
-              and category, the author name you enter (shown publicly with the
-              wallpaper), your rights declaration (whether you made it or have a
-              license, and any rights holder, source link, license type and
-              permission link you give), the time you declared it, and the
-              install ID and device token of the Mac that sent it. We use these
-              to review the submission, keep a record of its origin and rights,
-              handle copyright notices and, if approved, publish it. To suggest
+              and category, the time you agreed to our terms by uploading it,
+              and the install ID and device token of the Mac that sent it. Your
+              creator profile, a name (shown publicly with the wallpaper) and an
+              optional picture, is stored with a hash of your license key, and
+              so are your submissions, so they follow you to a new Mac. We use
+              these to review the submission, handle copyright notices and, if
+              approved, publish it. To suggest
               a title and category, our server sends OpenAI the thumbnail (not
               the video), the file name and any draft title; see the{" "}
               <Link href="/legal/terms#ai">Terms</Link>.
+            </li>
+            <li>
+              <strong>Download counts.</strong> When a catalog wallpaper
+              finishes downloading, the App tells us which one, with your
+              install ID so each Mac counts once. Its creator sees only the
+              number, never who. Turn it off with usage data in the App&apos;s
+              Settings.
             </li>
             <li>
               <strong>Support chat.</strong> If you contact us in the App, we

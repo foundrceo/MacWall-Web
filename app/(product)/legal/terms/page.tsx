@@ -327,12 +327,12 @@ export default function LegalTermsPage() {
         <LegalSection id="content" title="Catalog Content">
           <p>
             <strong>Where it comes from.</strong> The catalog includes
-            wallpapers submitted by community creators, each with a rights
-            declaration and reviewed by a person before publication, and
-            wallpapers {macwall.name} added itself from free and community
-            sources. We credit a creator wherever one is recorded. We do not
-            claim to own catalog wallpapers, and we don&apos;t claim any license
-            to a wallpaper beyond what its submitter gave us.
+            wallpapers submitted by community creators, each reviewed by a
+            person before publication, and wallpapers {macwall.name} added
+            itself from free and community sources. We credit a creator wherever
+            one is recorded. We do not claim to own catalog wallpapers, and we
+            don&apos;t claim any license to a wallpaper beyond what its
+            submitter gave us.
           </p>
           <p>
             <strong>What your license covers.</strong> A {macwall.name} license
@@ -374,14 +374,23 @@ export default function LegalTermsPage() {
             </li>
           </ul>
           <p>
-            Every submission includes a rights declaration: you choose which of
-            these applies, and if it is the second, you name the original
-            creator or rights holder, link the source, say what kind of license
-            or permission you have and, where needed, link to it. You confirm
-            that the declaration, the author name and the origin you give are
-            true. Footage from films, TV, games, music videos, stock libraries
-            or other artists, and characters, logos or brands you don&apos;t
-            have a license for, are not allowed.
+            <strong>Uploading is your agreement.</strong> By uploading a
+            wallpaper you agree to these Terms and our{" "}
+            <Link href="/legal/acceptable-use">Acceptable Use Policy</Link>, and
+            you confirm that one of the two points above is true, that you can
+            show it if we ask, and that the name you publish under is yours to
+            use. Footage from films, TV, games, music videos, stock libraries or
+            other artists, and characters, logos or brands you don&apos;t have a
+            license for, are not allowed.
+          </p>
+          <p>
+            <strong>Your creator profile.</strong> To publish from the App you
+            need a paid license and a creator name; a picture is optional. The
+            name, picture and your uploads are kept with your license, so they
+            follow you to a new Mac. Your name is shown with the wallpapers you
+            publish. We may refuse or take back a name that impersonates someone
+            or breaks our policies. You can ask us to delete your profile by
+            emailing {support}.
           </p>
           <p>
             <strong>Review before publication.</strong> Every submission starts
@@ -398,7 +407,7 @@ export default function LegalTermsPage() {
             store, reproduce, resize and transcode, display and distribute it
             through {macwall.name} (the App and the Site), including in previews
             used to show the catalog, for as long as it stays in the catalog. We
-            show the author name you provide with the wallpaper.
+            show your creator name with the wallpaper.
           </p>
           <p>
             <strong>Removal and repeat infringers.</strong> You can ask us to

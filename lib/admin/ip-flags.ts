@@ -1,7 +1,7 @@
 /**
  * Keyword hints for the moderation queue: names in a title that usually mean
  * third-party IP (franchises, brands, real people). A hit is a prompt to check
- * the rights declaration and source more carefully, not a finding of
+ * who made it more carefully, not a finding of
  * infringement, and no hit does not mean the content is cleared.
  */
 const IP_KEYWORD_GROUPS: Record<string, string[]> = {

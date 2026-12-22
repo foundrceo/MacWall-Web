@@ -200,9 +200,9 @@ export function ReviewDecisionBar({
       {!canApprove ? (
         <p className="flex items-start gap-2 text-[12px] text-tone-amber">
           <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
-          This upload has no rights declaration, so it cannot be approved.
-          Reject it and ask the uploader to submit again from the latest
-          MacWall.
+          This uploader never agreed to the upload terms, so it cannot be
+          approved. Reject it and ask the uploader to submit again from the
+          latest MacWall.
         </p>
       ) : null}
 

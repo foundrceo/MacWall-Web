@@ -2,7 +2,7 @@
 
 /**
  * Right pane of the review workspace: the open submission with its preview,
- * facts, rights declaration, moderation log and the decision bar.
+ * facts, upload terms, moderation log and the decision bar.
  *
  * The pane is a size container: once it is wide enough the rights and the log
  * move into their own column beside the preview, so a moderator sees the

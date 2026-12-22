@@ -1,25 +1,17 @@
 "use client"
 
-/** Who sent the upload and what they declared about the rights to it. */
+/** Who sent the upload and the terms they agreed to by uploading. */
 
-import { ArrowUpRight } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Badge, CopyButton } from "@/components/admin/ui"
 
 import { DetailSection } from "./review-section"
-import {
-  LICENSE_LABELS,
-  RIGHTS_STATEMENTS,
-  formatDateTime,
-  type UploadItem,
-} from "./review-types"
+import { formatDateTime, type UploadItem } from "./review-types"
 
 export function ReviewRightsPanel({
   upload,
 }: Readonly<{ upload: UploadItem }>) {
-  const declared = Boolean(upload.rightsAttestedAt && upload.rightsBasis)
-
   return (
     <>
       <DetailSection title="Uploader">
@@ -50,59 +42,24 @@ export function ReviewRightsPanel({
       </DetailSection>
 
       <DetailSection
-        title="Rights declaration"
+        title="Upload terms"
         aside={
-          <Badge tone={declared ? "green" : "red"} dot>
-            {declared ? "Declared by uploader" : "No declaration"}
+          <Badge tone={upload.rightsAttestedAt ? "green" : "red"} dot>
+            {upload.rightsAttestedAt ? "Agreed" : "Not agreed"}
           </Badge>
         }
       >
         <FactList>
-          {declared && upload.rightsBasis && upload.rightsAttestedAt ? (
-            <>
-              <Fact label="Statement">
-                “{RIGHTS_STATEMENTS[upload.rightsBasis]}”
-              </Fact>
-              <Fact label="Author and origin">
-                {upload.authorOriginConfirmed
-                  ? "Confirmed accurate by uploader"
-                  : "Not confirmed"}
-              </Fact>
-              <Fact label="Declared">
-                {formatDateTime(upload.rightsAttestedAt)}
-                {upload.rightsAttestationVersion ? (
-                  <span className="block text-[12px] text-ink-soft">
-                    Statement {upload.rightsAttestationVersion}
-                  </span>
-                ) : null}
-              </Fact>
-            </>
-          ) : (
-            <Fact label="Statement">
-              Submitted before the declaration existed (2 Oct 2026), or from an
-              older app.
-            </Fact>
-          )}
-          {upload.rightsBasis === "licensed" ? (
-            <>
-              <Fact label="Rights holder">
-                {upload.rightsHolder?.trim() || <Missing />}
-              </Fact>
-              <Fact label="License type">
-                {upload.licenseType ? (
-                  (LICENSE_LABELS[upload.licenseType] ?? upload.licenseType)
-                ) : (
-                  <Missing label="None" />
-                )}
-              </Fact>
-            </>
+          <Fact label="Agreed">
+            {upload.rightsAttestedAt ? (
+              formatDateTime(upload.rightsAttestedAt)
+            ) : (
+              <Missing label="Sent from an app older than the terms" />
+            )}
+          </Fact>
+          {upload.rightsAttestationVersion ? (
+            <Fact label="Version">{upload.rightsAttestationVersion}</Fact>
           ) : null}
-          <Fact label="Source">
-            <ExternalValue url={upload.sourceUrl} />
-          </Fact>
-          <Fact label="Evidence">
-            <ExternalValue url={upload.rightsEvidenceUrl} />
-          </Fact>
         </FactList>
       </DetailSection>
     </>
@@ -128,25 +85,4 @@ function Fact({
 
 function Missing({ label = "None given" }: Readonly<{ label?: string }>) {
   return <span className="text-ink-faint">{label}</span>
-}
-
-/** Uploader-supplied, so only http(s) addresses become links. */
-function ExternalValue({ url }: Readonly<{ url: string | null }>) {
-  const value = url?.trim()
-  if (!value) return <Missing />
-  if (!/^https?:\/\//i.test(value)) {
-    return <span className="break-all">{value}</span>
-  }
-  return (
-    <a
-      href={value}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="rounded-[4px] break-all text-link outline-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-    >
-      {value}
-      <ArrowUpRight aria-hidden className="ml-0.5 inline size-3 align-[-1px]" />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  )
 }

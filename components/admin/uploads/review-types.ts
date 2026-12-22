@@ -6,7 +6,6 @@
 import type { Tone } from "@/components/admin/ui"
 import type {
   AdminCommunityUpload,
-  CommunityRightsBasis,
   CommunityUploadStatus,
   ModerationEvent,
 } from "@/lib/admin/uploads"
@@ -56,23 +55,8 @@ export function statusMeta(upload: UploadItem): { label: string; tone: Tone } {
   return STATUS_META[upload.status]
 }
 
-export const RIGHTS_STATEMENTS: Record<CommunityRightsBasis, string> = {
-  own_work:
-    "I created this wallpaper and own the rights necessary to publish it.",
-  licensed:
-    "I have permission or a license allowing me to publish and distribute this wallpaper through MacWall.",
-}
-
-export const LICENSE_LABELS: Record<string, string> = {
-  creative_commons: "Creative Commons license",
-  free_stock_license: "Free stock license",
-  written_permission: "Written permission from the creator",
-  purchased_license: "Purchased license",
-  other: "Other license",
-}
-
 export const EVENT_META: Record<string, { label: string; tone: Tone }> = {
-  submitted: { label: "Submitted with rights declaration", tone: "neutral" },
+  submitted: { label: "Submitted", tone: "neutral" },
   approved: { label: "Approved and published", tone: "green" },
   rejected: { label: "Rejected", tone: "red" },
   info_requested: { label: "More information requested", tone: "amber" },
@@ -88,7 +72,7 @@ const API_ERRORS: Record<string, string> = {
   approval_checks_unconfirmed: "Review these checks before approving.",
   reason_required: "Write the reason for blocking first.",
   rights_declaration_missing:
-    "This upload has no rights declaration, so it can't be approved.",
+    "This uploader never agreed to the upload terms, so it can't be approved.",
   upload_not_found: "This upload no longer exists. Refresh the queue.",
   upload_not_pending: "This upload was already reviewed. Refresh the queue.",
   upload_rejected: "This upload was already rejected and can't be approved.",

@@ -13,8 +13,8 @@ const js = ts.transpileModule(source, {
 }).outputText
 const { REJECTION_REASONS, rejectionNotes, approvalWarnings, sameFileUploads } =
   await import(
-  `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
-)
+    `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
+  )
 
 const { ipKeywordFlags } = await (async () => {
   const flagSource = fs.readFileSync("lib/admin/ip-flags.ts", "utf8")
@@ -66,29 +66,23 @@ test("the moderator's note follows the preset reason", () => {
 
 const clean = {
   category: "Nature",
-  rightsBasis: "own_work",
-  licenseType: null,
-  sourceUrl: null,
   ipFlags: [],
 }
 
-test("an ordinary own-work upload has no approval warnings", () => {
+test("an ordinary upload has no approval warnings", () => {
   assert.deepEqual(approvalWarnings(clean), [])
 })
 
-test("the Iron Man upload filed under Nature as Creative Commons is flagged", () => {
+test("the Iron Man upload filed under Nature is flagged", () => {
   const warnings = approvalWarnings({
     ...clean,
-    rightsBasis: "licensed",
-    licenseType: "creative_commons",
     ipFlags: ipKeywordFlags("IRON MAN Successfully Privatized"),
   })
-  assert.ok(warnings.some((w) => /no source link/.test(w)))
-  assert.ok(warnings.some((w) => /rarely under a free license/.test(w)))
+  assert.ok(warnings.some((w) => /Check the uploader may publish it/.test(w)))
   assert.ok(warnings.some((w) => /Filed under Nature.*Heroes/.test(w)))
 })
 
-test("franchise titles declared as own work are flagged", () => {
+test("franchise titles are flagged", () => {
   for (const [title, category] of [
     ["gossip girl", "Others"],
     ["Cyberpunk Edgerunners", "Anime"],
@@ -99,7 +93,7 @@ test("franchise titles declared as own work are flagged", () => {
       ipFlags: ipKeywordFlags(title),
     })
     assert.ok(
-      warnings.some((w) => /their own work/.test(w)),
+      warnings.some((w) => /Check the uploader may publish it/.test(w)),
       `${title}: ${warnings}`
     )
   }
@@ -110,18 +104,6 @@ test("franchise titles declared as own work are flagged", () => {
     ipFlags: ipKeywordFlags("Cyberpunk Edgerunners"),
   })
   assert.ok(!anime.some((w) => /Filed under/.test(w)))
-})
-
-test("a free-license claim with a source link is fine", () => {
-  assert.deepEqual(
-    approvalWarnings({
-      ...clean,
-      rightsBasis: "licensed",
-      licenseType: "free_stock_license",
-      sourceUrl: "https://example.test/clip",
-    }),
-    []
-  )
 })
 
 test("the same file sent twice by one uploader is flagged", () => {
@@ -168,9 +150,6 @@ test("an approved copy outside the listed rows still counts as a duplicate", () 
   )
   const warnings = approvalWarnings({
     category: "Nature",
-    rightsBasis: "own_work",
-    licenseType: null,
-    sourceUrl: null,
     ipFlags: [],
     sameFileUploads: same,
   })
@@ -185,11 +164,17 @@ test("the queue and approve read duplicates from the same whole-table query", ()
     uploads.indexOf("export async function getCommunityUpload")
   )
   assert.match(list, /loadSameFileCandidates\(/)
-  assert.match(uploads, /async function findSameFileUploads[\s\S]*?loadSameFileCandidates\(/)
+  assert.match(
+    uploads,
+    /async function findSameFileUploads[\s\S]*?loadSameFileCandidates\(/
+  )
 })
 
 test("a 409 with warnings opens the approve dialog instead of a dead end", () => {
-  const data = fs.readFileSync("components/admin/uploads/review-data.ts", "utf8")
+  const data = fs.readFileSync(
+    "components/admin/uploads/review-data.ts",
+    "utf8"
+  )
   assert.match(data, /res\.status === 409 && warnings\.length/)
   const bar = fs.readFileSync(
     "components/admin/uploads/review-decision-bar.tsx",

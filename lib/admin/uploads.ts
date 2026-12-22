@@ -24,15 +24,6 @@ import { randomUUID } from "crypto"
 
 export type CommunityUploadStatus = "pending" | "approved" | "rejected"
 
-export type CommunityRightsBasis = "own_work" | "licensed"
-
-export type CommunityLicenseType =
-  | "creative_commons"
-  | "free_stock_license"
-  | "written_permission"
-  | "purchased_license"
-  | "other"
-
 export type AdminCommunityUpload = {
   id: string
   submitterId: string
@@ -49,19 +40,13 @@ export type AdminCommunityUpload = {
   approvedWallpaperId: string | null
   createdAt: string
   updatedAt: string
-  /** Null for submissions made before the declaration existed. */
-  rightsBasis: CommunityRightsBasis | null
-  rightsHolder: string | null
-  sourceUrl: string | null
-  licenseType: CommunityLicenseType | null
-  rightsEvidenceUrl: string | null
+  /** When the uploader agreed to the terms, and which wording. */
   rightsAttestedAt: string | null
   rightsAttestationVersion: string | null
-  authorOriginConfirmed: boolean
   infoRequestedAt: string | null
   /** Keyword hits in the title (franchises, brands, real people). Not a finding. */
   ipFlags: string[]
-  /** Rights, category and duplicate checks; approving with any needs a confirm. */
+  /** Franchise, category and duplicate checks; approving with any needs a confirm. */
   approvalWarnings: string[]
 }
 
@@ -81,19 +66,13 @@ type UploadRow = {
   approved_wallpaper_id: string | null
   created_at: string
   updated_at: string
-  rights_basis: CommunityRightsBasis | null
-  rights_holder: string | null
-  source_url: string | null
-  license_type: CommunityLicenseType | null
-  rights_evidence_url: string | null
   rights_attested_at: string | null
   rights_attestation_version: string | null
-  author_origin_confirmed: boolean | null
   info_requested_at: string | null
 }
 
 const UPLOAD_SELECT_COLUMNS =
-  "id,submitter_id,title,category,author_name,video_key,thumb_key,resolution,duration_seconds,file_size_bytes,status,review_notes,approved_wallpaper_id,created_at,updated_at,rights_basis,rights_holder,source_url,license_type,rights_evidence_url,rights_attested_at,rights_attestation_version,author_origin_confirmed,info_requested_at"
+  "id,submitter_id,title,category,author_name,video_key,thumb_key,resolution,duration_seconds,file_size_bytes,status,review_notes,approved_wallpaper_id,created_at,updated_at,rights_attested_at,rights_attestation_version,info_requested_at"
 
 function mapUpload(
   row: UploadRow,
@@ -116,21 +95,12 @@ function mapUpload(
     approvedWallpaperId: row.approved_wallpaper_id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    rightsBasis: row.rights_basis,
-    rightsHolder: row.rights_holder,
-    sourceUrl: row.source_url,
-    licenseType: row.license_type,
-    rightsEvidenceUrl: row.rights_evidence_url,
     rightsAttestedAt: row.rights_attested_at,
     rightsAttestationVersion: row.rights_attestation_version,
-    authorOriginConfirmed: row.author_origin_confirmed === true,
     infoRequestedAt: row.info_requested_at,
     ipFlags,
     approvalWarnings: approvalWarnings({
       category: row.category,
-      rightsBasis: row.rights_basis,
-      licenseType: row.license_type,
-      sourceUrl: row.source_url,
       ipFlags,
       sameFileUploads,
     }),
@@ -299,7 +269,7 @@ export async function approveCommunityUpload(
     r2CopyObject(upload.thumbKey, thumbKey),
   ])
 
-  // One transaction in the database: re-checks the rights declaration and
+  // One transaction in the database: re-checks the agreement to the terms and
   // pending status, publishes the wallpaper with its attribution and
   // provenance, marks the upload approved and writes the moderation log.
   const supabase = getSupabaseAdmin()

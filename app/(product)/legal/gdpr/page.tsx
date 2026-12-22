@@ -65,8 +65,8 @@ export default function LegalGdprPage() {
               and crash reports, our own site analytics, server-side purchase
               measurement sent to TikTok, X and PostHog, reminder and update
               emails, and keeping records of who submitted each wallpaper and
-              its rights declaration so we can handle copyright notices. You can
-              object to any of these.
+              when they agreed to our terms so we can handle copyright notices.
+              You can object to any of these.
             </li>
             <li>
               <strong>Consent:</strong> PostHog, Google Analytics, Affonso and
@@ -120,8 +120,7 @@ export default function LegalGdprPage() {
             <a href={`mailto:${macwall.supportEmail}`}>
               {macwall.supportEmail}
             </a>
-            . Last updated{" "}
-            {macwall.legalEffectiveDate}.
+            . Last updated {macwall.legalEffectiveDate}.
           </p>
         </LegalSection>
       </LegalPage>

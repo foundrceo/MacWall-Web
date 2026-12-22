@@ -67,9 +67,9 @@ export default function LegalSecurityPage() {
             </li>
             <li>
               Community submissions upload to a separate pending area. A
-              moderator reviews each one, together with its rights declaration,
-              before it is copied into the public catalog, and every moderation
-              decision is recorded in an audit log.
+              moderator reviews each one before it is copied into the public
+              catalog, and every moderation decision is recorded in an audit
+              log.
             </li>
             <li>
               Hosting and storage providers apply their own infrastructure
@@ -86,8 +86,8 @@ export default function LegalSecurityPage() {
             anyone with it can use your Mac slots.
           </p>
           <p>
-            Screenshots and diagnostics reports you send through in-app
-            support are stored at long, random, unpublished links that are not
+            Screenshots and diagnostics reports you send through in-app support
+            are stored at long, random, unpublished links that are not
             password-protected: anyone who has a link can open that file.
           </p>
         </LegalSection>
@@ -112,8 +112,7 @@ export default function LegalSecurityPage() {
             <a href={`mailto:${macwall.supportEmail}`}>
               {macwall.supportEmail}
             </a>
-            . Last updated{" "}
-            {macwall.legalEffectiveDate}.
+            . Last updated {macwall.legalEffectiveDate}.
           </p>
         </LegalSection>
       </LegalPage>
