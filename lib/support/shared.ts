@@ -9,11 +9,18 @@ export function normalizeSupportSessionId(value: string): string {
   return value.trim().toLowerCase()
 }
 
-/** Reasons on the "Report wallpaper" form; one is required. */
+/**
+ * What can be wrong with a wallpaper; one is required. The Mac app's report
+ * popup offers the same ones, and `wallpaper_reports.reason` takes no others.
+ */
 export const WALLPAPER_REPORT_REASONS = [
-  { id: "wrong_video", label: "Wrong video or preview" },
   { id: "low_quality", label: "Low quality" },
+  { id: "wrong_video", label: "Wrong video or preview" },
   { id: "upside_down", label: "Upside down or rotated" },
+  { id: "playback", label: "Doesn't play well" },
+  { id: "wrong_details", label: "Wrong name or category" },
+  { id: "duplicate", label: "Duplicate" },
+  { id: "inappropriate", label: "Inappropriate" },
   { id: "copyright", label: "Copyright" },
   { id: "other", label: "Something else" },
 ] as const
@@ -22,6 +29,14 @@ export type WallpaperReportReason =
   (typeof WALLPAPER_REPORT_REASONS)[number]["id"]
 
 export const WALLPAPER_REPORT_DETAILS_MAX = 1000
+
+/**
+ * Catalog ids are UUIDs for some wallpapers and names ("alpine-lake") for
+ * most, so the shape is only checked for being safe to look up.
+ */
+export function isWallpaperId(value: string): boolean {
+  return /^[a-z0-9][a-z0-9._-]{0,127}$/i.test(value)
+}
 
 export type WallpaperReport = {
   reason: WallpaperReportReason
@@ -56,29 +71,6 @@ export function parseWallpaperReport(
     ok: true,
     report: { reason: reason.id, details, email: rawEmail || null },
   }
-}
-
-/** The support-inbox message for a "Report wallpaper" submission. */
-export function buildWallpaperReportMessage(
-  wallpaper: { id: string; name: string; category: string },
-  shareUrl: string,
-  report: WallpaperReport
-): string {
-  const reason =
-    WALLPAPER_REPORT_REASONS.find((r) => r.id === report.reason)?.label ??
-    report.reason
-  return [
-    "Wallpaper report from the website.",
-    "",
-    `Wallpaper: ${wallpaper.name}`,
-    `ID: ${wallpaper.id}`,
-    `Category: ${wallpaper.category}`,
-    `URL: ${shareUrl}`,
-    "",
-    `What's wrong: ${reason}`,
-    ...(report.details ? ["", report.details] : []),
-    ...(report.email ? ["", `Reply to: ${report.email}`] : []),
-  ].join("\n")
 }
 
 export type SupportSentiment = "like" | "dislike" | "neutral"

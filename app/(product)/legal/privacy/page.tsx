@@ -279,10 +279,17 @@ export default function LegalPrivacyPage() {
             </li>
             <li>
               <strong>Download counts.</strong> When a catalog wallpaper
-              finishes downloading, the App tells us which one, with your
-              install ID so each Mac counts once. Its creator sees only the
-              number, never who. Turn it off with usage data in the App&apos;s
-              Settings.
+              finishes downloading, or you set a still as your wallpaper, the
+              App tells us which one, with your install ID so each Mac counts
+              once. Others see only the number, never who. Turn it off with
+              usage data in the App&apos;s Settings.
+            </li>
+            <li>
+              <strong>Wallpaper reports.</strong> If you report a wallpaper,
+              in the App or on this website, we receive which one it is, the
+              reason and what you write. The App adds its version and your
+              install ID, so one person counts once; the website adds your
+              email only if you give it, so we can reply.
             </li>
             <li>
               <strong>Support chat.</strong> If you contact us in the App, we
@@ -500,7 +507,10 @@ export default function LegalPrivacyPage() {
               code are deleted automatically 31 days after the code is issued.
             </li>
             <li>
-              <strong>Support chats, site analytics and App analytics:</strong>{" "}
+              <strong>
+                Support chats, wallpaper reports, site analytics and App
+                analytics:
+              </strong>{" "}
               we don&apos;t yet delete these on a fixed schedule. You can ask
               us to delete yours.
             </li>

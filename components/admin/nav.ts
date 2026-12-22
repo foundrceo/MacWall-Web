@@ -1,6 +1,7 @@
 import {
   ChartNoAxesColumn,
   CloudUpload,
+  Flag,
   Images,
   Mail,
   MessagesSquare,
@@ -42,6 +43,11 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
         href: "/admin/uploads",
         label: "Uploads",
         icon: CloudUpload,
+      },
+      {
+        href: "/admin/reports",
+        label: "Reports",
+        icon: Flag,
       },
     ],
   },

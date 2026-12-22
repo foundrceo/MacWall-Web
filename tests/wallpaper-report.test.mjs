@@ -14,21 +14,25 @@ const js = ts.transpileModule(source, {
 const {
   WALLPAPER_REPORT_REASONS,
   parseWallpaperReport,
-  buildWallpaperReportMessage,
+  isWallpaperId,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
 )
 
-const wallpaper = {
-  id: "b2a76966-0000-4000-8000-000000000000",
-  name: "Captain America Shield Glow",
-  category: "Heroes",
-}
-
 test("the form offers the reasons people report", () => {
   assert.deepEqual(
     WALLPAPER_REPORT_REASONS.map((r) => r.id),
-    ["wrong_video", "low_quality", "upside_down", "copyright", "other"]
+    [
+      "low_quality",
+      "wrong_video",
+      "upside_down",
+      "playback",
+      "wrong_details",
+      "duplicate",
+      "inappropriate",
+      "copyright",
+      "other",
+    ]
   )
 })
 
@@ -68,22 +72,17 @@ test("a bad email is refused, a missing one is fine", () => {
   assert.equal(ok.report.details.length, 1000)
 })
 
-test("the inbox message always says what's wrong", () => {
-  const { report } = parseWallpaperReport({
-    reason: "upside_down",
-    details: "Plays rotated on my MacBook Air.",
-    email: "someone@example.test",
-  })
-  const message = buildWallpaperReportMessage(
-    wallpaper,
-    "https://macwall.app/wallpapers/heroes/captain-america",
-    report
-  )
-  assert.match(message, /What's wrong: Upside down or rotated/)
-  assert.match(message, /ID: b2a76966-/)
-  assert.match(message, /Plays rotated on my MacBook Air\./)
-  assert.match(message, /Reply to: someone@example\.test/)
-  assert.doesNotMatch(message, /What's wrong: *\n/)
+test("every catalog id can be reported, not only the UUID ones", () => {
+  for (const id of [
+    "b2a76966-0000-4000-8000-000000000000",
+    "alpine-lake",
+    "Neon_City.2",
+  ]) {
+    assert.equal(isWallpaperId(id), true, id)
+  }
+  for (const id of ["", "-x", "a b", "a/b", "x,y", "a".repeat(129)]) {
+    assert.equal(isWallpaperId(id), false, id)
+  }
 })
 
 test("the detail page uses the form, not a mailto", () => {
@@ -106,5 +105,6 @@ test("the detail page uses the form, not a mailto", () => {
   const route = fs.readFileSync("app/api/wallpapers/report/route.ts", "utf8")
   assert.match(route, /parseWallpaperReport\(body\)/)
   assert.match(route, /consumePublicQuota\(/)
-  assert.match(route, /createSupportTicket\(/)
+  assert.match(route, /isWallpaperId\(wallpaperId\)/)
+  assert.match(route, /saveWebsiteReport\(/)
 })

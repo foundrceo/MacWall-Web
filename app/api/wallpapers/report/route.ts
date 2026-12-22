@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto"
 import { NextResponse } from "next/server"
 
 import { isLikelyBotUserAgent } from "@/lib/http/bot-user-agent"
@@ -9,18 +8,11 @@ import {
   createInMemoryRateLimiter,
 } from "@/lib/http/rate-limit"
 import { getPublicWallpaperById } from "@/lib/public-catalog/fetch"
-import { wallpaperShareUrl } from "@/lib/public-catalog/urls"
-import { createSupportTicket } from "@/lib/support/feedback"
-import {
-  buildWallpaperReportMessage,
-  parseWallpaperReport,
-} from "@/lib/support/shared"
+import { isWallpaperId, parseWallpaperReport } from "@/lib/support/shared"
+import { saveWebsiteReport } from "@/lib/wallpapers/reports"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 const checkIpLimit = createInMemoryRateLimiter({
   max: 5,
@@ -28,9 +20,8 @@ const checkIpLimit = createInMemoryRateLimiter({
 })
 
 /**
- * "Report wallpaper" on a detail page. The report lands in the admin support
- * inbox (the same place as in-app chats) with its reason, instead of a
- * mailto with an empty "What's wrong" line.
+ * "Report wallpaper" on a detail page. It lands on the admin's Reports page,
+ * next to the ones from the Mac app.
  */
 export async function POST(request: Request) {
   if (isLikelyBotUserAgent(request.headers.get("user-agent"))) {
@@ -64,7 +55,7 @@ export async function POST(request: Request) {
 
   const wallpaperId =
     typeof body.wallpaperId === "string" ? body.wallpaperId.trim() : ""
-  if (!UUID_RE.test(wallpaperId)) {
+  if (!isWallpaperId(wallpaperId)) {
     return NextResponse.json(
       { ok: false, error: "invalid_wallpaper" },
       { status: 400 }
@@ -102,24 +93,8 @@ export async function POST(request: Request) {
     )
   }
 
-  const { report } = parsed
   try {
-    await createSupportTicket({
-      // One-off inbox thread: the website has no chat to reply in, so a
-      // reply goes to the email the reporter left, if any.
-      sessionId: randomUUID(),
-      sentiment: "dislike",
-      name: report.email
-        ? `Wallpaper report · ${report.email}`
-        : "Wallpaper report",
-      message: buildWallpaperReportMessage(
-        wallpaper,
-        wallpaperShareUrl(wallpaper),
-        report
-      ),
-      userAgent: request.headers.get("user-agent"),
-      needsAdminReply: true,
-    })
+    await saveWebsiteReport(wallpaper.id, parsed.report)
   } catch (error) {
     console.error(
       "[wallpaper-report]",
