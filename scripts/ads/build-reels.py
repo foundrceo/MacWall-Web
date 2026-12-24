@@ -153,7 +153,7 @@ MONTAGE = [
     ("displays-city.mp4", 1, 1.6),
     ("displays-forest.mp4", 1, 4.1),
 ]
-LOCK = [("lock-screen-live.mp4", 0, 10.5)]
+LOCK = [("lock-screen-snow.mp4", 0, 9.3)]
 
 if __name__ == "__main__":
     montage = dict(clips=MONTAGE, headline=["1,100+ live", "wallpapers for Mac"], sub=OFFER)

@@ -1,7 +1,3 @@
-import {
-  catalogPreviewVideoUrlFromKey,
-  catalogPublicThumbUrlFromKey,
-} from "@/lib/macwall-catalog-urls"
 import { macwallPlaybackModes } from "@/lib/macwall-site"
 
 export type CloserLookItem = {
@@ -12,10 +8,11 @@ export type CloserLookItem = {
     | { src: string }
     | { video: string; poster: string; videoPhone?: string; endFrame?: string }
   )
+  /** Where a 4:3 capture is held on the Mac's wider screen, 0 top to 1 bottom. */
+  hold?: number
 }
 
 const m = (name: string) => `/media/home/${name}`
-const lockWallpaper = "dadd37d5-8293-40d6-b89c-9f1c46ddcf73"
 
 export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
   {
@@ -23,10 +20,9 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
     label: "Lock Screen",
     body: `On ${macwallPlaybackModes.systemWallpaper.minimumMacOS} or later, your wallpaper keeps playing as your screen saver and on the Lock Screen. Shuffle it with every lock.`,
     media: {
-      alt: "Sabrina Carpenter Blonde Portrait, a live wallpaper from the MacWall catalog",
-      video: catalogPreviewVideoUrlFromKey(`videos/${lockWallpaper}.mp4`),
-      videoPhone: catalogPreviewVideoUrlFromKey(`videos/${lockWallpaper}.mp4`, 854),
-      poster: catalogPublicThumbUrlFromKey(`thumbs/${lockWallpaper}.jpg`),
+      alt: "A recording of the Mac Lock Screen: snow drifts through a misty forest behind the clock",
+      video: m("lock-screen-snow.mp4"),
+      poster: m("lock-screen-snow-poster.avif"),
     },
   },
   {
@@ -39,6 +35,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       poster: m("closer-look-set-wallpaper-flush-poster.avif"),
       endFrame: m("closer-look-set-wallpaper-flush-end.avif"),
     },
+    hold: 0.8,
   },
   {
     id: "explore",
@@ -48,6 +45,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       alt: "MacWall’s Explore tab up close: 4K, Sound, Ultrawide and Fits My Displays beside the Newest menu, the categories from Anime to Others, and the first wallpapers below",
       src: m("closer-look-explore-grid.avif"),
     },
+    hold: 0.45,
   },
   {
     id: "search",
@@ -59,6 +57,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       poster: m("closer-look-search-clean-poster.avif"),
       endFrame: m("closer-look-search-clean-end.avif"),
     },
+    hold: 0.6,
   },
   {
     id: "library",
@@ -68,6 +67,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       alt: "MacWall’s Library: All, Favorites, Downloaded, In Use and My Uploads above wallpapers such as Seaside Cottage Garden, Aurora Over the Lake, Sunset at Mount Fuji and Mountain Lake Sunrise",
       src: m("closer-look-library.avif"),
     },
+    hold: 0.55,
   },
   {
     id: "menu-bar",
@@ -77,6 +77,7 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       alt: "MacWall’s menu bar popover, over the live wallpaper “Stormy Horizon Vista”: like, previous, pause and next, recent wallpapers, the playing song with the line being sung and Show on desktop, and six quick switches",
       src: m("closer-look-menu-bar.avif"),
     },
+    hold: 0.85,
   },
   {
     id: "fit-speed",
@@ -86,5 +87,6 @@ export const CLOSER_LOOK_ITEMS: readonly CloserLookItem[] = [
       alt: "MacWall’s Settings › Wallpaper over the live desktop: Screen fit set to Fill, with Fit beside it, and Change wallpaper automatically below",
       src: m("closer-look-fit-speed.avif"),
     },
+    hold: 0.3,
   },
 ]

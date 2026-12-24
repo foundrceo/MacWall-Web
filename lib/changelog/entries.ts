@@ -4,7 +4,7 @@ import {
   curatedChangelogReleases,
 } from "@/lib/changelog/curated-releases"
 
-export const CHANGELOG_GENERATED_AT = "2026-12-20T07:37:36.386Z"
+export const CHANGELOG_GENERATED_AT = "2026-12-24T17:59:34.197Z"
 
 export const CHANGELOG_TOTAL_ENTRIES = CHANGELOG_TOTAL_PUBLIC_ENTRIES
 

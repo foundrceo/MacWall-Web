@@ -13,6 +13,7 @@ import { Highlights } from "./highlights"
 import { Incentives } from "./incentives"
 import { StoryBend } from "./story-bend"
 import { StoryCatalog } from "./story-catalog"
+import { StoryDepth } from "./story-depth"
 import { StoryLockScreen } from "./story-lock-screen"
 import { StoryMusic } from "./story-music"
 import { StoryNotch } from "./story-notch"
@@ -34,6 +35,9 @@ export function LandingSections() {
       </RenderWhenNear>
       <RenderWhenNear>
         <StoryLockScreen />
+      </RenderWhenNear>
+      <RenderWhenNear>
+        <StoryDepth />
       </RenderWhenNear>
       <RenderWhenNear>
         <StoryBend />

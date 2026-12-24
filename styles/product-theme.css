@@ -63,6 +63,8 @@
      at the 24px+ semibold sizes they are used at. */
   --color-accent-violet: #7b61ff;
   --color-accent-orange: #e36600;
+  /* On black only (the catalog's Day Schedule card, 2026-12-24). */
+  --color-accent-yellow: #f2b200;
   --color-accent-teal: #00919c;
   --color-accent-green: #1d9a4a;
   --color-accent-blue: #0071e3;

@@ -41,34 +41,41 @@ const SHOTS = [
   },
 ]
 
+/** The Depth Effect section's cards (`story-depth.tsx`), as night tiles on this black band. */
 const FEATURES = [
   {
     icon: FilterHorizontalIcon,
+    accent: "text-link-night",
     name: "Filters",
     detail: "Narrow any category to 4K, ultrawide, or wallpapers with sound.",
   },
   {
     icon: FavouriteIcon,
+    accent: "text-accent-violet",
     name: "Favorites",
     detail: "Click the heart on a wallpaper to keep it in your Library.",
   },
   {
     icon: ShuffleIcon,
+    accent: "text-accent-green",
     name: "Shuffle",
     detail: "Rotate through your favorites at random or play them in order.",
   },
   {
     icon: Sun03Icon,
+    accent: "text-accent-yellow",
     name: "Day Schedule",
     detail: "Set a sunrise for the morning and switch to city lights at dusk.",
   },
   {
     icon: VolumeHighIcon,
+    accent: "text-accent-teal",
     name: "Wallpaper sound",
     detail: "Keep the ocean waves on and the city quiet. MacWall remembers each choice.",
   },
   {
     icon: DashboardSpeed01Icon,
+    accent: "text-accent-orange",
     name: "Playback speed",
     detail: "Slow the clouds to half speed or watch them race by at twice the pace.",
   },
@@ -131,17 +138,25 @@ export function StoryCatalog() {
       </FilmGroup>
 
       <Container width="page" className="mt-12 md:mt-20">
-        <ul className="grid gap-10 font-system sm:grid-cols-2 md:grid-cols-3 md:gap-y-12 lg:gap-x-16">
-          {FEATURES.map(({ icon, name, detail }) => (
-            <li key={name}>
+        <ul className="grid gap-2.5 font-system sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:gap-5">
+          {FEATURES.map(({ icon, accent, name, detail }) => (
+            <li
+              key={name}
+              className="rounded-tile-sm bg-night-tile p-5 squircle sm:rounded-tile sm:p-7"
+            >
               <HugeiconsIcon
                 icon={icon}
-                aria-hidden="true"
-                strokeWidth={1.5}
-                className="mb-4 size-9 text-white md:mb-5 md:size-11"
+                strokeWidth={2}
+                aria-hidden
+                className={cn(
+                  "size-8 sm:size-10 [&_path]:fill-current [&_path]:[fill-opacity:0.14]",
+                  accent
+                )}
               />
-              <p className="text-[17px] leading-[1.35] font-semibold tracking-[-0.022em] text-pretty text-night-soft">
-                <strong className="font-semibold text-night-ink">{name}.</strong>{" "}
+              <h3 className="mt-4 text-[17px] leading-[1.4] font-semibold tracking-[-0.022em] text-night-ink sm:mt-5">
+                {name}
+              </h3>
+              <p className="text-[17px] leading-[1.4] font-semibold tracking-[-0.022em] text-pretty text-night-soft">
                 {detail}
               </p>
             </li>

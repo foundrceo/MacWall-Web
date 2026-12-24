@@ -41,6 +41,7 @@
     "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.14.0",
     "motion": "^12.38.0",
     "next": "16.3.8",
@@ -54,7 +55,8 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "stripe": "^22.4.0",
-    "tailwind-merge": "^3.5.0"
+    "tailwind-merge": "^3.5.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.64.0",
@@ -65,6 +67,7 @@
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.188.0",
     "@vinext/cloudflare": "^1.1.1",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitejs/plugin-rsc": "^0.5.38",
