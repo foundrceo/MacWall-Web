@@ -87,5 +87,5 @@ skills-lock.json
 AGENTS.md
 CLAUDE.md
 
-# Catalog audit backups: anonymous install ids and review images, kept local only
-reports/catalog-audit-*/
+# Internal reports (ads, pricing, catalog audits), kept local only
+/reports/
