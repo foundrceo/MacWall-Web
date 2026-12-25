@@ -20,7 +20,11 @@ import {
 
 /**
  * One-off campaign emails, run in batches until `remaining` is 0.
- * POST { campaign, audience, limit?, workers?, dryRun?, from?, lastDay? }.
+ * POST { campaign, audience, limit?, workers?, dryRun?, from?, lastDay?, testEmail? }.
+ *
+ * `testEmail: "you@example.com"` sends that one address the real email, marked
+ * [Test], and returns: the candidate list is never read and nothing is logged.
+ * A `limit: 1` run is not a test; it goes to a real person.
  *
  *   black_friday  trial users whose trial is over and who never bought,
  *              minus known India visitors and anyone mailed in the last 20
@@ -174,6 +178,12 @@ Deno.serve(async (req: Request) => {
   const workers = Math.min(Math.max(Math.floor(Number(body.workers) || 1), 1), MAX_WORKERS)
   const dryRun = body.dryRun === true
   const lastDay = body.lastDay === true
+  // Present but not an address (a typo, a list): stop, never fall through to
+  // the real audience.
+  const testEmail = typeof body.testEmail === "string" ? body.testEmail.trim().toLowerCase() : null
+  if (body.testEmail !== undefined && !(testEmail && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(testEmail))) {
+    return Response.json({ ok: false, error: "testEmail must be one email address" }, { status: 400 })
+  }
   if (!campaign || !audience) {
     return Response.json(
       { ok: false, error: "campaign and audience (black_friday, black_friday_checkout, holiday_sale or affiliate) are required" },
@@ -235,6 +245,30 @@ Deno.serve(async (req: Request) => {
     return Response.json({ ok: true, dryRun: true, candidates: count, from, subject: sample.subject, text: sample.text })
   }
 
+  if (testEmail) {
+    const unsub = await unsubscribeUrlsFor(testEmail)
+    const mail = mailFor({
+      audience, email: testEmail, campaign, appName, lastDay,
+      unsubscribeHref: unsub?.page ?? null,
+      checkoutOnly: body.checkoutOnly === true,
+    })
+    const result = await sendMarketingEmail({
+      resendKey,
+      from,
+      to: testEmail,
+      mail: { ...mail, subject: `[Test] ${mail.subject}` },
+      unsubscribeOneClick: unsub?.oneClick ?? null,
+      idempotencyKey: `test/${campaign}/${crypto.randomUUID()}`,
+      tags: [{ name: "category", value: "test" }],
+    })
+    return Response.json(
+      result.ok
+        ? { ok: true, test: true, subject: mail.subject, resend_id: result.id }
+        : { ok: false, test: true, error: "send_failed" },
+      { status: result.ok ? 200 : 502 }
+    )
+  }
+
   const { data: rows, error } = await candidates(limit)
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 })
 
@@ -251,9 +285,18 @@ Deno.serve(async (req: Request) => {
   const sendOne = async (row: Recipient): Promise<boolean> => {
     const { email } = row
     // The affiliate email is not a sales pitch, so owners get it too.
-    const blocked = await marketingBlockReason(supabase, email, {
-      allowBuyers: audience === "affiliate",
-    })
+    let blocked: string | null
+    try {
+      blocked = await marketingBlockReason(supabase, email, {
+        allowBuyers: audience === "affiliate",
+      })
+    } catch (error) {
+      // Not known to be allowed: send nothing and log nothing, so the next
+      // batch picks this person again.
+      console.error("[send-app-update-emails] check_failed", error instanceof Error ? error.message : "error")
+      counts.failed += 1
+      return true
+    }
     if (blocked) {
       await log(supabase, { campaign, email, audience, status: "skipped", skip_reason: blocked })
       counts.skipped += 1
@@ -281,6 +324,12 @@ Deno.serve(async (req: Request) => {
     })
     if (!result.ok) {
       if (result.rateLimited) return false
+      if (result.unanswered) {
+        // Left unlogged: the next batch asks again under the same key, and
+        // Resend drops the repeat if this one did go out.
+        counts.failed += 1
+        return true
+      }
       // Logged so one bad address can't keep the batches from finishing.
       await log(supabase, { campaign, email, audience, status: "skipped", skip_reason: "send_failed" })
       counts.failed += 1

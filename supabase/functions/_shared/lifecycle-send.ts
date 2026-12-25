@@ -171,7 +171,8 @@ export async function nextAllowedSendAt(
 
 export type SendResult =
   | { ok: true; id: string | null }
-  | { ok: false; rateLimited: boolean }
+  /** `unanswered`: Resend may or may not have it. Same key again, same day. */
+  | { ok: false; rateLimited: boolean; unanswered?: true }
 
 /**
  * RFC 8058 one-click unsubscribe. Only the HTTPS URL by default: given a
@@ -231,6 +232,9 @@ export async function sendMarketingEmail(args: {
       const conflict = (await res.json().catch(() => null)) as { name?: string } | null
       // Resend already accepted this key with another body: the mail is out.
       if (conflict?.name === "invalid_idempotent_request") return { ok: true, id: null }
+      if (conflict?.name === "concurrent_idempotent_requests") {
+        return { ok: false, rateLimited: false, unanswered: true }
+      }
     }
     if (!res.ok) {
       console.error("[lifecycle-send] resend_failed", res.status)
@@ -243,7 +247,7 @@ export async function sendMarketingEmail(args: {
       "[lifecycle-send] resend_exception",
       error instanceof Error ? error.message : "error"
     )
-    return { ok: false, rateLimited: false }
+    return { ok: false, rateLimited: false, unanswered: true }
   }
 }
 

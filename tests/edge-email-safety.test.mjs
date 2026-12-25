@@ -106,7 +106,7 @@ test("a marketing email Resend already accepted under this key counts as sent", 
   // The first request is still running: not known to be out yet.
   assert.deepEqual(
     await marketingSend(conflict("concurrent_idempotent_requests")),
-    { ok: false, rateLimited: false }
+    { ok: false, rateLimited: false, unanswered: true }
   )
   assert.deepEqual(await marketingSend(Response.json({}, { status: 429 })), {
     ok: false,
