@@ -81,12 +81,13 @@ export function catalogPublicVideoUrlFromKey(videoKey: string): string {
 const PREVIEW_SOURCE_MAX_BYTES = 100 * 1024 * 1024
 
 /**
- * Their previews are cut ahead of time (scripts/generate-large-previews.mjs)
- * and served from public/previews, by the video's file name.
+ * Their previews, and those of smaller files Cloudflare can't decode (AV1),
+ * are cut ahead of time (scripts/generate-large-previews.mjs) and served from
+ * public/previews, by the video's file name.
  */
 const LARGE_PREVIEWS: ReadonlySet<string> = new Set(largePreviews)
 
-/** `/previews/<name>.mp4` for a file too big to transform, "" without one. */
+/** `/previews/<name>.mp4` when a preview was cut ahead of time, else "". */
 function largePreviewPath(videoKey: string): string {
   const name = videoKey.match(/^videos\/([\w-]+)\.\w+$/)?.[1]
   return name && LARGE_PREVIEWS.has(name) ? `/previews/${name}.mp4` : ""
@@ -94,7 +95,7 @@ function largePreviewPath(videoKey: string): string {
 
 /**
  * Web preview: width-capped, silent Media Transformation of the master, or
- * the ready-made one when the master is too big to transform. "" when there
+ * the ready-made one when Cloudflare can't transform the master. "" when there
  * is neither: the site then shows the poster, and never streams the master
  * itself (up to hundreds of MB, and the paid Pro asset).
  */
@@ -104,8 +105,8 @@ export function catalogPreviewVideoUrlFromKey(
   fileSizeBytes = 0
 ): string {
   if (!videoKey.trim()) return ""
-  if (fileSizeBytes > PREVIEW_SOURCE_MAX_BYTES)
-    return largePreviewPath(videoKey)
+  const ready = largePreviewPath(videoKey)
+  if (ready || fileSizeBytes > PREVIEW_SOURCE_MAX_BYTES) return ready
   try {
     const url = new URL(catalogPublicVideoUrlFromKey(videoKey))
     if (isLocalMediaOrigin(url.origin)) return url.toString()

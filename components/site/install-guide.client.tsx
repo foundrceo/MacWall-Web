@@ -166,8 +166,14 @@ function PaywallScene() {
  *
  * A native <dialog> opened with showModal(): the page goes inert, Esc and a
  * click on the dimmed area close it, and focus returns where it was.
+ * `InstallGuideMount` loads it on demand.
  */
-export function InstallGuide() {
+export function InstallGuide({
+  openOnMount = false,
+}: {
+  /** The download that loaded this guide has already happened: open at once. */
+  openOnMount?: boolean
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const titleId = useId()
@@ -177,8 +183,8 @@ export function InstallGuide() {
     const el = dialog.current
     if (!el) return
     const show = () => {
-      if (el.open) return
       document.documentElement.style.overflow = "hidden"
+      if (el.open) return
       el.showModal()
       closeButton.current?.focus()
     }
@@ -187,12 +193,13 @@ export function InstallGuide() {
     }
     window.addEventListener(INSTALL_GUIDE_EVENT, show)
     el.addEventListener("close", onClose)
+    if (openOnMount) show()
     return () => {
       window.removeEventListener(INSTALL_GUIDE_EVENT, show)
       el.removeEventListener("close", onClose)
       if (el.open) document.documentElement.style.removeProperty("overflow")
     }
-  }, [])
+  }, [openOnMount])
 
   const close = () => dialog.current?.close()
   // A click on the dimmed area closes the guide; clicks inside the panel

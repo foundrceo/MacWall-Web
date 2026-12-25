@@ -20,9 +20,23 @@ export async function readJsonRequestBody<T>(
     }
   }
 
-  const raw = await request.text()
-  if (new TextEncoder().encode(raw).byteLength > options.maxBytes) {
-    throw new HttpRequestError("Request body too large.", 413)
+  let raw = ""
+  if (request.body) {
+    // Counts bytes as they arrive: a chunked body has no Content-Length.
+    const reader = request.body.getReader()
+    const decoder = new TextDecoder()
+    let bytes = 0
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > options.maxBytes) {
+        await reader.cancel()
+        throw new HttpRequestError("Request body too large.", 413)
+      }
+      raw += decoder.decode(value, { stream: true })
+    }
+    raw += decoder.decode()
   }
   if (!raw.trim()) return {} as T
 

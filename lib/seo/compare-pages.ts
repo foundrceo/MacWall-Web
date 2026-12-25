@@ -1027,7 +1027,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
       items: [
         `**Price**: ${price.proText} once covers ${price.proMacs} personal Macs. No subscription.`,
         "**Bend**: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close it.",
-        "**Music on the desktop**: eight scenes and 13 synced lyric styles for Apple Music and Spotify.",
+        "**Music on the desktop**: eight scenes and 21 synced lyric styles for Apple Music and Spotify.",
         "**Per-display wallpapers**: a different loop on each screen, or the same loop on all of them.",
         `**Live Lock Screen and Screen Saver** on ${macwallLockScreenMacOSVersion} and later; see [live video screen savers](/screen-saver-mac).`,
         `**[Wallpaper rotation](/blog/schedule-wallpaper-mac)**. ${macwallRotation.summary}`,

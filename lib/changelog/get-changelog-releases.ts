@@ -208,7 +208,7 @@ async function fetchUpdaterMetadataFromApi(): Promise<UpdaterMetadata | null> {
   try {
     const response = await fetch(
       `${canonicalSiteOrigin()}/api/installers/releases/version.json`,
-      { cache: "no-store" }
+      { cache: "no-store", signal: AbortSignal.timeout(5000) }
     )
     if (!response.ok) return null
     return parseUpdaterMetadata(await response.text())

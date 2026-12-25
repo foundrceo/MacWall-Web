@@ -119,7 +119,7 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("Add the words, or leave them out"),
       p(
-        "There are 13 lyric styles: Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars, Vine, Web, Chat, Receipts, Alerts and Map. Every one lights up the words as they are sung. Choose **No Lyrics** if you only want the picture and the song’s name. **Size**, **Font** and **Colors** are at the top of the page, and [a readable lyrics wallpaper](/blog/desktop-lyrics-wallpaper-mac) shows how to test them from your seat."
+        "There are 21 lyric styles: Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars, Vine, Web, Chat, Receipts, Alerts, Map, Neon, Rise, Liquid, Decode, Hop, Glitch, Shine and Split Flap. Every one lights up the words as they are sung. Choose **No Lyrics** if you only want the picture and the song’s name. **Size**, **Font** and **Colors** are at the top of the page, and [a readable lyrics wallpaper](/blog/desktop-lyrics-wallpaper-mac) shows how to test them from your seat."
       ),
       h2("Set it up with two songs"),
       p(

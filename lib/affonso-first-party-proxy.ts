@@ -85,7 +85,16 @@ export async function proxyAffonsoApi(
     })
   }
 
-  const upstream = await fetch(target, init)
+  const upstream = await fetch(target, {
+    ...init,
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!upstream) {
+    return new Response(null, {
+      status: 504,
+      headers: { "Access-Control-Allow-Origin": corsOrigin, Vary: "Origin" },
+    })
+  }
   const responseHeaders = new Headers()
   const upstreamType = upstream.headers.get("content-type")
   if (upstreamType) responseHeaders.set("content-type", upstreamType)

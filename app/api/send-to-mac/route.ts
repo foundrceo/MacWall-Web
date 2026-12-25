@@ -13,6 +13,8 @@ import {
   clientIpFromRequest,
   createInMemoryRateLimiter,
 } from "@/lib/http/rate-limit"
+import { getPublicWallpaperByDetailSlug } from "@/lib/public-catalog/fetch"
+import { wallpaperDetailPath } from "@/lib/public-catalog/urls"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -24,6 +26,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i
 
 /** The form makes this id so the browser Lead and this server Lead dedupe. */
 const META_LEAD_EVENT_ID = /^send_to_mac_[0-9a-f-]{36}$/
+
+const WALLPAPER_PATH = /^\/wallpaper\/[a-z0-9-]+\/([a-z0-9-]+)$/i
 
 /** Ad campaign tags from the landing URL, for the site's own funnel numbers. */
 function campaignTags(body: Record<string, unknown>): Record<string, string> {
@@ -49,7 +53,6 @@ export async function POST(request: Request) {
 
   let body: {
     email?: unknown
-    wallpaperName?: unknown
     wallpaperPath?: unknown
     sessionId?: unknown
     metaEventId?: unknown
@@ -86,14 +89,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "temporarily_unavailable" }, { status: 503 })
   }
 
+  // The email names the wallpaper, so its name and link come from the catalog,
+  // not the caller. Unknown or unreadable: the email goes without that link.
+  const slug =
+    typeof body.wallpaperPath === "string"
+      ? WALLPAPER_PATH.exec(body.wallpaperPath)?.[1]
+      : undefined
+  const wallpaper = slug
+    ? await getPublicWallpaperByDetailSlug(slug).catch(() => null)
+    : null
+
   const res = await fetch(`${origin}/functions/v1/send-to-mac`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-cron-secret": secret },
     signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({
       email,
-      wallpaperName: body.wallpaperName,
-      wallpaperPath: body.wallpaperPath,
+      wallpaperName: wallpaper?.name,
+      wallpaperPath: wallpaper ? wallpaperDetailPath(wallpaper) : undefined,
     }),
   }).catch(() => null)
 

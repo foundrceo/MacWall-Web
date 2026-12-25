@@ -2,11 +2,16 @@
 
 import { useEffect } from "react"
 
-import { fireCheckoutAbandonmentRetargeting } from "@/lib/analytics/retargeting"
+import {
+  ABANDONED_AFTER_MS,
+  fireCheckoutAbandonmentRetargeting,
+} from "@/lib/analytics/retargeting"
 
-const MIN_CHECKOUT_MS = 30_000
-
-/** Retarget users who clicked checkout but never completed purchase in this session. */
+/**
+ * Retarget users who came back from Stripe without paying: on the site for
+ * 30 seconds after opening checkout. Leaving the page says nothing, because
+ * the redirect to Stripe leaves it too, for buyers as well.
+ */
 export function CheckoutRetargetingTracker() {
   useEffect(() => {
     let idleTimer: number | undefined
@@ -15,27 +20,27 @@ export function CheckoutRetargetingTracker() {
       window.clearTimeout(idleTimer)
       idleTimer = window.setTimeout(() => {
         fireCheckoutAbandonmentRetargeting()
-      }, MIN_CHECKOUT_MS)
+      }, ABANDONED_AFTER_MS)
     }
 
+    // Back from Stripe can restore this page as it was, without a new mount.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) scheduleAbandonmentCheck()
+    }
+    // A check that ran while another tab was in front counted nothing, so
+    // start again when the visitor returns to this one.
     const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        fireCheckoutAbandonmentRetargeting()
-      }
-    }
-
-    const onPageHide = () => {
-      fireCheckoutAbandonmentRetargeting()
+      if (document.visibilityState === "visible") scheduleAbandonmentCheck()
     }
 
     scheduleAbandonmentCheck()
+    window.addEventListener("pageshow", onPageShow)
     document.addEventListener("visibilitychange", onVisibilityChange)
-    window.addEventListener("pagehide", onPageHide)
 
     return () => {
       window.clearTimeout(idleTimer)
+      window.removeEventListener("pageshow", onPageShow)
       document.removeEventListener("visibilitychange", onVisibilityChange)
-      window.removeEventListener("pagehide", onPageHide)
     }
   }, [])
 

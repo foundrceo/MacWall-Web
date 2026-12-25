@@ -18,11 +18,19 @@ export async function GET(request: Request) {
   return pageRedirect(request)
 }
 
-/** RFC 8058 one-click unsubscribe from trial-ended mail. */
+/**
+ * RFC 8058 one-click unsubscribe from trial-ended mail. The page's form for
+ * browsers without JavaScript adds `page=1` and gets a page back instead.
+ */
 export async function POST(request: Request) {
   const url = new URL(request.url)
   const token = url.searchParams.get("t")
   const result = await unsubscribeTrialEmailByToken(token)
+  if (url.searchParams.has("page")) {
+    const dest = new URL("/unsubscribe/trial", url.origin)
+    dest.searchParams.set("result", result.ok ? "done" : "failed")
+    return NextResponse.redirect(dest, 303)
+  }
   if (!result.ok) {
     const status = result.error === "update_failed" ? 500 : 400
     return NextResponse.json({ ok: false, error: result.error }, { status })

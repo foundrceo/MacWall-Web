@@ -334,8 +334,9 @@ export function AsciiWake({
        resting dots sit on an even grid rather than in stripes */
     s.ch = size * 0.82
     s.cw = size * 0.62
-    s.cols = Math.floor(w / s.cw - 0.5)
-    s.rows = Math.floor(h / s.ch)
+    /* a hidden block measures 1px: an empty grid, not a negative one */
+    s.cols = Math.max(0, Math.floor(w / s.cw - 0.5))
+    s.rows = Math.max(0, Math.floor(h / s.ch))
     s.font = `500 ${size}px ${MONO}`
     s.heat = new Float32Array(s.cols * s.rows)
     s.mask = new Float32Array(s.cols * s.rows)

@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // vinext / Vite build output (npm run build:cf).
     "dist/**",
+    // Exact copy from the Mac app repo, kept for tests only: never edited here.
+    "supabase/functions/macwall-license-verify/**",
   ]),
 ])
 

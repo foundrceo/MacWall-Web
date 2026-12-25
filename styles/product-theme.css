@@ -51,9 +51,6 @@
   --color-link: #0066cc;
   --color-link-night: #2997ff;
   --color-winter: #0b4086;
-  /* Upload drop-zone dots, measured from the panel the owner pointed at. */
-  --color-upload-dot: #0088ff;
-  --color-upload-line: rgb(0 153 255 / 0.35);
   /* MacWall's own brand accent, used sparingly (badges, live dots). */
   --color-brand: #67edec;
   --color-brand-ink: #0b6d6c;

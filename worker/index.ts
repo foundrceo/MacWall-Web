@@ -31,18 +31,27 @@ import {
   applyResponseRules,
   canonicalRequestOrigin,
   createCatalogPathsLoader,
+  edgeCacheEntry,
   isPageRequest,
+  isScannerProbe,
   permanentRedirect,
+  readThroughEdge,
+  scannerProbeResponse,
   stripTrackingParams,
   wallpaperGoneResponse,
   withTrackingParams,
   withoutAmpParam,
   type EdgeCache,
 } from "./edge"
+import { isVideoFile, videoResponse } from "./video"
 
 export * from "vinext/server/fetch-handler"
 
-type CronEnv = { CRON_SECRET?: string }
+type WorkerEnv = {
+  CRON_SECRET?: string
+  ASSETS?: { fetch(request: Request): Promise<Response> }
+  CF_VERSION_METADATA?: { id: string }
+}
 type VinextResponse = Awaited<ReturnType<typeof vinext.fetch>>
 
 /**
@@ -106,13 +115,18 @@ function workersCache(): EdgeCache | null {
  */
 type VisitorPricing = Parameters<typeof resolvePriceSlot>[0]
 
-/** Per-isolate copy of each country's pricing, so a page view costs no lookup. */
-const PRICING_TTL_MS = 10 * 60 * 1000
+/**
+ * Per-isolate copy of each country's pricing, so a page view costs no lookup.
+ * The colo's copy behind it can be 5 minutes old already.
+ */
+const PRICING_TTL_MS = 5 * 60 * 1000
+/** Longest a finished page waits for its prices; after that the client swaps them in. */
+const PRICING_WAIT_MS = 800
 const pricingByCountry = new Map<string, { at: number; pricing: VisitorPricing }>()
 
 /**
  * The visitor's MarketingPricing, from the app's own `/api/pricing?c=XX`
- * (itself cached), or null when it can't be had: then the page keeps the US
+ * (cached per colo), or null when it can't be had: then the page keeps the US
  * price in its slots and the client swaps it in, as before.
  */
 async function pricingForCountry(
@@ -185,9 +199,20 @@ export default {
    * there, `cf-ipcountry` / `cf-connecting-ip` give the Worker's own location.
    * Both are always overwritten, so a client can't spoof them.
    */
-  async fetch(request: WorkerRequest, env: CronEnv, ctx: ExecutionContext) {
-    const stageCtx = withManualStageRedirects(ctx)
+  async fetch(request: WorkerRequest, env: WorkerEnv, ctx: ExecutionContext) {
     const url = new URL(request.url)
+    if (isScannerProbe(url.pathname)) {
+      return scannerProbeResponse() as unknown as VinextResponse
+    }
+    if (env.ASSETS && request.method === "GET" && isVideoFile(url.pathname)) {
+      const video = await videoResponse(
+        request as unknown as Request,
+        env.ASSETS
+      )
+      if (video) return video as unknown as VinextResponse
+    }
+
+    const stageCtx = withManualStageRedirects(ctx)
     const origin = canonicalRequestOrigin(url)
     const isPage = isPageRequest(request.method, url.pathname)
 
@@ -219,6 +244,10 @@ export default {
           ) as unknown as VinextResponse
         }
         if (decision?.kind === "redirect") pathname = decision.location
+      }
+      // www with a trailing slash goes to the apex page in one hop, not two.
+      if (url.hostname === "www.macwall.app") {
+        pathname = pathname.replace(/\/+$/, "") || "/"
       }
 
       if (pathname !== url.pathname || search !== url.search) {
@@ -268,7 +297,43 @@ export default {
       : new Request(request as unknown as RequestInfo, {
           headers,
         })) as unknown as WorkerRequest
-    const fetched = await vinext.fetch(forwarded, env, stageCtx)
+    /** vinext, or the colo's copy of an answer that is the same for everyone. */
+    const cachedFetch = (target: Request) => {
+      const fresh = () =>
+        vinext.fetch(
+          target as unknown as WorkerRequest,
+          env,
+          stageCtx
+        ) as unknown as Promise<Response>
+      const entry = edgeCacheEntry(
+        target,
+        new URL(target.url),
+        env.CF_VERSION_METADATA?.id ?? "0"
+      )
+      return entry
+        ? readThroughEdge(entry, workersCache(), fresh, (promise) =>
+            ctx.waitUntil(promise)
+          )
+        : fresh()
+    }
+
+    const pageCountry = isPage ? country : null
+    // Started with the page, not after it, so a cached page rarely waits. US
+    // visitors already get their price in the HTML.
+    const pricingPromise =
+      pageCountry &&
+      pageCountry !== "US" &&
+      request.method === "GET" &&
+      !negotiated &&
+      !headers.has("rsc")
+        ? pricingForCountry(pageCountry, origin, cachedFetch)
+        : null
+    // A slow lookup still finishes and serves the next visitor.
+    if (pricingPromise) ctx.waitUntil(pricingPromise)
+
+    const fetched = (await cachedFetch(
+      forwarded as unknown as Request
+    )) as unknown as VinextResponse
     const response = stripped
       ? ((withTrackingParams(
           fetched as unknown as Response,
@@ -289,18 +354,15 @@ export default {
       response as unknown as Response
     )
     applyResponseRules(result.headers, result.status, rules)
-    const pageCountry = isPage ? country : null
     const isHtml = /^text\/html\b/i.test(result.headers.get("content-type") ?? "")
-    // US visitors already get their price in the HTML.
     const pricing =
-      pageCountry && pageCountry !== "US" && isHtml
-        ? await pricingForCountry(pageCountry, origin, (internal) =>
-            vinext.fetch(
-              internal as unknown as WorkerRequest,
-              env,
-              stageCtx
-            ) as unknown as Promise<Response>
-          )
+      pricingPromise && isHtml
+        ? await Promise.race([
+            pricingPromise,
+            new Promise<null>((resolve) =>
+              setTimeout(() => resolve(null), PRICING_WAIT_MS)
+            ),
+          ])
         : null
     return withVisitorCountry(
       result,
@@ -310,7 +372,7 @@ export default {
   },
   async scheduled(
     controller: ScheduledController,
-    env: CronEnv,
+    env: WorkerEnv,
     ctx: ExecutionContext
   ) {
     const secret = env.CRON_SECRET?.trim()
@@ -324,17 +386,21 @@ export default {
     // together at the end so the run still shows as failed.
     const failed: string[] = []
     for (const path of paths) {
-      const response = await vinext.fetch(
-        new Request(`https://macwall.app${path}`, {
-          headers: { authorization: `Bearer ${secret}` },
-        }),
-        env,
-        withManualStageRedirects(ctx)
-      )
-      if (!response.ok) failed.push(`${path} HTTP ${response.status}`)
+      try {
+        const response = await vinext.fetch(
+          new Request(`https://macwall.app${path}`, {
+            headers: { authorization: `Bearer ${secret}` },
+          }),
+          env,
+          withManualStageRedirects(ctx)
+        )
+        if (!response.ok) failed.push(`${path} HTTP ${response.status}`)
+      } catch (error) {
+        failed.push(`${path} ${error instanceof Error ? error.message : "threw"}`)
+      }
     }
     if (failed.length > 0) {
       throw new Error(`cron failed: ${failed.join(", ")}`)
     }
   },
-} satisfies ExportedHandler<CronEnv>
+} satisfies ExportedHandler<WorkerEnv>

@@ -56,7 +56,7 @@ const MAX_SOLD_EXTRA_MACS = maxExtraSeats(1)
 const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
 
 /**
- * What the app does, checked against the 4.3.2 app: the trial (24 hours, once
+ * What the app does, checked against the 4.5.0 app: the trial (24 hours, once
  * per Mac, no card), Live Lock Screen (macOS 26), the Music page's scenes and
  * lyrics, the Notch Hub, and private video and picture imports.
  */
@@ -64,8 +64,9 @@ const MACWALL_FEATURE_LIST = [
   `${macwallCatalog.liveCountLabel} live video wallpapers for the Mac desktop, most in 4K`,
   `Curated cloud catalog with search, filters and ${macwall.categories.length} categories`,
   `Live Lock Screen on ${macwallLockScreenMacOSVersion} or later`,
+  "Depth Effect: a clock on the Lock Screen that the wallpaper's subject stands in front of, on macOS 26 or later",
   "Synced lyrics for Apple Music and Spotify on the desktop, on the Lock Screen, over apps or in the menu bar",
-  "Music on the desktop: 8 scenes, 13 synced lyric styles and Edge Glow that follows the beat",
+  "Music on the desktop: 8 scenes, 21 synced lyric styles and Edge Glow that follows the beat",
   "Optional Notch Hub with music controls, file shelf, clipboard, timer, to-dos and a teleprompter, also on displays without a notch",
   `Private imports of ${macwallImportFormatsLabel} videos and JPG, PNG or HEIC pictures`,
   "Wallpaper rotation with Shuffle or a daily schedule in Playlists",

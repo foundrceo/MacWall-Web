@@ -1,6 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 
+import {
+  estimateSessions,
+  PAGE_VIEW_SAMPLED_SINCE,
+  pageViewWeight,
+} from "@/lib/analytics/sampling"
+
 export type AnalyticsEventRow = {
+  id?: string
   event_name: string
   created_at?: string
   path?: string | null
@@ -28,22 +35,33 @@ export type IndiaAudienceMetrics = {
 
 const PAGE_SIZE = 1000
 
+/**
+ * Pages by the last row read, not an offset: rows that share a timestamp are
+ * never skipped or repeated, and a late page costs the same as the first.
+ */
 export async function fetchEventsInRange(
   supabase: SupabaseClient,
   sinceIso: string,
   eventNames?: string[]
 ): Promise<AnalyticsEventRow[]> {
   const rows: AnalyticsEventRow[] = []
-  let offset = 0
+  let last: AnalyticsEventRow | null = null
 
   while (true) {
     let query = supabase
       .from("site_analytics_events")
-      .select("event_name,created_at,path,metadata,session_id")
-      .gte("created_at", sinceIso)
+      .select("id,event_name,created_at,path,metadata,session_id")
+      // Passed back exactly as received: it carries microseconds.
+      .gte("created_at", last?.created_at ?? sinceIso)
       .order("created_at", { ascending: true })
-      .range(offset, offset + PAGE_SIZE - 1)
+      .order("id", { ascending: true })
+      .limit(PAGE_SIZE)
 
+    if (last) {
+      query = query.or(
+        `created_at.gt."${last.created_at}",and(created_at.eq."${last.created_at}",id.gt.${last.id})`
+      )
+    }
     if (eventNames?.length) {
       query = query.in("event_name", eventNames)
     }
@@ -55,7 +73,7 @@ export async function fetchEventsInRange(
     rows.push(...batch)
 
     if (batch.length < PAGE_SIZE) break
-    offset += PAGE_SIZE
+    last = batch[batch.length - 1]
   }
 
   return rows
@@ -87,20 +105,55 @@ const COUNTED_EVENTS = [
   "wallpaper_like",
 ] as const
 
+async function countEvents(
+  supabase: SupabaseClient,
+  eventName: string,
+  sinceIso: string
+): Promise<number> {
+  let query = supabase
+    .from("site_analytics_events")
+    .select("id", { count: "exact", head: true })
+    .eq("event_name", eventName)
+    .gte("created_at", sinceIso)
+  // Seeing or closing the purchase banner was stored as a cta_click; it isn't one.
+  if (eventName === "cta_click") {
+    query = query.or(
+      "metadata->>source.is.null,metadata->>source.not.in.(wallpaper_purchase_banner_shown,wallpaper_purchase_banner_dismiss)"
+    )
+  }
+  const { count, error } = await query
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}
+
+/** Page views in the range, with the sampled days scaled back up. */
+async function countPageViews(
+  supabase: SupabaseClient,
+  sinceIso: string
+): Promise<number> {
+  const weight = pageViewWeight(PAGE_VIEW_SAMPLED_SINCE)
+  if (sinceIso >= PAGE_VIEW_SAMPLED_SINCE) {
+    return (await countEvents(supabase, "page_view", sinceIso)) * weight
+  }
+  const [all, sampled] = await Promise.all([
+    countEvents(supabase, "page_view", sinceIso),
+    countEvents(supabase, "page_view", PAGE_VIEW_SAMPLED_SINCE),
+  ])
+  return all - sampled + sampled * weight
+}
+
 export async function fetchEventNameCounts(
   supabase: SupabaseClient,
   sinceIso: string
 ): Promise<Array<{ event_name: string; count: number }>> {
   const counts = await Promise.all(
-    COUNTED_EVENTS.map(async (eventName) => {
-      const { count, error } = await supabase
-        .from("site_analytics_events")
-        .select("id", { count: "exact", head: true })
-        .eq("event_name", eventName)
-        .gte("created_at", sinceIso)
-      if (error) throw new Error(error.message)
-      return { event_name: eventName, count: count ?? 0 }
-    })
+    COUNTED_EVENTS.map(async (eventName) => ({
+      event_name: eventName,
+      count:
+        eventName === "page_view"
+          ? await countPageViews(supabase, sinceIso)
+          : await countEvents(supabase, eventName, sinceIso),
+    }))
   )
   return counts.filter((row) => row.count > 0).sort((a, b) => b.count - a.count)
 }
@@ -114,11 +167,16 @@ export async function fetchDailyCounts(
   })
 
   if (!error && Array.isArray(data)) {
-    return data.map((row) => ({
-      day: String((row as { day: string }).day).slice(0, 10),
-      event_name: String((row as { event_name: string }).event_name),
-      count: Number((row as { count: number | string }).count),
-    }))
+    return data.map((row) => {
+      const day = String((row as { day: string }).day).slice(0, 10)
+      const event_name = String((row as { event_name: string }).event_name)
+      const count = Number((row as { count: number | string }).count)
+      return {
+        day,
+        event_name,
+        count: event_name === "page_view" ? count * pageViewWeight(day) : count,
+      }
+    })
   }
 
   return []
@@ -137,7 +195,7 @@ export function buildTopPageViews(
       row.path ||
       ""
     if (!path) continue
-    totals.set(path, (totals.get(path) ?? 0) + 1)
+    totals.set(path, (totals.get(path) ?? 0) + pageViewWeight(row.created_at))
   }
 
   return [...totals.entries()]
@@ -208,7 +266,10 @@ export function buildVisitorsByCountry(
     if (row.event_name !== "page_view") continue
     const country = rowCountry(row)
     if (!country) continue
-    totals.set(country, (totals.get(country) ?? 0) + 1)
+    totals.set(
+      country,
+      (totals.get(country) ?? 0) + pageViewWeight(row.created_at)
+    )
   }
 
   return [...totals.entries()]
@@ -232,7 +293,9 @@ export function buildIndiaAudienceMetrics(
 
     if (row.session_id) uniqueSessions.add(row.session_id)
 
-    if (row.event_name === "page_view") pageViews += 1
+    if (row.event_name === "page_view") {
+      pageViews += pageViewWeight(row.created_at)
+    }
     if (row.event_name === "pricing_click") pricingClicks += 1
     if (row.event_name === "cta_click") {
       ctaClicks += 1
@@ -244,7 +307,7 @@ export function buildIndiaAudienceMetrics(
 
   return {
     pageViews,
-    uniqueSessions: uniqueSessions.size,
+    uniqueSessions: estimateSessions(uniqueSessions),
     pricingClicks,
     ctaClicks,
     announcementClicks,
@@ -264,7 +327,9 @@ export function buildDailyCountsFallback(
     if (ts < since) continue
     const day = row.created_at.slice(0, 10)
     const key = `${day}|${row.event_name}`
-    totals.set(key, (totals.get(key) ?? 0) + 1)
+    const weight =
+      row.event_name === "page_view" ? pageViewWeight(row.created_at) : 1
+    totals.set(key, (totals.get(key) ?? 0) + weight)
   }
 
   return [...totals.entries()].map(([key, count]) => {
@@ -382,11 +447,12 @@ export function buildLiveActivity(rows: AnalyticsEventRow[]): LiveActivityMetric
     color: actionLabels[name]?.color || "#667085",
   }))
 
+  // Visitors who only browse are stored one in ten, so count the real number.
   return {
-    activeUsers5m: sessions5m.size,
-    activeUsers15m: sessions15m.size,
-    activeUsers1h: sessions1h.size,
-    activeUsers24h: sessions24h.size,
+    activeUsers5m: estimateSessions(sessions5m),
+    activeUsers15m: estimateSessions(sessions15m),
+    activeUsers1h: estimateSessions(sessions1h),
+    activeUsers24h: estimateSessions(sessions24h),
     eventsLastHour,
     currentActions,
     recentLiveFeed: recentFeed,
@@ -502,35 +568,39 @@ export function buildPromoDiscountAnalytics(rows: AnalyticsEventRow[]): PromoDis
 /** Computes session engagement & pages visited */
 export function buildSessionEngagement(rows: AnalyticsEventRow[]): UserSessionEngagement {
   const sessionPageCounts = new Map<string, number>()
+  let storedPageViews = 0
   let totalPageViews = 0
 
   for (const row of rows) {
     if (row.event_name === "page_view") {
-      totalPageViews++
+      storedPageViews++
+      totalPageViews += pageViewWeight(row.created_at)
       const sid = row.session_id || "anon"
       sessionPageCounts.set(sid, (sessionPageCounts.get(sid) ?? 0) + 1)
     }
   }
 
-  const totalSessions = sessionPageCounts.size
+  // The two averages below come from the stored rows as they are: a sampled
+  // session keeps all its pages, so it needs no scaling.
+  const storedSessions = sessionPageCounts.size
   let singlePageCount = 0
   for (const count of sessionPageCounts.values()) {
     if (count === 1) singlePageCount++
   }
 
   const avgPages =
-    totalSessions > 0
-      ? Math.round((totalPageViews / totalSessions) * 10) / 10
+    storedSessions > 0
+      ? Math.round((storedPageViews / storedSessions) * 10) / 10
       : 0
   const bounceRate =
-    totalSessions > 0
-      ? Math.round((singlePageCount / totalSessions) * 100)
+    storedSessions > 0
+      ? Math.round((singlePageCount / storedSessions) * 100)
       : 0
 
   const topPages = buildTopPageViews(rows, 6)
 
   return {
-    totalSessions,
+    totalSessions: estimateSessions(new Set(sessionPageCounts.keys())),
     totalPageViews,
     avgPagesPerSession: avgPages,
     singlePageSessionRate: bounceRate,

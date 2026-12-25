@@ -22,7 +22,7 @@ const checkRateLimit = createInMemoryRateLimiter({ max: 8, windowMs: 60_000 })
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request)
-  const rate = checkRateLimit(`complete:${ip}`)
+  const rate = checkRateLimit(ip)
   if (rate.limited) {
     return NextResponse.json(
       { error: "rate_limited" },

@@ -118,6 +118,7 @@ export async function sendPostHogPurchase(args: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ api_key: token, ...body }),
+      signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) console.error("[posthog] purchase_capture_failed", res.status)
   } catch (error) {

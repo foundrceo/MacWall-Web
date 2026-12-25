@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
  *   "buy" offers Pro straight to checkout (pricing_click, location
  *   wallpaper_purchase_banner, /api/checkout/create-session?offer=permanent).
  * - cta_click { source: wallpaper_purchase_banner_shown | _dismiss, variant,
- *   view_count, view_threshold } as before.
+ *   view_count, view_threshold }; "shown" is sent once per opening.
  * - Marks <html data-macwall-purchase-banner-open> while open; the gallery's
  *   floating download bar gives way to it. It steps aside itself while the
  *   page's closing call to action is on screen.
@@ -199,15 +199,26 @@ export function WallpaperPurchaseBanner() {
       return
     }
     document.documentElement.dataset.macwallPurchaseBannerOpen = "true"
+    return () => {
+      delete document.documentElement.dataset.macwallPurchaseBannerOpen
+    }
+  }, [open])
+
+  // Once per opening: the view count keeps rising while the banner is open.
+  const shownRef = useRef(false)
+  useEffect(() => {
+    if (!open) {
+      shownRef.current = false
+      return
+    }
+    if (shownRef.current) return
+    shownRef.current = true
     trackSiteEventClient("cta_click", {
       source: "wallpaper_purchase_banner_shown",
       variant,
       view_count: viewCount,
       view_threshold: viewThreshold,
     })
-    return () => {
-      delete document.documentElement.dataset.macwallPurchaseBannerOpen
-    }
   }, [open, variant, viewCount, viewThreshold])
 
   const dismissForNow = () => {

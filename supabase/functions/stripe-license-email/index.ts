@@ -141,6 +141,7 @@ async function sendTikTokPurchase(args: {
         "Access-Token": accessToken,
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
     })
     const payload = (await res.json().catch(() => ({}))) as {
       code?: number
@@ -202,6 +203,7 @@ async function sendXPurchase(args: {
         "X-Pixel-Token": pixelToken,
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
     })
   } catch {
     /* non-fatal */
@@ -285,6 +287,7 @@ async function sendMetaPurchase(args: {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(8000),
       }
     )
     if (!res.ok) {
@@ -420,6 +423,7 @@ async function sendOpenAiPurchase(args: {
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({ events: [event] }),
+        signal: AbortSignal.timeout(8000),
       }
     )
     if (!res.ok) {
@@ -461,6 +465,14 @@ function sessionCustomerEmail(session: Stripe.Checkout.Session): string | null {
     null
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
   return email
+}
+
+/**
+ * The address itself as an ilike pattern: only capitals may differ. PostgREST
+ * reads `*` as `%` even when escaped, so it becomes `_` (any one character).
+ */
+function emailPattern(email: string): string {
+  return email.replace(/[\\%_]/g, (c) => `\\${c}`).replace(/\*/g, "_")
 }
 
 function licenseKeyFromSession(session: Stripe.Checkout.Session): string {
@@ -521,7 +533,7 @@ async function enqueueRecoveryForExpiredSession(args: {
   const { data: recent } = await supabase
     .from("macwall_checkout_recovery_queue")
     .select("id")
-    .ilike("customer_email", email)
+    .ilike("customer_email", emailPattern(email))
     .like("reason", "recovery:%")
     .gte("created_at", since)
     .limit(1)
@@ -537,7 +549,7 @@ async function enqueueRecoveryForExpiredSession(args: {
       skip_reason: "checkout_recovery",
       updated_at: new Date().toISOString(),
     })
-    .ilike("email", email)
+    .eq("email", email)
     .eq("status", "pending")
 
   const { error } = await supabase
@@ -590,7 +602,7 @@ async function cancelCheckoutRecovery(
     await supabase
       .from("macwall_checkout_recovery_queue")
       .update(patch)
-      .ilike("customer_email", email)
+      .ilike("customer_email", emailPattern(email))
       .eq("status", "pending")
   }
 }
@@ -663,6 +675,7 @@ async function sendResendEmail(args: {
           html: args.html,
           text: args.text,
         }),
+        signal: AbortSignal.timeout(10_000),
       })
       const resBody: unknown = await res.json().catch(() => ({}))
       if (res.ok) {
@@ -675,7 +688,13 @@ async function sendResendEmail(args: {
             : null
         return { ok: true, id }
       }
-      const retryable = res.status === 429 || res.status >= 500
+      // After a timeout our first request may still be running at Resend: ask
+      // again with the same key until it answers.
+      const errorName = (resBody as { name?: unknown } | null)?.name
+      const retryable =
+        res.status === 429 ||
+        res.status >= 500 ||
+        (res.status === 409 && errorName === "concurrent_idempotent_requests")
       if (retryable && attempt < maxAttempts) {
         const retryAfterRaw = Number(res.headers.get("retry-after"))
         const waitMs =
@@ -1214,53 +1233,72 @@ async function handleCheckoutCompleted(args: {
 
   // A 100%-off code (creator or test key) still gets its key, but it is not
   // a sale: keep it out of ad-network conversions so it doesn't train the ads.
+  const reports: Promise<unknown>[] = []
   if (session.amount_total !== 0) {
-    await sendTikTokPurchase({
-      email: customerEmail,
-      checkoutSessionId: session.id,
-      amount,
-      currency: session.currency,
-      metadata: session.metadata,
-    })
+    reports.push(
+      sendTikTokPurchase({
+        email: customerEmail,
+        checkoutSessionId: session.id,
+        amount,
+        currency: session.currency,
+        metadata: session.metadata,
+      })
+    )
 
-    await sendMetaPurchase({
-      email: customerEmail,
-      checkoutSessionId: session.id,
-      amount,
-      currency: session.currency,
-      metadata: session.metadata,
-    })
+    reports.push(
+      sendMetaPurchase({
+        email: customerEmail,
+        checkoutSessionId: session.id,
+        amount,
+        currency: session.currency,
+        metadata: session.metadata,
+      })
+    )
 
-    await sendOpenAiPurchase({
-      email: customerEmail,
-      checkoutSessionId: session.id,
-      amountMinor:
-        typeof session.amount_total === "number" ? session.amount_total : null,
-      currency: session.currency,
-      occurredAtMs: args.event.created * 1000,
-      country: visitorCountry,
-      metadata: session.metadata,
-    })
+    reports.push(
+      sendOpenAiPurchase({
+        email: customerEmail,
+        checkoutSessionId: session.id,
+        amountMinor:
+          typeof session.amount_total === "number" ? session.amount_total : null,
+        currency: session.currency,
+        occurredAtMs: args.event.created * 1000,
+        country: visitorCountry,
+        metadata: session.metadata,
+      })
+    )
 
-    await sendXPurchase({
-      email: customerEmail,
-      eventIdSeed: `stripe_${args.event.id}`,
-    })
+    reports.push(
+      sendXPurchase({
+        email: customerEmail,
+        eventIdSeed: `stripe_${args.event.id}`,
+      })
+    )
   }
   // On the app install that opened checkout, so checkout → paid → activated
   // is one PostHog person (falls back to the email for website-only buyers).
-  await sendPostHogPurchase({
-    email: customerEmail,
-    visitorId: session.metadata?.visitor_id || null,
-    eventIdSeed: `stripe_checkout_${session.id}`,
-    occurredAt: new Date(args.event.created * 1000),
-    provider: "stripe",
-    amount,
-    currency: session.currency,
-    promoCode: session.metadata?.promo_code || null,
-    plan: session.metadata?.offer_slug || null,
-    country: visitorCountry,
-  })
+  reports.push(
+    sendPostHogPurchase({
+      email: customerEmail,
+      visitorId: session.metadata?.visitor_id || null,
+      eventIdSeed: `stripe_checkout_${session.id}`,
+      occurredAt: new Date(args.event.created * 1000),
+      provider: "stripe",
+      amount,
+      currency: session.currency,
+      promoCode: session.metadata?.promo_code || null,
+      plan: session.metadata?.offer_slug || null,
+      country: visitorCountry,
+    })
+  )
+  // The buyer waits for the key, not for the ad networks: these run in the
+  // background, and one that fails never fails the webhook.
+  const reporting = Promise.allSettled(reports)
+  const runtime = (globalThis as unknown as {
+    EdgeRuntime?: { waitUntil?: (promise: Promise<unknown>) => void }
+  }).EdgeRuntime
+  if (runtime?.waitUntil) runtime.waitUntil(reporting)
+  else await reporting
 
   const appName = Deno.env.get("APP_NAME")?.trim() || "MacWall"
   // The $5 friend coupon was retired (owner, 2026-12-12): new purchases get
@@ -1556,28 +1594,6 @@ async function handleInvoicePaid(args: {
     return Response.json({ ok: true, skipped: "already_emailed" })
   }
 
-  if (!existing) {
-    const { data: owned, error: ownedError } = await supabase
-      .from("macwall_licenses")
-      .select("license_key")
-      .ilike("customer_email", email)
-      .eq("status", "active")
-      .limit(1)
-    if (ownedError) {
-      return Response.json(
-        { ok: false, error: "license_lookup_failed" },
-        { status: 500 }
-      )
-    }
-    if (owned?.length) {
-      console.error(
-        "[stripe-license-email] invoice_paid_by_licensed_buyer",
-        invoice.id
-      )
-      return Response.json({ ok: true, skipped: "already_licensed" })
-    }
-  }
-
   // Without the PaymentIntent a refund could never revoke this license, so
   // don't mint until it is known; a 500 makes Stripe deliver the event again.
   // An invoice marked paid outside Stripe has no payment to refund.
@@ -1648,6 +1664,33 @@ async function handleInvoicePaid(args: {
         { ok: false, error: "payment_not_succeeded" },
         { status: 503 }
       )
+    }
+  }
+
+  // Asked only now: every Checkout sale has an invoice too, and logging those
+  // buyers would hide a licensed buyer who really paid twice.
+  if (!existing) {
+    const { data: owned, error: ownedError } = await supabase
+      .from("macwall_licenses")
+      .select("license_key,customer_email")
+      .ilike("customer_email", emailPattern(email))
+      .eq("status", "active")
+      .limit(5)
+    if (ownedError) {
+      return Response.json(
+        { ok: false, error: "license_lookup_failed" },
+        { status: 500 }
+      )
+    }
+    const ownsLicense = (
+      (owned ?? []) as { customer_email: string | null }[]
+    ).some((row) => row.customer_email?.trim().toLowerCase() === email)
+    if (ownsLicense) {
+      console.error(
+        "[stripe-license-email] invoice_paid_by_licensed_buyer",
+        invoice.id
+      )
+      return Response.json({ ok: true, skipped: "already_licensed" })
     }
   }
 
@@ -1807,13 +1850,13 @@ async function scheduleAffiliateInviteEmail(args: {
 }): Promise<void> {
   try {
     const email = args.to.trim().toLowerCase()
-    const { data: suppressed } = await args.supabase.rpc(
+    const { data: suppressed, error } = await args.supabase.rpc(
       "macwall_email_suppressed",
       {
         p_email: email,
       }
     )
-    if (suppressed === true) return
+    if (error || suppressed === true) return
 
     const site = siteBaseUrl()
     const unsubscribe = await unsubscribeUrlsFor(email)

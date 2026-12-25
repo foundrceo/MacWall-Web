@@ -15,7 +15,12 @@ import {
 import { categorySlugFromName } from "@/lib/seo/category-slugs"
 import { cn } from "@/lib/utils"
 
-import { SiteFooterNotes, SiteFooterSection } from "./site-footer-section.client"
+import {
+  FooterLinkItem,
+  SiteFooterNotes,
+  SiteFooterSection,
+  type FooterLink,
+} from "./site-footer-section.client"
 
 /**
  * The site footer in Apple's format, on the light-grey band: numbered
@@ -25,11 +30,11 @@ import { SiteFooterNotes, SiteFooterSection } from "./site-footer-section.client
  * Every href is a real route under app/(product); check before adding.
  */
 
-type FooterLink = { label: string; href: string; external?: boolean }
 type FooterGroup = { title: string; links: FooterLink[] }
 
 const pro = LICENSE_OFFERS.permanent
 
+/** Same as in site-footer-section: a server file can't read a client string. */
 const linkClass =
   "rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
 
@@ -287,18 +292,11 @@ export function SiteFooter({
           {directory.map((column, index) => (
             <div key={index}>
               {column.map((group) => (
-                <SiteFooterSection key={group.title} title={group.title}>
-                  <ul>
-                    {group.links.map((link) => (
-                      <li key={link.href + link.label}>
-                        <FooterLinkItem
-                          link={link}
-                          className="inline-block py-1.5 text-ink-soft hover:text-ink-strong md:py-[3px]"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </SiteFooterSection>
+                <SiteFooterSection
+                  key={group.title}
+                  title={group.title}
+                  links={group.links}
+                />
               ))}
             </div>
           ))}
@@ -339,30 +337,5 @@ export function SiteFooter({
 
       </div>
     </footer>
-  )
-}
-
-function FooterLinkItem({
-  link,
-  className,
-}: {
-  link: FooterLink
-  className?: string
-}) {
-  if (link.external) {
-    return (
-      <a href={link.href} className={cn(linkClass, className)}>
-        {link.label}
-      </a>
-    )
-  }
-  return (
-    <Link
-      href={link.href}
-      prefetch={false}
-      className={cn(linkClass, className)}
-    >
-      {link.label}
-    </Link>
   )
 }

@@ -227,6 +227,14 @@ function PlayerInner({
     if (attachedRef.current) setBuffering(true)
   }, [])
 
+  // `stalled` is only about the download: the buffer may still cover playback.
+  const markStalled = useCallback(() => {
+    const video = videoRef.current
+    if (video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+      markBuffering()
+    }
+  }, [markBuffering])
+
   const revealControlsAfterFirstPlayback = useCallback(() => {
     if (controlsRevealedRef.current) return
     controlsRevealedRef.current = true
@@ -438,7 +446,7 @@ function PlayerInner({
           onDragStart={blockMediaContextMenu}
           onLoadStart={markBuffering}
           onWaiting={markBuffering}
-          onStalled={markBuffering}
+          onStalled={markStalled}
           onSeeking={markBuffering}
           onCanPlay={markReady}
           onCanPlayThrough={markReady}

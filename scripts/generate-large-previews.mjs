@@ -3,7 +3,8 @@
  * Small web previews for wallpapers Cloudflare can't shrink.
  *
  * Media Transformations refuse a source over 100 MiB (error 9402), so those
- * wallpapers had no moving preview. This cuts one per file: 12 seconds at
+ * wallpapers had no moving preview; nor did the few it can't decode (AV1,
+ * error 9412, listed in UNDECODABLE). This cuts one per file: 12 seconds at
  * 1280 px, silent, the end dissolved into the start so it loops, into
  * public/previews/<video file name>.mp4, and lists them in
  * lib/public-catalog/large-previews.json, which the site reads
@@ -12,6 +13,7 @@
  *
  *   node scripts/generate-large-previews.mjs --top=48   most-liked 48 only
  *   node scripts/generate-large-previews.mjs            the whole catalog
+ *   node scripts/generate-large-previews.mjs --only=<video file name>   one
  *
  * Existing previews are kept. Needs ffmpeg and a running site (SITE_URL,
  * default http://localhost:3001) for the catalog list.
@@ -29,6 +31,10 @@ const site = process.env.SITE_URL ?? "http://localhost:3001"
 const top = Number(
   process.argv.find((arg) => arg.startsWith("--top="))?.slice(6) ?? Infinity
 )
+
+const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7)
+/** Smaller files Cloudflare can't decode (AV1, error 9412). */
+const UNDECODABLE = new Set(["satoru-gojo-close-up-live-wallpaper"])
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const outDir = join(root, "public/previews")
@@ -69,13 +75,19 @@ function encode(wallpaper, out) {
     // prettier-ignore
     ["-v", "error", "-y", "-t", String(SECONDS + FADE), "-i", input,
       "-filter_complex", filter, "-map", "[v]", "-an",
-      "-c:v", "libx264", "-preset", "slow", "-crf", "27",
+      // xfade hands on 4:4:4, which not every browser and phone can play.
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "27",
       "-maxrate", "2500k", "-bufsize", "5000k", "-movflags", "+faststart", out],
     { stdio: "inherit" }
   )
 }
 
-const big = (await catalog()).filter((w) => w.fileSizeBytes > LIMIT_BYTES)
+const big = (await catalog()).filter((w) => {
+  const name = stem(w.videoKey)
+  if (only) return name === only
+  return w.fileSizeBytes > LIMIT_BYTES || UNDECODABLE.has(name)
+})
+if (only && !big.length) throw new Error(`No wallpaper has the file ${only}`)
 for (const wallpaper of big) {
   const name = stem(wallpaper.videoKey)
   if (!name) {
@@ -93,4 +105,4 @@ const made = readdirSync(outDir)
   .map((file) => file.slice(0, -4))
   .sort()
 writeFileSync(manifest, `${JSON.stringify(made, null, 2)}\n`)
-console.log(`${made.length} previews listed, ${big.length} files over 100 MiB`)
+console.log(`${made.length} previews listed, ${big.length} files needed one`)

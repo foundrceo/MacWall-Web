@@ -297,6 +297,12 @@ async function processQueueRow(args: {
       .from("macwall_payment_recovery_emails")
       .delete()
       .eq("webhook_event_id", webhookEventId)
+    if (!result.rateLimited) {
+      // Don't let a row that keeps failing hold the head of the queue.
+      await markQueueRow(supabase, row.id, {
+        scheduled_send_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      })
+    }
     return result.rateLimited ? "rate_limited" : "failed"
   }
 
@@ -351,7 +357,14 @@ Deno.serve(async (req: Request) => {
   const counts = { sent: 0, skipped: 0, deferred: 0, failed: 0 }
   let rateLimited = false
   for (const row of (rows ?? []) as QueueRow[]) {
-    const result = await processQueueRow({ row, stripe, supabase, resendKey, from, appName })
+    // A failed unsubscribe or purchase check sends nothing; the row stays pending.
+    const result = await processQueueRow({ row, stripe, supabase, resendKey, from, appName }).catch((error) => {
+      console.error(
+        "[process-checkout-recovery] row_failed",
+        error instanceof Error ? error.message : "error"
+      )
+      return "failed" as const
+    })
     if (result === "rate_limited") {
       counts.failed += 1
       rateLimited = true

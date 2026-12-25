@@ -30,3 +30,11 @@ test("past or missing deadlines still fall back as before", () => {
 test("sale email codes carry through, and checkout decides if the sale still runs", () => {
   assert.equal(normalizeConversionPromo("holiday30", null), "HOLIDAY30")
 })
+
+test("a Mac's own single-use offer code reaches checkout", () => {
+  assert.equal(normalizeConversionPromo("mwk7q2np4xab", null), "MWK7Q2NP4XAB")
+  // Not that shape: wrong symbols or length.
+  assert.equal(normalizeConversionPromo("MWDNOTACODE!", null), null)
+  assert.equal(normalizeConversionPromo("MWK7Q2NP4X01", null), null)
+  assert.equal(normalizeConversionPromo("MWK7Q2NP4XABC", null), null)
+})

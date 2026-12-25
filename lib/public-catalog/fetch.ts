@@ -129,14 +129,15 @@ function mapDetailRow(row: WallpaperDetailRow): PublicWallpaper {
   }
 }
 
+/** Each order ends in the unique id, so tied rows can't slip between pages. */
 function sortParams(sort: PublicCatalogSort): string {
   switch (sort) {
     case "popular":
-      return "like_count.desc,created_at.desc"
+      return "like_count.desc,created_at.desc,id.asc"
     case "older":
-      return "created_at.asc"
+      return "created_at.asc,id.asc"
     case "newest":
-      return "created_at.desc"
+      return "created_at.desc,id.asc"
     default: {
       const _exhaustive: never = sort
       return _exhaustive
@@ -285,7 +286,7 @@ const getCachedListPublicWallpapers = unstable_cache(
     const options = JSON.parse(cacheKey) as PublicWallpaperListQuery
     return fetchListPublicWallpapersUncached(options)
   },
-  ["public-wallpaper-list-v3"],
+  ["public-wallpaper-list-v4"],
   {
     revalidate: MARKETING_CATALOG_REVALIDATE_SECONDS,
     tags: [PUBLIC_CATALOG_CACHE_TAG],
@@ -508,7 +509,7 @@ async function fetchPublicWallpaperSitemapEntriesUncached(): Promise<
     const params = new URLSearchParams({
       select: SITEMAP_SELECT_COLUMNS,
       id: `not.in.(${[...REMOVED_PUBLIC_WALLPAPER_IDS].join(",")})`,
-      order: "created_at.desc",
+      order: "created_at.desc,id.asc",
       limit: String(SITEMAP_PAGE_SIZE),
       offset: String(offset),
     })
@@ -575,7 +576,7 @@ async function fetchCatalogIndexRowsUncached(): Promise<WallpaperDetailRow[]> {
     const params = new URLSearchParams({
       select: DETAIL_SELECT_COLUMNS,
       id: `not.in.(${[...REMOVED_PUBLIC_WALLPAPER_IDS].join(",")})`,
-      order: "like_count.desc,created_at.desc",
+      order: "like_count.desc,created_at.desc,id.asc",
       limit: String(SITEMAP_PAGE_SIZE),
       offset: String((page - 1) * SITEMAP_PAGE_SIZE),
     })

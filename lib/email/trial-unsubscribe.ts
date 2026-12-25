@@ -4,12 +4,31 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin"
 
 const textEncoder = new TextEncoder()
 
-function unsubscribeSecret(): string {
-  const secret = process.env.CRON_SECRET?.trim()
-  if (!secret) {
-    throw new Error("CRON_SECRET is required to sign trial unsubscribe links.")
+/**
+ * Keys an unsubscribe link may be signed with, the signing key first. Links in
+ * sent mail must keep working after a key changes, so older keys still count:
+ * UNSUBSCRIBE_SECRET_OLD holds the CRON_SECRET that signed the first ones.
+ */
+function unsubscribeSecrets(): string[] {
+  const secrets = [
+    process.env.UNSUBSCRIBE_SECRET,
+    process.env.CRON_SECRET,
+    process.env.UNSUBSCRIBE_SECRET_OLD,
+  ].flatMap((secret) => secret?.trim() || [])
+  if (!secrets.length) {
+    throw new Error(
+      "UNSUBSCRIBE_SECRET or CRON_SECRET is required for unsubscribe links."
+    )
   }
-  return secret
+  return secrets
+}
+
+/**
+ * The address itself as an ilike pattern: only capitals may differ. PostgREST
+ * reads `*` as `%` even when escaped, so it becomes `_` (any one character).
+ */
+function emailPattern(email: string): string {
+  return email.replace(/[\\%_]/g, (c) => `\\${c}`).replace(/\*/g, "_")
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -40,9 +59,12 @@ async function importHmacKey(secret: string) {
   )
 }
 
-export async function signTrialUnsubscribeToken(email: string): Promise<string> {
+export async function signTrialUnsubscribeToken(
+  email: string,
+  secret = unsubscribeSecrets()[0]!
+): Promise<string> {
   const normalized = email.trim().toLowerCase()
-  const key = await importHmacKey(unsubscribeSecret())
+  const key = await importHmacKey(secret)
   const payload = bytesToBase64Url(textEncoder.encode(normalized))
   const sig = await crypto.subtle.sign(
     "HMAC",
@@ -69,16 +91,23 @@ export async function parseTrialUnsubscribeToken(
   }
   if (!email.includes("@")) return null
 
-  const expected = await signTrialUnsubscribeToken(email)
-  if (expected.length !== token.length) return null
+  for (const secret of unsubscribeSecrets()) {
+    if (sameToken(await signTrialUnsubscribeToken(email, secret), token)) {
+      return email
+    }
+  }
+  return null
+}
 
+/** Constant-time comparison. */
+function sameToken(expected: string, token: string): boolean {
   const a = textEncoder.encode(expected)
   const b = textEncoder.encode(token)
-  if (a.byteLength !== b.byteLength) return null
+  if (a.byteLength !== b.byteLength) return false
 
   let diff = 0
   for (let i = 0; i < a.byteLength; i += 1) diff |= a[i]! ^ b[i]!
-  return diff === 0 ? email : null
+  return diff === 0
 }
 
 export type TrialUnsubscribeResult =
@@ -138,7 +167,7 @@ export async function unsubscribeTrialEmailByToken(
       updated_at: now,
     })
     .eq("status", "pending")
-    .ilike("customer_email", email)
+    .ilike("customer_email", emailPattern(email))
   if (suppressionError || recoveryError) {
     console.error(
       "[trial-unsubscribe] suppression_update",

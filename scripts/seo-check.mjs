@@ -41,12 +41,14 @@
  *                    regular (pre-sale) MacWall price
  *   redirects        non-canonical URLs answer with exactly one 308 to a 200
  *                    (and an unknown wallpaper is a 404 with no Location)
- *   edge             Markdown negotiation, public asset caching, CDN preconnect
+ *   edge             Markdown negotiation, public asset caching, CDN
+ *                    preconnect, byte ranges on the home page's videos
  *   home             homepage title, downloads label, crawlable links, JSON-LD
  *   urls             every sitemap.xml, rss.xml and llms.txt URL on this
  *                    site answers 200 (no 3xx/4xx/5xx)
  *   media            sampled preview videos and thumbnails answer 200/206
- *                    with no `cf-resized: err=` header
+ *                    with no `cf-resized: err=` header; an .mp4 on this site
+ *                    must answer 206
  *   og-image         og:image answers 200 and is 1200x630
  *   catalog-claim    the API total and the sitemap's /wallpaper/ URL count
  *                    are both at least the number in liveCountLabel
@@ -622,9 +624,10 @@ function collectMedia(path, html, blocks) {
       .replace(/\.\w+$/, "")
     return file.length >= 8 && (slug.endsWith(file) || file.startsWith(slug))
   }
+  // Transformed on the CDN, or a ready-made file in public/previews.
   const videos =
     html.match(
-      /https:\/\/cdn\.macwall\.app\/cdn-cgi\/media\/[^"'\\\s<>]+\.(?:mp4|mov|m4v|webm)/g
+      /(?:https:\/\/cdn\.macwall\.app\/cdn-cgi\/media\/[^"'\\\s<>]+|\/previews\/[\w-]+)\.(?:mp4|mov|m4v|webm)/g
     ) ?? []
   // Legacy files don't carry the slug; the player's own src comes first.
   const preview = videos.find(own) ?? videos[0]
@@ -923,15 +926,11 @@ if (enabled("home")) {
     if (/<link[^>]+rel="modulepreload"[^>]+chart-[^"]*\.js/.test(html))
       fail("home", "/", "modulepreloads a chart-*.js chunk")
     const hrefs = [...html.matchAll(/href="([^"#?]+)/g)].map((m) => m[1])
-    const collections = new Set(
-      hrefs.filter((h) => /^\/wallpapers\/collections\/[a-z0-9-]+$/.test(h))
-    )
-    if (collections.size < 8)
-      fail("home", "/", `${collections.size} collection links (want 8+)`)
     for (const href of [
       "/compare",
       "/alternatives/wallpaper-engine",
       "/wallpapers/macbook",
+      "/wallpapers/collections",
       "/faq",
     ])
       if (!hrefs.includes(href)) fail("home", "/", `no link to ${href}`)
@@ -998,7 +997,13 @@ if (enabled("edge")) {
     )
 
   const home = await request("/")
-  await home.body?.cancel()
+  const film = (await home.text()).match(/\/media\/[^"'\\\s<>]+\.mp4/)?.[0]
+  if (film) {
+    const part = await request(film, { headers: { range: "bytes=0-1" } })
+    await part.body?.cancel()
+    if (part.status !== 206)
+      fail("edge", film, `HTTP ${part.status} to a Range request (want 206)`)
+  }
   if (
     !/<https:\/\/cdn\.macwall\.app>;\s*rel=preconnect/.test(
       home.headers.get("link") ?? ""
@@ -1100,6 +1105,11 @@ async function readDimensions(bytes) {
   return undefined
 }
 
+/** Safari plays no video without byte ranges, and only our own files can lack them. */
+function needsByteRanges(url) {
+  return isOwnUrl(url) && url.endsWith(".mp4")
+}
+
 if (enabled("media")) {
   await pool([...mediaUrls], async ([url, page]) => {
     const res = await request(url, {
@@ -1113,6 +1123,8 @@ if (enabled("media")) {
         page,
         `${res.status} ${resized} ${url}`.replace(/\s+/g, " ")
       )
+    else if (res.status !== 206 && needsByteRanges(url))
+      fail("media", page, `HTTP ${res.status} to a Range request ${url}`)
     else if (/err=/.test(resized))
       fail("media", page, `cf-resized ${resized} on ${url}`)
   })

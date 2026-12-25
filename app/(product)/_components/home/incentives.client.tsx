@@ -1,6 +1,6 @@
 "use client"
 
-import { animate } from "motion"
+import { animate } from "motion/mini"
 import {
   useCallback,
   useEffect,

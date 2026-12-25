@@ -88,7 +88,11 @@ export function CookieChoiceReset() {
         ad and analytics cookies are on ·{" "}
         <button
           type="button"
-          onClick={() => writeConsent("denied")}
+          onClick={() => {
+            writeConsent("denied")
+            // Only a reload unloads the pixels that already ran.
+            window.location.reload()
+          }}
           className={link}
         >
           turn them off

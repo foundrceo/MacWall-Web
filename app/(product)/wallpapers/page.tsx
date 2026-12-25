@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { unstable_noStore as noStore } from "next/cache"
 
 import { CatalogHub } from "@/components/gallery/catalog-hub"
 import { HubCopy } from "@/components/gallery/hub-copy"
@@ -45,6 +46,8 @@ export default async function WallpapersGalleryPage() {
       limit: GALLERY_PAGE_SIZE,
     })
   } catch {
+    // Shown once, never cached: the next visit tries again.
+    noStore()
     loadError = true
     initial = {
       wallpapers: [],

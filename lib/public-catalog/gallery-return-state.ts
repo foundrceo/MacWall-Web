@@ -34,7 +34,12 @@ export const GALLERY_RETURN_MAX_ITEMS = 288
 let memoryCache: GalleryReturnSnapshot | null = null
 
 function canUseSessionStorage(): boolean {
-  return typeof window !== "undefined" && typeof sessionStorage !== "undefined"
+  // With site data blocked, reading the property itself throws.
+  try {
+    return typeof window !== "undefined" && Boolean(window.sessionStorage)
+  } catch {
+    return false
+  }
 }
 
 export function galleryReturnFiltersMatch(

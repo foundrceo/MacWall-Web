@@ -8,7 +8,7 @@ import {loadFunctions} from './source-harness.mjs'
 const js=ts.transpileModule(fs.readFileSync('lib/http/bounded-json.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText
 const {readBoundedJson,RequestBodyError}=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
 
-function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,reason='undeliverable',cookieJar={}}={}) {
+function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,reason='undeliverable',cookieJar={},catalog=async()=>null}={}) {
   const calls=[],tasks=[],meta=[],siteEvents=[]
   const {POST}=loadFunctions('app/api/send-to-mac/route.ts',['POST','campaignTags'],{
     NextResponse:{json:Response.json},
@@ -19,12 +19,14 @@ function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,r
     process:{env:{CRON_SECRET:'offline-only'}},
     consumePublicQuota:async()=>{if(unavailable)throw Error('offline');return ipAllowed},
     consumePublicSubjectQuota:async(subject,operation,limit,window)=>{calls.push({subject,operation,limit,window});return emailAllowed},
-    fetch:async(_url,options)=>{calls.push({send:true,deadline:Boolean(options.signal)});return Response.json({sent,reason})},
+    fetch:async(_url,options)=>{calls.push({send:true,deadline:Boolean(options.signal),body:JSON.parse(options.body)});return Response.json({sent,reason})},
     after:task=>{tasks.push(task)},trackSiteEvent:async event=>{siteEvents.push(event)},
     cookies:async()=>({get:name=>cookieJar[name]===undefined?undefined:{value:cookieJar[name]}}),
     TIKTOK_CLICK_ID_COOKIE:'ttclid',sendTikTokServerEvent:async()=>undefined,
     META_CLICK_ID_COOKIE:'mw_fbc',META_LEAD_EVENT_ID:/^send_to_mac_[0-9a-f-]{36}$/,
     sendMetaServerEvent:async input=>{meta.push(input);return {ok:true}},
+    WALLPAPER_PATH:/^\/wallpaper\/[a-z0-9-]+\/([a-z0-9-]+)$/i,
+    getPublicWallpaperByDetailSlug:catalog,wallpaperDetailPath:w=>`/wallpaper/nature/${w.id}`,
     console:{error:()=>undefined},crypto,
   })
   const runAfter=async()=>{for(const task of tasks.splice(0))await task()}
@@ -53,6 +55,21 @@ test('email requests bound bytes, canonicalize recipients and reflect delivery f
     assert.equal(failed.status,422)
     assert.equal((await failed.json()).error,reason==='undeliverable'?'undeliverable':'send_failed')
   }
+})
+
+test('the wallpaper named in the email comes from the catalog, never the caller',async()=>{
+  const send=async(catalog,wallpaperPath)=>{
+    const {POST,calls}=handler({catalog})
+    const response=await POST(request({email:'test@example.test',wallpaperName:'Call 555 0100 now',wallpaperPath}))
+    assert.equal(response.status,200)
+    return calls.find(call=>call.send).body
+  }
+  const catalog=async slug=>slug==='misty-lake'?{id:'misty-lake',name:'Misty Lake'}:null
+  assert.deepEqual(await send(catalog,'/wallpaper/call-555-0100/misty-lake'),{email:'test@example.test',wallpaperName:'Misty Lake',wallpaperPath:'/wallpaper/nature/misty-lake'})
+  // Unknown wallpaper, a path elsewhere, or no catalog: the link still goes out.
+  assert.deepEqual(await send(catalog,'/wallpaper/nature/unknown'),{email:'test@example.test'})
+  assert.deepEqual(await send(catalog,'https://example.test/x'),{email:'test@example.test'})
+  assert.deepEqual(await send(async()=>{throw Error('offline')},'/wallpaper/nature/misty-lake'),{email:'test@example.test'})
 })
 
 test('shared quota sends only an HMAC to the database',async()=>{

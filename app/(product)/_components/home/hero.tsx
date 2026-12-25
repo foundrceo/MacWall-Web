@@ -22,15 +22,37 @@ import { productFilms } from "@/lib/marketing-assets-urls"
 import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
 import { macwallCatalog, macwallSocialProof, macwallTrial } from "@/lib/macwall-site"
 import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
+import { cn } from "@/lib/utils"
 
 import { Feedback } from "./feedback.client"
 
 const reviews = macwallPricingCopy.reviews.items.filter((review) => review.featured)
+/** The pricing page's feature cards, as night tiles (owner, 2026-12-25). */
 const facts = [
-  { icon: CloudDownloadIcon, value: macwallSocialProof.downloadsLabel, label: "downloads" },
-  { icon: GridViewIcon, value: macwallCatalog.liveCountLabel, label: "live wallpapers" },
-  { icon: Clock01Icon, value: `${macwallTrial.hours}-hour`, label: "free trial" },
-  { icon: Infinity01Icon, value: "Pay once", label: "for Pro" },
+  {
+    icon: CloudDownloadIcon,
+    accent: "text-link-night",
+    value: macwallSocialProof.downloadsLabel,
+    label: "downloads",
+  },
+  {
+    icon: GridViewIcon,
+    accent: "text-accent-violet",
+    value: macwallCatalog.liveCountLabel,
+    label: "live wallpapers",
+  },
+  {
+    icon: Clock01Icon,
+    accent: "text-accent-orange",
+    value: `${macwallTrial.hours} hours`,
+    label: macwallTrial.requiresCard ? "free trial" : "free, no card",
+  },
+  {
+    icon: Infinity01Icon,
+    accent: "text-accent-yellow",
+    value: "Pay once",
+    label: "no subscription",
+  },
 ]
 
 /**
@@ -145,26 +167,31 @@ export function Hero({
             <Film {...productFilms.hero} fill fit="contain" priority controls="none" tone="dark" />
           </MacBookPro>
         </div>
-        <div className="pt-20 font-system md:pt-28">
-          <Feedback reviews={reviews} />
-        </div>
-        <ul className="mx-auto mt-9 grid max-w-page grid-cols-2 gap-x-3 gap-y-5 font-system text-[14px] text-night-soft md:mt-12 md:flex md:justify-between">
-          {facts.map(({ icon, value, label }) => (
-            <li key={label} className="flex flex-col items-center gap-2 text-center md:flex-row md:gap-2.5">
+        <ul className="mx-auto mt-12 grid max-w-page grid-cols-2 gap-2.5 font-system sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5">
+          {facts.map(({ icon, accent, value, label }) => (
+            <li
+              key={label}
+              className="rounded-tile-sm bg-night-tile p-5 squircle sm:rounded-tile sm:p-7"
+            >
               <HugeiconsIcon
                 icon={icon}
-                size={22}
-                strokeWidth={2.6}
-                className={icon === GridViewIcon ? "fill-current" : undefined}
+                strokeWidth={2}
                 aria-hidden
+                className={cn(
+                  "size-8 sm:size-10 [&_path]:fill-current [&_path]:[fill-opacity:0.14]",
+                  accent
+                )}
               />
-              <span>
-                <strong className="font-semibold text-night-ink max-[389px]:block">{value}</strong>{" "}
-                {label}
-              </span>
+              <p className="mt-4 text-[17px] leading-[1.4] font-semibold tracking-[-0.022em] sm:mt-5">
+                <span className="block text-night-ink">{value}</span>{" "}
+                <span className="block text-night-soft">{label}</span>
+              </p>
             </li>
           ))}
         </ul>
+        <div className="pt-20 font-system md:pt-28">
+          <Feedback reviews={reviews} />
+        </div>
         <FloatingBuyPill anchorId="hero-cta" avoidId="home-highlights-controls">
           <BuyPill
             tryLocation={`${tryLocation}_float`}

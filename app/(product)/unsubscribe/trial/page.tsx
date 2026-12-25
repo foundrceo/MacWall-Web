@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 
-import { StatusPage } from "@/components/commerce/status-page"
-import { StatusGlyph } from "@/components/commerce/status-marks"
-import { Action } from "@/components/product/action"
-import { unsubscribeTrialEmailByToken } from "@/lib/email/trial-unsubscribe"
+import { parseTrialUnsubscribeToken } from "@/lib/email/trial-unsubscribe"
+
+import { TrialUnsubscribe } from "./_components/trial-unsubscribe.client"
+import { UnsubscribeStatus } from "./_components/unsubscribe-status"
 
 export const dynamic = "force-dynamic"
 
@@ -14,40 +14,21 @@ export const metadata: Metadata = {
 
 /**
  * One-click unsubscribe from trial offers and reminders (the `?t=` token in
- * the email footer). The token is redeemed on the server as the page renders;
- * the page only reports the outcome, in the status layout.
+ * the email footer). Rendering only checks the token: mail scanners fetch
+ * links too, so the browser redeems it with a POST. `?result=` is where the
+ * form for browsers without JavaScript lands.
  */
 export default async function TrialUnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ t?: string }>
+  searchParams: Promise<{ t?: string; result?: string }>
 }) {
-  const { t } = await searchParams
-  const result = await unsubscribeTrialEmailByToken(t)
-
-  const title = result.ok
-    ? "Unsubscribed"
-    : result.error === "update_failed"
-      ? "Could not unsubscribe"
-      : "Invalid unsubscribe link"
-
-  const body = result.ok
-    ? "You will not get more MacWall offers or reminders at this address. Receipts and license emails still arrive."
-    : result.error === "update_failed"
-      ? "Try the link again, or email support@macwall.app."
-      : "That link is missing or expired. If mail keeps arriving, write to support@macwall.app."
-
-  return (
-    <StatusPage
-      mark={<StatusGlyph kind={result.ok ? "mail" : "warning"} />}
-      title={title}
-      actions={
-        <Action href="/" variant="link" chevron>
-          Go to macwall.app
-        </Action>
-      }
-    >
-      <p>{body}</p>
-    </StatusPage>
-  )
+  const { t, result } = await searchParams
+  if (result === "done" || result === "failed") {
+    return <UnsubscribeStatus state={result} />
+  }
+  if (!t || !(await parseTrialUnsubscribeToken(t))) {
+    return <UnsubscribeStatus state="invalid" />
+  }
+  return <TrialUnsubscribe token={t} />
 }

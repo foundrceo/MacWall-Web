@@ -109,6 +109,9 @@ async function fetchUsdPerPresentmentUnit(
         additionalHeaders: {
           "Stripe-Version": FX_QUOTES_PREVIEW_VERSION,
         },
+        // Stripe's own limit is 80 s with retries; the catch has a fallback.
+        timeout: 3000,
+        maxNetworkRetries: 0,
       }
     )) as FxQuoteResponse
 

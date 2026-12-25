@@ -20,6 +20,12 @@ export const CONVERSION_PROMO_CODES = [
 
 export type ConversionPromoCode = (typeof CONVERSION_PROMO_CODES)[number]
 
+/**
+ * A Mac's own single-use offer code from the app's `offer-codes` function: MW
+ * plus 10 unambiguous letters/digits (CODE_ALPHABET in its ladder.ts).
+ */
+const APP_OFFER_CODE = /^MW[A-HJ-NP-Z2-9]{10}$/
+
 const ALLOWLIST = new Set<string>(CONVERSION_PROMO_CODES)
 
 const TIMED_PROMOS = new Set(["X9K4Q2MH", "R7N2WP8J", "T4V8CL6Y", "B3H9KF5Q", "SFM6TCBY"])
@@ -68,6 +74,8 @@ export function normalizeConversionPromo(
   // A Discord member's personal code (the MacWall bot): Stripe enforces its
   // 24-hour expiry and one use, like friend codes.
   if (isDiscordMemberCode(code)) return code
+  // Stripe enforces the expiry and one use of these too.
+  if (APP_OFFER_CODE.test(code)) return code
   if (!code || !ALLOWLIST.has(code)) return null
   if (TIMED_PROMOS.has(code) && !timedOfferIsOpen(code, offerUntil, Date.now())) {
     return FLOOR_PROMO

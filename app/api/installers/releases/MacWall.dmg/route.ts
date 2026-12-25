@@ -19,6 +19,20 @@ const PRESIGN_SECONDS = 60 * 60
 const VERSION_RE = /^\d+\.\d+\.\d+$/
 
 /**
+ * The latest release's CDN URL, kept in this isolate for 2 minutes (as long as
+ * version.json's route keeps its documents), so a download doesn't wait for R2
+ * and the CDN each time.
+ */
+const LATEST_TTL_MS = 120_000
+let latestCdn: { url: string; expiresAt: number } | null = null
+
+function redirectToCdn(url: string) {
+  const response = NextResponse.redirect(url, 302)
+  response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300")
+  return response
+}
+
+/**
  * The release's copy on cdn.macwall.app (`wallpaper-catalog` bucket,
  * `releases/MacWall-X.Y.Z.dmg`, uploaded by `scripts/release/upload-release.sh`
  * in MacWall-App). Cloudflare's edge serves it with byte ranges, so a dropped
@@ -49,20 +63,25 @@ async function latestVersion(): Promise<string> {
  */
 export async function GET(request: NextRequest) {
   const pinned = request.nextUrl.searchParams.get("version")?.trim() ?? ""
+  const isPinned = VERSION_RE.test(pinned)
+  if (!isPinned && latestCdn && latestCdn.expiresAt > Date.now()) {
+    return redirectToCdn(latestCdn.url)
+  }
   const latest = await latestVersion()
   try {
-    const cdn = await cdnInstallerUrl(VERSION_RE.test(pinned) ? pinned : latest)
+    const cdn = await cdnInstallerUrl(isPinned ? pinned : latest)
     if (cdn) {
-      const response = NextResponse.redirect(cdn, 302)
-      response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300")
-      return response
+      if (!isPinned) {
+        latestCdn = { url: cdn, expiresAt: Date.now() + LATEST_TTL_MS }
+      }
+      return redirectToCdn(cdn)
     }
   } catch {
     // Fall through to R2.
   }
 
   let key = DMG_KEY
-  if (VERSION_RE.test(pinned) && pinned !== latest) {
+  if (isPinned && pinned !== latest) {
     // An older or staged version: only its own file. The latest DMG would fail
     // the app's version check and be downloaded again and again.
     if (!(await r2InstallersExists(`releases/MacWall-${pinned}.dmg`))) {

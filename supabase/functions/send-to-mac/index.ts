@@ -63,7 +63,8 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
-  const block = await marketingBlockReason(supabase, email)
+  // When the check fails, still send the link they asked for, without the reminder.
+  const block = await marketingBlockReason(supabase, email).catch(() => "suppressed")
   let skipReminder = block === "converted"
   if (block === "invalid_address" || block === "no_mail_domain") {
     return Response.json({ ok: true, sent: false, reason: "undeliverable" })

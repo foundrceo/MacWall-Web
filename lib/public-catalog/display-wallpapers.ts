@@ -1,5 +1,7 @@
 import "server-only"
 
+import { unstable_noStore as noStore } from "next/cache"
+
 import { listPublicWallpapersForCollections } from "@/lib/public-catalog/fetch"
 import {
   buildDisplayIndex,
@@ -57,6 +59,7 @@ export async function loadMacbookHub(
 export async function loadDisplayIndex(): Promise<DisplayIndexData> {
   const catalog = await listPublicWallpapersForCollections().catch(
     (error: unknown) => {
+      noStore() // Shown once, never cached: the next visit tries again.
       console.error("[display index] catalog unavailable", error)
       return null
     }

@@ -81,3 +81,33 @@ test("social images use the preview build while CDN images keep their origin", (
   const cdn = "https://cdn.macwall.app" + path
   assert.equal(socialImageTarget(cdn), cdn)
 })
+
+test("SEO check reads ready-made previews and wants byte ranges from our own files", () => {
+  const mediaUrls = new Map()
+  const failures = []
+  const globals = {
+    origin: "http://localhost:3000",
+    CANONICAL_ORIGIN: "https://macwall.app",
+    mediaUrls,
+    walkJson: () => {},
+    fail: (...args) => failures.push(args),
+  }
+  const { collectMedia, needsByteRanges } = loadFunctions(
+    checker,
+    ["collectMedia", "isOwnUrl", "needsByteRanges"],
+    globals
+  )
+  const page = "/wallpaper/anime/gojo-close-up"
+  const rail =
+    "https://cdn.macwall.app/cdn-cgi/media/mode=video/videos/other.mp4"
+  collectMedia(
+    page,
+    `<video src="/previews/gojo-close-up.mp4"></video><video src="${rail}"></video>`,
+    []
+  )
+  assert.deepEqual([...mediaUrls], [["/previews/gojo-close-up.mp4", page]])
+  assert.deepEqual(failures, [])
+  assert.equal(needsByteRanges("/previews/gojo-close-up.mp4"), true)
+  assert.equal(needsByteRanges("https://macwall.app/media/home/a.mp4"), true)
+  assert.equal(needsByteRanges(rail), false)
+})

@@ -106,6 +106,8 @@ export async function POST(request: Request) {
     const message =
       error instanceof Error ? error.message : "Multipart upload failed"
     console.error("[community] multipart failed:", message)
-    return NextResponse.json({ error: message }, { status: 400 })
+    // Storage errors carry the key and R2's XML: log them, don't send them.
+    // Still 400: the app picks its fallback by status.
+    return bad(400, message.startsWith("R2 ") ? "multipart_failed" : message)
   }
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react"
 
 import { CheckGlyph, CommerceGlyph } from "@/components/commerce/glyphs"
 import { actionVariants } from "@/components/product/action"
@@ -39,6 +39,7 @@ type PreparedVideo = {
 const ERROR_COPY: Record<string, string> = {
   rate_limited: "Too many uploads from this network. Wait a bit and try again.",
   quota_unavailable: "Uploads are temporarily unavailable. Try again shortly.",
+  turnstile_required: "Finish the check above the button before uploading.",
   turnstile_failed: "The check didn’t go through. Try it again.",
   turnstile_unavailable: "The check couldn’t be reached. Try again shortly.",
   presign_failed: "Couldn’t start the upload. Try again shortly.",
@@ -210,7 +211,16 @@ export function UploadForm({
   const [creditUrl, setCreditUrl] = useState("")
   const [email, setEmail] = useState("")
   const [rights, setRights] = useState(false)
+  // The page is cached, so the key it was rendered with can be missing.
+  const [siteKey, setSiteKey] = useState(turnstileSiteKey)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [challenge, setChallenge] = useState(0)
+
+  // A Turnstile token works once: ask for a new one after every attempt.
+  function renewChallenge() {
+    setTurnstileToken(null)
+    setChallenge((current) => current + 1)
+  }
 
   async function takeFile(file: File | undefined) {
     if (!file) return
@@ -272,8 +282,10 @@ export function UploadForm({
       setError(fieldErrors[0].message)
       return
     }
-    if (turnstileSiteKey && !turnstileToken) {
-      setError("Finish the check above the button before uploading.")
+    if (siteKey && !turnstileToken) {
+      setError(ERROR_COPY.turnstile_required)
+      // The script never loaded, so there is no check to finish: try again.
+      if (!turnstileApi()) renewChallenge()
       return
     }
     const ext = videoExtensionFromName(video.file.name)
@@ -300,10 +312,15 @@ export function UploadForm({
       const signed = (await signResponse.json()) as {
         error?: string
         fieldErrors?: SubmissionFieldError[]
+        siteKey?: string
         id?: string
         claimToken?: string
         video?: { uploadUrl: string; contentType: string }
         poster?: { uploadUrl: string; contentType: string }
+      }
+      if (signResponse.status === 428 && signed.siteKey) {
+        setSiteKey(signed.siteKey)
+        throw new Error("turnstile_required")
       }
       if (
         !signResponse.ok ||
@@ -371,6 +388,7 @@ export function UploadForm({
           ? (caught.fieldErrors as SubmissionFieldError[] | undefined)
           : undefined
       setError(messageFor(code, fieldErrors))
+      renewChallenge()
       setPhase("edit")
     }
   }
@@ -413,6 +431,7 @@ export function UploadForm({
               setTags("")
               setRights(false)
               setProgress(0)
+              renewChallenge()
             }}
           >
             Submit another
@@ -613,8 +632,12 @@ export function UploadForm({
         </label>
       </fieldset>
 
-      {turnstileSiteKey ? (
-        <TurnstileField siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
+      {siteKey ? (
+        <TurnstileField
+          key={challenge}
+          siteKey={siteKey}
+          onToken={setTurnstileToken}
+        />
       ) : null}
 
       {busy ? (
@@ -675,17 +698,42 @@ function TurnstileField({
   siteKey: string
   onToken: (token: string | null) => void
 }) {
-  const started = useRef(false)
+  const node = useRef<HTMLDivElement>(null)
 
-  return (
-    <div
-      ref={(node) => {
-        if (!node || started.current) return
-        started.current = true
-        void mountTurnstile(node, siteKey, onToken)
-      }}
-    />
-  )
+  useEffect(() => {
+    let gone = false
+    let remove: (() => void) | null = null
+    // A replaced widget must not clear the token of the one after it.
+    const report = (token: string | null) => {
+      if (!gone) onToken(token)
+    }
+    loadTurnstile()
+      .then(() => {
+        const api = turnstileApi()
+        if (gone || !api || !node.current) return
+        const id = api.render(node.current, {
+          sitekey: siteKey,
+          theme: "light",
+          callback: (token) => report(token),
+          "expired-callback": () => report(null),
+          "error-callback": () => report(null),
+        })
+        remove = () => {
+          try {
+            api.remove(id)
+          } catch {
+            // The widget is already gone.
+          }
+        }
+      })
+      .catch(() => report(null))
+    return () => {
+      gone = true
+      remove?.()
+    }
+  }, [siteKey, onToken])
+
+  return <div ref={node} />
 }
 
 type TurnstileRenderApi = {
@@ -699,31 +747,17 @@ type TurnstileRenderApi = {
       "error-callback"?: () => void
     }
   ) => string
+  remove: (widgetId: string) => void
 }
 
-async function mountTurnstile(
-  node: HTMLDivElement,
-  siteKey: string,
-  onToken: (token: string | null) => void
-) {
-  await loadTurnstile()
-  const turnstile = (window as Window & { turnstile?: TurnstileRenderApi })
-    .turnstile
-  turnstile?.render(node, {
-    sitekey: siteKey,
-    theme: "light",
-    callback: (token) => onToken(token),
-    "expired-callback": () => onToken(null),
-    "error-callback": () => onToken(null),
-  })
+function turnstileApi(): TurnstileRenderApi | undefined {
+  return (window as Window & { turnstile?: TurnstileRenderApi }).turnstile
 }
 
 let turnstileScript: Promise<void> | null = null
 
 function loadTurnstile(): Promise<void> {
-  if ((window as Window & { turnstile?: TurnstileRenderApi }).turnstile) {
-    return Promise.resolve()
-  }
+  if (turnstileApi()) return Promise.resolve()
   if (turnstileScript) return turnstileScript
   turnstileScript = new Promise((resolve, reject) => {
     const script = document.createElement("script")
@@ -731,7 +765,10 @@ function loadTurnstile(): Promise<void> {
       "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
     script.async = true
     script.onload = () => resolve()
-    script.onerror = () => reject(new Error("turnstile_load_failed"))
+    script.onerror = () => {
+      turnstileScript = null
+      reject(new Error("turnstile_load_failed"))
+    }
     document.head.appendChild(script)
   })
   return turnstileScript

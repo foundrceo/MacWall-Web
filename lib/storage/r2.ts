@@ -339,6 +339,25 @@ export async function r2ObjectExists(key: string): Promise<boolean> {
   return response.ok
 }
 
+/** Signed HEAD against the private R2 API: size and upload time. */
+export async function r2ObjectInfo(
+  key: string
+): Promise<{ sizeBytes: number | null; lastModifiedMs: number | null }> {
+  const { client, config } = requireR2()
+  const response = await client.fetch(objectEndpoint(config, key), {
+    signal: AbortSignal.timeout(15000),
+    method: "HEAD",
+  })
+  if (!response.ok) {
+    throw new Error(`R2 head failed for ${key} (HTTP ${response.status}).`)
+  }
+  return {
+    sizeBytes: Number(response.headers.get("content-length")) || null,
+    lastModifiedMs:
+      Date.parse(response.headers.get("last-modified") ?? "") || null,
+  }
+}
+
 /**
  * Server-side copy within the catalog bucket (`x-amz-copy-source`).
  * Idempotent when the destination already exists.

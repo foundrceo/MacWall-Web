@@ -190,12 +190,15 @@ const contentMergeRedirects = Object.entries(CONTENT_MERGES).flatMap(
   }
 )
 
-const blogMergeRedirects = Object.entries(BLOG_MERGES).map(
-  ([slug, destination]) => ({
-    source: `/blog/${slug}`,
-    destination,
-    permanent: true,
-  })
+const blogMergeRedirects = Object.entries(BLOG_MERGES).flatMap(
+  ([slug, destination]) => [
+    { source: `/blog/${slug}`, destination, permanent: true },
+    {
+      source: `/blog/${slug}.md`,
+      destination: `${destination}.md`,
+      permanent: true,
+    },
+  ]
 )
 
 const nextConfig = {
@@ -498,6 +501,13 @@ const nextConfig = {
                   value: "max-age=63072000; includeSubDomains; preload",
                 },
                 { key: "X-Frame-Options", value: "SAMEORIGIN" },
+                // Enforced: the site never needs these. The full policy stays
+                // report-only below.
+                {
+                  key: "Content-Security-Policy",
+                  value:
+                    "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+                },
               ]),
           {
             key: "Permissions-Policy",

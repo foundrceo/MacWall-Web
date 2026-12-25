@@ -154,7 +154,8 @@ export function wallpaperCategoryGalleryJsonLd(input: {
 }
 
 /**
- * Detail page structured data: breadcrumbs, WebPage, ImageObject, VideoObject.
+ * Detail page structured data: breadcrumbs, WebPage, ImageObject, and a
+ * VideoObject when the page has a playable preview.
  *
  * The VideoObject has no `contentUrl`: the only fetchable file today is the
  * full-resolution master, which is never published here. It has no
@@ -192,6 +193,10 @@ export function wallpaperDetailPageJsonLd(input: {
       ? organizationRef(origin)
       : null
   const creditText = namedAuthor ?? (isOriginal ? macwall.name : null)
+
+  // No preview (a file too big to shrink): the page shows only the poster, so
+  // it must not describe a video.
+  const hasVideo = Boolean(wallpaper.videoUrl)
 
   const imageObject: Record<string, unknown> = {
     "@type": "ImageObject",
@@ -241,10 +246,10 @@ export function wallpaperDetailPageJsonLd(input: {
         isPartOf: { "@id": ids.website },
         publisher: organizationRef(origin),
         primaryImageOfPage: { "@id": `${url}#thumbnail` },
-        video: { "@id": `${url}#video` },
+        ...(hasVideo ? { video: { "@id": `${url}#video` } } : {}),
       },
       imageObject,
-      videoObject,
+      ...(hasVideo ? [videoObject] : []),
     ],
   } as const
 }

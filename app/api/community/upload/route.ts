@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { readBoundedJson, RequestBodyError } from "@/lib/http/bounded-json"
 import { consumePublicQuota } from "@/lib/http/public-quota"
 
+import { communityUploadAlreadySubmitted } from "@/lib/community/community-multipart"
 import {
   COMMUNITY_VIDEO_CONTENT_TYPES,
   validateVideoExtension,
@@ -96,6 +97,9 @@ export async function POST(request: Request) {
   const thumbKey = `community-pending/${uploadId}/thumb.jpg`
 
   try {
+    if (await communityUploadAlreadySubmitted(uploadId)) {
+      return bad(409, "already_submitted")
+    }
     // Content-Type is signed, so the client PUT must send the same one. No other
     // headers are signed.
     const [videoUploadUrl, thumbUploadUrl] = await Promise.all([

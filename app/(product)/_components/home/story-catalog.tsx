@@ -13,31 +13,30 @@ import { Action } from "@/components/product/action"
 import { Container, Section } from "@/components/product/layout"
 import { Film } from "@/components/product/film.client"
 import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
-import { MacBookKeyboard, MacBookPro } from "@/components/product/macbook-pro"
+import { MacBookPro } from "@/components/product/macbook-pro"
 import { Em, StoryHeader } from "@/components/product/story-header"
 import { productFilms } from "@/lib/marketing-assets-urls"
 import { macwall, macwallCatalog } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
 // Lead with the landscape on phones; centre it between the other two on desktop.
+// The posters are 960px cuts, enough for these small frames. Leave out
+// posterPhone, or Film loads the full-size videos on desktop.
 const SHOTS = [
   {
     category: "Nature",
-    film: productFilms.hills,
-    Frame: MacBookKeyboard,
-    position: "md:order-2 md:w-[36%]",
+    film: { ...productFilms.hills, poster: "/media/home/HomeScreen3-960.avif" },
+    position: "md:order-2",
   },
   {
     category: "Cars",
-    film: productFilms.blossoms,
-    Frame: MacBookPro,
-    position: "md:order-1 md:w-[30%]",
+    film: { ...productFilms.blossoms, poster: "/media/home/HomeScreen2-960.avif" },
+    position: "md:order-1",
   },
   {
     category: "Anime",
-    film: productFilms.halo,
-    Frame: MacBookPro,
-    position: "md:order-3 md:w-[30%]",
+    film: { ...productFilms.halo, poster: "/media/home/HomeScreen5-960.avif" },
+    position: "md:order-3",
   },
 ]
 
@@ -115,14 +114,14 @@ export function StoryCatalog() {
             tabIndex={0}
             className="flex snap-x snap-mandatory scroll-px-[6.25vw] items-end gap-3 overflow-x-auto overscroll-x-contain px-[6.25vw] pb-1 scrollbar-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action md:justify-between md:gap-0 md:overflow-visible md:px-0 md:pb-0"
           >
-            {SHOTS.map(({ category, film, Frame, position }) => (
+            {SHOTS.map(({ category, film, position }) => (
               <figure
                 key={category}
-                className={cn("w-[87.5vw] shrink-0 snap-start md:shrink", position)}
+                className={cn("w-[87.5vw] shrink-0 snap-start md:w-[32%] md:shrink", position)}
               >
-                <Frame screen="wide">
+                <MacBookPro screen="wide">
                   <Film {...film} fill fit="contain" tone="dark" />
-                </Frame>
+                </MacBookPro>
                 <figcaption className="mt-3 flex h-11 items-center justify-center font-system text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] md:mt-4 md:h-9">
                   {category}
                 </figcaption>

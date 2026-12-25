@@ -43,11 +43,23 @@ const TRACKING_PARAMS = new Set([
   "gclid",
   "gbraid",
   "wbraid",
+  "gad_source",
+  "gad_campaignid",
+  "dclid",
+  "srsltid",
   "fbclid",
   "ttclid",
   "msclkid",
   "twclid",
   "li_fat_id",
+  "igsh",
+  "igshid",
+  "yclid",
+  "epik",
+  "rdt_cid",
+  "oppref",
+  "mc_cid",
+  "mc_eid",
   "ref",
   "via",
   "atp",
@@ -129,6 +141,31 @@ export function withoutAmpParam(url: URL): URL | null {
   return next
 }
 
+/**
+ * What vulnerability scanners ask for (`/wp-login.php`, `/.env.local`). No page
+ * or redirect of this site looks like these.
+ */
+export function isScannerProbe(pathname: string): boolean {
+  return (
+    /\.(?:php\d?|aspx?|jsp|cgi|env|sql|bak)$/i.test(pathname) ||
+    /^\/(?:wp-(?:admin|content|includes|json)|\.git|\.env)(?:[/.]|$)/i.test(
+      pathname
+    )
+  )
+}
+
+/** A plain 404 for a scanner, instead of rendering the not-found page. */
+export function scannerProbeResponse(): Response {
+  return new Response("Not found", {
+    status: 404,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+      "X-Robots-Tag": "noindex",
+    },
+  })
+}
+
 /** A 308 to a site path, keeping the query. */
 export function permanentRedirect(
   origin: string,
@@ -203,9 +240,13 @@ a:first-child{background:#fff;color:#000}
 /** Files written by scripts/generate-og-images.mjs. */
 const HASHED_SHARE_IMAGE = /^\/og\/[a-z0-9-]+\.[a-f0-9]{10}\.jpg$/
 
-/** `public/` folders and app icons that vinext serves with `max-age=0`. */
+/**
+ * `public/` folders and app icons that vinext serves with `max-age=0`.
+ * `/tools` holds pages too, so only its pictures count. A changed picture needs
+ * a new file name, or returning visitors keep the old one for up to a day.
+ */
 const PUBLIC_ASSET =
-  /^\/(?:(?:hero|how|install|reviews|screenshots|images|favicon_io|blog\/thumbs|blog\/vs)\/[^/].*|MacWall\.png|favicon\.ico|icon\.png|apple-icon\.png)$/
+  /^\/(?:(?:hero|how|install|reviews|screenshots|images|media|previews|brand|email|favicon_io|blog\/thumbs|blog\/vs)\/[^/].*|tools\/[^/]+\.(?:jpg|png|webp|avif)|MacWall\.png|og-share\.jpg|Img\.png|Settings\.jpg|favicon\.ico|icon\.png|apple-icon\.png)$/
 
 /**
  * Browser caching for static files. vinext serves `public/` with `max-age=0`
@@ -293,6 +334,79 @@ export type EdgeCache = {
   put(key: string, response: Response): Promise<void>
 }
 
+type EdgeEntry = {
+  key: string
+  /** Only an answer of this type is kept. */
+  contentType: string
+}
+
+/**
+ * The colo cache entry for a request vinext answers again every time: public
+ * JSON that depends only on the URL, and next/image pictures. Null for
+ * everything else. Pictures are kept per format (they vary on `Accept`) and per
+ * deploy (`version`), so a deploy that changes one starts fresh.
+ */
+export function edgeCacheEntry(
+  request: { method: string; headers: Pick<Headers, "get" | "has"> },
+  url: URL,
+  version: string
+): EdgeEntry | null {
+  if (request.method !== "GET" || request.headers.has("authorization")) {
+    return null
+  }
+  const { origin, pathname, search } = url
+  if (pathname === "/_next/image") {
+    const accept = request.headers.get("accept") ?? ""
+    // The same choice vinext makes.
+    const format =
+      ["avif", "webp"].find((type) => accept.includes(`image/${type}`)) ??
+      "jpeg"
+    return {
+      key: `${origin}/__edge/${version}/${format}${pathname}${search}`,
+      // A failed conversion sends the original file; that one isn't kept.
+      contentType: `image/${format}`,
+    }
+  }
+  if (
+    pathname === "/api/wallpapers" ||
+    pathname === "/api/discord/members" ||
+    // Without `?c=` the prices are the visitor's own.
+    (pathname === "/api/pricing" && /^\?c=[A-Z]{2}$/.test(search))
+  ) {
+    return {
+      key: `${origin}/__edge${pathname}${search}`,
+      contentType: "application/json",
+    }
+  }
+  return null
+}
+
+/** Answers from the colo's cache, else loads and keeps a copy for its own max-age. */
+export async function readThroughEdge(
+  { key, contentType }: EdgeEntry,
+  cache: EdgeCache | null,
+  load: () => Promise<Response>,
+  waitUntil: (promise: Promise<unknown>) => void
+): Promise<Response> {
+  const hit = await cache?.match(key).catch(() => undefined)
+  if (hit?.ok) return hit
+  const response = await load()
+  const { headers } = response
+  if (
+    cache &&
+    response.status === 200 &&
+    headers.get("content-type")?.startsWith(contentType) &&
+    /\b(?:s-maxage|max-age)=[1-9]/.test(headers.get("cache-control") ?? "") &&
+    !headers.has("set-cookie")
+  ) {
+    const copy = new Response(response.clone().body, response)
+    // The key already says everything the answer varies on.
+    copy.headers.delete("vary")
+    waitUntil(cache.put(key, copy).catch(() => undefined))
+  }
+  return response
+}
+
 const PATHS_CACHE_SECONDS = 600
 const PATHS_MEMO_MS = 60_000
 const PATHS_FAILURE_MEMO_MS = 30_000
@@ -353,24 +467,29 @@ export function createCatalogPathsLoader() {
   ): Promise<CatalogPathsPayload | null> {
     const now = options.now ?? Date.now()
     if (memo && memo.expiresAt > now) return memo.payload
-    inflight ??= load(options)
-      .catch((error: unknown) => {
-        console.error(
-          "catalog paths unavailable:",
-          error instanceof Error ? error.message : error
-        )
-        return null
-      })
-      .then((payload) => {
-        memo = {
-          payload,
-          expiresAt: now + (payload ? PATHS_MEMO_MS : PATHS_FAILURE_MEMO_MS),
-        }
-        return payload
-      })
-      .finally(() => {
-        inflight = null
-      })
+    if (!inflight) {
+      inflight = load(options)
+        .catch((error: unknown) => {
+          console.error(
+            "catalog paths unavailable:",
+            error instanceof Error ? error.message : error
+          )
+          return null
+        })
+        .then((payload) => {
+          memo = {
+            payload,
+            expiresAt: now + (payload ? PATHS_MEMO_MS : PATHS_FAILURE_MEMO_MS),
+          }
+          return payload
+        })
+        .finally(() => {
+          inflight = null
+        })
+      // Other requests wait on this too, so it must outlive the visitor who
+      // started it.
+      options.waitUntil(inflight)
+    }
     return inflight
   }
 }

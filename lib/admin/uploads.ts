@@ -4,9 +4,10 @@ import { revalidateTag } from "next/cache"
 import { after } from "next/server"
 
 import { probeHasAudio } from "@/lib/catalog/has-audio"
+import { COMMUNITY_MAX_VIDEO_BYTES } from "@/lib/community/submit-validation"
 import { getR2PublicBaseUrl } from "@/lib/env/catalog-storage"
 import { notifyCommunityUploadReviewed } from "@/lib/push/notify-visitor"
-import { r2CopyObject, r2PresignGetUrl } from "@/lib/storage/r2"
+import { r2CopyObject, r2ObjectInfo, r2PresignGetUrl } from "@/lib/storage/r2"
 import { ipKeywordFlags } from "@/lib/admin/ip-flags"
 import {
   approvalWarnings,
@@ -153,6 +154,31 @@ async function findSameFileUploads(
   )
 }
 
+/** The app submits after both files are up; this covers clock drift. */
+const SUBMIT_CLOCK_SLACK_MS = 2 * 60_000
+
+/**
+ * Refuses files that were replaced after submission, or outgrew the limit.
+ * The console shows these messages to the moderator as they are.
+ */
+async function assertSubmittedFiles(upload: AdminCommunityUpload) {
+  const [video, thumb] = await Promise.all([
+    r2ObjectInfo(upload.videoKey),
+    r2ObjectInfo(upload.thumbKey),
+  ])
+  const latest = Date.parse(upload.createdAt) + SUBMIT_CLOCK_SLACK_MS
+  if ([video, thumb].some((file) => (file.lastModifiedMs ?? 0) > latest)) {
+    throw new Error(
+      "The files were replaced after this was submitted, so it can't be approved. Reject it and ask for a new upload."
+    )
+  }
+  if ((video.sizeBytes ?? 0) > COMMUNITY_MAX_VIDEO_BYTES) {
+    throw new Error(
+      "This video is over the 300 MB limit, so it can't be approved."
+    )
+  }
+}
+
 /** Thrown when approving needs the moderator to confirm the checks first. */
 export class ApprovalChecksError extends Error {
   constructor(readonly warnings: string[]) {
@@ -264,6 +290,7 @@ export async function approveCommunityUpload(
     upload.videoKey
   )
 
+  await assertSubmittedFiles(upload)
   await Promise.all([
     r2CopyObject(upload.videoKey, videoKey),
     r2CopyObject(upload.thumbKey, thumbKey),

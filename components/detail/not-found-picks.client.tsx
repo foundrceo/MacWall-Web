@@ -2,45 +2,44 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
+import { useEffect, useState } from "react"
 
 import { CatalogImage } from "@/components/catalog/catalog-image"
 import { Action } from "@/components/product/action"
 import { Container, Section } from "@/components/product/layout"
 
-export type NotFoundPick = {
-  href: string
-  name: string
-  thumbUrl: string
+type Picks = {
+  /** The category in the URL; null for the most-liked across the catalog. */
+  slug: string | null
+  name: string | null
+  picks: { href: string; name: string; thumbUrl: string }[]
 }
 
 /**
- * Popular wallpapers for a missing detail page, from the category in its
- * URL (the legacy WallpaperNotFoundPicks logic). Not-found boundaries get no
- * params, so the server sends every category's picks and this reads the
- * category from the route (SSR included). Cards match WallpaperCard's look.
+ * Popular wallpapers for a missing detail page, from the category in its URL.
+ * Not-found boundaries get no params, so this reads the category from the
+ * route. It fetches the picks because the boundary's props travel with every
+ * detail page that does exist. Cards match WallpaperCard's look.
  */
-export function NotFoundPicks({
-  categorySlugs,
-  categoryNames,
-  picksByCategory,
-  popular,
-}: {
-  /** Current and retired category slugs → current slug. */
-  categorySlugs: Record<string, string>
-  /** Current slug → display name. */
-  categoryNames: Record<string, string>
-  picksByCategory: Record<string, NotFoundPick[]>
-  /** Most-liked across the catalog, for URLs with no known category. */
-  popular: NotFoundPick[]
-}) {
+export function NotFoundPicks() {
   const params = useParams<{ category?: string }>()
-  const requested =
-    typeof params?.category === "string" ? params.category.toLowerCase() : ""
-  const slug = categorySlugs[requested]
-  const categoryPicks = slug ? picksByCategory[slug] : undefined
-  const name = categoryPicks?.length ? categoryNames[slug] : undefined
-  const picks = name && categoryPicks ? categoryPicks : popular
-  if (picks.length === 0) return null
+  const requested = typeof params?.category === "string" ? params.category : ""
+  const [found, setFound] = useState<Picks | null>(null)
+
+  useEffect(() => {
+    const request = new AbortController()
+    fetch(`/api/wallpapers/picks?category=${encodeURIComponent(requested)}`, {
+      signal: request.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((picks: Picks | null) => setFound(picks))
+      // The page reads fine without them.
+      .catch(() => {})
+    return () => request.abort()
+  }, [requested])
+
+  if (!found?.picks.length) return null
+  const { slug, name, picks } = found
 
   return (
     <Section tone="alt" aria-labelledby="not-found-picks">

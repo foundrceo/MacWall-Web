@@ -50,7 +50,9 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
     headers,
     body: request.method === "POST" ? await request.arrayBuffer() : undefined,
     cache: "no-store",
-  })
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!upstream) return new Response(null, { status: 504 })
   const out = new Headers()
   for (const name of RETURN) {
     const value = upstream.headers.get(name)

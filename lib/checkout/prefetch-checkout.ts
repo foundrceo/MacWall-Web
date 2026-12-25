@@ -112,12 +112,27 @@ export function parseCheckoutHrefParams(href: string): CheckoutHrefParams | null
   }
 }
 
+/** Terms that change what Stripe charges. */
+type OfferTerms = { promo?: string | null; until?: string | null }
+
 /**
  * Cache key includes Affonso referral + lead email so a session created
- * without email is never reused after we learn who the buyer is.
+ * without email is never reused after we learn who the buyer is, and promo +
+ * until so a session is never reused at a different price.
  */
-function cacheKey(offer: string, affonsoReferral: string, email: string): string {
-  return `${offerKey(offer)}::${affonsoReferral}::${email}`
+function cacheKey(
+  offer: string,
+  affonsoReferral: string,
+  email: string,
+  terms: OfferTerms = {}
+): string {
+  return [
+    offerKey(offer),
+    affonsoReferral,
+    email,
+    terms.promo?.trim() ?? "",
+    terms.until?.trim() ?? "",
+  ].join("::")
 }
 
 export function offerSlugFromCheckoutHref(href: string): string | null {
@@ -134,11 +149,12 @@ function resolveVisitorId(explicit?: string | null): string {
 
 export function getPrefetchedCheckoutUrl(
   offer: string,
-  email?: string | null
+  email?: string | null,
+  terms: OfferTerms = {}
 ): string | null {
   const referral = readAffonsoReferralCookie()
   const leadEmail = resolveLeadEmail(email)
-  const key = cacheKey(offer, referral, leadEmail)
+  const key = cacheKey(offer, referral, leadEmail, terms)
   const hit = cache.get(key)
   if (!hit) return null
   if (hit.expiresAt <= Date.now()) {
@@ -200,8 +216,8 @@ export function prefetchCheckoutSession(
   const referralAtStart = readAffonsoReferralCookie()
   const email = resolveLeadEmail(options.email)
   const visitorId = resolveVisitorId(options.visitorId)
-  const key = cacheKey(slug, referralAtStart, email)
-  const existing = getPrefetchedCheckoutUrl(slug, email)
+  const key = cacheKey(slug, referralAtStart, email, options)
+  const existing = getPrefetchedCheckoutUrl(slug, email, options)
   if (existing) return Promise.resolve({ ok: true, url: existing })
 
   if (!options.force && isCoolingDown(key)) {
@@ -291,12 +307,13 @@ export function prefetchCheckoutSession(
 
 export function takePrefetchedCheckoutUrl(
   offer: string,
-  email?: string | null
+  email?: string | null,
+  terms: OfferTerms = {}
 ): string | null {
   const referral = readAffonsoReferralCookie()
   const leadEmail = resolveLeadEmail(email)
-  const key = cacheKey(offer, referral, leadEmail)
-  const url = getPrefetchedCheckoutUrl(offer, leadEmail)
+  const key = cacheKey(offer, referral, leadEmail, terms)
+  const url = getPrefetchedCheckoutUrl(offer, leadEmail, terms)
   if (!url) return null
   // One-shot: avoid two tabs/clicks sharing the same session accidentally.
   cache.delete(key)
@@ -379,11 +396,11 @@ async function resolveCheckoutUrlForClick(
   await waitForAffonsoReferralIfLanding(1500)
 
   const email = resolveLeadEmail(options.email)
-  const ready = takePrefetchedCheckoutUrl(offer, email)
+  const ready = takePrefetchedCheckoutUrl(offer, email, options)
   if (ready) return { ok: true, url: ready }
 
   const referral = readAffonsoReferralCookie()
-  const key = cacheKey(offer, referral, email)
+  const key = cacheKey(offer, referral, email, options)
   const pending = inflight.get(key)
   if (pending) {
     const fromPending = await pending
@@ -391,7 +408,8 @@ async function resolveCheckoutUrlForClick(
       if (readAffonsoReferralCookie() !== referral) {
         return createCheckoutUrlForClick(offer, options)
       }
-      const url = takePrefetchedCheckoutUrl(offer, email) ?? fromPending.url
+      const url =
+        takePrefetchedCheckoutUrl(offer, email, options) ?? fromPending.url
       return { ok: true, url }
     }
   }
@@ -403,23 +421,26 @@ async function createCheckoutUrlForClick(
   offer: string,
   options: Omit<PrefetchOptions, "force"> = {}
 ): Promise<CheckoutSessionResult> {
+  const referralBefore = readAffonsoReferralCookie()
   const created = await prefetchCheckoutSession(offer, {
     ...options,
     force: true,
   })
   if (created.ok) {
     const email = resolveLeadEmail(options.email)
-    const url = takePrefetchedCheckoutUrl(offer, email) ?? created.url
+    const url = takePrefetchedCheckoutUrl(offer, email, options) ?? created.url
     return { ok: true, url }
   }
-  if (readAffonsoReferralCookie()) {
+  // The pixel set the referral while the request was out: make the session
+  // again with it. Any other failure, a closed check included, is final.
+  if (readAffonsoReferralCookie() !== referralBefore) {
     const retry = await prefetchCheckoutSession(offer, {
       ...options,
       force: true,
     })
     if (retry.ok) {
       const email = resolveLeadEmail(options.email)
-      const url = takePrefetchedCheckoutUrl(offer, email) ?? retry.url
+      const url = takePrefetchedCheckoutUrl(offer, email, options) ?? retry.url
       return { ok: true, url }
     }
     return retry

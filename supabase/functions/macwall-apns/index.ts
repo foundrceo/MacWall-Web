@@ -205,23 +205,30 @@ async function sendAlert(
 ): Promise<{ ok: boolean; status: number; reason?: string }> {
   const jwt = await providerJwt();
   const url = `https://${apnsHost(environment)}/3/device/${deviceToken}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      authorization: `bearer ${jwt}`,
-      "apns-topic": BUNDLE_ID,
-      "apns-push-type": "alert",
-      "apns-priority": "10",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      aps: {
-        alert: { title, body },
-        sound: "default",
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        authorization: `bearer ${jwt}`,
+        "apns-topic": BUNDLE_ID,
+        "apns-push-type": "alert",
+        "apns-priority": "10",
+        "content-type": "application/json",
       },
-      ...alertUserInfo(mwId),
-    }),
-  });
+      body: JSON.stringify({
+        aps: {
+          alert: { title, body },
+          sound: "default",
+        },
+        ...alertUserInfo(mwId),
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    // One dropped connection must not end the whole broadcast.
+    return { ok: false, status: 0, reason: "network" };
+  }
 
   if (res.status === 200) return { ok: true, status: 200 };
   let reason: string | undefined;
@@ -669,8 +676,11 @@ Deno.serve(async (req: Request) => {
     });
 
     // Return immediately; APNs fan-out can exceed the HTTP idle timeout.
+    const background = work.catch((error) =>
+      console.error("[macwall-apns] broadcast_failed", error instanceof Error ? error.message : "error")
+    );
     // @ts-expect-error Supabase Edge runtime
-    EdgeRuntime.waitUntil(work);
+    EdgeRuntime.waitUntil(background);
 
     return json(202, {
       ok: true,

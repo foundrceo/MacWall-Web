@@ -1,8 +1,24 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
+import {
+  escapeLikePattern,
+  exactEmailMatches,
+  normalizeLicenseKey,
+  parseSendKeyQuery,
+  SEND_KEY_EMAIL,
+  type SendKeyQuery,
+} from "./send_key_query.ts"
+import {
+  bindCheckoutClaim,
+  type ClaimableLicense,
+  claimAllowed,
+  deviceLimitMessage,
+  hasDeviceSlot,
+} from "./seat_rules.ts"
 
-// No generated schema types for this project; the client's defaults stay untyped.
-type Db = SupabaseClient
+// No generated schema types for this project; keep the client untyped.
+// deno-lint-ignore no-explicit-any
+type Db = SupabaseClient<any, "public", any>
 
 type VerifyBody = {
   action?: string
@@ -28,24 +44,15 @@ type LicenseRow = {
   trial_ends_at?: string | null
 }
 
-function json(body: unknown, status = 200): Response {
-  return Response.json(body, {
-    status,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers":
-        "authorization, x-client-info, apikey, content-type",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-    },
-  })
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 }
 
-function normalizeLicenseKey(raw: string): string {
-  const stripped = raw.replace(/\s+/g, "").trim()
-  if (stripped.toUpperCase().startsWith("MW-")) {
-    return stripped.toUpperCase()
-  }
-  return stripped
+function json(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: CORS_HEADERS })
 }
 
 function defaultMaxDevices(): number {
@@ -63,13 +70,6 @@ function resolveMaxDevices(license?: LicenseRow | null): number {
     return 5
   }
   return defaultMaxDevices()
-}
-
-function deviceLimitMessage(maxDevices: number): string {
-  if (maxDevices >= 5) {
-    return `This license is already active on ${maxDevices} Macs. On a Mac you no longer use, open MacWall Settings → License → Unlink This Mac, then try again.`
-  }
-  return `This license is already active on ${maxDevices} Macs. On a Mac you no longer use, open MacWall Settings → License → Unlink This Mac, or buy Pro Plus at macwall.app/pricing for up to 5 Macs.`
 }
 
 function trialEndsAtIso(license: LicenseRow): string | null {
@@ -97,7 +97,7 @@ async function sha256Hex(value: string): Promise<string> {
 // The app only trusts `ok: true` when it carries a receipt signed with this
 // Ed25519 key (public half: MacWallEntitlement.signingPublicKeyBase64). A proxy
 // that rewrites the JSON cannot sign it. Field names/types must match
-// MacWallShared/Sources/MacWallShared/MacWallEntitlement.swift.
+// MacWallShared/Sources/MacWallShared/Licensing/MacWallEntitlement.swift.
 
 type ReceiptPayload = {
   v: 1
@@ -210,6 +210,7 @@ async function activateDevice(args: {
   const result = data as {
     ok?: boolean
     code?: string
+    reason?: string
     device_count?: number
     max_devices?: number
   }
@@ -221,7 +222,10 @@ async function activateDevice(args: {
       {
         ok: false,
         error: "device_limit_reached",
-        message: deviceLimitMessage(maxDevices),
+        message: deviceLimitMessage(
+          maxDevices,
+          result.reason === "too_many_new_macs" ? "too_many_new_macs" : null
+        ),
         device_count: result.device_count,
         max_devices: maxDevices,
       },
@@ -365,7 +369,9 @@ async function recordFirstDeviceActivation(
 
 // A receipt stays valid on its Mac after the slot is freed, so unlimited
 // unlinks would let one key rotate through any number of Macs. A person
-// moving Macs needs one or two a day.
+// moving Macs needs one or two a day. The activation RPC also caps how many
+// different Macs one key reaches in 30 days (migration 20261212120000), which
+// is what bounds rotation: this daily limit only slows it down.
 const UNLINKS_PER_KEY_PER_DAY = 3
 
 async function unlinkDevice(args: {
@@ -377,6 +383,18 @@ async function unlinkDevice(args: {
 }): Promise<Response> {
   const keyHash = await sha256Hex(args.licenseKey.toUpperCase())
   const hwidHash = await sha256Hex(args.hwid)
+  // Nothing to free: answer before spending the key's unlink allowance, so a
+  // request naming a Mac that isn't on the key can't use it up.
+  const linked = await hasDeviceSlot(args.supabase, keyHash, hwidHash)
+  if (linked === null) return json({ ok: false, error: "device_unlink_failed" }, 503)
+  if (!linked) {
+    return json({
+      ok: true,
+      removed: false,
+      devices_in_use: await licenseDeviceCount(args.supabase, keyHash),
+      max_devices: resolveMaxDevices(args.license),
+    })
+  }
   let allowed: boolean
   try {
     allowed = await consumeQuota({
@@ -466,39 +484,6 @@ const SEND_KEY_PER_IP_PER_HOUR = 20
 const SEND_KEY_MAX_LICENSES = 3
 const RECEIPT_SCAN_DAYS = 180
 const RECEIPT_SCAN_PAGES = 10
-const SEND_KEY_EMAIL = /^[a-z0-9._+'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}$/i
-
-type SendKeyQuery =
-  | { kind: "email"; value: string }
-  | { kind: "receipt"; value: string }
-  | { kind: "payment_intent"; value: string }
-  | { kind: "charge"; value: string }
-  | { kind: "checkout_session"; value: string }
-  | { kind: "license_key"; value: string }
-
-function parseSendKeyQuery(rawQuery: unknown, rawKey: unknown): SendKeyQuery | null {
-  if (typeof rawKey === "string" && rawKey.trim()) {
-    const key = normalizeLicenseKey(rawKey)
-    return key.length <= 64 ? { kind: "license_key", value: key } : null
-  }
-  if (typeof rawQuery !== "string") return null
-  const text = rawQuery.trim()
-  if (!text || text.length > 254) return null
-  // Plain address characters only. PostgREST reads `*` in a like pattern as
-  // `%`, so a looser check let `*@*.com` match every buyer.
-  if (SEND_KEY_EMAIL.test(text)) {
-    return { kind: "email", value: text.toLowerCase() }
-  }
-  const receipt = /^(?:receipt\s*)?#?\s*(\d{4})\s*-\s*(\d{4})$/i.exec(text)
-  if (receipt) return { kind: "receipt", value: `${receipt[1]}-${receipt[2]}` }
-  if (/^pi_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "payment_intent", value: text }
-  if (/^ch_[A-Za-z0-9]{8,64}$/.test(text)) return { kind: "charge", value: text }
-  if (/^cs_(live|test)_[A-Za-z0-9]{8,128}$/.test(text)) {
-    return { kind: "checkout_session", value: text }
-  }
-  return null
-}
-
 /** The caller's IP, for the per-IP limit (Supabase and Cloudflare forward it). */
 function clientIp(req: Request): string {
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
@@ -677,14 +662,11 @@ async function findLicensesForSendKey(supabase: Db, query: SendKeyQuery): Promis
       // `%` or `*` (parseSendKeyQuery), `_` is escaped, and only an exact
       // (case-insensitive) match is kept, so no pattern can reach other buyers.
       if (!SEND_KEY_EMAIL.test(query.value)) return []
-      const pattern = query.value.replace(/[\\%_*]/g, (c) => `\\${c}`)
       const { data } = await base()
-        .ilike("customer_email", pattern)
+        .ilike("customer_email", escapeLikePattern(query.value))
         .order("created_at", { ascending: false })
         .limit(SEND_KEY_MAX_LICENSES)
-      return ((data ?? []) as LicenseRow[]).filter(
-        (row) => row.customer_email?.trim().toLowerCase() === query.value
-      )
+      return exactEmailMatches((data ?? []) as LicenseRow[], query.value)
     }
     case "license_key": {
       const { data } = await base().eq("license_key", query.value).limit(1)
@@ -895,7 +877,10 @@ async function startDeviceTrial(args: {
 // hand-off often never reaches the app (a prompt, a blocked redirect, another
 // browser), so the app asks here after checkout. Only a license bought in the
 // last 48 hours that no Mac (other than this one) has activated is handed over,
-// so a guessed install id can't move a license someone already uses.
+// so a guessed install id can't move a license someone already uses. The
+// install id is not a secret (it rides in URLs and headers), so the first Mac
+// to claim is also written on the license and only that Mac can claim again:
+// unlinking the buyer's Mac no longer reopens the purchase to anyone.
 
 const CLAIM_WINDOW_MS = 48 * 60 * 60 * 1000
 
@@ -909,7 +894,7 @@ async function claimCheckout(args: {
   const { data: rows, error } = await args.supabase
     .from("macwall_licenses")
     .select(
-      "id, license_key, source, status, customer_email, whop_membership_id, stripe_checkout_session_id, plan_slug, max_devices, trial_ends_at"
+      "id, license_key, source, status, customer_email, whop_membership_id, stripe_checkout_session_id, plan_slug, max_devices, trial_ends_at, checkout_claimed_hwid_hash, first_device_activated_at"
     )
     .eq("checkout_visitor_id", args.visitorId)
     .in("status", ["active", "trial"])
@@ -922,7 +907,8 @@ async function claimCheckout(args: {
   }
 
   const hwidHash = await sha256Hex(args.hwid)
-  for (const row of (rows ?? []) as LicenseRow[]) {
+  for (const row of (rows ?? []) as Array<LicenseRow & ClaimableLicense>) {
+    if (!claimAllowed(row, hwidHash)) continue
     const keyHash = await sha256Hex(row.license_key.toUpperCase())
     const { data: devices, error: devicesError } = await args.supabase
       .from("macwall_license_devices")
@@ -934,6 +920,10 @@ async function claimCheckout(args: {
     }
     const others = (devices ?? []).filter((d) => d.hwid_hash !== hwidHash)
     if (others.length > 0) continue
+
+    const bound = await bindCheckoutClaim(args.supabase, row.id, hwidHash)
+    if (bound === null) return json({ ok: false, error: "license_lookup_failed" }, 503)
+    if (!bound) continue
 
     const verified = await verifyLicense({
       supabase: args.supabase,
@@ -955,7 +945,8 @@ async function claimCheckout(args: {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return json({ ok: true }, 204)
+  // A 204 can't carry a body (Response.json would throw), so preflight gets none.
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS })
   if (req.method !== "POST") {
     return json({ ok: false, error: "method_not_allowed" }, 405)
   }
@@ -1014,7 +1005,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const licenseKey = normalizeLicenseKey(body.license_key ?? "")
-  if (!licenseKey || !hwid) {
+  // Same bound as start_trial and claim_checkout: an IOPlatformUUID is 36
+  // characters, and nothing longer should reach the hashing and the database.
+  if (!licenseKey || !hwid || hwid.length > 128) {
     return json({ ok: false, error: "missing_license_key_or_hwid" }, 400)
   }
 

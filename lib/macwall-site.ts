@@ -120,7 +120,7 @@ function listPhrase(items: readonly string[], conjunction = "and"): string {
 
 /*
  * Product facts, single-sourced. Each one is checked against the shipped Mac
- * app (MacWall-App, 4.3.2) before it changes; copy everywhere builds on these
+ * app (MacWall-App, 4.5.0) before it changes; copy everywhere builds on these
  * instead of restating them, so docs, FAQs, JSON-LD and llms.txt can't drift.
  */
 
@@ -240,6 +240,17 @@ export const macwallBatteryPolicy = {
     "MacWall pauses behind full-screen apps by default and stops while your displays sleep. In Settings → Battery you can also turn on Pause on battery, which holds the frame whenever your Mac is unplugged, Lower quality on battery, and Pause when your Mac is busy. A paused wallpaper keeps its last frame and starts again on its own.",
 } as const
 
+/** Depth Effect and self-installing updates, from the app's 4.5.0 release notes. */
+export const macwallDepthEffect = {
+  summary:
+    "Depth Effect puts a Liquid Glass clock on the Lock Screen with the wallpaper's subject standing in front of it, for live wallpapers and stills. You place and size the clock and choose from six fonts, any color, and clear or frosted glass. Every wallpaper can have its own. It is in Settings → Lock Screen and needs macOS 26 or later and System Wallpaper.",
+} as const
+
+export const macwallUpdates = {
+  summary:
+    "MacWall keeps itself up to date: a new version downloads by itself, and MacWall restarts into it at a good moment, not while you're watching something in full screen, uploading or writing.",
+} as const
+
 /**
  * The video formats advertised in Add Wallpaper → Private. Private also
  * accepts JPG, PNG and HEIC pictures. WebM exists only for server-side community
@@ -328,8 +339,8 @@ export const macwall = {
    * product facts above were last checked against the shipped app. Never
    * older than `currentVersionReleasedIso`; bump it with every release.
    */
-  productInfoLastReviewedIso: "2026-12-20",
-  productInfoLastReviewedLabel: "December 20, 2026",
+  productInfoLastReviewedIso: "2026-12-24",
+  productInfoLastReviewedLabel: "December 24, 2026",
   /**
    * Legal entity that owns and operates MacWall. Must match the payment
    * account's legal entity. Public pages show only this name, as plain text

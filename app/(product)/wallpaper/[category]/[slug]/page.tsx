@@ -12,6 +12,7 @@ import { wallpaperDetailPageJsonLd } from "@/lib/seo/wallpaper-json-ld"
 import { wallpaperDetailMetadata } from "@/lib/seo/wallpaper-metadata"
 import { canonicalSiteOrigin } from "@/lib/site-url"
 import type { Metadata } from "next"
+import { unstable_noStore as noStore } from "next/cache"
 import { notFound } from "next/navigation"
 
 import { DetailBody } from "./_components/detail-body"
@@ -58,6 +59,7 @@ export default async function WallpaperDetailPage({ params }: PageProps) {
   try {
     similar = await listSimilarPublicWallpapers(wallpaper)
   } catch {
+    noStore() // Shown once, never cached: the next visit tries again.
     similar = []
   }
   // The same cached catalog index the wallpaper came from: counts collection
@@ -66,6 +68,7 @@ export default async function WallpaperDetailPage({ params }: PageProps) {
   try {
     catalog = await listPublicWallpapersForCollections()
   } catch {
+    noStore()
     catalog = null
   }
 

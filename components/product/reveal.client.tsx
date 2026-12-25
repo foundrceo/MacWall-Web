@@ -1,6 +1,8 @@
 "use client"
 
-import { animate, inView } from "motion"
+import { inView } from "motion"
+// The small WAAPI-only engine: the full one is 20 KB more on every page.
+import { animate } from "motion/mini"
 import { useEffect, useRef, type ReactNode } from "react"
 
 /** Apple's own easing for content entrances (`ease-apple` in the theme). */
@@ -10,7 +12,7 @@ const EASE_APPLE = [0.28, 0.11, 0.32, 1] as const
  * A headline that eases up into place the first time it scrolls into view,
  * the way Apple's product pages bring in section titles (owner, 2026-12-13:
  * "proper animations ... use motion dev ... only on relevant places like
- * Apple"). Motion (motion.dev) `inView` + `animate`, no React re-render.
+ * Apple"). Motion (motion.dev) `inView` + mini `animate`, no React re-render.
  *
  * - The server HTML is the finished text, fully visible: search engines,
  *   no-JS visitors and the first screen never see a hidden heading.

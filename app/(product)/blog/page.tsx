@@ -43,7 +43,8 @@ export default function BlogPage() {
       title,
       headline,
       excerpt,
-      description,
+      // Tiles fall back to it only when a post has no excerpt.
+      description: excerpt ? "" : description,
       readMinutes,
       keywords,
       topic: blogTopic(slug),

@@ -1,13 +1,13 @@
 import "server-only"
 import { createHmac } from "node:crypto"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
-import { clientIpFromRequest } from "./rate-limit"
+import { clientIpFromRequest, rateLimitIp } from "./rate-limit"
 
 /** Durable fixed windows shared by all instances, without retaining raw IPs. */
 export async function consumePublicQuota(request: Request, operation: string, limit: number, seconds: 60 | 3600 | 86400 = 3600): Promise<boolean> {
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!secret) throw new Error("quota_not_configured")
-  return consumePublicSubjectQuota(clientIpFromRequest(request), operation, limit, seconds)
+  return consumePublicSubjectQuota(rateLimitIp(clientIpFromRequest(request)), operation, limit, seconds)
 }
 
 /** Also bounds paid operations per recipient, without storing their address. */

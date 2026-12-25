@@ -147,7 +147,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Updates" },
       {
         type: "p",
-        text: "MacWall updates itself: it downloads in the background and installs while you are away from your Mac, or when you quit, then opens the way you left it. Change this, or click **Check Now**, in **Settings → Help & About**. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
+        text: "MacWall updates itself: a new version downloads by itself, and MacWall restarts into it at a good moment, then opens the way you left it. To look for a new version yourself, click **Check Now** in **Settings → Help & About**. Every release is listed in [the changelog](/changelog). You can also download the current build at any time from [/download](/download); installing over an existing copy keeps your library, favorites and license.",
       },
     ],
     faq: [

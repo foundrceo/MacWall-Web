@@ -20,7 +20,7 @@ jobs:
         run: >-
           docker run --rm -v "$PWD:/repo:ro"
           ghcr.io/gitleaks/gitleaks:v8.30.1
-          git /repo --log-opts=--all --redact --no-banner
+          git /repo --log-opts=--all --redact --verbose --no-banner
   leak-filter:
     name: Validate public changelog seed
     runs-on: ubuntu-latest

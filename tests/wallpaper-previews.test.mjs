@@ -26,6 +26,14 @@ test("a file too big to shrink never falls back to the master", () => {
   )
 })
 
+test("a listed preview is used for a small file Cloudflare can't decode", () => {
+  const name = "satoru-gojo-close-up-live-wallpaper"
+  assert.equal(
+    catalogPreviewVideoUrlFromKey(`videos/${name}.mp4`, 1280, 26 * MB),
+    `/previews/${name}.mp4`
+  )
+})
+
 test("every listed preview exists and is small", () => {
   for (const name of JSON.parse(
     fs.readFileSync("lib/public-catalog/large-previews.json", "utf8")

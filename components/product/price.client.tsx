@@ -132,7 +132,7 @@ export function Price({
         <>
           <s
             className={cn(
-              "font-normal text-ink-faint on-dark:text-night-faint",
+              "font-normal text-ink-soft on-dark:text-night-faint",
               strikeClassName
             )}
           >

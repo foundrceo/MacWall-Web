@@ -5,6 +5,7 @@ import {
   COUNTRY_COOKIE,
   resolveVisitorCountry,
 } from "@/lib/geo/resolve-visitor-country"
+import { readBoundedJson } from "@/lib/http/bounded-json"
 import {
   clientIpFromRequest,
   createInMemoryRateLimiter,
@@ -55,6 +56,9 @@ const checkCheckoutRateLimit = createInMemoryRateLimiter({
   windowMs: 60_000,
 })
 
+/** Several times what the page sends, Turnstile token included. */
+const MAX_BODY_BYTES = 8192
+
 const LEAD_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 30
 
 /** Runs the Turnstile check for a GET checkout link, then opens Checkout. */
@@ -75,6 +79,10 @@ function readLeadFromSearchParams(url: URL): CheckoutLeadInput {
   }
 }
 
+/**
+ * Only an email this request brought: one the server looked up by visitor_id
+ * must not reach the browser.
+ */
 function attachLeadCookies(
   response: NextResponse,
   email: string | null | undefined,
@@ -323,11 +331,7 @@ export async function GET(request: Request) {
   }
 
   const response = NextResponse.redirect(result.url, 303)
-  attachLeadCookies(
-    response,
-    result.customerEmail ?? lead.email,
-    lead.visitorId
-  )
+  attachLeadCookies(response, lead.email, lead.visitorId)
   attachBindingCookie(response, binding)
   return response
 }
@@ -354,7 +358,7 @@ export async function POST(request: Request) {
   let intent: "click" | "prefetch" = "prefetch"
   let turnstileToken: string | null = null
   try {
-    const body = (await request.json()) as {
+    const body = await readBoundedJson<{
       offer?: string
       plan?: string
       promo?: string
@@ -366,7 +370,7 @@ export async function POST(request: Request) {
       crispstats_visitor_id?: string
       intent?: string
       turnstile_token?: string
-    }
+    }>(request, MAX_BODY_BYTES)
     offerSlug = body.offer?.trim() || null
     planSlug = body.plan?.trim() || null
     promoCode = body.promo?.trim() || null
@@ -428,7 +432,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ url: result.url })
-  attachLeadCookies(response, result.customerEmail ?? email, visitorId)
+  attachLeadCookies(response, email, visitorId)
   attachBindingCookie(response, binding)
   return response
 }

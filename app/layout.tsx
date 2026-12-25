@@ -8,6 +8,7 @@ import {
   MarketingOnlyScripts,
   PublicUrlOnly,
 } from "@/components/analytics/marketing-only-scripts"
+import { OptionalBoundary } from "@/components/analytics/optional-boundary.client"
 import { PageViewTracker } from "@/components/analytics/page-view-tracker"
 import { CheckoutRetargetingTracker } from "@/components/analytics/checkout-retargeting-tracker"
 import {
@@ -225,29 +226,41 @@ export default function RootLayout({
         <MarketingOnlyScripts>
           {/* Ad and analytics pixels wait for consent in the EEA/UK/CH
               and stay off for Global Privacy Control browsers. */}
-          <AdPixelsGate>
-            {/* Pixels send the full URL, so they skip pages that carry a
-                license key, email or token in it. */}
-            <PublicUrlOnly>
-              <AffonsoPixel />
-              {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
-              {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
-              {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
-              {openAiPixelId ? <OpenAiPixel pixelId={openAiPixelId} /> : null}
-              {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
-            </PublicUrlOnly>
-          </AdPixelsGate>
-          <CookieConsentBanner />
-          <PageViewTracker />
-          <CheckoutRetargetingTracker />
+          <OptionalBoundary>
+            <AdPixelsGate>
+              {/* Pixels send the full URL, so they skip pages that carry a
+                  license key, email or token in it. */}
+              <PublicUrlOnly>
+                <AffonsoPixel />
+                {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
+                {tiktokPixelId ? <TikTokPixel pixelId={tiktokPixelId} /> : null}
+                {xAdsPixelId ? <XAdsPixel pixelId={xAdsPixelId} /> : null}
+                {openAiPixelId ? <OpenAiPixel pixelId={openAiPixelId} /> : null}
+                {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+              </PublicUrlOnly>
+            </AdPixelsGate>
+          </OptionalBoundary>
+          <OptionalBoundary>
+            <CookieConsentBanner />
+          </OptionalBoundary>
+          <OptionalBoundary>
+            <PageViewTracker />
+            <CheckoutRetargetingTracker />
+          </OptionalBoundary>
           {ahrefsWebAnalyticsKey ? (
-            <AhrefsWebAnalytics dataKey={ahrefsWebAnalyticsKey} />
+            <OptionalBoundary>
+              <AhrefsWebAnalytics dataKey={ahrefsWebAnalyticsKey} />
+            </OptionalBoundary>
           ) : null}
         </MarketingOnlyScripts>
         {/* Also records Core Web Vitals. */}
-        <PostHogAnalytics />
+        <OptionalBoundary>
+          <PostHogAnalytics />
+        </OptionalBoundary>
         {/* Cookieless, so outside the consent gate; skips private paths itself. */}
-        <CrispStatsAnalytics />
+        <OptionalBoundary>
+          <CrispStatsAnalytics />
+        </OptionalBoundary>
       </body>
     </html>
   )

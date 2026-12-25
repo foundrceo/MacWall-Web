@@ -50,7 +50,10 @@ function bytesToBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
 }
 
-/** Same token format as lib/email/trial-unsubscribe.ts (HMAC with CRON_SECRET). */
+/**
+ * Same token format as lib/email/trial-unsubscribe.ts. UNSUBSCRIBE_SECRET signs
+ * the links once it is set, so changing CRON_SECRET can't break sent emails.
+ */
 async function signUnsubscribeToken(email: string, secret: string): Promise<string> {
   const normalized = email.trim().toLowerCase()
   const key = await crypto.subtle.importKey(
@@ -68,7 +71,9 @@ async function signUnsubscribeToken(email: string, secret: string): Promise<stri
 export async function unsubscribeUrlsFor(
   email: string
 ): Promise<{ page: string; oneClick: string } | null> {
-  const secret = Deno.env.get("CRON_SECRET")?.trim()
+  const secret =
+    Deno.env.get("UNSUBSCRIBE_SECRET")?.trim() ||
+    Deno.env.get("CRON_SECRET")?.trim()
   if (!secret) return null
   const token = encodeURIComponent(await signUnsubscribeToken(email, secret))
   return {
@@ -111,7 +116,8 @@ async function suppress(supabase: Supabase, email: string, reason: string) {
 /**
  * Why this address must not get marketing mail right now, or null when it
  * can. Bad addresses are added to the suppression list so they are skipped
- * for good (keeps the bounce rate down).
+ * for good (keeps the bounce rate down). Throws when a check could not be
+ * made: an unknown answer must never read as "may be mailed".
  */
 export async function marketingBlockReason(
   supabase: Supabase,
@@ -126,15 +132,19 @@ export async function marketingBlockReason(
   }
 
   if (!options.allowBuyers) {
-    const { data: converted } = await supabase.rpc("macwall_email_converted", {
-      p_email: normalized,
-    })
+    const { data: converted, error: convertedError } = await supabase.rpc(
+      "macwall_email_converted",
+      { p_email: normalized }
+    )
+    if (convertedError) throw new Error("conversion_check_failed")
     if (converted === true) return "converted"
   }
 
-  const { data: suppressed } = await supabase.rpc("macwall_email_suppressed", {
-    p_email: normalized,
-  })
+  const { data: suppressed, error: suppressedError } = await supabase.rpc(
+    "macwall_email_suppressed",
+    { p_email: normalized }
+  )
+  if (suppressedError) throw new Error("suppression_check_failed")
   if (suppressed === true) return "suppressed"
 
   const domain = normalized.split("@")[1] ?? ""
@@ -150,9 +160,10 @@ export async function nextAllowedSendAt(
   supabase: Supabase,
   email: string
 ): Promise<Date | null> {
-  const { data } = await supabase.rpc("macwall_marketing_last_sent_at", {
+  const { data, error } = await supabase.rpc("macwall_marketing_last_sent_at", {
     p_email: email.trim().toLowerCase(),
   })
+  if (error) throw new Error("frequency_check_failed")
   if (typeof data !== "string") return null
   const allowedAt = Date.parse(data) + MARKETING_MIN_GAP_MS
   return allowedAt > Date.now() ? new Date(allowedAt) : null
@@ -214,7 +225,13 @@ export async function sendMarketingEmail(args: {
         tags: args.tags,
         ...(args.scheduledAt ? { scheduled_at: args.scheduledAt } : {}),
       }),
+      signal: AbortSignal.timeout(10_000),
     })
+    if (res.status === 409) {
+      const conflict = (await res.json().catch(() => null)) as { name?: string } | null
+      // Resend already accepted this key with another body: the mail is out.
+      if (conflict?.name === "invalid_idempotent_request") return { ok: true, id: null }
+    }
     if (!res.ok) {
       console.error("[lifecycle-send] resend_failed", res.status)
       return { ok: false, rateLimited: res.status === 429 }

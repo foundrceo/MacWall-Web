@@ -1,6 +1,6 @@
 "use client"
 
-import { gsap } from "gsap"
+import type { gsap as Gsap } from "gsap"
 import dynamic from "next/dynamic"
 import {
   useEffect,
@@ -71,7 +71,13 @@ function lookAt(index: number, narrow: boolean) {
 }
 
 /** The scroll as one paused GSAP timeline; one unit is one window. */
-function choreography(pose: MacPose, header: HTMLElement, pills: Element[], narrow: boolean) {
+function choreography(
+  gsap: typeof Gsap,
+  pose: MacPose,
+  header: HTMLElement,
+  pills: Element[],
+  narrow: boolean
+) {
   Object.assign(pose, {
     lid: 0.3, turn: 28, tilt: 34, roll: 0, x: 0, y: narrow ? -0.02 : -0.1,
     zoom: narrow ? 0.9 : 0.8, power: 0,
@@ -131,6 +137,8 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
     const pose = { from: 0, to: 0, mix: 1 } as MacPose
     const intro = {} as MacPose
     const look = { ...home(false), from: 0, to: 0, mix: 1 }
+    /** Loaded with the 3D scene, once the section is near. */
+    let gsap: typeof Gsap | undefined
     let change: gsap.core.Timeline | undefined
     let stage: MacStage | undefined
     let line: gsap.core.Timeline | undefined
@@ -151,10 +159,11 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
     }
 
     const build = () => {
+      if (!gsap) return
       line?.kill()
       narrow = window.innerWidth < window.innerHeight
       gsap.set(list.children, { clearProps: "transform,opacity" })
-      line = choreography(intro, head, [...list.children], narrow)
+      line = choreography(gsap, intro, head, [...list.children], narrow)
       line.time(scrolled.at)
       change?.kill()
       gsap.killTweensOf(look)
@@ -170,7 +179,7 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
       if (index === chosen) return
       const way = index > chosen ? 1 : -1
       chosen = index
-      if (!stage) return
+      if (!stage || !gsap) return
       const stand = lookAt(index, narrow)
       const screen = Math.max(0, index)
       const moving = Boolean(change?.isActive())
@@ -204,7 +213,7 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
       }
     }
     const swap = (duration: number) => {
-      if (next === look.to) return
+      if (!gsap || next === look.to) return
       if (look.mix > 0.5) look.from = look.to
       look.to = next
       look.mix = 0
@@ -214,7 +223,7 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
     primeRef.current = (index) => stage?.load(index)
 
     const tick = () => {
-      if (!stage || !line) return
+      if (!stage || !line || !gsap) return
       const target = position()
       // Ease towards the scroll, so a mouse wheel's steps turn the Mac smoothly.
       const ease = 1 - Math.pow(0.0008, gsap.ticker.deltaRatio(60) / 60)
@@ -244,8 +253,8 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
     }
 
     const run = () => {
-      gsap.ticker.remove(tick)
-      if (near && !document.hidden && stage) gsap.ticker.add(tick)
+      gsap?.ticker.remove(tick)
+      if (near && !document.hidden && stage && gsap) gsap.ticker.add(tick)
       else stage?.play(-1, false)
     }
     wakeRef.current = run
@@ -254,8 +263,12 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
       if (started) return
       started = true
       try {
-        const { createMacStage } = await import("./lock-mac-scene")
+        const [{ createMacStage }, core] = await Promise.all([
+          import("./lock-mac-scene"),
+          import("gsap"),
+        ])
         if (gone) return
+        gsap = core.gsap
         build()
         stage = createMacStage(
           canvas,
@@ -304,10 +317,10 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
       resized.disconnect()
       document.removeEventListener("visibilitychange", run)
       canvas.removeEventListener("webglcontextlost", lost)
-      gsap.ticker.remove(tick)
+      gsap?.ticker.remove(tick)
       line?.kill()
       change?.kill()
-      gsap.killTweensOf(look)
+      gsap?.killTweensOf(look)
       stage?.dispose()
     }
   }, [])

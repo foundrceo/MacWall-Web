@@ -305,6 +305,8 @@ export function CatalogFeed({
   const [hasMore, setHasMore] = useState(initial.hasMore)
   const [loadingMore, setLoadingMore] = useState(false)
   const [refreshError, setRefreshError] = useState<string | null>(null)
+  /** Raised by "Try again": reruns the refresh for the same filters. */
+  const [refreshAttempt, setRefreshAttempt] = useState(0)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
   const [entranceIndices, setEntranceIndices] = useState<
     Record<string, number>
@@ -405,6 +407,11 @@ export function CatalogFeed({
     initial.limit
   )
   const listMatchesFilters = listFilterKey === filterKey
+  /** The filters and list on screen now, for a "Show more" answer that arrives late. */
+  const shownRef = useRef({ filterKey, wallpapers })
+  useLayoutEffect(() => {
+    shownRef.current = { filterKey, wallpapers }
+  }, [filterKey, wallpapers])
 
   useEffect(() => {
     if (!filtersReady || listMatchesFilters) return
@@ -463,6 +470,7 @@ export function CatalogFeed({
     tagParam,
     sort,
     initial.limit,
+    refreshAttempt,
   ])
 
   // Own scroll: the router's / browser's restoration lands on the footer.
@@ -566,7 +574,12 @@ export function CatalogFeed({
   }
 
   const loadMore = async () => {
-    if (loadingMore || !hasMore) return
+    if (loadingMore || !hasMore || !listMatchesFilters) return
+    // Both must still be on screen: after switching away and back the filters
+    // match again, but the list can belong to the filter in between.
+    const stillShown = () =>
+      shownRef.current.filterKey === filterKey &&
+      shownRef.current.wallpapers === wallpapers
     // Fresh pagination: the new batch may animate in.
     setSuppressEntrance(false)
     setLoadingMore(true)
@@ -584,6 +597,7 @@ export function CatalogFeed({
       const res = await fetch(`/api/wallpapers?${params}`)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = (await res.json()) as PublicWallpaperListResult
+      if (!stillShown()) return
       // Build the merged list before setState so the cache gets the full grid.
       const seen = new Set(wallpapers.map((item) => item.id))
       const merged = [...wallpapers]
@@ -604,7 +618,9 @@ export function CatalogFeed({
         hasMore: data.hasMore,
       })
     } catch {
-      setLoadMoreError("Couldn’t load more wallpapers. Try again.")
+      if (stillShown()) {
+        setLoadMoreError("Couldn’t load more wallpapers. Try again.")
+      }
     } finally {
       setLoadingMore(false)
     }
@@ -641,7 +657,11 @@ export function CatalogFeed({
     router.push(wallpapersGalleryHref(slug, galleryQuery))
   }
 
-  const busy = isPending || (filtersReady && !listMatchesFilters)
+  // A failed refresh stops the dimming and offers a retry; once the list
+  // matches the filters again, the old error no longer applies.
+  const showRefreshError = refreshError !== null && !listMatchesFilters
+  const busy =
+    isPending || (filtersReady && !listMatchesFilters && !refreshError)
 
   return (
     <div className="font-system">
@@ -757,6 +777,25 @@ export function CatalogFeed({
 
       <h2 className="sr-only">{gridLabel}</h2>
 
+      {/* Above the grid, which still shows the previous choice's wallpapers. */}
+      {showRefreshError ? (
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <p
+            role="alert"
+            className="text-center text-[14px] tracking-[-0.016em] text-[#e30000]"
+          >
+            {refreshError}
+          </p>
+          <button
+            type="button"
+            onClick={() => setRefreshAttempt((attempt) => attempt + 1)}
+            className={actionVariants({ variant: "secondary", size: "md" })}
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
+
       {wallpapers.length === 0 ? (
         <div className="mt-10 rounded-tile bg-paper-alt px-6 py-16 text-center squircle md:mt-12 md:py-20">
           {loadError ? (
@@ -831,15 +870,6 @@ export function CatalogFeed({
         </ul>
       )}
 
-      {refreshError ? (
-        <p
-          role="alert"
-          className="mt-8 text-center text-[14px] tracking-[-0.016em] text-[#e30000]"
-        >
-          {refreshError}
-        </p>
-      ) : null}
-
       {loadingMore ? <LoadMoreSkeleton /> : null}
 
       {showLoadMoreFooter ? (
@@ -860,7 +890,7 @@ export function CatalogFeed({
             <button
               type="button"
               onClick={() => void loadMore()}
-              disabled={loadingMore}
+              disabled={loadingMore || !listMatchesFilters}
               aria-busy={loadingMore}
               aria-describedby={
                 loadMoreError ? "gallery-load-more-error" : undefined

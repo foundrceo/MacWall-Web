@@ -88,6 +88,7 @@ function fixture(options = {}) {
         : { ok: true }
     },
     MAX_LICENSE_DEVICES: 100,
+    ...(options.globals ?? {}),
   }
   const { handleCheckoutCompleted } = loadFunctions(
     "supabase/functions/stripe-license-email/index.ts",
@@ -185,6 +186,23 @@ test("a 100%-off checkout gets its key but is not an ad conversion", async () =>
   const paidAds = []
   assert.equal((await fixture({ ads: paidAds }).run()).status, 200)
   assert.deepEqual(paidAds, ["tiktok", "meta", "openai", "x"])
+})
+test("the license email never waits for the ad networks", async () => {
+  const background = []
+  const f = fixture({
+    globals: {
+      sendTikTokPurchase: () => new Promise(() => {}),
+      sendMetaPurchase: async () => {
+        throw new Error("offline")
+      },
+      globalThis: {
+        EdgeRuntime: { waitUntil: (promise) => background.push(promise) },
+      },
+    },
+  })
+  assert.equal((await f.run()).status, 200)
+  assert.ok(steps(f.calls).includes("email"))
+  assert.equal(background.length, 1, "the reports finish after the answer")
 })
 test("authoritative refund before completion revokes and never fulfills", async () => {
   const f = fixture({ refunded: true })

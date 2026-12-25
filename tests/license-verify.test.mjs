@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
 import {loadFunctions} from './source-harness.mjs'
 
-const FILE = 'supabase/functions/macwall-license-verify/index.ts'
+const DIR = 'supabase/functions/macwall-license-verify'
+const FILE = `${DIR}/index.ts`
+const QUERY_FILE = `${DIR}/send_key_query.ts`
 const sha = value => createHash('sha256').update(value).digest('hex')
 const KEY = 'MW-ABCD-EFGH-JKLM'
 const license = (extra = {}) => ({id: 'lic-1', license_key: KEY, status: 'active', plan_slug: 'pro', max_devices: 3, customer_email: 'buyer@example.test', ...extra})
@@ -57,7 +60,11 @@ function fakeSupabase(tables, {fail = new Set()} = {}) {
   return {from, calls, tables}
 }
 
+const CORS_HEADERS = {}
+const seatRules = loadFunctions(`${DIR}/seat_rules.ts`, ['deviceLimitMessage', 'claimAllowed', 'bindCheckoutClaim', 'hasDeviceSlot'], {console: {error() {}, log() {}}})
 const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'defaultMaxDevices', 'resolveMaxDevices', 'licenseDeviceCount', 'quotaSubjectHash', 'consumeQuota', 'recordFirstDeviceActivation', 'unlinkDevice', 'deviceStatus'], {
+  ...seatRules,
+  CORS_HEADERS,
   UNLINKS_PER_KEY_PER_DAY: 3,
   Deno: {env: {get: () => undefined}},
   console: {error() {}, log() {}},
@@ -112,6 +119,7 @@ test('unlink_device on a Mac that holds no slot is still ok (nothing removed)', 
   const supabase = withQuota(fakeSupabase({macwall_license_devices: devices('mac-a')}))
   const res = await unlink(supabase, 'mac-z', license({plan_slug: 'pro_plus', max_devices: 5}))
   assert.deepEqual(await res.json(), {ok: true, removed: false, devices_in_use: 1, max_devices: 5})
+  assert.equal(supabase.quotaCalls.length, 0, 'a Mac that is not on the key can\'t use up its daily unlinks')
 })
 
 test('unlink_device that cannot reach the table is a 503, never ok', async () => {
@@ -162,8 +170,17 @@ test('the handler routes unlink_device and device_status after the key lookup', 
   }
 })
 
+test('only the first Mac to claim a purchase can claim it', () => {
+  assert.equal(seatRules.claimAllowed({}, sha('mac-a')), true)
+  assert.equal(seatRules.claimAllowed({checkout_claimed_hwid_hash: sha('mac-a')}, sha('mac-a')), true)
+  assert.equal(seatRules.claimAllowed({checkout_claimed_hwid_hash: sha('mac-a')}, sha('mac-b')), false)
+  assert.equal(seatRules.claimAllowed({first_device_activated_at: '2026-11-02T10:00:00Z'}, sha('mac-b')), false, 'typed in by hand and unlinked')
+})
+
 test('claim_checkout polling with nothing paid yet is a 200 pending, not a 404', async () => {
   const {claimCheckout} = loadFunctions(FILE, ['json', 'sha256Hex', 'claimCheckout'], {
+    ...seatRules,
+    CORS_HEADERS,
     CLAIM_WINDOW_MS: 48 * 60 * 60 * 1000,
     console: {error() {}, log() {}},
     verifyLicense: async () => { throw new Error('nothing to verify') },
@@ -179,7 +196,7 @@ test('claim_checkout polling with nothing paid yet is a 200 pending, not a 404',
 
 // --- send_key -----------------------------------------------------------------
 
-const source =(await import('node:fs')).readFileSync(FILE, 'utf8')
+const source = readFileSync(QUERY_FILE, 'utf8') + readFileSync(FILE, 'utf8')
 const constant = name => {
   const match = new RegExp(`const ${name} =\\s*([^\\n]+(?:\\n\\s+"[^\\n]+)?)`).exec(source)
   return Function(`return (${match[1].trim()})`)()
@@ -213,8 +230,11 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
   }
   const pending = []
   const env = {STRIPE_SECRET_KEY: 'sk_test_offline', SUPABASE_SECRET_KEYS: secretKeys}
-  const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'normalizeLicenseKey', 'parseSendKeyQuery', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'safeEqual', 'runtimeServerKeys', 'looksLikeLegacyServiceRole', 'authVerifiesServiceRole', 'isTrustedCaller', 'sendKeyIpSubject', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
+  const queryFns = loadFunctions(QUERY_FILE, ['normalizeLicenseKey', 'parseSendKeyQuery', 'escapeLikePattern', 'exactEmailMatches'], {SEND_KEY_EMAIL: consts.SEND_KEY_EMAIL})
+  const fns = loadFunctions(FILE, ['json', 'sha256Hex', 'clientIp', 'quotaSubjectHash', 'consumeQuota', 'safeEqual', 'runtimeServerKeys', 'looksLikeLegacyServiceRole', 'authVerifiesServiceRole', 'isTrustedCaller', 'sendKeyIpSubject', 'stripeGet', 'paymentIntentForReceipt', 'findLicensesForSendKey', 'resendLicenseEmail', 'deliverKeysForQuery', 'runAfterResponse', 'sendKey'], {
     ...consts,
+    ...queryFns,
+    CORS_HEADERS,
     legacyVerdicts: new Map(),
     Deno: {env: {get: name => env[name]}},
     console: {error() {}, log() {}},
@@ -224,11 +244,11 @@ function sendKeyHarness({licenses = [], quota = () => true, quotaDown = false, s
   })
   const call = async (query, {key, headers = {}} = {}) => {
     const req = new Request('https://example.test/functions/v1/macwall-license-verify', {method: 'POST', headers: {'x-forwarded-for': '198.51.100.7, 10.0.0.1', ...headers}})
-    const res = await fns.sendKey({supabase, req, supabaseUrl: 'https://project.test', serviceKey: 'service-offline', query: fns.parseSendKeyQuery(query, key)})
+    const res = await fns.sendKey({supabase, req, supabaseUrl: 'https://project.test', serviceKey: 'service-offline', query: queryFns.parseSendKeyQuery(query, key)})
     await Promise.all(pending.splice(0))
     return {status: res.status, body: await res.json()}
   }
-  return {fns, call, sent, quotaCalls, stripeCalls, authProbes}
+  return {fns: {...fns, ...queryFns}, call, sent, quotaCalls, stripeCalls, authProbes}
 }
 
 test('send_key reads emails, receipt numbers, payment ids and keys; nothing else', () => {

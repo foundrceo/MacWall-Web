@@ -79,6 +79,8 @@ export async function GET(request: Request) {
 async function loadAnalytics(days: number, sinceIso: string) {
     const supabase = getSupabaseAdmin()
 
+    // Started once and shared: the sales figures come from the same walk.
+    const stripeLivePromise = fetchStripeLive()
     const liveSinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
     const [
@@ -119,10 +121,10 @@ async function loadAnalytics(days: number, sinceIso: string) {
       fetchWallpaperCategoryCounts(),
       fetchTopLikedWallpapers(8),
       fetchDailyCounts(supabase, sinceIso),
-      fetchAllSales(),
+      fetchAllSales(stripeLivePromise),
       fetchAllDeviceActivations(sinceIso),
       fetchAllLicensesDetailed(),
-      fetchStripeLive(),
+      stripeLivePromise,
       fetchOpsLive(sinceIso),
       supabase
         .from("app_feedback")

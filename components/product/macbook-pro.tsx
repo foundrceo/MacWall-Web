@@ -24,10 +24,10 @@ export function MacBookKeyboard({
   const height = wide ? 1955 : 2196
   return (
     <div data-macbook-pro="keyboard" className="relative isolate w-full">
-      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered lossless sizes of the supplied frame */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered sizes of the supplied frame */}
       <img
         src={`${base}-1600.webp`}
-        srcSet={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-3200.webp 3200w`}
+        srcSet={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-1800.webp 1800w, ${base}-3200.webp 3200w`}
         sizes="auto, (max-width: 767px) 100vw, min(87.5vw, 1260px)"
         width={3200}
         height={height}
@@ -101,11 +101,15 @@ export function MacBookSilver({
 // The supplied PROLED frame has a 3024×1986 opening at (320, 46).
 // Only the straight rails change: −285 rows for 16:9, +282 for 4:3.
 // Allow a few pixels of bleed under the bezel to avoid seams.
+// The 1280 and 1960 widths fit a 3x phone and the 980px frame on a 2x screen,
+// so neither has to load the far heavier next size up.
 const proFrames = {
   standard: { base: "/media/macbook-pro", height: 2245, bleed: 4, radius: "3.8%" },
   wide: { base: "/media/macbook-pro-wide", height: 1960, bleed: 2, radius: "4.4%" },
   "4:3": { base: "/media/macbook-pro-4x3", height: 2527, bleed: 3, radius: "3.3%" },
 }
+
+const proSizes = "(max-width: 767px) 96vw, min(87.5vw, 980px)"
 
 export function MacBookPro({
   children,
@@ -134,12 +138,13 @@ export function MacBookPro({
       >
         {children}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered transparent artwork at three resolutions */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered transparent artwork at five resolutions */}
       <img
         key={screen}
         src={`${base}-1832.webp`}
-        srcSet={`${base}-916.webp 916w, ${base}-1832.webp 1832w, ${base}-3664.webp 3664w`}
-        sizes={priority ? "(max-width: 767px) 96vw, min(87.5vw, 980px)" : "auto, 600px"}
+        srcSet={`${base}-916.webp 916w, ${base}-1280.webp 1280w, ${base}-1832.webp 1832w, ${base}-1960.webp 1960w, ${base}-3664.webp 3664w`}
+        // Safari 26 and older skip "auto", so the real widths follow it.
+        sizes={priority ? proSizes : `auto, ${proSizes}`}
         width={3664}
         height={height}
         alt=""

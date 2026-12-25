@@ -29,7 +29,7 @@ function turnstileConfig(): { siteKey: string; secretKey: string } | null {
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request)
-  const rate = checkRateLimit(`sign:${ip}`)
+  const rate = checkRateLimit(ip)
   if (rate.limited) {
     return NextResponse.json(
       { error: "rate_limited" },

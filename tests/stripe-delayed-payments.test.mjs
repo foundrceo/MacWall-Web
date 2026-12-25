@@ -140,6 +140,7 @@ function invoiceFixture(options = {}) {
   const calls = []
   const emails = []
   const stripeCalls = []
+  const errors = []
   const { handleInvoicePaid } = loadFunctions(
     FILE,
     [
@@ -147,6 +148,7 @@ function invoiceFixture(options = {}) {
       "generateLicenseKey",
       "invoicePaymentIntentId",
       "licenseKeyFromSession",
+      "emailPattern",
       "handleInvoicePaid",
     ],
     {
@@ -162,7 +164,7 @@ function invoiceFixture(options = {}) {
           ? { ok: false, status: 429, error: "retry", retryable: true }
           : { ok: true, id: "re_1" }
       },
-      console: { error() {} },
+      console: { error: (...a) => errors.push(a[0]) },
     }
   )
   // Ledger rows by event id; `options.ledger` is a row already there, and
@@ -209,7 +211,14 @@ function invoiceFixture(options = {}) {
             data = ledgerRows.slice(0, 1)
           }
           if (op === "select" && table === "macwall_licenses") {
-            data = options.licensed ? [{ license_key: "MW-OWNED" }] : []
+            data = options.licensed
+              ? [
+                  {
+                    license_key: "MW-OWNED",
+                    customer_email: options.licensedEmail ?? "BUYER@example.test",
+                  },
+                ]
+              : []
           }
           return Promise.resolve({ data, error: null }).then(resolve, reject)
         },
@@ -277,6 +286,7 @@ function invoiceFixture(options = {}) {
     calls,
     emails,
     stripeCalls,
+    errors,
   }
 }
 
@@ -372,6 +382,25 @@ test("the invoice Checkout makes for its own sale never mints a second license",
   })
   assert.equal((await halfway.run()).skipped, "paid_through_checkout")
   assert.equal(halfway.emails.length, 0)
+})
+
+test("an ordinary Checkout sale is not logged as a licensed buyer paying twice", async () => {
+  const log = "[stripe-license-email] invoice_paid_by_licensed_buyer"
+  // The sale's own license exists by the time its invoice arrives.
+  const sale = invoiceFixture({
+    licensed: true,
+    session: { id: "cs_1", metadata: { license_key: "MW-AAAA-BBBB-CCCC" } },
+  })
+  assert.equal((await sale.run()).skipped, "paid_through_checkout")
+  assert.deepEqual(sale.errors, [])
+  const twice = invoiceFixture({ licensed: true })
+  assert.equal((await twice.run()).skipped, "already_licensed")
+  assert.deepEqual(twice.errors, [log])
+})
+
+test("only a license on the same address counts as already licensed", async () => {
+  const f = invoiceFixture({ licensed: true, licensedEmail: "buyerX@example.test" })
+  assert.equal((await f.run()).emailed_to, "buyer@example.test")
 })
 
 test("a Checkout with no license key still gets one from its invoice", async () => {

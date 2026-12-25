@@ -5,8 +5,9 @@
   "main": "./worker/index.ts",
   "compatibility_date": "2026-10-17",
   "compatibility_flags": ["nodejs_compat"],
-  // smart placement keeps the Worker close to Supabase
-  "placement": { "mode": "smart" },
+  // Most requests are cache hits, so the Worker runs next to the visitor.
+  // (Smart placement ran it in Frankfurt; Supabase is in Singapore.)
+  "placement": { "mode": "off" },
   "observability": { "enabled": true },
   // apex and www both point at originless proxied records, so the Worker
   // answers everything. www -> apex happens in next.config.mjs.
@@ -32,7 +33,18 @@
     "html_handling": "none",
     "not_found_handling": "none",
     "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/_next/static/*", "!/*/_next/static/*"]
+    // These pictures skip the Worker; public/_headers sets their caching.
+    // Never .mp4: worker/video.ts answers the byte ranges Safari needs.
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*",
+      "!/media/*.avif",
+      "!/media/*.webp",
+      "!/media/*.jpg",
+      "!/hero/*.avif",
+      "!/hero/*.jpg"
+    ]
   },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // next/image -> Cloudflare Images

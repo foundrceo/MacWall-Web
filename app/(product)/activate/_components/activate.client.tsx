@@ -53,6 +53,9 @@ function SupportLine({ lead }: { lead: string }) {
   )
 }
 
+/** Failed checks in a row to retry before showing the error. */
+const VERIFY_RETRY_LIMIT = 4
+
 /** What the server HTML shows until the URL has been read. */
 export function ActivateFallback() {
   return (
@@ -93,7 +96,17 @@ export function ActivateRedirect() {
 
     let cancelled = false
     let polls = 0
+    let failures = 0
     let timer: ReturnType<typeof setTimeout> | null = null
+    // A dropped request, a 429 or a 5xx is not an answer: ask again.
+    const retryLater = () => {
+      if (failures >= VERIFY_RETRY_LIMIT) {
+        setVerify({ status: "error" })
+        return
+      }
+      failures += 1
+      timer = setTimeout(() => void run(), 2_000 * failures)
+    }
     const run = async () => {
       try {
         const res = await fetch(
@@ -103,6 +116,10 @@ export function ActivateRedirect() {
         if (cancelled) return
         if (res.status === 402) {
           setVerify({ status: "unpaid" })
+          return
+        }
+        if (res.status === 429 || res.status >= 500) {
+          retryLater()
           return
         }
         if (!res.ok) {
@@ -119,6 +136,8 @@ export function ActivateRedirect() {
           currency?: string | null
           recentPurchase?: boolean
         }
+        if (cancelled) return
+        failures = 0
         if (!data.paid && data.processing) {
           setVerify({ status: "processing" })
           // Crypto usually settles in minutes; keep checking for a while.
@@ -146,7 +165,7 @@ export function ActivateRedirect() {
           recentPurchase: data.recentPurchase !== false,
         })
       } catch {
-        if (!cancelled) setVerify({ status: "error" })
+        if (!cancelled) retryLater()
       }
     }
     void run()

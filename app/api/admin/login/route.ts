@@ -6,6 +6,8 @@ import {
   ADMIN_SESSION_COOKIE,
 } from "@/lib/admin/session"
 import { verifyAdminPassword } from "@/lib/admin/auth"
+import { readBoundedJson } from "@/lib/http/bounded-json"
+import { consumePublicQuota } from "@/lib/http/public-quota"
 import {
   clientIpFromRequest,
   createInMemoryRateLimiter,
@@ -32,7 +34,21 @@ export async function POST(request: Request) {
       )
     }
 
-    const body = (await request.json()) as { password?: string }
+    // Shared across Worker instances; a quota outage never locks the owner out.
+    const allowed = await consumePublicQuota(
+      request,
+      "admin_login_ip",
+      20,
+      3600
+    ).catch(() => true)
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "Too many attempts" },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      )
+    }
+
+    const body = await readBoundedJson<{ password?: string }>(request, 4096)
     const password = body.password?.trim() ?? ""
 
     if (!password || !verifyAdminPassword(password)) {

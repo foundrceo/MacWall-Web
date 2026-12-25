@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { readBoundedJson } from "@/lib/http/bounded-json"
 import {
   clientIpFromRequest,
   createInMemoryRateLimiter,
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
   let sessionId = ""
   try {
-    const body = (await request.json()) as { session_id?: unknown }
+    const body = await readBoundedJson<{ session_id?: unknown }>(request, 8192)
     sessionId = typeof body.session_id === "string" ? body.session_id.trim() : ""
   } catch {
     sessionId = ""

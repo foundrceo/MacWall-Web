@@ -4,6 +4,7 @@ import { COMMUNITY_MULTIPART_PART_SIZE_BYTES } from "@/lib/community/community-m
 import {
   COMMUNITY_MAX_VIDEO_BYTES,
   COMMUNITY_VIDEO_CONTENT_TYPES,
+  COMMUNITY_VIDEO_EXTENSIONS,
   validateVideoExtension,
   videoContentTypeForExtension,
 } from "@/lib/community/submit-validation"
@@ -15,6 +16,7 @@ import {
   r2PresignUploadPartUrl,
   type R2CompletedPart,
 } from "@/lib/storage/r2"
+import { getSupabaseAdmin } from "@/lib/supabase/admin"
 
 export {
   COMMUNITY_MULTIPART_PART_SIZE_BYTES,
@@ -31,6 +33,9 @@ const PART_URL_CONCURRENCY = 24
 /** Longer than single-PUT: parts upload in parallel and may retry. */
 const PART_PRESIGN_EXPIRES_SECONDS = 2 * 60 * 60
 const THUMB_PRESIGN_EXPIRES_SECONDS = 15 * 60
+
+/** An R2 part ETag, quoted or not. It goes into XML, so no `<`, `>` or `&`. */
+const PART_ETAG_RE = /^(?:W\/)?"?[A-Za-z0-9+/=_.-]{1,128}"?$/
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -49,6 +54,30 @@ function normalizeUploadUuid(raw: unknown): string {
   const id = raw.trim().toLowerCase()
   if (!UUID_RE.test(id)) throw new Error("uploadId must be a UUID.")
   return id
+}
+
+/** Once a file is submitted for review, its keys get no new write URLs. */
+export async function communityUploadAlreadySubmitted(
+  uploadUuid: string
+): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from("community_uploads")
+    .select("id")
+    .in(
+      "video_key",
+      COMMUNITY_VIDEO_EXTENSIONS.map(
+        (ext) => `community-pending/${uploadUuid}/video.${ext}`
+      )
+    )
+    .limit(1)
+  if (error) throw new Error("submission_lookup_failed")
+  return (data?.length ?? 0) > 0
+}
+
+async function assertNotSubmitted(uploadUuid: string) {
+  if (await communityUploadAlreadySubmitted(uploadUuid)) {
+    throw new Error("already_submitted")
+  }
 }
 
 function normalizeUploadId(raw: unknown): string {
@@ -117,7 +146,12 @@ function normalizeParts(raw: unknown): R2CompletedPart[] | undefined {
     const record = item as { partNumber?: unknown; etag?: unknown }
     const partNumber = Number(record.partNumber)
     const etag = typeof record.etag === "string" ? record.etag.trim() : ""
-    if (!Number.isInteger(partNumber) || partNumber < 1 || !etag) {
+    if (
+      !Number.isInteger(partNumber) ||
+      partNumber < 1 ||
+      partNumber > MAX_PARTS ||
+      !PART_ETAG_RE.test(etag)
+    ) {
       throw new Error("Each multipart part needs partNumber and etag.")
     }
     return { partNumber, etag }
@@ -156,6 +190,7 @@ export async function createCommunityMultipartUpload(input: {
   const videoKey = `community-pending/${uploadUuid}/video.${ext}`
   const thumbKey = `community-pending/${uploadUuid}/thumb.jpg`
 
+  await assertNotSubmitted(uploadUuid)
   const { uploadId } = await r2CreateMultipartUpload(videoKey, {
     contentType,
     // No Cache-Control: pending community objects are not CDN catalog assets.
@@ -203,6 +238,7 @@ export async function completeCommunityMultipartUpload(input: {
   const key = normalizeKey(input.key)
   const uploadId = normalizeUploadId(input.uploadId)
   const parts = normalizeParts(input.parts)
+  await assertNotSubmitted(key.split("/")[1].toLowerCase())
   await r2CompleteMultipartUpload(key, uploadId, parts)
   return { key, uploadId, completed: true }
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { readBoundedJson } from "@/lib/http/bounded-json"
 import {
   clientIpFromRequest,
   createInMemoryRateLimiter,
@@ -43,7 +44,7 @@ export async function POST(
 
   let body: { sessionId?: unknown }
   try {
-    body = (await request.json()) as typeof body
+    body = await readBoundedJson<typeof body>(request, 8192)
   } catch {
     return bad(400, "invalid_json")
   }

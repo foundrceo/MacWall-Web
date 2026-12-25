@@ -262,7 +262,7 @@ function StickyMobileCta({
           <span className="block text-[15px] leading-[1.3] font-semibold tracking-[-0.016em] text-ink-strong tabular-nums">
             {regular ? (
               <>
-                <s className="font-normal text-ink-faint">
+                <s className="font-normal text-ink-soft">
                   <span className="sr-only">Was </span>
                   <span {...(first ? priceSlot("sale.permanentPrice") : {})}>
                     {regular}

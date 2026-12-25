@@ -6,9 +6,10 @@ import { netRevenueForAmount } from "@/lib/admin/sales-math"
 import { withTtlCache } from "@/lib/admin/ttl-cache"
 import { getStripe } from "@/lib/stripe/server"
 
-const CHARGE_CACHE_MS = 60_000
+const CHARGE_CACHE_MS = 5 * 60_000
 const SMALL_CACHE_MS = 30_000
-const MAX_SESSIONS = 2_000
+/** Far above every sale so far: a stop for a runaway walk, not a page size. */
+const MAX_SESSIONS = 20_000
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100
@@ -148,7 +149,10 @@ async function listPaidCheckoutSessions(): Promise<StripePaidCharge[]> {
   })) {
     const row = sessionToPaid(session)
     if (row) paid.push(row)
-    if (paid.length >= MAX_SESSIONS) break
+    if (paid.length >= MAX_SESSIONS) {
+      console.warn("[stripe-live] sales list truncated at", MAX_SESSIONS)
+      break
+    }
   }
 
   return paid.sort((a, b) => a.sent_at.localeCompare(b.sent_at))
@@ -191,21 +195,24 @@ async function readBalance(): Promise<StripeBalanceLive> {
   }
 }
 
+/**
+ * Never throws. Each part is cached on its own and only when it was read, so
+ * a failed request is tried again on the next load. The full sales walk is
+ * the slow part and keeps for longer than the balance and promo codes.
+ */
 export async function fetchStripeLive(): Promise<StripeLivePayload> {
-  return withTtlCache("stripe-live", CHARGE_CACHE_MS, async () => {
-    try {
-      const [charges, promotions, balance] = await Promise.all([
-        listPaidCheckoutSessions(),
-        withTtlCache("stripe-promos", SMALL_CACHE_MS, listPromotionCodes),
-        withTtlCache("stripe-balance", SMALL_CACHE_MS, readBalance).catch(
-          () => null
-        ),
-      ])
-      return { charges, promotions, balance }
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Stripe request failed"
-      return { charges: [], promotions: [], balance: null, error: message }
-    }
-  })
+  try {
+    const [charges, promotions, balance] = await Promise.all([
+      withTtlCache("stripe-charges", CHARGE_CACHE_MS, listPaidCheckoutSessions),
+      withTtlCache("stripe-promos", SMALL_CACHE_MS, listPromotionCodes),
+      withTtlCache("stripe-balance", SMALL_CACHE_MS, readBalance).catch(
+        () => null
+      ),
+    ])
+    return { charges, promotions, balance }
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Stripe request failed"
+    return { charges: [], promotions: [], balance: null, error: message }
+  }
 }

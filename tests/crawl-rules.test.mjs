@@ -62,6 +62,30 @@ test('old and trimmed URLs land on the page that owns them, with a 308', () => {
   }
 })
 
+test('the Markdown twin of a merged blog post moves with it', () => {
+  assert.equal(resolve('/blog/mp4-wallpaper-mac-guide.md')?.destination, '/blog/how-to-use-video-as-wallpaper-mac.md')
+  assert.equal(resolve('/blog/anime-live-wallpaper-mac.md')?.destination, '/wallpapers/anime.md')
+})
+
+test('production enforces the part of the content policy the site never needs', async () => {
+  const headersFor = async mode => {
+    const before = process.env.NODE_ENV
+    process.env.NODE_ENV = mode
+    try {
+      const rules = await nextConfig.headers()
+      return new Map(rules.find(rule => rule.source === '/(.*)').headers.map(({ key, value }) => [key, value]))
+    } finally {
+      if (before === undefined) delete process.env.NODE_ENV
+      else process.env.NODE_ENV = before
+    }
+  }
+  const live = await headersFor('production')
+  assert.equal(live.get('Content-Security-Policy'), "base-uri 'self'; object-src 'none'; frame-ancestors 'self'")
+  assert.ok(live.has('Content-Security-Policy-Report-Only'))
+  // `next dev` is shown inside editor previews.
+  assert.equal((await headersFor('development')).has('Content-Security-Policy'), false)
+})
+
 test('/lock-screen-wallpaper is a permanent redirect to a page', () => {
   const match = resolve('/lock-screen-wallpaper')
   assert.ok(match?.permanent)

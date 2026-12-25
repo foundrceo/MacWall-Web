@@ -1,6 +1,7 @@
 "use client"
 
-import { animate, inView } from "motion"
+import { inView } from "motion"
+import { animate } from "motion/mini"
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"

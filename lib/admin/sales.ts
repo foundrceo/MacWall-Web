@@ -4,7 +4,11 @@ import { createHash } from "node:crypto"
 
 import type { AnalyticsEventRow } from "@/lib/analytics/admin-metrics"
 import { netRevenueForAmount } from "@/lib/admin/sales-math"
-import { fetchStripeLive, type StripePaidCharge } from "@/lib/admin/stripe-live"
+import type {
+  StripeLivePayload,
+  StripePaidCharge,
+} from "@/lib/admin/stripe-live"
+import { estimateSessions, pageViewWeight } from "@/lib/analytics/sampling"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
 
 /** Default MacWall Pro permanent price (USD): most common SKU. */
@@ -144,16 +148,45 @@ function chargeToSaleRow(charge: StripePaidCharge): SaleRow {
   }
 }
 
+/** PostgREST returns at most this many rows a request, whatever `.limit()` asks. */
+const PAGE_SIZE = 1000
+
+/** Reads every row of a query, page by page. Its order must end in a unique column. */
+async function allRows<T>(
+  readPage: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<T[]> {
+  const rows: T[] = []
+  while (true) {
+    const { data, error } = await readPage(
+      rows.length,
+      rows.length + PAGE_SIZE - 1
+    )
+    if (error) throw new Error(error.message)
+    const batch = data ?? []
+    rows.push(...batch)
+    if (batch.length < PAGE_SIZE) return rows
+  }
+}
+
+function missingTable(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("does not exist")
+}
+
 /**
  * Paid Stripe charges first. License counts are not a price source.
  */
-export async function fetchAllSales(): Promise<{
+export async function fetchAllSales(
+  stripeLive: Promise<StripeLivePayload>
+): Promise<{
   rows: SaleRow[]
   source: SalesRevenueSource
   charges: StripePaidCharge[]
 }> {
   try {
-    const live = await fetchStripeLive()
+    const live = await stripeLive
     if (live.charges.length > 0) {
       return {
         rows: live.charges.map(chargeToSaleRow),
@@ -174,22 +207,21 @@ export async function fetchAllSales(): Promise<{
 
 async function fetchSalesFromLicenses(): Promise<SaleRow[]> {
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
-    .from("macwall_licenses")
-    .select("activated_at, plan_slug, billing_model, status")
-    .eq("status", "active")
-    .not("activated_at", "is", null)
-    .order("activated_at", { ascending: true })
-    .limit(10000)
+  const licenses = await allRows((from, to) =>
+    supabase
+      .from("macwall_licenses")
+      .select("activated_at, plan_slug, billing_model, status")
+      .eq("status", "active")
+      .not("activated_at", "is", null)
+      .order("activated_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  ).catch((error: unknown) => {
+    if (missingTable(error)) return []
+    throw error
+  })
 
-  if (error) {
-    if (error.message.includes("does not exist")) {
-      return fetchSalesFromEmailFallback()
-    }
-    throw new Error(error.message)
-  }
-
-  const rows = (data ?? [])
+  const rows = licenses
     .filter((row) => typeof row.activated_at === "string")
     .map((row) => ({
       sent_at: row.activated_at as string,
@@ -205,18 +237,19 @@ async function fetchSalesFromLicenses(): Promise<SaleRow[]> {
 
 async function fetchSalesFromEmailFallback(): Promise<SaleRow[]> {
   const supabase = getSupabaseAdmin()
-  const { data, error } = await supabase
-    .from("macwall_stripe_license_emails")
-    .select("sent_at")
-    .order("sent_at", { ascending: true })
-    .limit(10000)
+  const emails = await allRows((from, to) =>
+    supabase
+      .from("macwall_stripe_license_emails")
+      .select("sent_at")
+      .order("sent_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  ).catch((error: unknown) => {
+    if (missingTable(error)) return []
+    throw error
+  })
 
-  if (error) {
-    if (error.message.includes("does not exist")) return []
-    throw new Error(error.message)
-  }
-
-  return (data ?? [])
+  return emails
     .filter((row) => typeof row.sent_at === "string")
     .map((row) => ({
       sent_at: row.sent_at as string,
@@ -233,19 +266,15 @@ export async function fetchAllDeviceActivations(
   sinceIso?: string
 ): Promise<DeviceRow[]> {
   const supabase = getSupabaseAdmin()
-  let query = supabase
-    .from("macwall_license_devices")
-    .select("activated_at")
-    .order("activated_at", { ascending: true })
-    .limit(10000)
-
-  if (sinceIso) {
-    query = query.gte("activated_at", sinceIso)
-  }
-
-  const { data, error } = await query
-  if (error) throw new Error(error.message)
-  return (data ?? []) as DeviceRow[]
+  return allRows<DeviceRow>((from, to) => {
+    const query = supabase
+      .from("macwall_license_devices")
+      .select("activated_at")
+      .order("activated_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+    return sinceIso ? query.gte("activated_at", sinceIso) : query
+  })
 }
 
 /** Paid this long ago and still no Mac: worth a "how to activate" nudge. */
@@ -464,8 +493,6 @@ export type DayOfWeekSalesRow = {
   revenue: number
 }
 
-const LICENSE_PAGE_SIZE = 1000
-
 function isPaidActive(row: LicenseDetailedRow): boolean {
   return (row.status || "").toLowerCase() === "active"
 }
@@ -492,7 +519,7 @@ export async function fetchAllLicensesDetailed(): Promise<LicenseDetailedRow[]> 
         "status, plan_slug, billing_model, visitor_country, activated_at, max_devices"
       )
       .order("id", { ascending: true })
-      .range(offset, offset + LICENSE_PAGE_SIZE - 1)
+      .range(offset, offset + PAGE_SIZE - 1)
 
     if (error) {
       if (error.message.includes("does not exist")) return []
@@ -502,8 +529,8 @@ export async function fetchAllLicensesDetailed(): Promise<LicenseDetailedRow[]> 
 
     const batch = (data ?? []) as LicenseDetailedRow[]
     rows.push(...batch)
-    if (batch.length < LICENSE_PAGE_SIZE) break
-    offset += LICENSE_PAGE_SIZE
+    if (batch.length < PAGE_SIZE) break
+    offset += PAGE_SIZE
   }
 
   return rows
@@ -602,6 +629,54 @@ export function buildLicenseAnalytics(
   }
 }
 
+type RecoveredLicense = {
+  stripe_checkout_session_id: string | null
+  stripe_payment_intent_id: string | null
+}
+
+/** Active licenses since `sinceIso` whose checkout was once queued for recovery. */
+async function fetchRecoveredLicenses(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  sinceIso: string
+): Promise<RecoveredLicense[]> {
+  const licenses = await allRows<RecoveredLicense>((from, to) =>
+    supabase
+      .from("macwall_licenses")
+      .select("stripe_checkout_session_id, stripe_payment_intent_id")
+      .eq("status", "active")
+      .not("activated_at", "is", null)
+      .gte("activated_at", sinceIso)
+      .order("id", { ascending: true })
+      .range(from, to)
+  )
+  const sessionIds = licenses
+    .map((row) => row.stripe_checkout_session_id)
+    .filter((id): id is string => Boolean(id))
+
+  // The queue is far longer than the sales list: ask only for these sessions.
+  const chunks: string[][] = []
+  for (let i = 0; i < sessionIds.length; i += 100) {
+    chunks.push(sessionIds.slice(i, i + 100))
+  }
+  const queued = new Set<string>()
+  await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("macwall_checkout_recovery_queue")
+        .select("checkout_session_id")
+        .in("checkout_session_id", chunk)
+      if (error) throw new Error(error.message)
+      for (const row of data ?? []) queued.add(row.checkout_session_id)
+    })
+  )
+
+  return licenses.filter(
+    (row) =>
+      row.stripe_checkout_session_id != null &&
+      queued.has(row.stripe_checkout_session_id)
+  )
+}
+
 /** Fetches abandoned checkout & recovery email metrics */
 export async function fetchCheckoutRecoveryStats(
   sinceIso: string,
@@ -626,65 +701,42 @@ export async function fetchCheckoutRecoveryStats(
 
   const supabase = getSupabaseAdmin()
 
-  const [queueRangeRes, queueIdsRes, emailRes, recoveredRes] = await Promise.all([
-    supabase
-      .from("macwall_checkout_recovery_queue")
-      .select("status")
+  // Counted in the database: a read of the rows would stop at 1,000.
+  const countRows = (table: string, status?: string) => {
+    const query = supabase
+      .from(table)
+      .select("id", { count: "exact", head: true })
       .gte("created_at", sinceIso)
-      .limit(20000),
-    supabase
-      .from("macwall_checkout_recovery_queue")
-      .select("checkout_session_id")
-      .limit(20000),
-    supabase
-      .from("macwall_payment_recovery_emails")
-      .select("id, created_at")
-      .gte("created_at", sinceIso)
-      .limit(5000),
-    supabase
-      .from("macwall_licenses")
-      .select(
-        "stripe_checkout_session_id, stripe_payment_intent_id, activated_at"
+    return status ? query.eq("status", status) : query
+  }
+  const [queueCounts, emailRes, recovered] = await Promise.all([
+    Promise.all([
+      countRows("macwall_checkout_recovery_queue"),
+      countRows("macwall_checkout_recovery_queue", "pending"),
+      countRows("macwall_checkout_recovery_queue", "skipped"),
+      countRows("macwall_checkout_recovery_queue", "cancelled"),
+      countRows("macwall_checkout_recovery_queue", "sent"),
+    ]),
+    countRows("macwall_payment_recovery_emails"),
+    // One figure on the dashboard, not worth failing all of it for.
+    fetchRecoveredLicenses(supabase, sinceIso).catch((error: unknown) => {
+      console.warn(
+        "[analytics] recovered licenses",
+        error instanceof Error ? error.message : error
       )
-      .eq("status", "active")
-      .not("activated_at", "is", null)
-      .gte("activated_at", sinceIso)
-      .limit(10000),
+      return []
+    }),
   ])
 
-  if (queueRangeRes.error) {
-    console.warn("[analytics] recovery queue", queueRangeRes.error.message)
+  const queueError = queueCounts.find((res) => res.error)?.error
+  if (queueError) {
+    console.warn("[analytics] recovery queue", queueError.message)
     return empty
   }
 
-  const queueRows = queueRangeRes.data ?? []
-  const emailRows = emailRes.data ?? []
-  const recoveredLicenses = recoveredRes.data ?? []
-
-  let pending = 0
-  let skipped = 0
-  let cancelled = 0
-  let emailsSent = 0
-  const queuedSessionIds = new Set<string>()
-
-  for (const row of queueIdsRes.data ?? []) {
-    if (typeof row.checkout_session_id === "string") {
-      queuedSessionIds.add(row.checkout_session_id)
-    }
-  }
-
-  for (const row of queueRows) {
-    const status = (row.status || "").toLowerCase()
-    if (status === "pending") pending += 1
-    else if (status === "skipped") skipped += 1
-    else if (status === "cancelled") cancelled += 1
-    else if (status === "sent") emailsSent += 1
-  }
-
-  const recovered = recoveredLicenses.filter((row) => {
-    const sessionId = row.stripe_checkout_session_id
-    return typeof sessionId === "string" && queuedSessionIds.has(sessionId)
-  })
+  const [totalQueued, pending, skipped, cancelled, emailsSent] =
+    queueCounts.map((res) => res.count ?? 0)
+  const emailsLogged = emailRes.count ?? 0
 
   const recoveredIntentIds = new Set(
     recovered
@@ -708,8 +760,6 @@ export async function fetchCheckoutRecoveryStats(
     stripeRecovered.reduce((sum, charge) => sum + charge.amountUsd, 0)
   )
 
-  const totalQueued = queueRows.length
-  const emailsLogged = emailRows.length
   const recoveredConversions = Math.max(recovered.length, stripeRecovered.length)
   const recoveryRate =
     totalQueued > 0 ? round1((recoveredConversions / totalQueued) * 100) : 0
@@ -797,7 +847,7 @@ export function buildConversionFunnel(
 
   for (const row of eventRows) {
     if (row.event_name === "page_view") {
-      pageViews += 1
+      pageViews += pageViewWeight(row.created_at)
       if (row.session_id) visitorSessions.add(row.session_id)
     } else if (row.event_name === "download_click") {
       downloadClicks += 1
@@ -813,7 +863,9 @@ export function buildConversionFunnel(
   ).length
   const sales = saleRows.filter((row) => row.sent_at >= sinceIso).length
 
-  const uniqueVisitors = visitorSessions.size
+  // Downloads and sales are stored in full, so the visitors they are compared
+  // with have to be the real number too.
+  const uniqueVisitors = estimateSessions(visitorSessions)
   const uniqueDownloadClickSessions = downloadClickSessions.size
   const uniqueInstallSessions = installSessions.size
 

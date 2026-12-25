@@ -4,7 +4,7 @@ import { MarketingPricingProvider } from "@/components/pricing/pricing-context.c
 import { WallpaperPurchaseBannerMount } from "@/components/gallery/purchase-banner-mount.client"
 import { ClosingCta } from "@/components/site/closing-cta"
 import { GlobalNav } from "@/components/site/global-nav"
-import { InstallGuide } from "@/components/site/install-guide.client"
+import { InstallGuideMount } from "@/components/site/install-guide-mount.client"
 import { SaleRibbon } from "@/components/site/sale-ribbon.client"
 import { SendOnArrival } from "@/components/site/send-on-arrival.client"
 import { SiteFooter } from "@/components/site/site-footer"
@@ -36,7 +36,7 @@ export default function ProductLayout({
         {/* Opens when /download/latest sent a phone or PC back here. */}
         <SendOnArrival />
         {/* Opens when a Mac visitor starts the installer download. */}
-        <InstallGuide />
+        <InstallGuideMount />
         {/* Path-gated to /wallpapers and /wallpaper pages; mounted once here
             so its dwell timer carries across catalog and detail navigations. */}
         <WallpaperPurchaseBannerMount />

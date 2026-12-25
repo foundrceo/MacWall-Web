@@ -12,7 +12,7 @@ const descriptions = {
 
 export type CaptureName = keyof typeof descriptions
 
-/** The original PNGs are 2–4 MB each; these small tiles use 960px AVIFs. */
+/** The original PNGs are 2–4 MB each; these small tiles use 400 or 960px AVIFs. */
 export function DesktopCapture({
   name,
   className,
@@ -23,13 +23,18 @@ export function DesktopCapture({
   return (
     <MacBookPro className={className}>
       <picture>
-        <source type="image/avif" srcSet={`/media/home/${name}.avif`} />
+        <source
+          type="image/avif"
+          srcSet={`/media/home/${name}-400.avif 400w, /media/home/${name}.avif 960w`}
+          sizes="auto, 200px"
+        />
         <img
           src={marketingAssetPublicUrl(`${name}.png`)}
           alt={descriptions[name]}
           width={1920}
           height={1080}
           loading="lazy"
+          sizes="auto, 200px"
           decoding="async"
           className="block size-full object-cover"
         />

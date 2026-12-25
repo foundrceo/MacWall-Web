@@ -25,3 +25,8 @@ regexes = [
 description = "Old IndexNow unit-test fixture. The current test uses a dummy key; this commit is the only remaining history hit."
 commits = ["f0d78c735d8ad0602fb19d9cdaf07f00c25856eb"]
 paths = ['''tests/indexnow\.test\.mjs''']
+
+[[allowlists]]
+description = "Discord application public key: Ed25519 verify key, public by design"
+regexTarget = "secret"
+regexes = ['''^3ca0485a359eab7144332165883571b8a884ea40937e4d876b660346213df232$''']

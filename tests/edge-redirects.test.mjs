@@ -283,6 +283,14 @@ test("tracking params leave the cache key; app params stay", () => {
   )
 })
 
+test("ad and social click ids share the cached page", () => {
+  const url = new URL(
+    "https://macwall.app/?gad_source=1&gad_campaignid=2&srsltid=a&igsh=b&oppref=c&mc_eid=d&q=anime"
+  )
+  assert.equal(stripTrackingParams(url).length, 6)
+  assert.equal(url.search, "?q=anime")
+})
+
 test("redirects vinext sends keep the stripped tracking params", () => {
   const redirect = (location, status = 308) =>
     new Response(null, { status, headers: { location } })
@@ -378,6 +386,13 @@ test("static asset caching", () => {
     "/blog/thumbs/4k-video-wallpaper-mac.avif",
     "/blog/vs/backdrop.png",
     "/favicon_io/favicon-32x32.png",
+    "/media/macbook-pro-1832.webp",
+    "/media/home/bend-camera-poster.avif",
+    "/previews/x.mp4",
+    "/brand/social/x.png",
+    "/email/icon-clock.png",
+    "/tools/sample-wallpaper.jpg",
+    "/og-share.jpg",
     "/MacWall.png",
     "/favicon.ico",
     "/icon.png",
@@ -395,6 +410,8 @@ test("static asset caching", () => {
     "/og/home.jpg",
     "/wallpapers",
     "/MacWall.png/x",
+    "/tools/wallpaper-resizer",
+    "/media",
   ]) {
     assert.equal(staticAssetCacheControl(path), null, path)
   }
@@ -552,6 +569,19 @@ test("catalog paths loader: cache, fetch, memo and failure", async () => {
   }
 
   const load = createCatalogPathsLoader()
+  // The shared load itself is kept alive, not only the cache write: the visitor
+  // who started it may leave while others wait on it.
+  const kept = []
+  const started = createCatalogPathsLoader()({
+    ...options,
+    cache: null,
+    now: 0,
+    waitUntil: (promise) => kept.push(promise),
+  })
+  assert.equal(kept.length, 1)
+  assert.deepEqual(await kept[0], await started)
+  fetches = 0
+
   const [first, second] = await Promise.all([
     load({ ...options, now: 0 }),
     load({ ...options, now: 0 }),

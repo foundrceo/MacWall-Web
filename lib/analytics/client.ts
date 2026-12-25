@@ -7,6 +7,7 @@ import type {
 import { capturePostHogEvent } from "@/components/analytics/posthog-analytics"
 import { trackCrispstatsEvent } from "@/lib/analytics/crispstats"
 import { rememberCrispstatsVisit } from "@/lib/analytics/crispstats-visit"
+import { sessionIsSampled } from "@/lib/analytics/sampling"
 import { getVisitorCountry, isVisitorFromIndia } from "@/lib/geo/country-client"
 import { markInstallerDownloaded } from "@/lib/installer-seen"
 
@@ -46,9 +47,6 @@ export function withAnalyticsSessionHref(href: string): string {
   url.searchParams.set("sid", sid)
   return `${url.pathname}${url.search}`
 }
-
-/** Sample high-volume page_views: conversions always fire (cuts Function + Supabase writes). */
-const PAGE_VIEW_SAMPLE_RATE = 0.1
 
 export function trackSiteEventClient(
   eventName: SiteAnalyticsEventName,
@@ -143,7 +141,12 @@ function sendSiteEvent(
     trackCrispstatsEvent(eventName, enriched)
   }
 
-  if (eventName === "page_view" && Math.random() > PAGE_VIEW_SAMPLE_RATE) {
+  // Sample high-volume page_views: conversions always fire (cuts Function +
+  // Supabase writes). Without storage there is no session, so each view draws.
+  if (
+    eventName === "page_view" &&
+    !sessionIsSampled(getAnalyticsSessionId() || String(Math.random()))
+  ) {
     return
   }
 

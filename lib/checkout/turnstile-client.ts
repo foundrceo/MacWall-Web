@@ -62,8 +62,9 @@ export async function solveTurnstile(siteKey: string): Promise<string | null> {
     overlay.setAttribute("role", "dialog")
     overlay.setAttribute("aria-modal", "true")
     overlay.setAttribute("aria-label", "Confirm you're not a robot")
+    overlay.tabIndex = -1
     overlay.style.cssText =
-      "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px"
+      "outline:none;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px"
     const card = document.createElement("div")
     card.style.cssText =
       "background:#fff;color:#1d1d1f;border-radius:14px;padding:20px;max-width:360px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);font:15px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center"
@@ -79,7 +80,21 @@ export async function solveTurnstile(siteKey: string): Promise<string | null> {
       "margin-top:12px;background:none;border:0;color:#0066cc;font:inherit;cursor:pointer"
     card.append(title, widget, cancel)
     overlay.append(card)
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    // The rest of the page is out of reach while the check is open.
+    const covered = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && !el.inert
+    )
     document.body.append(overlay)
+    covered.forEach((el) => {
+      el.inert = true
+    })
+    // The dialog itself, not Cancel: its label is read out, and a repeated
+    // Enter from the Buy button can't close it.
+    overlay.focus({ preventScroll: true })
 
     let widgetId: string | null = null
     let settled = false
@@ -95,6 +110,10 @@ export async function solveTurnstile(siteKey: string): Promise<string | null> {
         }
       }
       overlay.remove()
+      covered.forEach((el) => {
+        el.inert = false
+      })
+      opener?.focus({ preventScroll: true })
       resolve(token)
     }
     const onKey = (event: KeyboardEvent) => {

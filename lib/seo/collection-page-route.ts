@@ -36,6 +36,7 @@ import {
   openGraphImageAbsoluteUrl,
 } from "@/lib/site-url"
 import type { Metadata } from "next"
+import { unstable_noStore as noStore } from "next/cache"
 
 /**
  * Shared by `/wallpapers/collections/[slug]` and its `/page/[page]` route.
@@ -70,6 +71,8 @@ export async function loadCollection(
   try {
     return await listCollectionWallpapers(entry)
   } catch {
+    // A failed read must not be cached as the page.
+    noStore()
     return null
   }
 }

@@ -67,7 +67,8 @@ function trackMetaPixel(
   params: Record<string, unknown>,
   eventId: string
 ): void {
-  if (!isMetaAvailable()) return
+  // A pixel that already loaded stays on the page after consent is taken back.
+  if (!metaAllowed() || !isMetaAvailable()) return
   // fbq sends the page URL with every event; skip pages whose URL is private.
   if (isPrivateAdPixelUrl(window.location.pathname, window.location.search)) {
     return

@@ -193,7 +193,8 @@ function cachedPricingForCountry(countryKey: string) {
  * Localized marketing prices for client hydration (keeps HTML pages static/ISR).
  *
  * `?c=XX` (the client sends its country cookie) depends on nothing but the
- * URL, so the CDN answers it without invoking this function. The bare
+ * URL, so the Worker keeps a copy per colo for 5 minutes (worker/edge.ts
+ * `edgeCacheEntry`). Checkout computes its own prices. The bare
  * call resolves geo per visitor, stays private, and sets the country cookie so
  * every later call takes the cached `?c=` path. The proxy skips this route.
  */

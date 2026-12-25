@@ -110,6 +110,11 @@ export function TrackedLink({
     return () => window.removeEventListener("pageshow", onPageShow)
   }, [isCheckoutClick])
 
+  // The second press of a double-click: the first one is already on its way.
+  const isRepeatPress = (event: MouseEvent<HTMLAnchorElement>) =>
+    event.detail > 1 &&
+    event.currentTarget.getAttribute("aria-busy") === "true"
+
   // Sessions are created only once a visitor presses the button, never on
   // hover, focus or scroll, so unpaid sessions track real buying intent.
   const warmCheckout = () => {
@@ -128,6 +133,10 @@ export function TrackedLink({
     if (event.defaultPrevented) return
 
     if (isCheckoutClick && checkoutOffer && checkoutParams) {
+      if (isRepeatPress(event)) {
+        event.preventDefault()
+        return
+      }
       trackNavigation()
       // POST → Stripe Checkout URL. Never GET create-session (429 → /pricing?checkout_error).
       event.preventDefault()
@@ -180,17 +189,23 @@ export function TrackedLink({
   }
 
   const trackProps = {
-    // Mousedown gives the session a short head start over the click.
+    // Mousedown gives the session a short head start over the click. A right
+    // button or a control-click opens the context menu instead of buying.
     onMouseDown: (event: MouseEvent<HTMLAnchorElement>) => {
       prepareDownloadHref(event)
-      warmCheckout()
+      if (event.button === 0 && !event.ctrlKey && !isRepeatPress(event)) {
+        warmCheckout()
+      }
     },
     // A touch can be the start of a scroll, so it only prepares downloads.
     onTouchStart: (event: TouchEvent<HTMLAnchorElement>) => {
       prepareDownloadHref(event)
     },
     onClick: onNavigate,
-    onAuxClick: onNavigate,
+    // auxclick also fires for the right button; only the middle one follows a link.
+    onAuxClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.button === 1) onNavigate(event)
+    },
   }
 
   if (isExternalHref || isDownloadClick) {

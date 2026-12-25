@@ -1,19 +1,14 @@
 "use client"
 
-import {
-  AnimatePresence,
-  LazyMotion,
-  domAnimation,
-  m,
-  useReducedMotion,
-} from "motion/react"
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react"
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
+
+// A failed download costs the pill, never the page around it.
+const PillMotion = lazy(() =>
+  import("./floating-buy-pill-motion.client").catch(() => ({
+    default: () => <></>,
+  }))
+)
 
 /**
  * The price pill that follows the visitor down the page (owner, 2026-12-13:
@@ -23,8 +18,8 @@ import { createPortal } from "react-dom"
  * bottom edge and stays pinned there; it slides away over the closing CTA and
  * when the visitor scrolls back up to the hero's buttons.
  *
- * Motion (motion.dev) with LazyMotion + domAnimation, so only the animation
- * features this needs load. Reduced motion: a plain fade.
+ * The animation is in `floating-buy-pill-motion.client.tsx`, which loads the
+ * first time the pill is due and then stays, so the pill can also leave.
  */
 export function FloatingBuyPill({
   anchorId,
@@ -37,14 +32,9 @@ export function FloatingBuyPill({
   avoidId?: string
   children: ReactNode
 }) {
-  // The portal needs document.body: render nothing on the server.
-  const mounted = useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false
-  )
   const [show, setShow] = useState(false)
-  const reduce = useReducedMotion()
+  /** True from the first time the pill is needed. */
+  const [due, setDue] = useState(false)
 
   useEffect(() => {
     const anchor = document.getElementById(anchorId)
@@ -59,11 +49,12 @@ export function FloatingBuyPill({
       const controls = avoidId ? document.getElementById(avoidId)?.getBoundingClientRect() : null
       // Reserve the pill height, bottom inset and a small gap for touch.
       const overlaps = controls && controls.top < bottom && controls.bottom > bottom - 96
-      setShow(
+      const visible =
         anchor.getBoundingClientRect().bottom < 0 &&
-          (!closing || closing.getBoundingClientRect().top >= bottom) &&
-          !overlaps
-      )
+        (!closing || closing.getBoundingClientRect().top >= bottom) &&
+        !overlaps
+      setShow(visible)
+      if (visible) setDue(true)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -78,34 +69,13 @@ export function FloatingBuyPill({
     }
   }, [anchorId, avoidId])
 
-  if (!mounted) return null
+  // Never on the server either: the portal needs document.body.
+  if (!due) return null
 
   return createPortal(
-    <LazyMotion features={domAnimation} strict>
-      <AnimatePresence>
-        {show ? (
-          <m.div
-            key="floating-buy-pill"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.94 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.96 }}
-            transition={
-              reduce
-                ? { duration: 0.2 }
-                : { type: "spring", stiffness: 420, damping: 34, mass: 0.9 }
-            }
-            className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3"
-          >
-            <div className="pointer-events-auto">{children}</div>
-          </m.div>
-        ) : null}
-      </AnimatePresence>
-    </LazyMotion>,
+    <Suspense fallback={null}>
+      <PillMotion show={show}>{children}</PillMotion>
+    </Suspense>,
     document.body
   )
-}
-
-/** Hydration flag only: nothing to subscribe to. */
-function subscribeNever(): () => void {
-  return () => {}
 }
