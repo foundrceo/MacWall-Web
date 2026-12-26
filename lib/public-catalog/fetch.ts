@@ -12,6 +12,7 @@ import {
   displayTags,
   isIndexableWallpaper,
 } from "@/lib/seo/wallpaper-detail-content"
+import { SITEMAP_WALLPAPERS_PER_FILE } from "@/lib/seo/sitemap-xml"
 import { wallpaperColors } from "@/lib/seo/wallpaper-palette"
 import { unstable_cache } from "next/cache"
 import { cache } from "react"
@@ -470,9 +471,15 @@ export type PublicWallpaperSitemapEntry = {
 }
 
 // Larger batches reduce serial reads during builds and cache refreshes.
-// Keep the same 5,000-item ceiling, within Supabase's default row cap.
+// Within Supabase's default row cap.
 const SITEMAP_PAGE_SIZE = 500
-const SITEMAP_MAX_PAGES = 10
+/** One wallpaper sitemap file; the next file carries on from there. */
+const SITEMAP_MAX_PAGES = SITEMAP_WALLPAPERS_PER_FILE / SITEMAP_PAGE_SIZE
+/**
+ * Ceiling of the whole-catalog index (collections, similar, detail lookups),
+ * which one isolate holds in memory. Past it those need queries of their own.
+ */
+const CATALOG_INDEX_MAX_PAGES = 10
 
 function mapSitemapRow(row: SitemapWallpaperRow): PublicWallpaperSitemapEntry {
   const parsed = Date.parse(row.created_at)
@@ -497,19 +504,20 @@ function mapSitemapRow(row: SitemapWallpaperRow): PublicWallpaperSitemapEntry {
   }
 }
 
-async function fetchPublicWallpaperSitemapEntriesUncached(): Promise<
-  PublicWallpaperSitemapEntry[]
-> {
+async function fetchPublicWallpaperSitemapEntriesUncached(
+  file: number
+): Promise<PublicWallpaperSitemapEntry[]> {
   const origin = requireOrigin()
   const entries: PublicWallpaperSitemapEntry[] = []
   const seen = new Set<string>()
 
   for (let page = 1; page <= SITEMAP_MAX_PAGES; page += 1) {
-    const offset = (page - 1) * SITEMAP_PAGE_SIZE
+    const offset =
+      (file - 1) * SITEMAP_WALLPAPERS_PER_FILE + (page - 1) * SITEMAP_PAGE_SIZE
     const params = new URLSearchParams({
       select: SITEMAP_SELECT_COLUMNS,
       id: `not.in.(${[...REMOVED_PUBLIC_WALLPAPER_IDS].join(",")})`,
-      order: "created_at.desc,id.asc",
+      order: "created_at.asc,id.asc",
       limit: String(SITEMAP_PAGE_SIZE),
       offset: String(offset),
     })
@@ -540,19 +548,19 @@ async function fetchPublicWallpaperSitemapEntriesUncached(): Promise<
 }
 
 const getCachedPublicWallpaperSitemapEntries = unstable_cache(
-  async () => fetchPublicWallpaperSitemapEntriesUncached(),
-  ["public-wallpaper-sitemap-v4"],
+  async (file: number) => fetchPublicWallpaperSitemapEntriesUncached(file),
+  ["public-wallpaper-sitemap-v5"],
   {
     revalidate: MARKETING_CATALOG_REVALIDATE_SECONDS,
     tags: [PUBLIC_CATALOG_CACHE_TAG],
   }
 )
 
-/** Lightweight, paginated catalog read for sitemap generation. */
-export async function listPublicWallpaperSitemapEntries(): Promise<
-  PublicWallpaperSitemapEntry[]
-> {
-  return getCachedPublicWallpaperSitemapEntries()
+/** The wallpapers of sitemap file `file` (1-based), oldest first. */
+export async function listPublicWallpaperSitemapEntries(
+  file: number
+): Promise<PublicWallpaperSitemapEntry[]> {
+  return getCachedPublicWallpaperSitemapEntries(file)
 }
 
 export async function countPublicWallpapers(
@@ -572,7 +580,7 @@ async function fetchCatalogIndexRowsUncached(): Promise<WallpaperDetailRow[]> {
   const rows: WallpaperDetailRow[] = []
   const seen = new Set<string>()
 
-  for (let page = 1; page <= SITEMAP_MAX_PAGES; page += 1) {
+  for (let page = 1; page <= CATALOG_INDEX_MAX_PAGES; page += 1) {
     const params = new URLSearchParams({
       select: DETAIL_SELECT_COLUMNS,
       id: `not.in.(${[...REMOVED_PUBLIC_WALLPAPER_IDS].join(",")})`,
@@ -599,6 +607,11 @@ async function fetchCatalogIndexRowsUncached(): Promise<WallpaperDetailRow[]> {
     }
 
     if (batch.length < SITEMAP_PAGE_SIZE) break
+    if (page === CATALOG_INDEX_MAX_PAGES) {
+      console.error(
+        `catalog index stopped at ${rows.length} wallpapers: the rest are missing from collections and similar loops`
+      )
+    }
   }
 
   return rows

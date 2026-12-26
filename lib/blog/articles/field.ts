@@ -1,4 +1,5 @@
 import type { BlogArticleInput } from "@/lib/content/types"
+import { LYRIC_STYLE_COUNT } from "@/lib/macwall-pricing-copy"
 
 export const fieldArticles: BlogArticleInput[] = [
   {
@@ -7,11 +8,12 @@ export const fieldArticles: BlogArticleInput[] = [
     title: "Can You Use Wallpaper Engine Files on Mac?",
     headline: "Which Wallpaper Engine Files Can You Use on a Mac?",
     description:
-      "Identify a Workshop scene, web project or movie before moving to Mac. Learn which files MacWall can play and what an exported video leaves out.",
+      "Identify a Workshop scene, web project or movie before moving to Mac. See which files MacWall can play and how to record a scene as a video.",
     excerpt:
       "Check the source file before you move your collection from Windows. A rendered video and a live scene behave differently.",
     category: "guides",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-26",
     keywords: [
       "Wallpaper Engine files Mac",
       "Workshop wallpaper Mac",
@@ -21,7 +23,7 @@ export const fieldArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "If you already have an **MP4, MOV or M4V** that you made or have permission to use, you can try it as a private wallpaper in MacWall. A Wallpaper Engine scene package, web project or Steam Workshop link cannot be opened that way. The first thing to identify is what actually makes the picture move.",
+        text: "**Only video wallpapers (MP4, MOV or M4V) can move to a Mac as they are. Scene and web wallpapers cannot.** If you made the video or have permission to use it, add it to MacWall as a private wallpaper. A scene package, web project or Steam Workshop link won’t open there, but you can [record a scene as a video](#record-a-scene). For the app itself, see [does Wallpaper Engine work on a Mac](/alternatives/wallpaper-engine).",
       },
       {
         type: "h2",
@@ -29,7 +31,7 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Imagine a scene of a rainy city with a clock in the sky. The preview shows drops sliding down the window. The creator could have filmed those drops, drawn them with a shader that reacts to a mouse, or built the entire scene in a web page. The preview looks much the same in each case. A Mac video player can reproduce only the frames already saved into a movie.",
+        text: "A video, a scene and a web page can look the same in a preview. A Mac video player can reproduce only the frames already saved into a movie.",
       },
       {
         type: "table",
@@ -76,11 +78,16 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "h2",
-        text: "What survives the move?",
+        text: "Can you turn a scene into a video?",
+        id: "record-a-scene",
       },
       {
         type: "p",
-        text: "A video can carry the artist’s camera movement, lighting and particles as they appeared during the render. A clock baked into the image will keep returning to the same time. A mouse trail will repeat the same path. If the original changed with the song, choose a background you like on its own and add a [music effect that listens to your Mac](/blog/audio-reactive-wallpaper-mac).",
+        text: "Not with an export button. [Wallpaper Engine’s help page](https://help.wallpaperengine.io/en/functionality/export.html) says wallpapers can’t be exported as videos. On your Windows PC, it suggests right-clicking the wallpaper, choosing **Play in Window** and recording that window with a tool such as OBS Studio. Get the creator’s permission first if the wallpaper isn’t yours.",
+      },
+      {
+        type: "p",
+        text: "The recording keeps the camera movement, lighting and particles as they looked at the time. A clock baked into the image will keep returning to the same time. A mouse trail will repeat the same path. If the original changed with the song, choose a background you like on its own and add a [music effect that listens to your Mac](/blog/audio-reactive-wallpaper-mac).",
       },
       {
         type: "p",
@@ -93,8 +100,8 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "[Wallpaper Engine on macOS](https://help.wallpaperengine.io/en/functionality/linuxmacos.html)",
-          "[Wallpaper Engine export limitations](https://help.wallpaperengine.io/en/functionality/export.html)",
+          "[Wallpaper Engine on macOS](https://help.wallpaperengine.io/en/functionality/linuxmacos.html), Wallpaper Engine, accessed 26 December 2026",
+          "[Wallpaper Engine export limitations](https://help.wallpaperengine.io/en/functionality/export.html), Wallpaper Engine, accessed 26 December 2026",
           "[MacWall private imports](https://macwall.app/docs/import-your-own-videos)",
         ],
       },
@@ -202,9 +209,9 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "[Philips Hue Sync options](https://www.philips-hue.com/en-ca/support/article/philips-hue-sync-guide/000020)",
-          "[Hue Entertainment areas](https://www.philips-hue.com/en-ca/explore-hue/blog/sync-with-pc)",
-          "[WLED compatible software](https://kno.wled.ge/basics/compatible-software/)",
+          "[Philips Hue Sync options](https://www.philips-hue.com/en-ca/support/article/philips-hue-sync-guide/000020), Philips Hue, accessed 26 December 2026",
+          "[Hue Entertainment areas](https://www.philips-hue.com/en-ca/explore-hue/blog/sync-with-pc), Philips Hue, accessed 26 December 2026",
+          "[WLED compatible software](https://kno.wled.ge/basics/compatible-software/), WLED, accessed 26 December 2026",
           "[MacWall wallpaper controls](https://macwall.app/docs/set-a-live-wallpaper)",
         ],
       },
@@ -233,7 +240,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "Use one video and a short checklist to decide which app fits your daily routine.",
     category: "comparisons",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "choose live wallpaper app Mac",
       "compare Mac wallpaper apps",
@@ -242,7 +249,7 @@ export const fieldArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "The most revealing test of a live wallpaper app is to leave your desk. Apply a clip, close your laptop, come back, reconnect your display and see what returns. Before you do that, pick **one thing the app must do**. A beautiful catalog means little if the scene you need is a private video on your drive.",
+        text: "The most revealing test of a live wallpaper app is to leave your desk. Apply a clip, close your laptop, come back, reconnect your display and see what returns. Before you do that, pick **one thing the app must do**. A beautiful catalog means little if the scene you need is a private video on your drive. If you have no apps in mind yet, the [Mac app comparison](/compare) gives you a shortlist by platform and features.",
       },
       {
         type: "h2",
@@ -254,11 +261,11 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Check About This Mac first. MacWall supports desktop video starting on macOS 15. Its live Lock Screen needs macOS 26 or later. If a feature depends on a newer system than yours, record that limit before testing anything else. The [Mac app comparison](/compare) gives you a shortlist by platform and features.",
+        text: "Check About This Mac first. MacWall supports desktop video starting on macOS 15. Its live Lock Screen needs macOS 26 or later. If a feature depends on a newer system than yours, record that limit before testing anything else.",
       },
       {
         type: "h2",
-        text: "Take four notes during the trial",
+        text: "Take five notes during the trial",
       },
       {
         type: "table",
@@ -284,7 +291,16 @@ export const fieldArticles: BlogArticleInput[] = [
             "Reconnect the display and lock the Mac",
             "Which image appeared on each screen?",
           ],
+          [
+            "Quit",
+            "Quit the app from its menu, then look at the desktop and Activity Monitor",
+            "Does the wallpaper still move, and what is still running?",
+          ],
         ],
+      },
+      {
+        type: "p",
+        text: "Motion after you quit isn’t a fault by itself. With MacWall’s System Wallpaper playback on macOS 26 or later, macOS keeps playing the video after the app closes. With MacWall App playback, the desktop holds a still frame.",
       },
       {
         type: "p",
@@ -347,7 +363,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "A one-song tour through the new Music page, the Lock Screen and the Notch Hub in releases 4.3.0 and 4.3.2.",
     category: "features",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "MacWall 4.3",
       "MacWall Music",
@@ -366,7 +382,7 @@ export const fieldArticles: BlogArticleInput[] = [
       { type: "h2", text: "Start with the demo, then your own song" },
       {
         type: "p",
-        text: "Open **Music** in MacWall’s toolbar, or press **Command-4**. A big demo plays a built-in song, so you can see every style before you choose. Below it are **All Styles**, with 13 ways to show the words, and **Scenes**, with eight pictures to put them in. A click applies at once.",
+        text: `Open **Music** in MacWall’s toolbar, or press **Command-4**. A big demo plays a built-in song, so you can see every style before you choose. Below it are **All Styles**, with ${LYRIC_STYLE_COUNT} ways to show the words, and **Scenes**, with eight pictures to put them in. A click applies at once.`,
       },
       {
         type: "p",
@@ -405,7 +421,7 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The last one is new. With the lock button on, the scene and its lyrics show [on your Lock Screen](/blog/mac-lock-screen-music-player), between the clock and the password field, and the display stays on while the song plays.",
+        text: "With the lock button on, the scene and its lyrics show [on your Lock Screen](/blog/mac-lock-screen-music-player), behind the clock and the password field, and the display stays on while the song plays.",
       },
       { type: "h2", text: "Add light on the beat" },
       {

@@ -42,6 +42,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "The strip beside your editor matters more than the part of the picture hidden under it. Start with the space you actually see.",
     category: "wallpapers",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "macOS 27 wallpaper ideas",
       "Golden Gate desktop backgrounds",
@@ -50,7 +51,7 @@ export const discoveryArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open the window you spend the most time in, then choose a wallpaper for the part of the screen you can still see.** On a MacBook with a writing app in the middle, that might be two narrow strips. On a second monitor, you may have room for an entire shoreline."
+        "**Open the window you spend the most time in, then choose a wallpaper for the part of the screen you can still see.** On a MacBook with a writing app in the middle, that might be two narrow strips. On a second monitor, you may have room for an entire shoreline. For Apple’s own pictures, see [the wallpapers built into macOS 27](/blog/macos-wallpapers#macos-27). To make the Lock Screen move too, follow [the macOS 27 Lock Screen guide](/blog/macos-27-lock-screen-live-wallpaper)."
       ),
       p(
         "For a built-in reference, open **System Settings → Wallpaper** in macOS 27 Golden Gate and try a Dynamic Wallpaper. Leave your normal windows open. For each of the following ideas, use a MacWall collection to compare a moving background with the built-in one. You can [set a live wallpaper](/blog/how-to-set-live-wallpaper-mac) once you have a favorite."
@@ -80,7 +81,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         "Browse the [lofi collection](/wallpapers/collections/lofi) for a lamp or window near the side of your real light source. A warm patch there can make the picture feel like an extension of the room. Compare two scenes using [their measured colors](/blog/find-wallpapers-by-color-mac), then try the same setup with the lamp off."
       ),
       p(
-        "For Apple’s own choices across versions, see [the macOS wallpaper catalog](/blog/macos-wallpapers). If one scene loses its detail when it fills your screen, [check the original resolution](/blog/blurry-wallpaper-mac) before replacing it."
+        "If one scene loses its detail when it fills your screen, [check the original resolution](/blog/blurry-wallpaper-mac) before replacing it."
       ),
       ...sourcesBlocks([
         collections,
@@ -116,6 +117,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "Rainy Petal Road has a near-black base and deep blue in the shadows. Learn what a poster palette tells you before you play the loop.",
     category: "wallpapers",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "find Mac wallpapers by color",
       "wallpaper hex codes",
@@ -124,7 +126,7 @@ export const discoveryArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open [MacWall collections](/wallpapers/collections), choose a color and open a wallpaper. Under Tech specs, look for Colours.** When a palette is available, each swatch shows a name and a six-digit hex value. Follow a linked swatch to browse related backgrounds."
+        "**In the [wallpaper gallery](/wallpapers), open [Collections](/wallpapers/collections), choose a color and open a wallpaper. Its swatches are under Tech specs, in the Colours row.** Each swatch shows a name and a six-digit hex value. Click a linked swatch to see more wallpapers in that color."
       ),
       p(
         "If you have a particular shade in mind, start with its broader family. Try [teal](/wallpapers/collections/teal) for blue-green water, [blue](/wallpapers/collections/blue) for a city at dusk or [green](/wallpapers/collections/green) for deep foliage. For a warm desk, browse [orange](/wallpapers/collections/orange) alongside [red](/wallpapers/collections/red)."
@@ -161,10 +163,10 @@ export const discoveryArticles: BlogArticleInput[] = [
       ),
       h2("What does the hex value tell you?"),
       p(
-        "A hex code groups red, green and blue into pairs. Take #38693E. The middle pair, 69 in hexadecimal, represents 105 on a scale from 0 to 255. The red and blue values are 56 and 62. That tells you green is the strongest channel. You can use the code in a color picker to compare it with a desk accessory or another image."
+        "It is the exact color, ready to paste into a color picker and compare with a desk accessory or another image. Starting from your own photo? The [color palette tool](/tools/color-palette) reads its hex values in your browser."
       ),
       p(
-        "A swatch describes a color in the poster. It gives no location or percentage. Two posters with a similar blue can put it in entirely different places, such as a wide sky on one and the reflection in a narrow street on the other. MacWall groups repeated color names in the visible list, so some wallpapers show fewer than five swatches."
+        "A swatch describes a color in the poster. It doesn’t say where the color sits or how much of the picture it fills, so look at the poster too. MacWall groups repeated color names in the visible list, so some wallpapers show fewer than five swatches."
       ),
       h2("Make a short list for your setup"),
       steps(
@@ -208,21 +210,22 @@ export const discoveryArticles: BlogArticleInput[] = [
     title: "Why Is My Mac Wallpaper Blurry?",
     headline: "How to Fix a Blurry Wallpaper on a Mac or MacBook",
     description:
-      "Trace a soft Mac wallpaper to the original image, a crop, a preview or a playback limit. Use a simple example to check how much your Mac enlarges it.",
+      "A blurry or low-quality Mac wallpaper is usually smaller than your screen. Find the size you need, crop a sharper copy, and rule out scaling or battery limits.",
     excerpt:
       "If the menu bar looks sharp but the scene behind it looks soft, check one edge in the original file before changing your display.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "blurry wallpaper Mac",
+      "why is my macbook wallpaper low quality",
       "wallpaper pixelated MacBook",
       "4K wallpaper looks blurry Mac",
       "MacWall playback resolution",
     ],
     sections: [
       p(
-        "**If only your wallpaper looks blurry, compare the original file with the desktop at the same size.** A small image stretched across a Retina display, a soft frame in a video and a reduced playback resolution can look similar. Start with a stationary detail such as the edge of a roof."
+        "**A Mac wallpaper usually looks blurry or low quality because the image is smaller than your screen, so your Mac enlarges it.** Use a picture at least as large as the display: 2560 × 1664 pixels for a 13-inch M4 or M5 MacBook Air, for example. The [wallpaper checker](/tools/wallpaper-checker) tells you whether a file is sharp enough for your Mac. If it isn’t, crop the largest original you have with the [wallpaper resizer](/tools/wallpaper-resizer); every Mac’s size is in the [size guide](/blog/macbook-wallpaper-size). Enlarging a small copy adds no detail."
       ),
       h2("Find the first place the image goes soft"),
       table(
@@ -248,6 +251,10 @@ export const discoveryArticles: BlogArticleInput[] = [
             "Only after unplugging the Mac",
             "Review Lower quality on battery in MacWall.",
           ],
+          [
+            "Everywhere, including text and icons",
+            "Check the resolution in System Settings → Displays. Apple says a display’s native resolution [might be sharper than a scaled one](https://support.apple.com/en-us/102501).",
+          ],
         ]
       ),
       h2("Calculate how far the image stretches"),
@@ -258,7 +265,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         "**Fill uses the larger factor.** Your Mac enlarges the entire image by about 54% and trims the excess width. That explains why a photo that looks crisp in a smaller window can lose detail as a background. A 3840 × 2160 original of the same shot can cover this display while shrinking in both directions."
       ),
       p(
-        "Look up the [panel size for your MacBook](/blog/macbook-wallpaper-size) and run the same calculation. For catalog videos, the **Fits these Macs** table on a wallpaper page shows when enlargement is needed. A [gallery preview](/blog/wallpaper-gallery-previews-mac) can use a smaller stream to load quickly."
+        "Run the same calculation with the size of your own display. For catalog videos, the **Fits these Macs** table on a wallpaper page shows when enlargement is needed. A [gallery preview](/blog/wallpaper-gallery-previews-mac) can use a smaller stream to load quickly."
       ),
       h2("Check the two playback limits in MacWall"),
       steps(
@@ -280,6 +287,12 @@ export const discoveryArticles: BlogArticleInput[] = [
           accessed: publishedAt,
         },
         {
+          name: "If your external display is dark or low resolution",
+          url: "https://support.apple.com/en-us/102501",
+          publisher: "Apple Support",
+          accessed: "2026-12-26",
+        },
+        {
           name: "MacWall updates and release history",
           url: "https://macwall.app/changelog",
           publisher: "MacWall",
@@ -292,7 +305,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       {
         question: "Why does the picture look blurred only while music plays?",
         answer:
-          "Then you are looking at a music scene, not at your wallpaper. Its background is made from the colors of the album cover. Turn off Show on Desktop on MacWall’s Music page, or choose the My Wallpaper scene, and compare again.",
+          "Then you are looking at a music scene, not at your wallpaper. Its background is made from the album cover’s colors, or from a color set you chose. Turn off Show on Desktop on MacWall’s Music page, or choose the My Wallpaper scene, and compare again.",
       },
       {
         question: "Can I crop a picture without stretching it?",
@@ -312,7 +325,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "Compare one gallery card, its full page and a second clip to narrow down a playback problem.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac wallpaper preview not playing",
       "MacWall gallery thumbnails",
@@ -330,29 +343,27 @@ export const discoveryArticles: BlogArticleInput[] = [
       p(
         "Reduced motion, data saving and browser autoplay settings can keep the posters still. You can leave those preferences in place. Open a wallpaper and start its preview manually when you want to see movement."
       ),
-      h2("Compare two wallpapers in three steps"),
-      steps(
-        "Choose a scene with clear motion, such as a vehicle or a passing light. Keep the card in view. Then open the page and watch the progress indicator after playback starts.",
-        "If you see only the poster, click **Play preview** when offered. Let the player finish trying. Record whether you saw a moving picture, a loading indicator or **Preview unavailable**.",
-        "Try another wallpaper in a different collection. If the first scene was very dark, try [a brighter collection](/wallpapers/collections/sunset) so you can spot subtle movement. Compare both detail pages before drawing a conclusion from the grid."
+      h2("Find out what is wrong"),
+      p(
+        "Open the page of a wallpaper with clear motion, such as a passing car, and click **Play preview** if it is offered. Then try a second wallpaper from a different collection. A very dark scene can hide its movement, so make one of them [a brighter one](/wallpapers/collections/sunset)."
       ),
       table(
-        ["Result", "What it suggests"],
+        ["What you see", "What it suggests"],
         [
           [
-            "Detail pages play, cards stay still",
-            "Check whether your browser limits autoplay.",
+            "Both wallpaper pages play, but gallery cards stay still",
+            "Your browser limits autoplay, or reduced motion or data saving is on.",
           ],
           [
-            "One clip fails while another plays",
-            "The first preview may have a problem of its own.",
+            "One wallpaper fails and the other plays",
+            "That preview has a problem of its own. [Report it](#report-a-preview).",
           ],
           [
-            "Pictures load, neither video starts",
-            "Video delivery or playback may be affected even when images work.",
+            "Pictures load, but neither video starts",
+            "The problem affects video in general. Check your connection, then try another browser.",
           ],
           [
-            "The playhead advances but the picture looks soft",
+            "The video plays but looks soft",
             "Check the [source resolution](/blog/blurry-wallpaper-mac) under Tech specs.",
           ],
         ]
@@ -367,9 +378,16 @@ export const discoveryArticles: BlogArticleInput[] = [
       p(
         "When browsing a large collection, compare [the colors on the posters](/blog/find-wallpapers-by-color-mac) first. Open two candidates and watch each through its loop point. If the preview works and applying the wallpaper stalls, use the [download troubleshooting guide](/blog/mac-wallpaper-download-stuck)."
       ),
-      h2("Report a single failing preview"),
+      {
+        type: "h2",
+        text: "Report a preview that won’t play",
+        id: "report-a-preview",
+      },
       p(
-        "Copy the wallpaper page address and note your browser, the point where playback stopped and the name of one clip that worked in the same session. Include those details when you [contact MacWall](/contact). That comparison helps narrow the issue to the right file or playback step."
+        "On the website, choose **Report wallpaper** on the wallpaper’s page, then **Doesn’t play well**. If the preview shows a different scene, choose **Wrong video or preview**. In the Mac app, open the wallpaper, click the flag and choose **Doesn’t play well** or **Wrong video**."
+      ),
+      p(
+        "If every preview fails, [contact MacWall](/contact) instead. Include your browser and its version, and say whether the pictures load."
       ),
       ...sourcesBlocks([
         gallery,

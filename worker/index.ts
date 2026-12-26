@@ -22,6 +22,7 @@ import {
   prefersMarkdown,
 } from "../lib/http/markdown-negotiation"
 import {
+  isWallpaperTwinPath,
   parseWallpaperDetailPath,
   resolveWallpaperDetailRequest,
 } from "../lib/public-catalog/redirects"
@@ -40,7 +41,7 @@ import {
   stripTrackingParams,
   wallpaperGoneResponse,
   withTrackingParams,
-  withoutAmpParam,
+  withoutRetiredParams,
   type EdgeCache,
 } from "./edge"
 import { isVideoFile, videoResponse } from "./video"
@@ -192,7 +193,7 @@ export default {
   ...vinext,
   /**
    * Before vinext: one-hop redirects for non-canonical wallpaper URLs and
-   * `?amp=`, and tracking params dropped from the URL vinext sees. Then hand
+   * retired params, and tracking params dropped from the URL vinext sees. Then hand
    * the visitor's country and IP to the app in headers it already reads first
    * (`x-mw-resolved-country`, `x-forwarded-for`). vinext forwards the request
    * to an internal entrypoint, and `cf-*` headers don't survive that hop; read
@@ -216,11 +217,15 @@ export default {
     const origin = canonicalRequestOrigin(url)
     const isPage = isPageRequest(request.method, url.pathname)
 
-    if (isPage) {
-      const search = (withoutAmpParam(url) ?? url).search
+    const isTwin =
+      (request.method === "GET" || request.method === "HEAD") &&
+      isWallpaperTwinPath(url.pathname)
+
+    if (isPage || isTwin) {
+      const search = (withoutRetiredParams(url) ?? url).search
       let pathname = url.pathname
 
-      if (parseWallpaperDetailPath(pathname)) {
+      if (isTwin || parseWallpaperDetailPath(pathname)) {
         const paths = await getCatalogPaths({
           origin,
           cache: workersCache(),
@@ -396,7 +401,9 @@ export default {
         )
         if (!response.ok) failed.push(`${path} HTTP ${response.status}`)
       } catch (error) {
-        failed.push(`${path} ${error instanceof Error ? error.message : "threw"}`)
+        failed.push(
+          `${path} ${error instanceof Error ? error.message : "threw"}`
+        )
       }
     }
     if (failed.length > 0) {

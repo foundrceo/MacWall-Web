@@ -1,6 +1,7 @@
 import { MusicScreenZoom } from "./music-screen-zoom.client"
 import { CardGallery } from "@/components/product/card-gallery.client"
 import { Film } from "@/components/product/film.client"
+import { LYRIC_STYLE_COUNT } from "@/lib/macwall-pricing-copy"
 import { productFilms } from "@/lib/marketing-assets-urls"
 import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
 import { Container, Section } from "@/components/product/layout"
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils"
  * the Music page setting a scene on the desktop, then two card rows: the
  * scenes and their light, and the lyrics wherever they show.
  *
- * Facts, from the app: one Music page with eight scenes (MusicScene) and 13
+ * Facts, from the app: one Music page with eight scenes (MusicScene) and 21
  * lyric styles (LyricStyleRegistry.galleryIDs), set with Show on Desktop;
  * Edge Glow follows the beat, the scenes don't, so the copy never says they
  * do. The floating lyrics window, the menu bar line, the Lyrics Editor and
@@ -26,6 +27,8 @@ import { cn } from "@/lib/utils"
  * use the app’s demo song, “Midnight Echoes”; each gallery’s films
  * share one play/pause button beside its arrows.
  */
+
+const LYRICS_CARD_TITLE = `Lyrics, in ${LYRIC_STYLE_COUNT} styles.`
 
 type Card = {
   title: string
@@ -120,7 +123,7 @@ const ROWS: readonly Row[] = [
     cards: [
       {
         big: true,
-        title: "Lyrics, in 13 styles.",
+        title: LYRICS_CARD_TITLE,
         body: "Synced words land as they’re sung, behind your windows. Drift, Big Word, Typewriter, Chat and Receipts are only five of them.",
         media:
           "A desktop mid-song: synced lyrics in the Drift style over a live wallpaper",
@@ -187,8 +190,8 @@ const CARD_HEADLINES: Record<
     lines: ["Compatible with", "Apple Music", "and Spotify"],
     tone: "light",
   },
-  "Lyrics, in 13 styles.": {
-    lines: ["Lyrics, in 13 styles."],
+  [LYRICS_CARD_TITLE]: {
+    lines: [LYRICS_CARD_TITLE],
     tone: "night",
   },
   "Lyrics Editor.": {
@@ -279,7 +282,7 @@ function FamilyCard({ card }: { card: Card }) {
       card.title === "Listening Journal." ||
       card.title === "Sleeve, Turntable, Big Record." ||
       card.title === "Lyrics Editor."
-    const filmOnCard = card.title === "Lyrics, in 13 styles." && card.video
+    const filmOnCard = card.title === LYRICS_CARD_TITLE && card.video
     const oneLine =
       filmOnCard || card.title === "Lyrics Editor."
     return (
@@ -318,7 +321,7 @@ function FamilyCard({ card }: { card: Card }) {
             {filmOnCard ? (
               <>
                 <span className="text-night-ink">Lyrics, </span>
-                <span className="text-night-soft">in 13 styles.</span>
+                <span className="text-night-soft">in {LYRIC_STYLE_COUNT} styles.</span>
               </>
             ) : card.title === "Lyrics Editor." ? (
               <>

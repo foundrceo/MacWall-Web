@@ -34,15 +34,29 @@ test("every paged catalog read ends its order in the unique id", async (t) => {
   for (const sort of ["popular", "newest", "older"]) {
     await catalog.listPublicWallpapers({ sort })
   }
-  await catalog.listPublicWallpaperSitemapEntries()
+  await catalog.listPublicWallpaperSitemapEntries(1)
   await catalog.listPublicWallpapersForCollections()
   assert.deepEqual(orders, [
     "like_count.desc,created_at.desc,id.asc",
     "created_at.desc,id.asc",
     "created_at.asc,id.asc",
-    "created_at.desc,id.asc",
+    "created_at.asc,id.asc",
     "like_count.desc,created_at.desc,id.asc",
   ])
+})
+
+test("a later wallpaper sitemap file carries on where the last one stopped", async (t) => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://catalog.test"
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "key"
+  const offsets = []
+  t.mock.method(globalThis, "fetch", async (url) => {
+    offsets.push(new URL(url).searchParams.get("offset"))
+    return new Response("[]")
+  })
+  const catalog = await import("../lib/public-catalog/fetch.ts")
+  await catalog.listPublicWallpaperSitemapEntries(1)
+  await catalog.listPublicWallpaperSitemapEntries(3)
+  assert.deepEqual(offsets, ["0", "10000"])
 })
 
 test("a failed catalog read is shown but never cached as the page", async () => {

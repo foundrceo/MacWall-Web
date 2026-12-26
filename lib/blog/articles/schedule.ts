@@ -15,7 +15,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       "Set a bright morning scene and a darker one for the evening, then check what happens when your Mac sleeps through a change.",
     category: "guides",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "schedule wallpaper Mac",
       "change Mac wallpaper at specific times",
@@ -26,7 +26,7 @@ export const scheduleArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "To switch your Mac wallpaper at an exact time every day, open **Playlists** in MacWall. Click a thumbnail to pick a wallpaper, click its time to set the start, then turn on **Change on schedule**. Each scene stays in place until the next scheduled change. You can set up to eight times a day.",
+        text: "To switch your Mac wallpaper at an exact time every day, open **Playlists** in MacWall. Click a thumbnail to pick a wallpaper, click its time to set the start, then turn on **Change on schedule**. Each scene stays in place until the next scheduled change. You can set up to eight times, and they repeat every day.",
       },
       {
         type: "h2",
@@ -120,11 +120,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       { type: "h2", text: "Rotate saved wallpapers instead", id: "shuffle" },
       {
         type: "p",
-        text: `In MacWall’s **Settings → Wallpaper**, set **Change wallpaper automatically** to **Shuffle**. In **Change every**, pick an interval of ${macwallRotation.intervals}. Under **Play from**, select ${macwallRotation.sources}. Choose an order and enable **Change on wake** if opening the lid should bring up a fresh wallpaper.`,
-      },
-      {
-        type: "p",
-        text: "Shuffle needs two eligible wallpapers. If you have only one favorite and more saved wallpapers, MacWall can draw from All Saved. Add a second favorite to keep the rotation within Favorites. Switching to Shuffle pauses the clock schedule. Choose **Playlists** again to resume it.",
+        text: `In MacWall’s **Settings → Wallpaper**, set **Change wallpaper automatically** to **Shuffle** and pick an interval of ${macwallRotation.intervals}. Only one of the two runs at a time, so choose **Playlists** again to go back to your set times. The [wallpaper slideshow guide](/blog/wallpaper-slideshow-mac) covers photo folders, favorites and the order.`,
       },
       ...sourcesBlocks([
         blogSources.appleWallpaperSettings,
@@ -137,6 +133,11 @@ export const scheduleArticles: BlogArticleInput[] = [
       ]),
     ],
     faq: [
+      {
+        question: "Why does my Mac wallpaper keep changing by itself?",
+        answer:
+          "Open System Settings → Wallpaper first. Shuffle Aerials, a photo folder set to shuffle and a Dynamic Wallpaper all change on their own. Pick a single still picture to stop it. If you use MacWall, also check Settings → Wallpaper → Change wallpaper automatically.",
+      },
       {
         question: "Can I schedule a different playlist for each monitor?",
         answer:

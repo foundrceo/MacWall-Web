@@ -30,6 +30,11 @@ export default function WallpaperEngineAlternativePage() {
           operatingSystem: "macOS 15 or later (Apple silicon only)",
         },
         {
+          name: "LiveWall Wallpaper for Mac",
+          url: COMPARISON_SOURCES.liveWall,
+          operatingSystem: "macOS 14 or newer",
+        },
+        {
           name: "iWallpaper",
           url: COMPARISON_SOURCES.iwallpaper,
           operatingSystem: "macOS 10.15 or later",

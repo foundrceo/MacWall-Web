@@ -1,6 +1,7 @@
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
 import {
   COLLECTION_MIN_WALLPAPERS,
+  collectionPublishable,
   getWallpaperCollection,
   wallpaperCollectionPath,
   wallpaperCollections,
@@ -86,6 +87,8 @@ function isLikenessCollection(entry: WallpaperCollection): boolean {
 function collectionLinkability(catalog: readonly PublicWallpaper[] | null) {
   const memo = new Map<string, boolean>()
   return (entry: WallpaperCollection): boolean => {
+    // Never built, so a link to it would be a 404.
+    if (!collectionPublishable(entry)) return false
     if (!catalog) return true
     const known = memo.get(entry.slug)
     if (known !== undefined) return known

@@ -29,6 +29,8 @@
     "seo:check": "node scripts/seo-check.mjs",
     "seo:check:preview": "node scripts/seo-check.mjs \"${PREVIEW_URL:?Set PREVIEW_URL to the preview origin}\"",
     "og:generate": "node scripts/generate-og-images.mjs",
+    "catalog:check": "node scripts/catalog-check.mjs",
+    "content:check": "node scripts/content-check.mjs",
     "palettes:generate": "node scripts/generate-wallpaper-palettes.mjs",
     "indexnow:submit": "node scripts/indexnow-submit.mjs"
   },

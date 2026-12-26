@@ -143,7 +143,7 @@ export async function submitToIndexNow(
 
 export { submitToIndexNow as submit }
 
-/** A sitemap entry's `lastModified`, as `app/sitemap.ts` returns it. */
+/** A sitemap entry's `lastModified`, as `lib/seo/sitemap-sections.ts` returns it. */
 type SitemapEntryLike = { url: string; lastModified?: string | Date }
 
 /**

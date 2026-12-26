@@ -15,7 +15,7 @@ const {
 } = await import("../lib/seo/display-pages.ts")
 const { macDisplays, macDisplaysAtResolution } =
   await import("../lib/seo/mac-displays.ts")
-const { getTool } = await import("../lib/tools/tools.ts")
+const { getTool, toolSeoPage } = await import("../lib/tools/tools.ts")
 
 /**
  * A catalog shaped like the live one (2026-11): mostly 3840 × 2160 in two
@@ -163,7 +163,63 @@ test("a native screen size maps to its Mac", () => {
     macDisplaysAtResolution(3024, 1964).map((d) => d.id),
     ["macbook-pro-14-m5"]
   )
+  assert.deepEqual(
+    macDisplaysAtResolution(3024, 1986).map((d) => d.id),
+    ["macbook-pro-14-proled"]
+  )
+  assert.deepEqual(
+    macDisplaysAtResolution(3472, 2266).map((d) => d.id),
+    ["macbook-pro-16-proled"]
+  )
   assert.deepEqual(macDisplaysAtResolution(1920, 1080), [])
+})
+
+test("the PROLED sizes are on every page that lists Mac sizes", () => {
+  const pages = [
+    buildDisplayPage(displayPageDef("macbook-pro"), catalog).page,
+    buildMacbookHub(catalog).page,
+    buildDisplayIndex(catalog).page,
+    toolSeoPage(getTool("wallpaper-resizer")),
+  ]
+  for (const page of pages) {
+    const text = JSON.stringify(page)
+    for (const size of ["3024 × 1986", "3472 × 2266"])
+      assert.ok(text.includes(size), `${page.pathname} lacks ${size}`)
+  }
+})
+
+test("the resizer's Canva answer gives the size of every current MacBook", () => {
+  const { answer } = getTool("wallpaper-resizer").faq.find((f) =>
+    f.question.includes("Canva")
+  )
+  const macbooks = macDisplays.filter(
+    (d) => d.current && d.family.startsWith("macbook")
+  )
+  assert.equal(macbooks.length, 7)
+  for (const d of macbooks)
+    assert.ok(answer.includes(`${d.width} × ${d.height} for `), d.id)
+})
+
+test("the MacBook Pro page says where 4K is enlarged, and by how much", () => {
+  const { page } = buildDisplayPage(displayPageDef("macbook-pro"), catalog)
+  const sharp = page.faq.find((f) => f.question.startsWith("Is a 4K wallpaper"))
+  assert.match(sharp.answer, /3% on the MacBook Pro 16″ and 5% on the/)
+  assert.match(JSON.stringify(page.sections), /Dynamic Island/)
+})
+
+test("the 5K page counts native and 4K loops from the catalog", () => {
+  const { page } = buildDisplayPage(displayPageDef("studio-display"), catalog)
+  const covers = (min) =>
+    catalog.filter((w) => Number(w.resolution.split(/[x×]/)[0]) >= min)
+  const native = covers(7680).length
+  const uhd = catalog.filter((w) => /^(3840|4096|7680)/.test(w.resolution))
+  assert.ok(
+    page.sections.some((s) =>
+      s.text?.includes(
+        `Of the ${catalog.length.toLocaleString("en-US")} wallpapers in the catalog, ${native} have enough pixels to fill a Studio Display with no enlargement, and ${uhd.length} are`
+      )
+    )
+  )
 })
 
 test("the palette tool leads with the US head term", () => {

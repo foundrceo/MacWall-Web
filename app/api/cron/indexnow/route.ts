@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
 
-import sitemap from "@/app/sitemap"
 import { appKv } from "@/lib/env/worker-bindings"
 import { secretsEqual } from "@/lib/http/secrets"
 import {
@@ -8,6 +7,7 @@ import {
   sitemapUrlsChangedSince,
   submitToIndexNow,
 } from "@/lib/seo/indexnow"
+import { allSitemapEntries } from "@/lib/seo/sitemap-sections"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 
   let urls: string[]
   try {
-    urls = sitemapUrlsChangedSince(await sitemap(), since)
+    urls = sitemapUrlsChangedSince(await allSitemapEntries(), since)
   } catch (error) {
     // Catalog outage: keep the cursor so the next run covers this window.
     const message = error instanceof Error ? error.message : "sitemap_failed"

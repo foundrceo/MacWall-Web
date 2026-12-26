@@ -1,7 +1,7 @@
 import type { ContentBlock } from "@/lib/content/types"
 
 /**
- * Pure helpers for `app/sitemap.ts`: content dates, hub dates and image
+ * Pure helpers for `lib/seo/sitemap-sections.ts`: content dates, hub dates and image
  * URLs. Kept free of catalog reads so they can be tested on their own.
  */
 

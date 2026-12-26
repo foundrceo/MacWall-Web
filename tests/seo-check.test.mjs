@@ -1,6 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { isHtmlOnlyPage } from "../lib/http/markdown-negotiation.ts"
+import {
+  wallpaperHold,
+  wallpaperSlugHold,
+} from "../lib/seo/wallpaper-indexing.ts"
 import { loadFunctions } from "./source-harness.mjs"
 
 const checker = "scripts/seo-check.mjs"
@@ -110,4 +114,289 @@ test("SEO check reads ready-made previews and wants byte ranges from our own fil
   assert.equal(needsByteRanges("/previews/gojo-close-up.mp4"), true)
   assert.equal(needsByteRanges("https://macwall.app/media/home/a.mp4"), true)
   assert.equal(needsByteRanges(rail), false)
+})
+
+test("SEO check wants one of each search tag, inside the head", () => {
+  const { headTagProblems } = loadFunctions(checker, [
+    "decode",
+    "tagsOf",
+    "splitHead",
+    "attribute",
+    "headTagProblems",
+  ])
+  const tags =
+    '<title>A</title><meta content="B" name="description"/><link href="https://macwall.app/a" rel="canonical"/><meta name="robots" content="index"/>'
+  const page = (head, body = "") =>
+    `<!doctype html><html lang="en"><head>${head}</head><body>${body}</body></html>`
+  assert.deepEqual(headTagProblems(page(tags), false), [])
+  // A drawing's own title and a script that mentions </head> don't count.
+  assert.deepEqual(
+    headTagProblems(
+      page(
+        `<script>"</head>"</script>${tags}`,
+        "<svg><title>Icon</title></svg>"
+      ),
+      false
+    ),
+    []
+  )
+  assert.deepEqual(headTagProblems(page("", tags), false), [
+    "after </head>: title, description, canonical, robots",
+  ])
+  assert.deepEqual(
+    headTagProblems(page(`${tags}<title>Again</title>`), false),
+    ["2 title tags, not one"]
+  )
+  const bare = '<title>A</title><meta name="description" content="B">'
+  assert.deepEqual(headTagProblems(page(bare), true), [])
+  assert.deepEqual(headTagProblems(page(bare), false), ["no canonical tag"])
+})
+
+test("SEO check finds snippet limits, a second canonical and missing basics", () => {
+  const names = [
+    "decode",
+    "tagsOf",
+    "link",
+    "splitHead",
+    "attribute",
+    "snippetProblems",
+    "canonicalHeaderProblems",
+    "basicsProblems",
+  ]
+  const check = loadFunctions(checker, names)
+  const robots = (content, name = "robots") =>
+    `<meta name="${name}" content="${content}">`
+  const open = robots("index, follow, max-snippet:-1")
+  assert.deepEqual(check.snippetProblems(open, ""), [])
+  assert.deepEqual(check.snippetProblems(open, "nosnippet"), [
+    "X-Robots-Tag: nosnippet",
+  ])
+  assert.deepEqual(check.snippetProblems(robots("max-snippet:20"), ""), [
+    "robots: max-snippet:20",
+  ])
+  assert.equal(
+    check.snippetProblems(open + robots("noindex", "bingbot"), "").length,
+    1
+  )
+  // A page held on purpose says so everywhere.
+  assert.deepEqual(
+    check.snippetProblems(robots("noindex, follow"), "noindex, follow"),
+    []
+  )
+
+  const page = '<link rel="canonical" href="https://macwall.app/a">'
+  const preconnect = "<https://cdn.macwall.app>; rel=preconnect"
+  assert.deepEqual(check.canonicalHeaderProblems(page, preconnect), [])
+  assert.deepEqual(check.canonicalHeaderProblems(page, null), [])
+  assert.equal(
+    check.canonicalHeaderProblems(
+      page,
+      `${preconnect}, <https://macwall.app/b>; rel="canonical"`
+    ).length,
+    1
+  )
+
+  const good =
+    '<html lang="en"><meta charSet="utf-8"><meta name="viewport" content="width=device-width">'
+  assert.deepEqual(check.basicsProblems(good), [])
+  assert.equal(
+    check.basicsProblems('<html><meta http-equiv="refresh" content="0">')
+      .length,
+    4
+  )
+})
+
+test("SEO check flags insecure resources and test hosts, not outside links", () => {
+  const { ownUrlProblems } = loadFunctions(
+    checker,
+    ["decode", "splitHead", "attribute", "isOwnUrl", "ownUrlProblems"],
+    { origin: "http://localhost:3000", CANONICAL_ORIGIN: "https://macwall.app" }
+  )
+  assert.deepEqual(
+    ownUrlProblems(
+      '<a href="http://example.org/">x</a><img src="http://localhost:3000/a.jpg"><a href="/b">b</a>'
+    ),
+    []
+  )
+  for (const bad of [
+    '<img src="http://example.org/a.jpg">',
+    '<a href="http://macwall.app/pricing">x</a>',
+    '<a href="http://localhost:4000/">x</a>',
+    '<a href="https://macwall.example.workers.dev/">x</a>',
+  ])
+    assert.equal(ownUrlProblems(bad).length, 1, bad)
+})
+
+test("SEO check compares FAQ data with what the page shows", () => {
+  const { faqProblems } = loadFunctions(checker, [
+    "decode",
+    "textOf",
+    "plainText",
+    "walkJson",
+    "typesOf",
+    "faqProblems",
+  ])
+  const faq = (name, text) => [
+    {
+      "@type": "FAQPage",
+      mainEntity: [{ "@type": "Question", name, acceptedAnswer: { text } }],
+    },
+  ]
+  const html = "<h3>Is it paid?</h3><p>Yes. It costs <b>₹499</b> once.</p>"
+  assert.deepEqual(
+    faqProblems(html, faq("Is it paid?", "Yes. It costs $12.99 once.")),
+    []
+  )
+  assert.equal(faqProblems(html, faq("Is it new?", "Yes.")).length, 1)
+  assert.equal(faqProblems(html, faq("Is it paid?", "No, never.")).length, 1)
+})
+
+test("SEO check reads robots.txt as a crawler does", () => {
+  const { robotsAllows } = loadFunctions(checker, ["robotsAllows"])
+  const text = [
+    "User-agent: *",
+    "Disallow: /",
+    "",
+    "User-Agent: Googlebot",
+    "User-Agent: Bingbot",
+    "Allow: /",
+    "Disallow: /md/",
+    "Disallow: /open$",
+    "Disallow: /*.zip",
+  ].join("\n")
+  assert.equal(robotsAllows(text, "Bingbot", "/pricing"), true)
+  assert.equal(robotsAllows(text, "Googlebot", "/md/pricing"), false)
+  assert.equal(robotsAllows(text, "Googlebot", "/open"), false)
+  assert.equal(robotsAllows(text, "Googlebot", "/openapi.json"), true)
+  assert.equal(robotsAllows(text, "Googlebot", "/a/b.zip"), false)
+  assert.equal(robotsAllows(text, "PerplexityBot", "/pricing"), false)
+  assert.equal(robotsAllows("", "Googlebot", "/"), true)
+})
+
+test("SEO check reads the sitemap files' limits and dates", () => {
+  const { sitemapFileProblems } = loadFunctions(checker, [
+    "sitemapFileProblems",
+  ])
+  const now = Date.parse("2026-12-26T12:00:00Z")
+  const file = (entries, bytes = 100) => [{ path: "/s.xml", bytes, entries }]
+  const entry = (loc, lastmod = "2026-12-24") => ({ loc, lastmod })
+  assert.deepEqual(
+    sitemapFileProblems(file([entry("/a"), entry("/b")]), now),
+    []
+  )
+  assert.match(
+    sitemapFileProblems(file([entry("/a"), entry("/a")]), now)[0],
+    /twice/
+  )
+  assert.match(
+    sitemapFileProblems(file([{ loc: "/a" }]), now)[0],
+    /no readable/
+  )
+  assert.match(
+    sitemapFileProblems(file([entry("/a", "2027-02-01")]), now)[0],
+    /future/
+  )
+  assert.match(sitemapFileProblems(file([], 60 * 1024 * 1024), now)[0], /50 MB/)
+})
+
+test("SEO check holds people the URL doesn't name, through the catalog record", () => {
+  const { heldPaths } = loadFunctions(checker, ["heldPaths"], {
+    wallpaperHold,
+    wallpaperSlugHold,
+  })
+  const byName = "/wallpaper/others/wallpaper-001"
+  const bySlug = "/wallpaper/others/leo-messi"
+  const other = "/wallpaper/cars/tesla-roadster"
+  const held = heldPaths(
+    [byName, bySlug, other],
+    [
+      { path: byName, name: "Ronaldo Red Neon", tags: [], category: "Others" },
+      {
+        path: other,
+        name: "Tesla Roadster",
+        tags: ["elon-musk"],
+        category: "Cars",
+      },
+    ]
+  )
+  assert.deepEqual([...held.keys()].sort(), [bySlug, byName])
+})
+
+test("SEO check collects this site's links from the page body", () => {
+  const pageLinks = new Map()
+  const { collectLinks } = loadFunctions(
+    checker,
+    [
+      "decode",
+      "tagsOf",
+      "splitHead",
+      "attribute",
+      "sitePath",
+      "isOwnUrl",
+      "isCheckableLink",
+      "collectLinks",
+    ],
+    {
+      origin: "http://localhost:3000",
+      CANONICAL_ORIGIN: "https://macwall.app",
+      NEVER_FETCH: [],
+      pageLinks,
+    }
+  )
+  collectLinks(
+    "/a",
+    '<head></head><a href="/b#part">b</a><a href="https://macwall.app/c">c</a><a href="#top">t</a><a href="https://example.org/d">d</a><a href="/checkout">buy</a>'
+  )
+  assert.deepEqual(
+    [...pageLinks],
+    [
+      ["/b", "/a"],
+      ["/c", "/a"],
+    ]
+  )
+})
+
+test("SEO check never follows links that act on a click", () => {
+  const { isCheckableLink } = loadFunctions(checker, ["isCheckableLink"], {
+    NEVER_FETCH: [/^\/download\/latest/, /^\/api\/installers\//],
+  })
+  for (const path of ["/blog/a", "/openapi.json", "/wallpaper/cars/a"])
+    assert.equal(isCheckableLink(path), true, path)
+  for (const path of [
+    "/download/latest",
+    "/checkout?plan=pro",
+    "/api/checkout/x",
+    "/open?id=1",
+    "/admin",
+  ])
+    assert.equal(isCheckableLink(path), false, path)
+})
+
+test("SEO check refuses a catalog list that is mostly missing", async () => {
+  const recordsFrom = (list) =>
+    loadFunctions(checker, ["catalogRecords"], {
+      pool: (items, work) => Promise.all(items.map(work)),
+      request: async (path) => ({
+        status: 200,
+        json: async () =>
+          path === "/api/catalog/paths"
+            ? { byId: { a: "/wallpaper/cars/a", b: "/wallpaper/cars/b" } }
+            : list(Number(path.match(/page=(\d+)/)[1])),
+      }),
+    }).catalogRecords()
+  const page = (ids, total = 2) => ({
+    wallpapers: ids.map((id) => ({ id })),
+    total,
+    limit: 1,
+  })
+  const records = await recordsFrom((n) => page([n === 1 ? "a" : "b"]))
+  assert.deepEqual(
+    [...records].map((record) => record.path),
+    ["/wallpaper/cars/a", "/wallpaper/cars/b"]
+  )
+  await assert.rejects(
+    recordsFrom((n) => page(n === 1 ? ["a"] : [])),
+    /1 of 2/
+  )
+  await assert.rejects(recordsFrom(() => ({ wallpapers: [{ id: "a" }] })))
 })

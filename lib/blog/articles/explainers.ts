@@ -14,6 +14,7 @@ import {
 } from "@/lib/macwall-site"
 
 const updatedAt = "2026-12-15"
+const reread = "2026-12-26"
 const releaseNotes: PageSource = {
   name: "MacWall changelog and release notes",
   url: "https://macwall.app/changelog",
@@ -52,11 +53,96 @@ export const explainerArticles: BlogArticleInput[] = [
     excerpt:
       "Find out what changes when you switch Spaces, connect a monitor, lock your Mac or quit a live wallpaper app.",
     publishedAt: "2026-08-02",
-    updatedAt,
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
-        text: "**Your Mac draws the wallpaper behind your desktop icons and windows.** What looks like the same background can behave differently as you work, lock the Mac or wake the display. A photo stays still, a dynamic picture can change with the hour and a video needs a player to keep supplying frames.",
+        text: "**Your Mac draws the wallpaper behind your desktop icons and windows.** What looks like the same background can behave differently as you work, lock the Mac or wake the display. A photo stays still, a dynamic picture can change with the hour and a video needs a player to keep supplying frames. Apple's own wallpaper files are in **/System/Library/Desktop Pictures**.",
+      },
+      {
+        type: "h2",
+        text: "Where are Mac wallpapers stored?",
+        id: "where-wallpapers-are-stored",
+      },
+      {
+        type: "p",
+        text: "In the Finder, choose **Go → Go to Folder**, type `/System/Library/Desktop Pictures` and press Return. We opened this folder on a 14-inch MacBook Pro with macOS 27.3 on 26 December 2026. Other versions of macOS may hold different files.",
+      },
+      {
+        type: "table",
+        columns: ["What is in the folder", "How many", "What it is"],
+        rows: [
+          [
+            "Files ending in .heic",
+            "13",
+            "Real pictures: Sonoma, Radial Sky Blue, and the Mac and iMac color sets",
+          ],
+          [
+            "Files ending in .madesktop",
+            "63",
+            "Pointers of about 500 bytes to a wallpaper that macOS downloads. They hold no picture",
+          ],
+          ["Solid Colors", "1 folder", "The plain color backgrounds"],
+        ],
+      },
+      {
+        type: "ul",
+        items: [
+          "**Aerials** aren't in that folder. On the same Mac, the list of them was in `~/Library/Application Support/com.apple.wallpaper/aerials`. Its videos folder was empty, so we can't say where a downloaded aerial ends up.",
+          "**Your own photo** stays where you saved it. If you can't find the original, look in the Photos app or in the folder you chose under Your Photos.",
+          "**MacWall's videos** are listed with their sizes in MacWall → Settings → Storage & Reset → **Downloads**. See [how much space wallpapers use](/blog/mac-wallpaper-storage-space).",
+        ],
+      },
+      {
+        type: "p",
+        text: "The wallpapers that come with each version are listed in [macOS wallpapers](/blog/macos-wallpapers).",
+      },
+      {
+        type: "h2",
+        text: "Which wallpaper settings moved after macOS 15?",
+        id: "settings-that-moved",
+      },
+      {
+        type: "p",
+        text: "Several settings moved into Wallpaper in macOS 26, and macOS 27 keeps them there. Every path starts in System Settings.",
+      },
+      {
+        type: "table",
+        columns: ["Setting", "macOS 15", "macOS 26 and 27"],
+        rows: [
+          [
+            "Choose a screen saver",
+            "Screen Saver in the sidebar",
+            "Wallpaper → Screen Saver",
+          ],
+          [
+            "When the screen saver starts",
+            "Lock Screen → Start Screen Saver when inactive",
+            "Wallpaper → Screen Saver",
+          ],
+          [
+            "Large clock",
+            "Lock Screen → Show large clock",
+            "Wallpaper → Clock Appearance",
+          ],
+          [
+            "Clock font and weight",
+            "Not listed",
+            "Wallpaper → Clock Appearance",
+          ],
+          [
+            "Add your own picture",
+            "Wallpaper → Add Photo, or Add Folder or Album",
+            "Wallpaper → Your Photos → Add Photo",
+          ],
+          [
+            "When the display turns off",
+            "Lock Screen",
+            "Lock Screen (not moved)",
+          ],
+        ],
+        caption:
+          "From Apple's Wallpaper, Screen Saver and Lock Screen settings pages for each version, read 26 December 2026.",
       },
       {
         type: "h2",
@@ -92,15 +178,7 @@ export const explainerArticles: BlogArticleInput[] = [
       { type: "h2", text: "How displays and Spaces affect the picture" },
       {
         type: "p",
-        text: "A display is a physical screen. A Space is a virtual desktop you can switch to on that screen. If the background changes when you swipe between desktops on one MacBook, check the Space first.",
-      },
-      {
-        type: "ol",
-        items: [
-          "Open **System Settings → Wallpaper** with your displays connected.",
-          "To keep one picture across desktops and displays, turn on **Show on all Spaces** when available.",
-          "Switch Spaces, then check the second screen. If both displays show the same windows as well as the same picture, review mirroring under **System Settings → Displays**.",
-        ],
+        text: "A display is a physical screen. A Space is a virtual desktop you can switch to on that screen. If the background changes when you swipe between desktops on one MacBook, each Space has its own picture. To use one picture everywhere, turn on **Show on all Spaces** in System Settings → Wallpaper. To keep them different on purpose, follow [different wallpapers for desktop Spaces](/blog/wallpaper-spaces-mac).",
       },
       {
         type: "p",
@@ -119,8 +197,15 @@ export const explainerArticles: BlogArticleInput[] = [
         text: "With System Wallpaper, open **MacWall → Settings → Lock Screen → Wallpaper moves**. Choose **Only when locked** for a still desktop, **Desktop only** for a still Lock Screen or **Everywhere** for motion in both places. Your [battery settings](/docs/performance-and-battery) can also pause playback.",
       },
       ...sourcesBlocks([
-        blogSources.appleWallpaperSettings,
-        blogSources.appleCustomizeWallpaper26,
+        { ...blogSources.appleWallpaperSettings, accessed: reread },
+        { ...blogSources.appleWallpaperSettings26, accessed: reread },
+        { ...blogSources.appleWallpaperSettings15, accessed: reread },
+        { ...blogSources.appleCustomizeWallpaper26, accessed: reread },
+        { ...blogSources.appleScreenSaverSettings, accessed: reread },
+        { ...blogSources.appleScreenSaverSettings15, accessed: reread },
+        { ...blogSources.appleLockScreenSettings, accessed: reread },
+        { ...blogSources.appleLockScreenSettings26, accessed: reread },
+        { ...blogSources.appleLockScreenSettings15, accessed: reread },
         blogSources.appleSonomaNewsroom,
         releaseNotes,
       ]),
@@ -134,7 +219,7 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         question: "Can my Mac Lock Screen show the song that plays?",
         answer:
-          "Yes, with MacWall. The song’s cover and its synced lyrics can show between the clock and the password field, over a video or an ordinary picture. It is off until you turn it on with the lock button on the Music page.",
+          "Yes, with MacWall. The song’s cover and its synced lyrics can fill the Lock Screen, behind the clock and the password field. It is off until you turn it on with the lock button on the Music page.",
       },
       {
         question: "What should I check if a wallpaper stops after an update?",
@@ -254,7 +339,7 @@ export const explainerArticles: BlogArticleInput[] = [
     excerpt:
       "Check the codec inside your video, pick an export setting and test the cut where the loop repeats.",
     publishedAt: "2026-08-02",
-    updatedAt,
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -268,6 +353,10 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         type: "p",
         text: "Open the clip in **QuickTime Player → Window → Show Movie Inspector** or press **Command-I**. Check the video compression format, resolution and frame rate. If the file won’t open in QuickTime, use the editor that created it to check its export settings.",
+      },
+      {
+        type: "p",
+        text: "HEVC files can carry one of two labels, **hvc1** or **hev1**. Apple’s player may refuse a file labelled hev1. H.264 has the same split: **avc1** plays, **avc3** may be refused. We tried short samples on a 14-inch MacBook Pro (M5) with macOS 27.3 on 26 December 2026. Apple’s player refused two hev1 files and one avc3 file, and it played both hvc1 files. The [wallpaper checker](/tools/wallpaper-checker) tells you if your file has the hev1 or avc3 label. If it does, export the video again as HEVC with the hvc1 label, or as H.264 with avc1.",
       },
       {
         type: "table",
@@ -308,11 +397,7 @@ export const explainerArticles: BlogArticleInput[] = [
       { type: "h2", text: "How to test a loop before keeping it" },
       {
         type: "p",
-        text: "Imagine a shot of rain against a window. The drops can change from frame to frame without drawing attention. A passing car that vanishes halfway across the frame makes the cut obvious. Trim the clip so the road is empty at both ends and watch it repeat several times.",
-      },
-      {
-        type: "p",
-        text: "Check the corners for a jump in camera position and the sky for a sudden brightness change. If the picture looks soft, compare the clip’s dimensions with your [Mac’s display resolution](/blog/macbook-wallpaper-size). If motion stutters, compare two exports using the [hardware decoding guide](/blog/hardware-video-decode).",
+        text: "Let the clip repeat several times and watch the moment it starts again. If it jumps, [fix the loop point](/blog/wallpaper-video-loop-seam) before you import it. If the picture looks soft, compare the clip’s dimensions with your [Mac’s display resolution](/blog/macbook-wallpaper-size). If motion stutters, compare two exports using the [hardware decoding guide](/blog/hardware-video-decode).",
       },
       ...sourcesBlocks([
         inspector,
@@ -322,7 +407,7 @@ export const explainerArticles: BlogArticleInput[] = [
           publisher: "Apple Support",
           accessed: updatedAt,
         },
-        hevc,
+        { ...hevc, accessed: reread },
         releaseNotes,
       ]),
     ],
@@ -340,7 +425,7 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         question: "How do I turn an animated GIF into a wallpaper?",
         answer:
-          "Convert the animation to an MP4 or MOV video first. Check that the exported clip includes the animation and that the last frame flows back into the first.",
+          "Convert it to an MP4 first. The [GIF to video converter](/tools/gif-to-video-wallpaper) does it in your browser. Check that the exported clip includes the animation and that the last frame flows back into the first.",
       },
     ],
   },

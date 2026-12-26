@@ -7,10 +7,14 @@ import {
   listSimilarPublicWallpapers,
 } from "@/lib/public-catalog/fetch"
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
-import { wallpaperDetailPath } from "@/lib/public-catalog/urls"
+import {
+  wallpaperDetailPath,
+  wallpaperDetailSlug,
+} from "@/lib/public-catalog/urls"
 import { buildWallpaperDetailContent } from "@/lib/seo/wallpaper-detail-content"
 import { macFitLabel } from "@/lib/seo/wallpaper-detail-copy"
 import { buildWallpaperDetailLinks } from "@/lib/seo/wallpaper-detail-links"
+import { wallpaperHold } from "@/lib/seo/wallpaper-indexing"
 import {
   accessedLabel,
   displayResolutionLabel,
@@ -31,7 +35,7 @@ function cell(text: string): string {
  */
 export async function wallpaperDetailMarkdown(
   path: string
-): Promise<{ body: string; canonicalPath: string } | null> {
+): Promise<{ body: string; canonicalPath: string; held: boolean } | null> {
   const match = path.match(/^\/wallpaper\/[^/]+\/([^/]+)$/)
   if (!match) return null
   const wallpaper = await getPublicWallpaperByDetailSlug(match[1])
@@ -141,13 +145,14 @@ export async function wallpaperDetailMarkdown(
   return {
     body: `${absolutizeMarkdownLinks(sections.filter(Boolean).join("\n\n"))}\n`,
     canonicalPath,
+    held: wallpaperHold(wallpaperDetailSlug(wallpaper), wallpaper) !== null,
   }
 }
 
 /** Markdown twin of `/wallpapers/page/{n}` and `/wallpapers/{category}/page/{n}`. */
 export async function galleryPageMarkdown(
   path: string
-): Promise<{ body: string; canonicalPath: string } | null> {
+): Promise<{ body: string; canonicalPath: string; held: boolean } | null> {
   const match = path.match(/^\/wallpapers(?:\/([^/]+))?\/page\/([^/]+)$/)
   if (!match) return null
   const { loadGalleryPage } = await import("@/lib/seo/gallery-page-route")
@@ -183,5 +188,9 @@ export async function galleryPageMarkdown(
       .join("\n\n"),
     `---\n\nSource: ${origin}${canonicalPath}`,
   ]
-  return { body: `${body.filter(Boolean).join("\n\n")}\n`, canonicalPath }
+  return {
+    body: `${body.filter(Boolean).join("\n\n")}\n`,
+    canonicalPath,
+    held: false,
+  }
 }

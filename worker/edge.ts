@@ -133,11 +133,23 @@ export function withTrackingParams(
   return result
 }
 
-/** `/...?amp=` URLs some indexes hold for the home page. */
-export function withoutAmpParam(url: URL): URL | null {
-  if (!url.searchParams.has("amp")) return null
+/**
+ * Query params no page reads any more: `?amp=` on the home page, and the
+ * prefilled chat of the old "Report wallpaper" links (removed September 2026),
+ * which Google still recrawls as separate URLs.
+ */
+const RETIRED_PARAMS = [
+  "amp",
+  "support-chat",
+  "support-message",
+  "support-new",
+] as const
+
+/** `url` without its retired params, or null when it has none. */
+export function withoutRetiredParams(url: URL): URL | null {
+  if (!RETIRED_PARAMS.some((key) => url.searchParams.has(key))) return null
   const next = new URL(url)
-  next.searchParams.delete("amp")
+  for (const key of RETIRED_PARAMS) next.searchParams.delete(key)
   return next
 }
 
@@ -302,8 +314,14 @@ export function applyResponseRules(
   if (negotiated && markdownPath !== null) {
     // Mirror the review hold on the negotiated representation. Ordinary
     // canonical pages must not inherit noindex from the direct .md URL.
+    // "noindex, follow" is a hold found in the name or tags, which the slug
+    // doesn't show (`markdownResponse`'s `held`).
     const detail = parseWallpaperDetailPath(pathname)
-    if (detail && wallpaperSlugHold(detail.slug)) {
+    if (
+      detail &&
+      (wallpaperSlugHold(detail.slug) ||
+        headers.get("x-robots-tag") === "noindex, follow")
+    ) {
       headers.set("x-robots-tag", "noindex, follow")
     } else {
       headers.delete("x-robots-tag")

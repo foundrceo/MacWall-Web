@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 
 import { CommerceGlyph, type GlyphName } from "@/components/commerce/glyphs"
 import { Container, Section } from "@/components/product/layout"
@@ -101,11 +102,11 @@ export default function UploadWallpaperPage() {
           <p>
             With {macwall.name} Pro you can also share a loop from the app.
             Click <strong>Add Wallpaper</strong> in the toolbar, choose{" "}
-            <strong>Public</strong>, and drop in up to 10
-            videos. Give each one a title of up to 50 characters, check the
-            category and the thumbnail, complete the rights declaration, then
-            click <strong>Submit for Review</strong>. A video already in your
-            Library can go public too: open its menu and choose{" "}
+            <strong>Public</strong>, and drop in up to 10 videos. Give each one
+            a title of up to 50 characters, check the category and the
+            thumbnail, complete the rights declaration, then click{" "}
+            <strong>Submit for Review</strong>. A video already in your Library
+            can go public too: open its menu and choose{" "}
             <strong>Upload to Community</strong>.
           </p>
           <ul>
@@ -133,11 +134,18 @@ export default function UploadWallpaperPage() {
             <li>
               <strong>Private instead</strong>: choose <strong>Private</strong>{" "}
               to keep a video on your Mac only. It skips review and has no
-              resolution or size limit. The 24-hour trial includes private imports.
-              After the trial, private imports require Pro. Public submissions
-              from the Mac app always require Pro.
+              resolution or size limit. The 24-hour trial includes private
+              imports. After the trial, private imports require Pro. Public
+              submissions from the Mac app always require Pro.
             </li>
           </ul>
+          <p>
+            New to this?{" "}
+            <Link href="/blog/submit-live-wallpaper-mac">
+              How to submit a live wallpaper
+            </Link>{" "}
+            walks through the file, the title and the review.
+          </p>
         </Prose>
       </Section>
     </>

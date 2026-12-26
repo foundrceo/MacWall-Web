@@ -24,6 +24,12 @@ const maxMacs = LICENSE_MAX_MACS
 /** Regular prices from the seat pricing checkout uses (lib/pricing/mac-seats.ts). */
 const regular = (macs: number) => macsRegularPriceText(macs, "default")
 
+/**
+ * Lyric styles the Mac app offers: LyricStyleRegistry.galleryIDs, counted in
+ * 4.5.0. /pricing and the home page both read it from here.
+ */
+export const LYRIC_STYLE_COUNT = 21
+
 export type ReelRefundStepIcon = "video" | "tag" | "views" | "email"
 
 export type PricingReview = {
@@ -76,19 +82,12 @@ export const macwallPricingCopy = {
     features: [
       `${macwallCatalog.liveCountLabel} live wallpapers, most in 4K`,
       `Live Lock Screen & Screen Saver (${systemPlayback.minimumMacOS}+)`,
+      `Depth Effect clock on the Lock Screen (${systemPlayback.minimumMacOS}+, ${systemPlayback.setting} playback)`,
       "Import your own videos and pictures, up to 10 at once",
       "Share your wallpapers with the community",
       "Multi-display, hardware decoded",
-      "Pauses behind full-screen apps",
+      "Pauses behind full-screen apps while MacWall is open",
       "One payment, free updates",
-    ],
-  },
-
-  proPlus: {
-    features: [
-      "Works on up to 5 Macs",
-      "One key, unlink a Mac to move it",
-      "Each extra Mac costs less",
     ],
   },
 
@@ -110,6 +109,10 @@ export const macwallPricingCopy = {
       a: "Yes. You pay once and keep Pro forever, including every future update. It's not a subscription and nothing renews.",
     },
     {
+      q: "Is tax added at checkout?",
+      a: "No. We don't currently add sales tax, VAT or GST, so the total you see before you confirm is the full amount we charge. If you pay in another currency, your bank may add its own fee.",
+    },
+    {
       q: "Where is my license key?",
       a: `We email it to the address you enter at checkout, usually within seconds. Check Spam or Promotions if you don't see it. Lost it later? Click Email Me My Key in Settings → MacWall Pro, or use the lost-key form on the Contact page, and we send it to the address you paid with.`,
     },
@@ -126,12 +129,16 @@ export const macwallPricingCopy = {
       a: "On the old Mac, open Settings → MacWall Pro and click Unlink. That frees its place and removes the key from that Mac. Then enter the same key on the new Mac. To use Pro on the old Mac again later, enter the key there again.",
     },
     {
+      q: "Do I need to be online to use Pro?",
+      a: "Not all the time. Pro keeps working for 7 days after its last online license check, then pauses. It comes back by itself when your Mac reconnects, with nothing to buy again. Wallpapers you've downloaded play offline; activating a key and downloading new wallpapers need internet.",
+    },
+    {
       q: "I'm on my phone. Can I still buy it?",
       a: `Yes. Buy on your phone and your license key is emailed straight away. Install ${macwall.name} on your Mac whenever you sit down at it.`,
     },
     {
       q: "Does Lock Screen video work on every macOS version?",
-      a: `Live Lock Screen and Screen Saver need ${macwallLockScreenMacOSVersion} or later. Live desktop wallpapers work on ${macwallMinimumMacOSVersion} and up.`,
+      a: `Live Lock Screen and Screen Saver need ${macwallLockScreenMacOSVersion} or later. Live desktop wallpapers work on ${macwallMinimumMacOSVersion} and up. On Intel Macs, Lock Screen video needs ${systemPlayback.setting} playback.`,
     },
     {
       q: "Which macOS versions are supported?",
@@ -159,7 +166,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Can the desktop and Lock Screen have different wallpapers?",
-      a: `Yes, in both playback modes: set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. That works with ${appPlayback.setting} playback (${appPlayback.marketing}) and, since ${macwall.name} 4.1.1, with ${systemPlayback.setting} playback (${systemPlayback.marketing}), where Shuffle on the Lock Screen can also show a different wallpaper each time you lock. Choose the mode in ${macwallPlaybackModes.settingsPath}.`,
+      a: `Yes. Set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. That works with ${appPlayback.setting} playback (${appPlayback.marketing}) and, since ${macwall.name} 4.1.1, with ${systemPlayback.setting} playback (${systemPlayback.marketing}), where Shuffle on the Lock Screen can also show a different wallpaper each time you lock. On an Intel Mac, Lock Screen video needs ${systemPlayback.setting} playback. Choose the mode in ${macwallPlaybackModes.settingsPath}.`,
     },
     {
       q: "Does the wallpaper keep playing if I quit MacWall or restart?",
@@ -171,11 +178,11 @@ export const macwallPricingCopy = {
     },
     {
       q: "Do wallpapers have sound?",
-      a: "Some do; most are silent. Turn sound on from the player bar or the MacWall menu bar icon, and set the level in Settings → Wallpaper. MacWall remembers on or off for each wallpaper.",
+      a: "Some do, but many are silent. Sound is off until you turn it on from the player bar or the MacWall menu bar icon. Set the level in Settings → Wallpaper. MacWall remembers on or off for each wallpaper.",
     },
     {
       q: "Why did my wallpaper stop moving?",
-      a: `MacWall pauses behind full-screen apps, and, if you turn them on, whenever your Mac is unplugged (${battery.pauseOnBattery.label}) or busy (${battery.pauseWhenBusy.label}). Change these in ${battery.settingsPath}.`,
+      a: `While it's open, MacWall pauses behind full-screen apps, and, if you turn them on, whenever your Mac is unplugged (${battery.pauseOnBattery.label}) or busy (${battery.pauseWhenBusy.label}). Change these in ${battery.settingsPath}.`,
     },
     {
       q: "Can I use a different wallpaper on each display?",
@@ -187,7 +194,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Will it slow down my Mac or drain the battery?",
-      a: `Wallpapers are hardware-decoded and pause behind full-screen apps. You can also turn on ${battery.pauseOnBattery.label}, which ${battery.pauseOnBattery.detail}, ${battery.lowerQualityOnBattery.label}, or ${battery.pauseWhenBusy.label}.`,
+      a: `Wallpapers are hardware-decoded, and pause behind full-screen apps while MacWall is open. You can also turn on ${battery.pauseOnBattery.label}, which ${battery.pauseOnBattery.detail}, ${battery.lowerQualityOnBattery.label}, or ${battery.pauseWhenBusy.label}.`,
     },
     {
       q: "Can I download the video files?",
@@ -211,21 +218,6 @@ export const macwallPricingCopy = {
     tryFreeLabel: "Free to try",
     macOSLabel: macwallMinimumMacOSRequirement.replace(/^Minimum /, ""),
     updatesLabel: "Free updates",
-  },
-
-  trust: {
-    checkoutLabel: "Secure checkout",
-    checkoutDetail: "Payments processed by Stripe · encrypted in transit",
-    deliveryLabel: "License emailed instantly",
-    deliveryDetail: "Your license key arrives in seconds",
-    guaranteeLabel: `${macwallCatalog.liveCountLabel} wallpapers`,
-    guaranteeDetail: "Full catalog unlocked with Pro",
-    guaranteeHref: "/wallpapers",
-    noSubLabel: "One payment, no subscription",
-    noSubDetail: "Pay once · free updates forever",
-    tryFreeLabel: "Try before you buy",
-    tryFreeDetail: "Free download, pay when you want the full catalog",
-    tryFreeHref: "/download",
   },
 
   reviews: {

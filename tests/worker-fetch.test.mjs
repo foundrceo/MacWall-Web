@@ -101,6 +101,7 @@ test("www with a trailing slash is one redirect to the apex", async () => {
   for (const [from, to] of [
     ["/pricing/?a=1", "/pricing?a=1"],
     ["/pricing/?amp=1", "/pricing"],
+    ["/pricing/?support-chat=1&support-message=x", "/pricing"],
   ]) {
     const { response, seen } = await run(`https://www.macwall.app${from}`)
     assert.equal(response.status, 308)

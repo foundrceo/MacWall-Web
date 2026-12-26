@@ -47,7 +47,7 @@ export const macwallMarketingCopy = {
     titleMuted: "in cinematic 4K.",
     /** The hero poster (the LCP image), also the home page's primaryImageOfPage. */
     heroPosterAlt: `${macwall.name} app playing a 4K live wallpaper on a MacBook desktop`,
-    heroLead: `${macwallCatalog.liveCountLabel} wallpapers that move, on your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and pauses behind full-screen apps.`,
+    heroLead: `${macwallCatalog.liveCountLabel} wallpapers that move, on your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and, while it's open, pauses behind full-screen apps.`,
   },
   pricing: {
     buyCta: "Get Pro",
@@ -211,7 +211,7 @@ export const macwallMarketingCopy = {
       music: {
         eyebrow: "Music",
         title: "Your song, on your desktop",
-        body: "Pick a scene and a lyric style, and what plays in Apple Music or Spotify fills the desktop behind your windows.",
+        body: "Pick a scene and a lyric style, and what plays in Apple Music, Spotify or another app that reports its song to macOS fills the desktop behind your windows.",
       },
       lockScreen: {
         eyebrow: "Lock Screen",
@@ -279,7 +279,7 @@ export const macwallMarketingCopy = {
           },
           app: {
             ok: true,
-            text: "A different Lock Screen wallpaper with Lock Screen Only",
+            text: "A different Lock Screen wallpaper with Lock Screen Only, on Apple silicon Macs",
           },
         },
         {

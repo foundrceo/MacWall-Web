@@ -142,10 +142,9 @@ export async function galleryPageMetadata(
     description: data.copy.description,
     alternates: {
       canonical: canonicalSitePath(path),
-      types: {
-        ...feedAlternateTypes(),
-        "text/markdown": canonicalSitePath(`${path}.md`),
-      },
+      // The Markdown twin still answers at `.md`; advertising every one here
+      // only had Google crawl hundreds of noindex files.
+      types: feedAlternateTypes(),
     },
     openGraph: {
       title,

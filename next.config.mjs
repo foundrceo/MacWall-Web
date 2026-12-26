@@ -185,7 +185,12 @@ const contentMergeRedirects = Object.entries(CONTENT_MERGES).flatMap(
     const [path] = destination.split("#")
     return [
       { source, destination, permanent: true },
-      { source: `${source}.md`, destination: `${path}.md`, permanent: true },
+      {
+        source: `${source}.md`,
+        // The upload form is the one destination without a Markdown twin.
+        destination: path === "/upload" ? path : `${path}.md`,
+        permanent: true,
+      },
     ]
   }
 )
@@ -202,6 +207,10 @@ const blogMergeRedirects = Object.entries(BLOG_MERGES).flatMap(
 )
 
 const nextConfig = {
+  // Put title, description, robots and canonical in <head> for every visitor.
+  // Streamed metadata lands at the end of <body>, and the shared page cache
+  // hands that copy to crawlers that never run JavaScript.
+  htmlLimitedBots: /.*/,
   poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,
@@ -319,13 +328,8 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/alternatives/macwall-vs-wallper",
-        destination: "/compare",
-        permanent: true,
-      },
-      {
         source: "/blog/macwall-vs-wallper",
-        destination: "/compare",
+        destination: "/alternatives/macwall-vs-wallper",
         permanent: true,
       },
       // Blog posts that duplicated a landing page. One page per search intent.

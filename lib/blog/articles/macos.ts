@@ -1,5 +1,5 @@
 import { blogSources } from "@/lib/blog/sources"
-import { sourcesBlocks } from "@/lib/content/sources"
+import { sourcesBlocks, type PageSource } from "@/lib/content/sources"
 import type { BlogArticleInput } from "@/lib/content/types"
 import {
   macwallCatalog,
@@ -10,6 +10,12 @@ import {
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
+
+/** Apple pages reopened on 26 December 2026; the claims below still match. */
+const reread = (source: PageSource): PageSource => ({
+  ...source,
+  accessed: "2026-12-26",
+})
 
 export const macosArticles: BlogArticleInput[] = [
   {
@@ -23,7 +29,7 @@ export const macosArticles: BlogArticleInput[] = [
       "Every wallpaper category in macOS 27, Tahoe, Sequoia and Sonoma, where the files live, how they changed, and how to add motion.",
     category: "macos",
     publishedAt: "2026-11-06",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "macos wallpapers",
       "macos 27 wallpaper",
@@ -45,7 +51,7 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "This page compares the three versions from Apple's own help pages, read on 6 November 2026. Apple doesn't publish a list of every wallpaper's name, so for the exact set on your Mac, open Wallpaper settings and scroll. Apple lists macOS 27.2, 26.7.2 and 15.8.2 as the latest release of each. MacWall runs on all three. A section on macOS 14 Sonoma, which MacWall doesn't support, follows them.",
+        text: "This page compares macOS 27, 26 and 15 from Apple's own help pages, read on 26 December 2026, with macOS 14 Sonoma at the end. Apple doesn't publish a list of every wallpaper's name, so for the exact set on your Mac, open Wallpaper settings and scroll.",
       },
       { type: "h2", text: "Where to find them" },
       {
@@ -87,7 +93,7 @@ export const macosArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "From Apple Support's Customize the wallpaper and Wallpaper settings pages for each version, read 6 November 2026.",
+          "From Apple Support's Customize the wallpaper and Wallpaper settings pages for each version, read 26 December 2026.",
       },
       { type: "h2", text: "macOS 27 Golden Gate wallpapers", id: "macos-27" },
       {
@@ -105,12 +111,12 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 24-hour trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and both MacWall playback modes support a separate Lock Screen video. Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
+        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 24-hour trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and both MacWall playback modes support a [separate Lock Screen video](/blog/how-to-change-lock-screen-on-mac#different-lock-screen-wallpaper) (on an Intel Mac, use System Wallpaper). Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
       },
-      { type: "h3", text: "Wallpapers that suit Liquid Glass" },
+      { type: "h3", text: "Wallpapers that suit Liquid Glass on macOS 26" },
       {
         type: "p",
-        text: "Tahoe's translucent Liquid Glass menus and Dock pick up color from whatever sits behind them, so the wallpaper shapes how the whole interface looks. Darker, slower pictures and loops keep menu text readable; bright, busy scenes can wash it out. Good starting points in the MacWall catalog are the [galaxy](/wallpapers/collections/galaxy), [rain](/wallpapers/collections/rain), [ocean](/wallpapers/collections/ocean) and [Japanese](/wallpapers/collections/japanese) collections.",
+        text: "macOS 26's translucent Liquid Glass menus and Dock pick up color from whatever sits behind them, so the wallpaper shapes how the whole interface looks. Darker, slower pictures and loops keep menu text readable; bright, busy scenes can wash it out. Good starting points in the MacWall catalog are the [galaxy](/wallpapers/collections/galaxy), [rain](/wallpapers/collections/rain), [ocean](/wallpapers/collections/ocean) and [Japanese](/wallpapers/collections/japanese) collections.",
       },
       { type: "h2", text: "macOS 15 Sequoia wallpapers", id: "macos-sequoia" },
       {
@@ -120,6 +126,29 @@ export const macosArticles: BlogArticleInput[] = [
       {
         type: "p",
         text: `Sequoia is the oldest version MacWall runs on: ${macwallMinimumMacOSVersion} or later for desktop live wallpapers. Lock Screen and screen saver video need ${macwallLockScreenMacOSVersion} or later, so on Sequoia MacWall plays the desktop only.`,
+      },
+      { type: "h2", text: "Where the wallpaper files are" },
+      {
+        type: "p",
+        text: "They are in **/System/Library/Desktop Pictures**, but most files there are not pictures. On macOS 27.3 the folder holds 13 HEIC pictures and 63 small **.madesktop** files, which only point to a download. That is why some wallpapers show a download icon in Wallpaper settings: Apple says to click the wallpaper to download and use it. [Where Mac wallpapers are stored](/blog/how-macos-wallpapers-work#where-wallpapers-are-stored) goes through the folder.",
+      },
+      { type: "h2", text: "Use a newer macOS wallpaper on an older Mac" },
+      {
+        type: "p",
+        text: "Only the HEIC files in /System/Library/Desktop Pictures are pictures you can copy. On macOS 27.3 those are Sonoma, Radial Sky Blue, and the Mac and iMac color sets. No file there is named after Tahoe or Golden Gate. A .madesktop file is about 500 bytes and holds no picture, so copying one to another Mac won't carry the wallpaper over. To use an image file you have, Control-click it in the Finder and choose **Set Desktop Picture**. Apple's wallpapers are part of macOS, so we don't host copies.",
+      },
+      { type: "h2", text: "Dynamic, aerial and live wallpapers" },
+      {
+        type: "ul",
+        items: [
+          "**Dynamic Wallpapers** brighten and darken with the time of day where you are. They are still images; [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains how they work and how to make your own.",
+          "**Aerials** are Apple's slow-motion footage: on macOS 26 and 27 they move as you lock or unlock, not while you work.",
+          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too. It is paid after a 24-hour trial; [free options for a moving wallpaper](/blog/animated-desktop-background-mac-free) lists apps that cost nothing.`,
+        ],
+      },
+      {
+        type: "p",
+        text: "For the Lock Screen on macOS 27 specifically, see [MacWall on macOS 27](/blog/macos-27-lock-screen-live-wallpaper), and for the rest of the Lock Screen, [how to change the Lock Screen on Mac](/blog/how-to-change-lock-screen-on-mac). Sizes for every Mac display are in [MacBook wallpaper size](/blog/macbook-wallpaper-size).",
       },
       { type: "h2", text: "macOS 14 Sonoma wallpapers", id: "macos-sonoma" },
       {
@@ -159,51 +188,28 @@ export const macosArticles: BlogArticleInput[] = [
             "Yes",
             "Yes",
           ],
-          ["Latest release (Apple)", "14.8.9", "15.8.2", "26.7.2", "27.2"],
+          ["Latest release (Apple)", "14.8.10", "15.8.5", "26.7.5", "27.3.1"],
         ],
         caption:
-          "Aerial behavior from Apple Newsroom (Sonoma) and Apple Support (Sequoia, Tahoe, macOS 27); latest releases from Apple Support, read 6 November 2026.",
+          "Aerial behavior from Apple Newsroom (Sonoma) and Apple Support (Sequoia, Tahoe, macOS 27); latest releases from Apple Support, read 26 December 2026.",
       },
       {
         type: "p",
         text: "To check whether your Mac can move past Sonoma, open Apple menu > About This Mac for your version, then System Settings > General > Software Update: if macOS Sequoia or later is offered, your Mac supports it. Back up with Time Machine, update, then [download MacWall](/download), which starts with a free 24-hour trial. Sequoia is enough for the desktop; the Lock Screen needs Tahoe or later, and macOS 27 runs only on Apple silicon, so an Intel Mac that can update stops at Tahoe. Some older Macs stop at Sonoma; on those, stay with Apple's aerials and Dynamic Wallpapers.",
       },
-      { type: "h2", text: "Where the wallpaper files are" },
-      {
-        type: "p",
-        text: "The still wallpapers that ship with macOS are image files in **/System/Library/Desktop Pictures**. Some wallpapers aren't installed until you pick one: Apple's pages note that when a download icon appears next to a wallpaper or aerial, you click it to download and use it. Aerials are downloaded on demand into a system cache rather than shipped with macOS, so they only appear on disk after you select them. To open the folder, choose Go > Go to Folder in the Finder and type the path.",
-      },
-      { type: "h2", text: "Use a newer macOS wallpaper on an older Mac" },
-      {
-        type: "p",
-        text: "Apple's wallpapers are part of macOS and licensed for use on your Macs, so we don't host copies. If one of your Macs runs the newer version, copy the image file from /System/Library/Desktop Pictures on that Mac, then on the older Mac Control-click the file in the Finder and choose **Set Desktop Picture**. This works for still images; the moving aerials aren't picture files in that folder, so they don't copy over. The general steps are in [how to set a wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac).",
-      },
-      { type: "h2", text: "Dynamic, aerial and live wallpapers" },
-      {
-        type: "ul",
-        items: [
-          "**Dynamic Wallpapers** brighten and darken with the time of day where you are. They are still images; [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains how they work and how to make your own.",
-          "**Aerials** are Apple's slow-motion footage: on macOS 26 and 27 they move as you lock or unlock, not while you work.",
-          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too.`,
-        ],
-      },
-      {
-        type: "p",
-        text: "For the Lock Screen on macOS 27 specifically, see [MacWall on macOS 27](/blog/macos-27-lock-screen-live-wallpaper), and for the rest of the Lock Screen, [how to change the Lock Screen on Mac](/blog/how-to-change-lock-screen-on-mac). Sizes for every Mac display are in [MacBook wallpaper size](/blog/macbook-wallpaper-size).",
-      },
       ...sourcesBlocks([
-        blogSources.appleCustomizeWallpaper,
-        blogSources.appleCustomizeWallpaper26,
-        blogSources.appleCustomizeWallpaper15,
-        blogSources.appleWallpaperSettings,
-        blogSources.appleWallpaperSettings26,
-        blogSources.appleWallpaperSettings15,
-        blogSources.appleScreenSaverSettings,
-        blogSources.appleScreenSaverSettings15,
-        blogSources.appleLockScreenSettings15,
-        blogSources.appleWhatsNewMacOS27,
-        blogSources.appleMacOSVersions,
-        blogSources.appleMacOS27Compatibility,
+        reread(blogSources.appleCustomizeWallpaper),
+        reread(blogSources.appleCustomizeWallpaper26),
+        reread(blogSources.appleCustomizeWallpaper15),
+        reread(blogSources.appleWallpaperSettings),
+        reread(blogSources.appleWallpaperSettings26),
+        reread(blogSources.appleWallpaperSettings15),
+        reread(blogSources.appleScreenSaverSettings),
+        reread(blogSources.appleScreenSaverSettings15),
+        reread(blogSources.appleLockScreenSettings15),
+        reread(blogSources.appleWhatsNewMacOS27),
+        reread(blogSources.appleMacOSVersions),
+        reread(blogSources.appleMacOS27Compatibility),
         blogSources.appleSonomaNewsroom,
       ]),
     ],
@@ -211,7 +217,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Where are the macOS wallpapers?",
         answer:
-          "In System Settings > Wallpaper on macOS 14, 15, 26 and 27. The still image files that ship with macOS are in /System/Library/Desktop Pictures; aerials and some other wallpapers download into a system cache the first time you pick them.",
+          "In System Settings > Wallpaper on macOS 14, 15, 26 and 27. The files are in /System/Library/Desktop Pictures, but on macOS 27.3 only 13 of them are pictures. The rest point to a wallpaper that downloads when you pick it.",
       },
       {
         question: "What's new in macOS 27 wallpapers?",
@@ -226,12 +232,12 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Does macOS Tahoe support live wallpapers?",
         answer:
-          "Tahoe's aerial wallpapers move on the Lock Screen and screen saver but stay still on the desktop. For a video that keeps playing on the desktop, and for your own video on the Lock Screen, use a live wallpaper app such as MacWall.",
+          "Tahoe's aerials animate as you lock or unlock and play as the screen saver, then stay still on the desktop. For a video that keeps playing on the desktop, and for your own video on the Lock Screen, use a live wallpaper app such as MacWall.",
       },
       {
         question: "Can I set a different Lock Screen wallpaper on macOS Tahoe?",
         answer:
-          "Apple's help pages don't describe a separate Lock Screen picture: the Lock Screen shows your wallpaper. MacWall Pro on macOS 26 or later can put a moving video on the Lock Screen and screen saver, and either playback mode supports a separate video after you set a desktop wallpaper.",
+          "Apple's help pages don't describe a separate Lock Screen picture: the Lock Screen shows your wallpaper. MacWall Pro on macOS 26 or later can put a moving video on the Lock Screen and screen saver, and it can be a different video from your desktop. On Intel Macs this needs System Wallpaper playback.",
       },
       {
         question: "Does MacWall work on macOS Sonoma?",
@@ -247,7 +253,7 @@ export const macosArticles: BlogArticleInput[] = [
         question:
           "Can I use the macOS Tahoe or macOS 27 wallpaper on an older Mac?",
         answer:
-          "The still images can be copied from /System/Library/Desktop Pictures on one of your Macs that runs the newer version and set with Set Desktop Picture. The moving aerials don't copy over.",
+          "Not by copying Apple's files. On macOS 27.3 no picture in /System/Library/Desktop Pictures is named after Tahoe or Golden Gate, and the .madesktop files there only point to a download. An image file of your own works on any Mac: Control-click it and choose Set Desktop Picture.",
       },
     ],
   },
@@ -262,7 +268,7 @@ export const macosArticles: BlogArticleInput[] = [
       "What macOS 27 does on its own, how to put your own video on the Lock Screen and screen saver with MacWall, and what to do if it stops after a macOS update.",
     category: "macos",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "macos 27 lock screen live wallpaper",
       "macos 27 live wallpaper",
@@ -278,7 +284,11 @@ export const macosArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: `**On macOS 27 Golden Gate, Apple's aerial wallpapers animate as you lock or unlock, but only with Apple's footage. To put your own video or a looping wallpaper on the Lock Screen and screen saver, use MacWall with Pro (or its ${macwallTrial.name}): set a wallpaper, and with System Wallpaper playback the Lock Screen plays it too.** MacWall's Lock Screen video works on macOS 27 and on macOS 26 Tahoe, in both of its playback modes.`,
+        text: `**On macOS 27 Golden Gate, Apple's aerial wallpapers animate as you lock or unlock, but only with Apple's footage. To put your own video or a looping wallpaper on the Lock Screen and screen saver, use MacWall with Pro (or its ${macwallTrial.name}): set a wallpaper, and with System Wallpaper playback the Lock Screen plays it too.** MacWall's Lock Screen video works on macOS 27 and on macOS 26 Tahoe, in both of its playback modes on Apple silicon.`,
+      },
+      {
+        type: "p",
+        text: "**For a live wallpaper on the macOS 27 desktop**, open a wallpaper in MacWall and click **Set Wallpaper**; Apple's settings have no video that keeps playing while you work. Every step is in [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac).",
       },
       { type: "h2", text: "What macOS 27 does on its own" },
       {
@@ -301,7 +311,7 @@ export const macosArticles: BlogArticleInput[] = [
           `Any of the ${macwallCatalog.liveCountLabel} catalog loops, or your own ${macwallImportFormatsLabel} video during the trial or with Pro, on the Lock Screen.`,
           "The same video as the screen saver: one setting covers both.",
           "Playback by macOS itself, the way it plays Apple's aerials, not a window drawn over the Lock Screen.",
-          "Sound on the Lock Screen with System Wallpaper playback, if the wallpaper has sound and you turned it on.",
+          "Sound on the Lock Screen with System Wallpaper playback, if the wallpaper has sound, you turned it on and MacWall is open.",
         ],
       },
       { type: "h2", text: "Requirements" },
@@ -309,7 +319,7 @@ export const macosArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           `**macOS**: Lock Screen and Screen Saver video needs ${macwallLockScreenMacOSVersion} or later, including macOS 27. Desktop live wallpapers work from ${macwallMinimumMacOSVersion}.`,
-          "**Mac**: MacWall runs on Apple silicon and Intel Macs, but macOS 27 itself runs only on Apple silicon, per [Apple's compatibility list](https://support.apple.com/en-us/127255). On an Intel Mac, the Lock Screen video works on macOS 26.",
+          "**Mac**: MacWall runs on Apple silicon and Intel Macs, but macOS 27 itself runs only on Apple silicon, per [Apple's compatibility list](https://support.apple.com/en-us/127255). On an Intel Mac, the Lock Screen video works on macOS 26 with System Wallpaper playback.",
           `**License**: MacWall Pro, or the ${macwallTrial.name}, which includes the Lock Screen.`,
         ],
       },
@@ -342,7 +352,12 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "System Wallpaper keeps playing after you quit MacWall and supports sound on the Lock Screen. In either mode, set a desktop first, then use Lock Screen Only for a different video. The full setup reference is [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver), and [how Lock Screen video works](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works) explains what macOS does behind it.",
+        text: "System Wallpaper keeps playing after you quit MacWall and supports sound on the Lock Screen while MacWall is open. In either mode, set a desktop first, then use Lock Screen Only for a [different video on the Lock Screen](/blog/how-to-change-lock-screen-on-mac#different-lock-screen-wallpaper). The full setup reference is [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver), and [how Lock Screen video works](/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works) explains what macOS does behind it.",
+      },
+      { type: "h3", text: "Put the clock behind your wallpaper's subject" },
+      {
+        type: "p",
+        text: "MacWall's Depth Effect stands the wallpaper's subject in front of a Liquid Glass clock. Turn it on in MacWall's Settings → Lock Screen; it is off by default and needs System Wallpaper. Then hide the Mac's own clock, or MacWall's won't show: System Settings → Wallpaper → Clock Appearance → **Show large clock** → **Never**. If MacWall finds no subject in a wallpaper, you get the clock with nothing in front.",
       },
       { type: "h2", text: "Battery while locked" },
       {
@@ -351,19 +366,19 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "h2",
-        text: "If it stops after a macOS update",
+        text: "Live wallpaper not working on macOS 27",
         id: "beta-issues",
       },
       {
         type: "p",
-        text: "**Update MacWall first (Settings → Help & About → Check Now), make sure it is running from Applications, then click Set Wallpaper again.** Most cases end there. A major macOS release can change how the system wallpaper and the Lock Screen work, and updates can invalidate wallpaper files the system had cached. The macOS 27 beta did both: Lock Screen and screen saver video built only for macOS 26 could stop without an error. Today MacWall's Lock Screen and screen saver video works on macOS 26 Tahoe and macOS 27 Golden Gate, in both playback modes. Apple lists macOS 27.2 as the latest release.",
+        text: "**Update MacWall first (Settings → Help & About → Check Now), make sure it is running from Applications, then click Set Wallpaper again.** Most cases end there. A major macOS release can change how the system wallpaper and the Lock Screen work, and updates can invalidate wallpaper files the system had cached. The macOS 27 beta did both: Lock Screen and screen saver video built only for macOS 26 could stop without an error. Today MacWall's Lock Screen and screen saver video works on macOS 26 Tahoe and macOS 27 Golden Gate.",
       },
       { type: "h3", text: "What you might be seeing" },
       {
         type: "ul",
         items: [
           "**A black or blank desktop** where the wallpaper was.",
-          "**A frozen frame**: the wallpaper shows but doesn't move, on the desktop or the Lock Screen.",
+          "**A frozen frame**: the wallpaper shows but doesn't move, on the desktop or the Lock Screen. If it began without an update, see [why a live wallpaper freezes](/blog/live-wallpaper-freezing-mac).",
           "**Apple's default wallpaper or aerial** on the Lock Screen or as the screen saver instead of your video.",
           "**The Lock Screen still moves but the desktop doesn't**, or the other way round.",
         ],
@@ -434,7 +449,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Does MacWall's Lock Screen video work on macOS 27?",
         answer:
-          "Yes. It works on macOS 26 Tahoe and macOS 27 Golden Gate, in both the System Wallpaper and MacWall App playback modes.",
+          "Yes. It works on macOS 26 Tahoe and macOS 27 Golden Gate. Apple silicon Macs can use System Wallpaper or MacWall App playback. Intel Macs, which stop at macOS 26, need System Wallpaper playback.",
       },
       {
         question:
@@ -444,7 +459,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Does macOS 27 run on Intel Macs?",
         answer:
-          "No. Apple lists only Macs with Apple silicon as compatible with macOS 27. MacWall's Lock Screen video works on Intel Macs that run macOS 26.",
+          "No. Apple lists only Macs with Apple silicon as compatible with macOS 27. MacWall's Lock Screen video works on Intel Macs that run macOS 26, with System Wallpaper playback.",
       },
       {
         question: "Why did my live wallpaper stop after updating macOS?",

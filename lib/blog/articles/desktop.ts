@@ -7,13 +7,19 @@ import {
 } from "@/lib/macwall-site"
 
 const publishedAt = "2026-12-15"
+/** Apple pages read again for the December 26 edits. */
+const reread = "2026-12-26"
 
-function apple(name: string, path: string): PageSource {
+function apple(
+  name: string,
+  path: string,
+  accessed: string = publishedAt
+): PageSource {
   return {
     name,
     url: "https://support.apple.com/" + path,
     publisher: "Apple Support",
-    accessed: publishedAt,
+    accessed,
   }
 }
 
@@ -41,11 +47,23 @@ const lockScreen = macwallPage(
 const releases = macwallPage("MacWall release notes", "changelog")
 const wallpaper = apple(
   "Wallpaper settings on Mac",
-  "guide/mac-help/mchlp1103/mac"
+  "guide/mac-help/mchlp1103/mac",
+  reread
 )
 const appearance = apple(
   "Use a light or dark appearance on your Mac",
-  "guide/mac-help/use-a-light-or-dark-appearance-mchl52e1c2d2/mac"
+  "guide/mac-help/use-a-light-or-dark-appearance-mchl52e1c2d2/mac",
+  reread
+)
+const wallpaper15 = apple(
+  "Wallpaper settings on Mac (macOS Sequoia 15)",
+  "guide/mac-help/mchlp1103/15.0/mac/15.0",
+  reread
+)
+const customize = apple(
+  "Customize the wallpaper on your Mac",
+  "guide/mac-help/choose-your-desktop-picture-mchlp3013/mac",
+  reread
 )
 const displays = apple(
   "Displays settings on Mac",
@@ -68,6 +86,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "See why your windows go dark while your wallpaper stays bright, then choose a picture that follows your Mac’s appearance.",
     category: "macos",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "light and dark mode wallpaper Mac",
       "Mac wallpaper change with appearance",
@@ -77,12 +96,12 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "For a wallpaper that changes when you switch Dark Mode on, open **System Settings → Wallpaper**, choose a picture from **Dynamic Wallpapers** and look for **Automatic** beside the preview. Choose it if available. Now select **Light** and then **Dark** in **System Settings → Appearance**. The two versions of the picture should follow your choice.",
+        text: "For a wallpaper that changes when you switch Dark Mode on, open **System Settings → Wallpaper**, choose a picture from **Dynamic Wallpapers** and look for **Automatic** beside the preview. Choose it if available. Now select **Light** and then **Dark** in **System Settings → Appearance**. On macOS 26 and 27, the picture follows your choice. Apple’s macOS 15 guide describes Automatic differently: it switches at sunset, based on your location.",
       },
       { type: "h2", text: "Why the picture and windows can disagree" },
       {
         type: "p",
-        text: "Picture a bright beach behind a dark Finder window at 3 pm. That combination can be exactly what you selected. The Appearance panel controls the way macOS draws windows and menus. The wallpaper has a separate menu that controls which image fills the desktop. A photo of a beach has just one exposure, even if every window changes around it.",
+        text: "The Appearance panel controls how macOS draws windows and menus. The wallpaper has its own menu, which decides the image on the desktop. A single photo has just one exposure, so it stays the same when every window changes around it.",
       },
       {
         type: "table",
@@ -91,7 +110,10 @@ export const desktopArticles: BlogArticleInput[] = [
           "What happens when you select Dark appearance at noon",
         ],
         rows: [
-          ["Automatic", "A compatible wallpaper shows its dark version."],
+          [
+            "Automatic",
+            "On macOS 26 and 27, the wallpaper shows its dark version. Apple’s macOS 15 guide says it changes at sunset.",
+          ],
           [
             "Dynamic",
             "The scene follows local daylight. You may still see a bright sky.",
@@ -107,12 +129,16 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       { type: "h2", text: "Check the switch before sunset" },
       {
+        type: "p",
+        text: "This check is for macOS 26 and 27, where Automatic follows the Appearance setting.",
+      },
+      {
         type: "ol",
         items: [
           "Choose an Apple picture with an obvious difference between day and night. If a download arrow appears, let the image finish downloading first.",
           "Leave part of the desktop visible next to System Settings. Select **Automatic** in Wallpaper. Set Appearance to **Light** and watch a particular detail, such as the sky behind a ridge.",
           "Select **Dark** in Appearance and compare the same detail. If the window changes but that patch of sky stays bright, check the wallpaper menu again. Try a different built-in picture if Automatic is missing.",
-          "Return Appearance to **Auto** if you want macOS to handle the daily switch. Apple notes that the automatic appearance change can wait for the Mac to sit idle for a minute.",
+          "Return Appearance to **Auto** if you want macOS to handle the daily switch. [Auto follows your Night Shift schedule](https://support.apple.com/guide/mac-help/use-a-light-or-dark-appearance-mchl52e1c2d2/mac) and won’t switch until the Mac has been idle for at least a minute.",
         ],
       },
       {
@@ -122,7 +148,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Pair two videos from the same viewpoint" },
       {
         type: "p",
-        text: "For a familiar view in two kinds of light, try filming a window garden at breakfast and again in the evening. Leave the camera in the same place and keep the window frame in the same position. When you switch clips, the light changes while your eye can stay on the same pot or leaf.",
+        text: "Film the same view in daylight and again in the evening with the camera in the same place, so only the light changes when you switch clips.",
       },
       {
         type: "p",
@@ -130,9 +156,9 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "For a longer sequence, see [how to schedule scenes through the day](/blog/schedule-wallpaper-mac). If you only want variety during working hours, a [wallpaper slideshow](/blog/wallpaper-slideshow-mac) can cycle through your photos at regular intervals.",
+        text: "For a longer sequence, see [how to schedule scenes through the day](/blog/schedule-wallpaper-mac). If you only want variety during working hours, a [wallpaper slideshow](/blog/wallpaper-slideshow-mac) can cycle through your photos at regular intervals. The Lock Screen has settings of its own: see [how to change the Lock Screen on a Mac](/blog/how-to-change-lock-screen-on-mac).",
       },
-      ...sourcesBlocks([wallpaper, appearance, setup]),
+      ...sourcesBlocks([wallpaper, wallpaper15, appearance, setup]),
     ],
     faq: [
       {
@@ -158,6 +184,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Start with six photos, preview the order in half an hour and add a video loop when you want motion between changes.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac wallpaper slideshow",
       "rotate desktop pictures Mac",
@@ -168,16 +195,20 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "To make a wallpaper slideshow on your Mac, collect the photos in one Finder folder. Go to **System Settings → Wallpaper → Your Photos → Add Photo → Choose Folder** and open the folder. Select the collection’s shuffle control, then pick how often the picture should change in the options near the current wallpaper. For a slideshow that also includes video loops, use Shuffle in MacWall.",
+        text: "**On macOS 26 and 27, put your photos in one Finder folder, then open System Settings → Wallpaper → Your Photos → Add Photo → Choose Folder.** Select the collection’s shuffle control, then pick how often the picture should change in the options near the current wallpaper. For a slideshow that also includes video loops, use Shuffle in MacWall.",
+      },
+      {
+        type: "p",
+        text: "On macOS 15 Sequoia, click **Add Folder or Album → Choose Folder** and select the folder. Then click the Rotate button below its name. Choose how long to show each image, and select **Randomly** to mix the order.",
       },
       { type: "h2", text: "Make a small album that looks good on a desktop" },
       {
         type: "p",
-        text: "Start with six pictures from one trip. A wide view, a close detail and an evening scene give you obvious differences to watch for. Skip near-duplicates from a burst. Otherwise the slideshow can change on time and still look stuck because two exposures of the same waterfall look almost identical behind your windows.",
+        text: "Start with six pictures from one trip, and skip near-duplicates so you can see each change.",
       },
       {
         type: "p",
-        text: "If your pictures already live in Photos, make an album there and select it under **Photo Sets** when you add a photo in Wallpaper settings. A single picture selected inside the album stays on screen. Go back to the album’s controls to set up rotation. The available options depend on your macOS version and the collection you selected.",
+        text: "If your pictures already live in Photos, make an album there. On macOS 26 and 27, select it under **Photo Sets** when you add a photo in Wallpaper settings. A single picture selected inside the album stays on screen. Go back to the album’s controls to set up rotation. To rotate Apple’s own landscapes instead, choose **Shuffle Aerials**. The [macOS wallpapers guide](/blog/macos-wallpapers) lists what each version includes.",
       },
       {
         type: "p",
@@ -217,14 +248,7 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "p",
         text: "If a ten-second clip stays on your desktop for five minutes, it plays about 30 times at normal speed. [Playback speed](/blog/wallpaper-speed-mac) changes that number, while the five-minute change stays put. For a guaranteed evening picture, pair [day and night wallpapers](/blog/light-dark-wallpaper-mac) using a schedule instead. Shuffle and Playlists take turns controlling the desktop.",
       },
-      ...sourcesBlocks([
-        apple(
-          "Customize the wallpaper on your Mac",
-          "guide/mac-help/choose-your-desktop-picture-mchlp3013/mac"
-        ),
-        setup,
-        imports,
-      ]),
+      ...sourcesBlocks([customize, wallpaper15, setup, imports]),
     ],
     faq: [
       {
@@ -249,7 +273,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Use a short clip when the Mac sits idle and keep your desktop quiet while you work.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "video screen saver Mac",
       "MP4 screensaver Mac",
@@ -260,30 +284,30 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "On macOS 26 or later, open MacWall, choose **Add Wallpaper → Private**, add your video to the Library and pick **Lock Screen Only** from the menu beside **Set Wallpaper**. The Lock Screen and screen saver share the clip. Set the idle time in macOS, then leave the keyboard and trackpad alone to test it.",
+        text: "On macOS 26 or later, open MacWall, choose **Add Wallpaper → Private**, add your video to the Library and pick **Lock Screen Only** from the menu beside **Set Wallpaper**. The Lock Screen and screen saver share the clip. Set the idle time in macOS, then leave the keyboard and trackpad alone to test it. On an Intel Mac, choose System Wallpaper playback first.",
       },
       {
         type: "p",
-        text: "If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 24-hour trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
+        text: "For what the app does as a whole, see [MacWall as a Mac screensaver app](/screen-saver-mac). Apple's own screen saver options are in the [Lock Screen and screen saver guide](/blog/how-to-change-lock-screen-on-mac#screen-saver). If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 24-hour trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
       },
       { type: "h2", text: "Choose what moves while you work" },
       {
         type: "p",
-        text: "Imagine you filmed waves breaking against a pier. You want that clip to play when you leave your desk, while a quiet forest stays behind your documents. Set the forest as your desktop wallpaper first. Then open the pier clip in the Library. The choice beside Set Wallpaper determines where that second scene goes.",
+        text: "Set your desktop wallpaper first. Then open your clip in the Library. The choice beside Set Wallpaper decides whether the clip goes to the Lock Screen, the desktop or both.",
       },
       {
         type: "ol",
         items: [
           "Open MacWall’s **Settings → Wallpaper**. The first two rows show whether you are using System Wallpaper or MacWall App.",
-          "With **System Wallpaper**, go to **Settings → Lock Screen → Wallpaper moves**. Choose **Only when locked** for a still desktop, or **Everywhere** if the forest should move too.",
+          "With **System Wallpaper**, go to **Settings → Lock Screen → Wallpaper moves**. Choose **Only when locked** for a still desktop, or **Everywhere** if your desktop wallpaper should move too.",
           "With **MacWall App**, turn on **Show on Lock Screen and screen saver** in Lock Screen settings. Give MacWall time to prepare the movie the first time you set it.",
-          "Open the pier clip and use **Lock Screen Only**. If you choose **Desktop & Lock Screen**, the new clip replaces the forest on the desktop as well.",
+          "Open your clip and use **Lock Screen Only**. If you choose **Desktop & Lock Screen**, the clip replaces your desktop wallpaper as well.",
         ],
       },
       { type: "h2", text: "Leave time for the screen saver to appear" },
       {
         type: "p",
-        text: "Two timings determine what you see. The screen saver has to start before the display turns off. Check the start time in the Screen Saver settings for your version of macOS and the display-off times in **System Settings → Lock Screen**. A MacBook may use different times on battery and power. Leave your password requirement in place.",
+        text: "Two timings determine what you see. The screen saver has to start before the display turns off. Check the start time in **System Settings → Wallpaper → Screen Saver** and the display-off times in **System Settings → Lock Screen**. A MacBook may use different times on battery and power. Leave your password requirement in place.",
       },
       {
         type: "table",
@@ -314,11 +338,11 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Test the movie and the timer separately" },
       {
         type: "p",
-        text: "Press **Control-Command-Q** to lock the Mac. If the waves move, you know the Lock Screen can play the clip. Unlock the Mac and let the normal idle timer run while you keep the display in sight. A working lock test followed by a dark display during the idle test points you toward timing or the screen saver selected in macOS.",
+        text: "Press **Control-Command-Q** to lock the Mac. If your clip moves, the Lock Screen can play it. Unlock the Mac and let the normal idle timer run while you keep the display in sight. A working lock test followed by a dark display during the idle test points to the timing, or to the screen saver selected in **System Settings → Wallpaper → Screen Saver**.",
       },
       {
         type: "p",
-        text: "If neither test shows the pier, try a catalog wallpaper in the same place. A working catalog clip narrows the problem to your file. Check the [video format and orientation](/blog/lock-screen-video-format-mac) before exporting another copy. If both fail, work through the [Lock Screen setup checks](/docs/live-lock-screen-and-screen-saver).",
+        text: "If neither test shows your clip, try a catalog wallpaper in the same place. A working catalog clip narrows the problem to your file. Check the [video format and orientation](/blog/lock-screen-video-format-mac) before exporting another copy. If both fail, work through the [Lock Screen setup checks](/docs/live-lock-screen-and-screen-saver).",
       },
       ...sourcesBlocks([
         apple(
@@ -354,6 +378,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Two movies can have the same .mov extension and behave differently. Look inside the file before you export it again.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac Lock Screen video format",
       "HEVC lock screen wallpaper",
@@ -369,7 +394,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Identify the video inside the file" },
       {
         type: "p",
-        text: "Open the original in QuickTime Player. Choose **Window → Show Movie Inspector** or press **Command-I**. Write down the video format, resolution and frame rate. Scrub through the beginning and end to see whether the camera turns or the exposure jumps. Those details tell you more than a filename like Morning.mov.",
+        text: "Open the original in QuickTime Player. Choose **Window → Show Movie Inspector** or press **Command-I**. Write down the video format, resolution and frame rate. Scrub through the beginning and end to see whether the camera turns or the exposure jumps. Those details tell you more than a filename like Morning.mov. The [wallpaper checker](/tools/wallpaper-checker) reads the same details in your browser, without uploading the file.",
       },
       {
         type: "table",
@@ -407,7 +432,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "What MacWall prepares for the Lock Screen" },
       {
         type: "p",
-        text: "With **System Wallpaper**, macOS runs MacWall’s wallpaper extension. With **MacWall App** playback, the app prepares a separate movie for the system’s aerial player. Its normal conversion creates a silent QuickTime movie with HEVC Main 10 video, writes the orientation into the frames and limits the picture to 4K. The original recording stays available for editing.",
+        text: "With **System Wallpaper**, macOS runs MacWall’s wallpaper extension. With **MacWall App** playback, the app prepares a separate movie for the system’s aerial player. Its normal conversion creates a silent QuickTime movie with HEVC Main 10 video, writes the orientation into the frames and limits the picture to 4K. The original recording stays available for editing. An Intel Mac can't make that movie, so use System Wallpaper there.",
       },
       {
         type: "p",
@@ -443,6 +468,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Use two pictures as a visual cue for work and home, even on a MacBook with a single display.",
     category: "macos",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "different wallpaper per space Mac",
       "Mac desktop 1 desktop 2 backgrounds",
@@ -452,26 +478,22 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "To give each Mac desktop Space its own picture, open two desktops in Mission Control, assign **System Settings** to **All Desktops** in the Dock and turn off **Show on all Spaces** in Wallpaper settings. Then visit each desktop and choose its picture there. You can do this with one MacBook screen.",
+        text: "To give each Mac desktop Space its own picture, open two desktops in Mission Control, assign **System Settings** to **All Desktops** in the Dock and turn off **Show on all Spaces** in Wallpaper settings. Then visit each desktop and choose its picture there. You can do this with one MacBook screen. For a different wallpaper on each monitor, see the [dual monitor guide](/blog/multi-monitor-wallpaper-mac).",
       },
       { type: "h2", text: "Set up two desktops you can recognize instantly" },
-      {
-        type: "p",
-        text: "Use a blue coastline for writing and a warm city street for personal tasks. Choose two pictures that still look different when a large window covers the center. A thin strip of blue or amber above your browser should be enough to tell you which desktop you are using.",
-      },
       {
         type: "ol",
         items: [
           "Open Mission Control and move the pointer to the top of the screen. Use the plus button to add a desktop if you only have one. Click the first desktop thumbnail.",
           "Open System Settings. Control-click its icon in the Dock, open **Options** and choose **All Desktops** under **Assign To**. This lets you keep the same settings window available as you move.",
-          "Choose **Wallpaper** in System Settings. Turn off **Show on all Spaces** if it is on. Pick the coastline and wait for the picture to appear.",
-          "Press **Control-Right Arrow** or select the second desktop in Mission Control. Use Wallpaper settings there to choose the city scene.",
+          "Choose **Wallpaper** in System Settings. Turn off **Show on all Spaces** if it is on. Pick a picture and wait for it to appear.",
+          "Press **Control-Right Arrow** or select the second desktop in Mission Control. Use Wallpaper settings there to choose a picture that looks clearly different.",
           "Return with **Control-Left Arrow**. Look behind the windows on both desktops. If you use a full-screen app, switch back to a regular desktop before judging the result.",
         ],
       },
       {
         type: "p",
-        text: "The two controls with “all” in their names do very different jobs. All Desktops decides where the System Settings window is available. Show on all Spaces decides where macOS repeats the wallpaper. Leaving the first on and the second off makes it easier to edit each picture in place.",
+        text: "The two controls with “all” in their names do very different jobs. All Desktops decides where the System Settings window is available. [Show on all Spaces](https://support.apple.com/guide/mac-help/mchlp1103/mac) uses the same wallpaper on every desktop Space and every connected display. Leaving the first on and the second off makes it easier to edit each picture in place.",
       },
       { type: "h2", text: "When both desktops keep showing the same image" },
       {
@@ -503,7 +525,7 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "For a laptop beside a monitor, you can [put a different loop on each screen](/blog/multi-monitor-wallpaper-mac). If the difference disappears when you return to a dock, check [remembered monitor setups](/blog/wallpaper-external-display-reconnect-mac). If color is your only cue, try a change in shapes as well. A mountain ridge and a straight horizon are easier to distinguish through a narrow gap beside a window.",
+        text: "For a laptop beside a monitor, you can [put a different loop on each screen](/blog/multi-monitor-wallpaper-mac). If the difference disappears when you return to a dock, check [remembered monitor setups](/blog/wallpaper-external-display-reconnect-mac).",
       },
       ...sourcesBlocks([
         apple(
@@ -535,14 +557,16 @@ export const desktopArticles: BlogArticleInput[] = [
     title: "Make the Mac Menu Bar Easier to Read",
     headline: "How to Keep the Mac Menu Bar Readable Over a Busy Wallpaper",
     description:
-      "Fix a Mac menu bar that disappears into bright clouds or moving lights. Try Reduce transparency, reframe your wallpaper and check each display.",
+      "Turn the Mac menu bar background on or off, make a transparent menu bar readable with Reduce transparency, or move bright details away from the top edge.",
     excerpt:
       "A bright patch behind the clock can spoil an otherwise excellent wallpaper. Try a system setting or change the crop.",
     category: "macos",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac menu bar wallpaper contrast",
+      "Mac menu bar transparent",
+      "Show menu bar background",
       "Reduce transparency Mac",
       "menu bar text hard to read",
       "Mac wallpaper menu bar color",
@@ -550,7 +574,11 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "If the desktop picture makes the menu bar hard to read, go to **System Settings → Accessibility → Display** and turn on **Reduce transparency**. macOS gives transparent areas such as the menu bar and Dock a more solid background. You can also keep the translucent look by moving bright details away from the top edge of the picture.",
+        text: "**On macOS 26 and 27, open System Settings → Menu Bar and turn on Show menu bar background.** Turn it off again to let your wallpaper show through. For a solid menu bar and Dock, or on macOS 15, open **System Settings → Accessibility → Display** and turn on **Reduce transparency**.",
+      },
+      {
+        type: "p",
+        text: "The first setting changes only the [menu bar](https://support.apple.com/guide/mac-help/change-menu-bar-settings-mchlad96d366/mac). Reduce transparency also gives the Dock and other see-through areas a [solid gray background](https://support.apple.com/guide/mac-help/adjust-the-display-colors-mchl11ddd4b3/mac). To keep the see-through look, move bright details away from the top edge of the picture.",
       },
       {
         type: "h2",
@@ -570,7 +598,7 @@ export const desktopArticles: BlogArticleInput[] = [
           ],
           [
             "Every menu fades into the background",
-            "Compare the same picture with Reduce transparency on.",
+            "On macOS 26 and 27, turn on Show menu bar background. On macOS 15, turn on Reduce transparency.",
           ],
           [
             "The bar is hard to read for a few seconds at a time",
@@ -585,11 +613,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Keep the photograph and change the crop" },
       {
         type: "p",
-        text: "Suppose your photo is 4000 × 3000 pixels and you want a wallpaper for a 2560 × 1600 display. The desktop has a 16:10 shape. At the original width, a matching crop is 4000 × 2500 pixels. That leaves 500 vertical pixels to distribute between the top and bottom.",
-      },
-      {
-        type: "p",
-        text: "A centered crop drops 250 pixels at each edge. If a row of bright signs sits 260 pixels below the top of the original, the signs will land just inside the new top edge. Move the crop toward the top of the original. You can now keep more empty sky above the signs and trim some pavement from the bottom instead.",
+        text: "A photo that is taller than your screen’s shape gives you a choice of what sits behind the menu bar. Move the crop until a plain, even area is at the top.",
       },
       {
         type: "p",
@@ -598,7 +622,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Check which setting you are changing" },
       {
         type: "p",
-        text: "On macOS 15, MacWall has a **Tint the menu bar with wallpaper colors** switch in **Settings → General**. MacWall hides that row on macOS 26 and later. Reduce transparency is a macOS setting and also changes other translucent areas. If the Dock looks different after your test, that is expected.",
+        text: "On macOS 15, MacWall has a **Tint the menu bar with wallpaper colors** switch in **Settings → General**. MacWall hides that row on macOS 26 and later. Show menu bar background and Reduce transparency belong to macOS. If the Dock looks different after your test, Reduce transparency is on.",
       },
       {
         type: "p",
@@ -606,8 +630,14 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       ...sourcesBlocks([
         apple(
+          "Change Menu Bar settings on Mac",
+          "guide/mac-help/change-menu-bar-settings-mchlad96d366/mac",
+          reread
+        ),
+        apple(
           "Change display colors on Mac to make it easier to see what’s onscreen",
-          "guide/mac-help/adjust-the-display-colors-mchl11ddd4b3/27/mac/27"
+          "guide/mac-help/adjust-the-display-colors-mchl11ddd4b3/mac",
+          reread
         ),
         appearance,
         macwallPage("Mac wallpaper resizer", "tools/wallpaper-resizer"),
@@ -731,7 +761,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Turn a twelve-second waterfall into a gentler sixteen-second loop without editing the video.",
     category: "features",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "live wallpaper speed Mac",
       "slow down video wallpaper",
@@ -743,11 +773,7 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "p",
         text: "Click **1×** in MacWall’s **player bar** while a wallpaper is active. Choose **0.75×** to slow it down a little or **0.5×** for half speed. Select **1×** to return to the original pace. The MacWall menu bar icon has the same speeds. On macOS 26 and later the choice follows that wallpaper. On macOS 15 the speed setting applies across your library.",
       },
-      { type: "h2", text: "Start with a motion you can time" },
-      {
-        type: "p",
-        text: "Choose a video with one clear event. A wave touching the same rock, a tram reaching the edge of the frame or a light sweeping past a window all work well. Watch a full pass at normal speed. Set the speed to 0.75× and time the gap between two appearances of that event. For a twelve-second loop it should take about sixteen seconds.",
-      },
+      { type: "h2", text: "How long a loop lasts at each speed" },
       {
         type: "table",
         columns: [
@@ -802,7 +828,7 @@ export const desktopArticles: BlogArticleInput[] = [
       {
         question: "Why can’t I find a speed slider on macOS Tahoe?",
         answer:
-          "On Tahoe and later, right-click the wallpaper player bar. The older library-wide slider belongs to macOS 15.",
+          "On Tahoe and later, click 1× in the player bar, or use the MacWall menu bar icon. The library-wide slider belongs to macOS 15.",
       },
     ],
   },
@@ -817,7 +843,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Check your operating system and Mac model before you plan an upgrade for a single wallpaper feature.",
     category: "macos",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "MacWall compatibility",
       "live wallpaper macOS 15",
@@ -833,7 +859,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Which features work on your Mac today?" },
       {
         type: "p",
-        text: "Open **Apple menu → About This Mac**. Read the name and version of macOS and look for the chip or processor. Also note the model year if your Mac has an Intel processor. Two laptops with the same screen size can have different upgrade options.",
+        text: "Open **Apple menu → About This Mac**. Read the name and version of macOS and look for the chip or processor. Also note the model year if your Mac has an Intel processor. Two laptops with the same screen size can have different upgrade options. If your Mac has macOS 15 or later, you can [download MacWall](/download).",
       },
       {
         type: "table",
@@ -844,7 +870,7 @@ export const desktopArticles: BlogArticleInput[] = [
         ],
         rows: [
           [
-            "Sonoma 14",
+            "Sonoma 14 or earlier",
             "Current MacWall requires a newer system.",
             "Use the screen savers supplied by Apple.",
           ],
@@ -856,7 +882,7 @@ export const desktopArticles: BlogArticleInput[] = [
           [
             "Tahoe 26",
             "Yes, with System Wallpaper or MacWall App.",
-            "Yes, with a trial or Pro.",
+            "Yes, with a trial or Pro. Intel Macs need System Wallpaper playback.",
           ],
           [
             "Golden Gate 27",
@@ -867,6 +893,10 @@ export const desktopArticles: BlogArticleInput[] = [
         caption:
           "MacWall, including wallpaper playback, synced lyrics and the Notch Hub, also requires the 24-hour trial or Pro.",
       },
+      {
+        type: "p",
+        text: "**Depth Effect** puts the subject of your wallpaper in front of a Lock Screen clock. It needs macOS 26 or later and System Wallpaper playback. Turn it on in **MacWall → Settings → Lock Screen**. Then set **Show large clock** to **Never** in **System Settings → Wallpaper → Clock Appearance**, or MacWall’s clock won’t appear.",
+      },
       { type: "h2", text: "Three upgrade decisions" },
       {
         type: "p",
@@ -874,11 +904,11 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "**A 16-inch Intel MacBook Pro from 2019.** Apple lists this model for Tahoe. If it is already on Tahoe, you can use Lock Screen video there. Golden Gate requires Apple silicon, so installing that version is outside the supported path for this Mac. Check the exact model against Apple’s Tahoe list before drawing the same conclusion for another Intel machine.",
+        text: "**An Intel Mac.** [Apple’s Tahoe list](https://support.apple.com/en-us/122867) has four Intel models: MacBook Pro (16-inch, 2019), MacBook Pro (13-inch, 2020, four Thunderbolt 3 ports), iMac (27-inch, 2020) and Mac Pro (2019). On Tahoe, they can use Lock Screen video with System Wallpaper playback. [macOS 27 needs Apple silicon](https://support.apple.com/en-us/127255), so none of the four can move to it.",
       },
       {
         type: "p",
-        text: "**A Mac staying on Sonoma.** Choose a built-in aerial or a picture from your library in System Settings. The [guide to the wallpapers in each macOS release](/blog/macos-wallpapers) explains what Apple provides. If you depend on an older work application, verify its compatibility before deciding on a system update.",
+        text: "**A Mac staying on Sonoma or Ventura.** MacWall won’t run there. Choose a built-in aerial or a picture from your library in System Settings. The [guide to the wallpapers in each macOS release](/blog/macos-wallpapers) explains what Apple provides. If you depend on an older work application, verify its compatibility before deciding on a system update.",
       },
       { type: "h2", text: "Check playback after an upgrade" },
       {
@@ -899,7 +929,8 @@ export const desktopArticles: BlogArticleInput[] = [
         blogSources.appleMacOSVersions,
         apple(
           "macOS Tahoe 26 is compatible with these computers",
-          "en-us/122867"
+          "en-us/122867",
+          reread
         ),
         apple(
           "macOS 27 Golden Gate is compatible with these computers",
@@ -933,7 +964,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Your settings file leaves out video files and display assignments. Here’s what to save before the old Mac goes away.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "back up MacWall settings",
       "transfer wallpapers new Mac",
@@ -977,14 +1008,25 @@ export const desktopArticles: BlogArticleInput[] = [
         type: "p",
         text: "A useful test is to pick one private clip and find its original in Finder. Open that file directly and watch a few seconds. Seeing the clip play inside the old app tells you only that the app can still reach its own copy. If the original is missing, check the folder where you last edited it and any Time Machine backups of that folder.",
       },
-      { type: "h2", text: "Make a record of one ordinary day" },
+      { type: "h2", text: "Write down what the file leaves out" },
       {
         type: "p",
-        text: "Suppose your Mac starts with a forest at 7 am, switches to a private beach clip at noon and shows a city at 8 pm. The beach plays at 0.75× while the other two play at normal speed. Your external display has a separate scene when the schedule is off.",
+        text: "The settings file leaves out choices you make again on each Mac, including:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Playlist times and the wallpapers in them",
+          "The sound and speed of single wallpapers",
+          "Which wallpaper each monitor shows",
+          "Your playback mode, System Wallpaper or MacWall App",
+          "The Lock Screen wallpaper",
+          "Notification and privacy choices",
+        ],
       },
       {
         type: "p",
-        text: "Save the three start times beside the scene names. Add the beach filename and its speed. Note the display names while you are still docked. MacWall leaves out playlist slots, sound and speed choices tied to individual library items, and monitor setups because those choices point to items and hardware on the old Mac.",
+        text: "Write each start time beside its wallpaper’s name, with its speed if you changed it. Note the display names while you are still docked.",
       },
       { type: "h2", text: "Restore in an order you can check" },
       {
@@ -1032,14 +1074,14 @@ export const desktopArticles: BlogArticleInput[] = [
     slug: "set-wallpaper-from-browser-mac",
     pathname: "/blog/set-wallpaper-from-browser-mac",
     title: "Set a Mac Wallpaper From Your Browser",
-    headline: "How to Open a MacWall Gallery Link on Your Mac",
+    headline: "How to Set a Mac Wallpaper From Your Browser",
     description:
-      "Open a live wallpaper from the MacWall website, send a favorite from your phone and choose whether linked wallpapers download automatically.",
+      "Set a picture from Safari or another browser as your Mac wallpaper, use a photo or a plain color, or open a live wallpaper from the MacWall website.",
     excerpt:
-      "Keep the exact scene you found on your phone and open it in MacWall on your desktop.",
+      "Use a picture from a web page, a photo or a plain color, or open a live wallpaper you found on your phone.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "set wallpaper from browser Mac",
       "MacWall Set on Mac",
@@ -1048,6 +1090,28 @@ export const desktopArticles: BlogArticleInput[] = [
       "MacWall website links",
     ],
     sections: [
+      {
+        type: "p",
+        text: "**For a picture in Safari, Control-click it and choose Use Image as Desktop Wallpaper.** In other browsers, save the image, then Control-click the file in Finder and choose **Set Desktop Picture**. For a live wallpaper from the MacWall gallery, follow the [steps below](#live-wallpaper).",
+      },
+      { type: "h2", text: "Use a photo or a plain color" },
+      {
+        type: "ul",
+        items: [
+          "**A photo from the Photos app.** Select it, click the Share button in the toolbar, then click **Set Wallpaper**.",
+          "**A file on your Mac.** Open **System Settings → Wallpaper** and drag the image onto the thumbnail at the top.",
+          "**A plain color.** Open **System Settings → Wallpaper → Colors** and pick one. Click the Add button to make your own.",
+        ],
+      },
+      {
+        type: "p",
+        text: "[Apple’s wallpaper guide](https://support.apple.com/guide/mac-help/choose-your-desktop-picture-mchlp3013/mac) has the same steps, and all of them set a still picture. A small image can look soft on a large screen, so check it in the [wallpaper checker](/tools/wallpaper-checker) first. For every wallpaper category in System Settings, see [how to set a wallpaper on a Mac](/blog/how-to-set-live-wallpaper-mac).",
+      },
+      {
+        type: "h2",
+        text: "Open a live wallpaper from the MacWall gallery",
+        id: "live-wallpaper",
+      },
       {
         type: "p",
         text: "Open a single wallpaper in the [MacWall web gallery](/wallpapers). On your Mac, click **Set on Mac** or **Have MacWall? Open it**. If your browser asks whether to open MacWall, confirm the app name. The app opens the wallpaper’s page. Choose **Download and Set** or **Set Wallpaper** when you want it on your desktop.",
@@ -1079,13 +1143,9 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       { type: "h2", text: "Take a scene from a phone to your desk" },
       {
-        type: "p",
-        text: "Say you find a rainy street while scrolling through the [rain collection](/wallpapers/collections/rain) on the train. Tap the card first so the title and preview belong to one wallpaper. A link to the whole collection would leave you looking for that street again when you get home.",
-      },
-      {
         type: "ol",
         items: [
-          "Tap **Send to my Mac** on the wallpaper page. Enter an email address you can open on your Mac, or tap **Or share the link instead** to use the device’s sharing options.",
+          "Open the page of a single wallpaper, not a collection, and tap **Send to my Mac**. Enter an email address you can open on your Mac, or tap **Or share the link instead** to use the device’s sharing options.",
           "If the page says the link was copied, paste it into a note you can open on your Mac. The link identifies the wallpaper, so there is no need to move a large video through your phone.",
           "At your desk, open the saved link, check the picture and title, then use the app-opening button. For a second monitor, open the menu beside Set Wallpaper and choose the [display you want](/blog/wallpaper-external-display-reconnect-mac).",
         ],
@@ -1100,6 +1160,8 @@ export const desktopArticles: BlogArticleInput[] = [
         text: "If nothing opens, launch MacWall from Applications and try the same link again. The website can offer an installer hint if the tab keeps focus. If MacWall opens but says the scene is unavailable, search for its name with **Command-K**. A catalog entry can change or disappear. For your own local clip, follow the [private video import steps](/blog/how-to-use-video-as-wallpaper-mac).",
       },
       ...sourcesBlocks([
+        customize,
+        wallpaper,
         macwallPage("MacWall wallpaper gallery", "wallpapers"),
         setup,
         macwallPage("Install MacWall on Mac", "docs/install-macwall"),

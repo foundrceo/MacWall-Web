@@ -317,6 +317,15 @@ test("titles name MacWall once", () => {
   )
 })
 
+test("the gallery's title tag is the one its JSON-LD and Markdown use", async () => {
+  const { wallpaperGalleryIndexMetadata } =
+    await import("../lib/seo/wallpaper-metadata.ts")
+  const { galleryIndexSeo } = await import("../lib/seo/category-seo.ts")
+  const metadata = wallpaperGalleryIndexMetadata()
+  assert.equal(metadata.title, galleryIndexSeo.title)
+  assert.equal(metadata.description, galleryIndexSeo.description)
+})
+
 test("wallpaper robots match sitemap eligibility without changing the URL", async () => {
   const { isIndexableWallpaper } =
     await import("../lib/seo/wallpaper-detail-content.ts")
@@ -345,6 +354,40 @@ test("wallpaper robots match sitemap eligibility without changing the URL", asyn
     [{ id: "messier-galaxy" }, true],
     [{ id: "example-wallhaven-comet" }, true],
     [{ id: uuid, name: "Football stadium" }, true],
+    // Real people: by slug, by name alone, by tag alone.
+    [{ id: "sabrina-carpenter-close-up" }, false],
+    [{ id: "wallpaper-1766065699", name: "Lamine Yamal" }, false],
+    [{ id: uuid, name: "Neymar on Stadium" }, false],
+    [
+      { id: "blue-studio", name: "Blue Studio", tags: ["Sydney Sweeney"] },
+      false,
+    ],
+    [{ id: "stage", name: "Stage Lights", tags: ["jennie-kim"] }, false],
+    // Not people: stadiums, crests, cars, fictional characters, places.
+    [{ id: "arsenal-logo", name: "Arsenal Logo", tags: ["mbappe"] }, true],
+    [
+      {
+        id: "tesla-roadster",
+        name: "Tesla Roadster",
+        category: "Cars",
+        tags: ["elon-musk"],
+      },
+      true,
+    ],
+    [
+      {
+        id: "mclaren-senna",
+        name: "McLaren Senna",
+        category: "Cars",
+        tags: ["senna"],
+      },
+      true,
+    ],
+    [{ id: "senna-league", name: "Senna League of Legends" }, true],
+    [{ id: "hamilton-harbor", name: "Hamilton Harbor" }, true],
+    [{ id: "john-wick-3", name: "John Wick 3 Parabellum" }, true],
+    [{ id: "heisenberg", name: "Heisenberg Hazmat Portrait" }, true],
+    [{ id: "miyamoto-musashi", name: "Vagabond Miyamoto Musashi" }, true],
   ]) {
     const wallpaper = { ...base, ...overrides }
     const path = wallpaperDetailPath(wallpaper)

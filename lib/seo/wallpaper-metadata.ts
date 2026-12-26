@@ -1,9 +1,10 @@
-import { macwall, macwallCatalog } from "@/lib/macwall-site"
+import { macwall } from "@/lib/macwall-site"
 import { ogImageForPath } from "@/lib/seo/og-images"
 import {
   catalogOpenGraphImageSize,
   catalogOpenGraphImageUrl,
 } from "@/lib/macwall-catalog-urls"
+import { galleryIndexSeo } from "@/lib/seo/category-seo"
 import { wallpaperCategoryPage } from "@/lib/seo/landing-pages"
 import {
   brandedTitle,
@@ -92,8 +93,8 @@ export function wallpaperGalleryIndexMetadata(
   const tag = filters.tag?.trim()
   const q = filters.q?.trim()
 
-  let title = "Live Wallpapers for Mac and MacBook"
-  let description = `Browse ${macwallCatalog.liveCountLabel} live wallpapers for Mac and MacBook, most in 4K. They are video loops that play in the ${macwall.name} app, not still image downloads.`
+  let title: string = galleryIndexSeo.title
+  let description: string = galleryIndexSeo.description
 
   if (tag) {
     title = `${tag} Live Wallpapers for Mac`
@@ -207,10 +208,9 @@ export function wallpaperDetailMetadata(wallpaper: PublicWallpaper): Metadata {
     ...(!content.indexable ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical,
-      types: {
-        ...feedAlternateTypes(),
-        "text/markdown": canonicalSitePath(`${detailPath}.md`),
-      },
+      // The Markdown twin still answers at `.md`; advertising every one here
+      // only had Google crawl hundreds of noindex files.
+      types: feedAlternateTypes(),
     },
     openGraph: {
       title,

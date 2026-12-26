@@ -32,6 +32,7 @@ export function indexableMarketingPaths(): string[] {
     "/alternatives/wallpaper-engine",
     "/alternatives/macwall-vs-backdrop",
     "/alternatives/macwall-vs-wallspace",
+    "/alternatives/macwall-vs-wallper",
     "/alternatives/iwallpaper",
     "/alternatives/lively-wallpaper-mac",
     "/alternatives/24-hour-wallpaper",
@@ -63,10 +64,5 @@ export function indexableMarketingPaths(): string[] {
     ...displayPageDefs.map((def) => displayPagePath(def.slug)),
   ]
 
-  return [
-    ...staticPaths,
-    ...blogPaths,
-    ...docsPaths,
-    ...wallpaperPaths,
-  ]
+  return [...staticPaths, ...blogPaths, ...docsPaths, ...wallpaperPaths]
 }

@@ -40,7 +40,12 @@ export function ToolIcon({
       )}
       style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} {...stroke}>
+      <svg
+        viewBox="0 0 24 24"
+        width={size * 0.5}
+        height={size * 0.5}
+        {...stroke}
+      >
         {slug === "wallpaper-resizer" ? (
           <>
             <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -50,6 +55,32 @@ export function ToolIcon({
           <>
             <rect x="3" y="4" width="18" height="12" rx="2" />
             <path d="M8 20h8M12 16v4M7 10h10M7 10l2-2M7 10l2 2M17 10l-2-2M17 10l-2 2" />
+          </>
+        ) : slug === "gif-to-video-wallpaper" ? (
+          <>
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M10.2 9.2v5.6l4.6-2.8zM7 5v14M17 5v14" />
+          </>
+        ) : slug === "macbook-notch-wallpaper" ? (
+          <>
+            <rect x="3" y="4.5" width="18" height="12.5" rx="2" />
+            <path d="M9 4.5v1.6c0 .6.4 1 1 1h4c.6 0 1-.4 1-1V4.5M1.8 20h20.4" />
+          </>
+        ) : slug === "dual-monitor-wallpaper" ? (
+          <>
+            <rect x="2" y="5" width="9.2" height="11" rx="1.6" />
+            <rect x="12.8" y="5" width="9.2" height="11" rx="1.6" />
+            <path d="M5 19.5h3.2M15.8 19.5H19" />
+          </>
+        ) : slug === "wallpaper-checker" ? (
+          <>
+            <path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" />
+            <path d="M13.5 3.5V9H19M9 14.2l2.2 2.2 4-4.2" />
+          </>
+        ) : slug === "wallpaper-collage-maker" ? (
+          <>
+            <rect x="3" y="4.5" width="18" height="15" rx="2" />
+            <path d="M11.5 4.5v15M11.5 12H21" />
           </>
         ) : (
           <>
@@ -65,24 +96,27 @@ export function ToolIcon({
   )
 }
 
-/** Linked tiles for every tool (optionally all but one). */
+/** Tiles in a "More tools" row: one full row at every width. */
+const MORE_TOOLS = 4
+
+/** Linked tiles: every tool, or the few listed after the one being shown. */
 export function ToolTiles({
-  exclude,
+  after,
   tone = "alt",
   headingAs: Heading = "h3",
 }: {
-  exclude?: string
+  after?: string
   tone?: "alt" | "paper"
   headingAs?: "h2" | "h3"
 }) {
-  const items = tools.filter((tool) => tool.slug !== exclude)
+  const at = tools.findIndex((tool) => tool.slug === after)
+  // Wraps round, so every tool page links the next ones and none is left out.
+  const items =
+    at < 0
+      ? tools
+      : [...tools.slice(at + 1), ...tools.slice(0, at)].slice(0, MORE_TOOLS)
   return (
-    <ul
-      className={cn(
-        "grid grid-cols-1 gap-4 md:gap-5",
-        items.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"
-      )}
-    >
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
       {items.map((tool) => (
         <li key={tool.slug} className="flex">
           <Tile
@@ -93,7 +127,7 @@ export function ToolTiles({
             className="min-h-[16rem] w-full md:min-h-[20rem]"
           >
             <ToolIcon slug={tool.slug} size={56} />
-            <Heading className="mt-10 text-[24px] leading-[1.1667] font-semibold tracking-[0.009em] md:text-title">
+            <Heading className="mt-10 text-[24px] leading-[1.1667] font-semibold tracking-[0.009em] text-balance">
               {tool.name}
             </Heading>
             <p className="mt-2 text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft">
@@ -148,15 +182,11 @@ export function FactTiles({
 }
 
 /** Apple's native resolutions, the table every tool page shares; each Mac links its wallpapers. */
-export function MacDisplayTable({
-  tone = "alt",
-}: {
-  tone?: "alt" | "paper"
-}) {
+export function MacDisplayTable({ tone = "alt" }: { tone?: "alt" | "paper" }) {
   return (
     <div
       className={cn(
-        "squircle overflow-x-auto rounded-tile font-system",
+        "overflow-x-auto rounded-tile font-system squircle",
         tone === "alt" ? "bg-paper-alt" : "bg-paper"
       )}
       role="region"

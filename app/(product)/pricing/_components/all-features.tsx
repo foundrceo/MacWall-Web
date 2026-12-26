@@ -16,7 +16,6 @@ import {
   DashboardSpeed01Icon,
   Download04Icon,
   FavouriteIcon,
-  FilterHorizontalIcon,
   FlashIcon,
   Folder01Icon,
   FolderVideoIcon,
@@ -27,6 +26,7 @@ import {
   Key01Icon,
   KeyboardIcon,
   LaptopIcon,
+  Layers01Icon,
   LockComputerIcon,
   MirrorRoundIcon,
   Moon02Icon,
@@ -64,6 +64,7 @@ import {
   macwallImportFormatsLabel,
   macwallPlaybackModes,
 } from "@/lib/macwall-site"
+import { LYRIC_STYLE_COUNT } from "@/lib/macwall-pricing-copy"
 import { cn } from "@/lib/utils"
 
 import { ShowAllOnPhones } from "./show-all.client"
@@ -99,6 +100,11 @@ const FEATURES: readonly Feature[] = [
   { icon: LockComputerIcon, name: "Live Lock Screen", note: `${system}+` },
   { icon: Moon02Icon, name: "Live Screen Saver", note: `${system}+` },
   {
+    icon: Layers01Icon,
+    name: "Depth Effect",
+    note: "A clock behind your subject",
+  },
+  {
     icon: FolderVideoIcon,
     name: "Your Own Videos",
     note: macwallImportFormatsLabel,
@@ -111,7 +117,7 @@ const FEATURES: readonly Feature[] = [
     note: "Every 5 minutes to a week",
     accent: "violet",
   },
-  { icon: Sun03Icon, name: "Day Schedule", note: "Up to 8 changes a day" },
+  { icon: Sun03Icon, name: "Playlists", note: "Up to 8 changes a day" },
   {
     icon: ComputerIcon,
     name: "Every Display",
@@ -129,11 +135,10 @@ const FEATURES: readonly Feature[] = [
     note: "One click to keep",
     accent: "orange",
   },
-  { icon: Search01Icon, name: "Fast Search", note: "Just press ⌘K" },
   {
-    icon: FilterHorizontalIcon,
-    name: "Filters",
-    note: "4K, ultrawide, with sound",
+    icon: Search01Icon,
+    name: "Search and Filters",
+    note: "⌘K, 4K, ultrawide, sound",
   },
   { icon: VolumeHighIcon, name: "Wallpaper Sound", note: "On or off for each" },
   { icon: DashboardSpeed01Icon, name: "Playback Speed", note: "0.5× to 2×" },
@@ -148,7 +153,7 @@ const FEATURES: readonly Feature[] = [
   {
     icon: MusicNote03Icon,
     name: "Synced Lyrics",
-    note: "13 styles",
+    note: `${LYRIC_STYLE_COUNT} styles`,
     accent: "blue",
   },
   { icon: BrowserIcon, name: "Floating Lyrics", note: "Over any app" },
@@ -250,7 +255,7 @@ const FEATURES: readonly Feature[] = [
   {
     icon: PauseCircleIcon,
     name: "Full-Screen Pause",
-    note: "Rests behind your apps",
+    note: "While MacWall is open",
   },
   {
     icon: BatteryFullIcon,

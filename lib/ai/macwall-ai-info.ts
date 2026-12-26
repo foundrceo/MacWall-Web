@@ -116,16 +116,20 @@ function aiInfoFaq(now: number): ContentFaq[] {
       answer: `Yes. Add ${macwallImportFormatsLabel} files under Add Wallpaper → Private. They stay on your Mac. H.264 or HEVC video works best. ${macwallTrial.imports}`,
     },
     {
-      question: "How do I see Spotify or Apple Music lyrics over other Mac apps?",
-      answer: "Play a song, then turn on Floating lyrics window in MacWall → Settings → Music. Drag it into place before turning on Let clicks pass through it. To put lyrics behind your windows instead, open Music and click Show on Desktop. Timing and availability vary by recording.",
+      question:
+        "How do I see Spotify or Apple Music lyrics over other Mac apps?",
+      answer:
+        "Play a song, then turn on Floating lyrics window in MacWall → Settings → Music. Drag it into place before turning on Let clicks pass through it. To put lyrics behind your windows instead, open Music and click Show on Desktop. Timing and availability vary by recording.",
     },
     {
       question: "Can I use the Notch Hub on a Mac without a notch?",
-      answer: "Yes. Open MacWall → Settings → Notch Hub, turn it on, and choose Floating pill or Notch under Displays without a notch. Use Displays to choose where it appears, including an external monitor. New Macs start with the Notch Hub off.",
+      answer:
+        "Yes. Open MacWall → Settings → Notch Hub, turn it on, and choose Floating pill or Notch under Displays without a notch. Use Displays to choose where it appears, including an external monitor. New Macs start with the Notch Hub off.",
     },
     {
       question: "Can MacWall show music on the Mac Lock Screen?",
-      answer: "Yes. While a song plays, the scene and lyrics chosen in Music can show between the clock and the password field. Turn it on with the lock button on the Music page. It is for looking, not controlling: it has no playback buttons. Live Lock Screen wallpaper and screen saver video need macOS 26 or later.",
+      answer:
+        "Yes. While a song plays, the scene chosen in Music, with its lyrics, can fill the Lock Screen behind the password field. Turn it on with the lock button on the Music page. It is for looking, not controlling: it has no playback buttons. Live Lock Screen wallpaper and screen saver video need macOS 26 or later.",
     },
     {
       question: "How do I change my Mac wallpaper automatically?",
@@ -219,9 +223,9 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
           macwallRotation.summary,
           "Playback speed from 0.5× to 2×, and sound for wallpapers that have it (most are silent).",
           "Menu bar actions for play, pause, skip, sound and speed, your Favorites, and six quick switches you choose.",
-          "Music on the desktop: 8 scenes and 21 synced lyric styles for the song playing in Apple Music or Spotify, plus Edge Glow, a band of light that follows the beat. The same scene and lyrics can show on the Lock Screen. Off until turned on.",
+          "Music on the desktop: 8 scenes and 21 synced lyric styles for the song playing in Apple Music, Spotify and other apps that report what they play to macOS (lyrics are not available for every song), plus Edge Glow, a band of light that follows the beat. The same scene and lyrics can show on the Lock Screen. Off until turned on.",
           "Bend: on Apple silicon MacBooks the top of the screen frosts and dims with the lid angle as you close the lid.",
-          `Live Lock Screen and screen saver video through Apple's wallpaper system on ${macwallLockScreenMacOSVersion} or later.`,
+          `Live Lock Screen and screen saver video through Apple's wallpaper system on ${macwallLockScreenMacOSVersion} or later. Intel Macs need ${systemPlayback.setting} playback for it.`,
           macwallDepthEffect.summary,
           "The Notch Hub at the top of the screen, off until turned on: the player, a file Shelf, Clipboard, Timer, Calendar, Weather, To-Do, System, Drives, Colors, Launcher, Prompter, Note, Mirror, Keep Awake and Copy Text. Displays without a notch can show a floating pill, a notch or nothing.",
           "Everything above needs the free 24-hour trial or Pro; public uploads from the app need Pro.",
@@ -291,7 +295,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ul",
         items: [
           `macOS: ${macwallSupportedMacOS.label}. The app's minimum is ${macwallMinimumMacOSVersion}.`,
-          `Live Lock Screen and screen saver video: **${macwallLockScreenMacOSVersion} or later** (macOS 26 Tahoe and macOS 27 Golden Gate).`,
+          `Live Lock Screen and screen saver video: **${macwallLockScreenMacOSVersion} or later** (macOS 26 Tahoe and macOS 27 Golden Gate). On Intel Macs it needs ${systemPlayback.setting} playback.`,
           `Hardware: ${macwallSupportedMacOS.architectures}. macOS 27 itself runs only on Apple silicon, so Intel Macs use macOS 15 or 26. Bend needs an Apple silicon MacBook.`,
           "Installation: Developer ID signed and notarized DMG from macwall.app; administrator approval may be needed on a managed Mac.",
           "Network: needed to download wallpapers and activate a license. Downloaded wallpapers play offline, and Pro keeps working for 7 days after its last online license check.",

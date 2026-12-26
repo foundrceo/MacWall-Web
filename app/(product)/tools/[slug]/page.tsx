@@ -25,8 +25,13 @@ import {
   tools,
 } from "@/lib/tools/tools"
 
+import { CollageMaker } from "../_components/collage-maker.client"
 import { ColorCollectionsProvider } from "../_components/color-collections.client"
 import { ColorPalette } from "../_components/color-palette.client"
+import { FileChecker } from "../_components/file-checker.client"
+import { GifToVideo } from "../_components/gif-to-video.client"
+import { MonitorSplitter } from "../_components/monitor-splitter.client"
+import { NotchHider } from "../_components/notch-hider.client"
 import { ScreenResolution } from "../_components/screen-resolution.client"
 import {
   ChipLinks,
@@ -58,6 +63,11 @@ const TOOL_UI: Record<string, () => React.ReactNode> = {
   "wallpaper-resizer": () => <WallpaperResizer />,
   "screen-resolution": () => <ScreenResolution />,
   "color-palette": () => <ColorPalette />,
+  "gif-to-video-wallpaper": () => <GifToVideo />,
+  "macbook-notch-wallpaper": () => <NotchHider />,
+  "dual-monitor-wallpaper": () => <MonitorSplitter />,
+  "wallpaper-checker": () => <FileChecker />,
+  "wallpaper-collage-maker": () => <CollageMaker />,
 }
 
 const LIVE_POINTS = [
@@ -109,7 +119,7 @@ export default async function ToolPage({ params }: PageProps) {
   )
 
   const isPalette = tool.slug === "color-palette"
-  const showDisplays = !isPalette
+  const showDisplays = !tool.hideDisplays
   const ui = TOOL_UI[tool.slug]?.()
 
   return (
@@ -142,6 +152,13 @@ export default async function ToolPage({ params }: PageProps) {
           id="answer"
           title={tool.question}
           intro={<p>{tool.answer}</p>}
+          link={
+            tool.guide ? (
+              <Action href={tool.guide.href} variant="link" chevron>
+                {tool.guide.label}
+              </Action>
+            ) : undefined
+          }
         />
         <Container width="wide" className="mt-16 md:mt-24">
           <SubTitle
@@ -193,9 +210,9 @@ export default async function ToolPage({ params }: PageProps) {
               title="Live wallpapers for each screen"
             />
             <p className="mt-5 max-w-copy font-system text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft md:text-[21px] md:leading-[1.381] md:tracking-[0.011em]">
-              Each page picks live wallpapers by how well they cover that
-              screen at its native resolution, using Apple&apos;s numbers for
-              every model.
+              Each page picks live wallpapers by how well they cover that screen
+              at its native resolution, using Apple&apos;s numbers for every
+              model.
             </p>
             <div className="mt-8">
               <ChipLinks
@@ -206,7 +223,7 @@ export default async function ToolPage({ params }: PageProps) {
             </div>
           </Container>
         </Section>
-      ) : TOOL_COLOR_COLLECTIONS.length > 0 ? (
+      ) : isPalette && TOOL_COLOR_COLLECTIONS.length > 0 ? (
         <Section tone="alt" aria-labelledby="colors">
           <SectionTitle
             id="colors"
@@ -266,7 +283,7 @@ export default async function ToolPage({ params }: PageProps) {
           }
         />
         <Container width="wide" className="mt-10 md:mt-14">
-          <ToolTiles exclude={tool.slug} />
+          <ToolTiles after={tool.slug} />
         </Container>
         {showDisplays ? (
           <Container width="wide" className="mt-16 md:mt-24">

@@ -279,7 +279,13 @@ export function FeatureGrid({ group }: { group: SectionGroup }) {
 
 /* ------------------------------------------------------------------ */
 
-const SPEC_GLYPHS: readonly GlyphName[] = ["apps", "lock", "chip", "wifi"]
+const SPEC_GLYPHS: readonly GlyphName[] = [
+  "apps",
+  "lock",
+  "chip",
+  "wifi",
+  "download",
+]
 
 /** Tech-specs style: the heading on the left, one row per requirement. */
 export function Requirements({ group }: { group: SectionGroup }) {

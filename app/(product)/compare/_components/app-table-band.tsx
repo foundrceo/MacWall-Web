@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { surfaceFor, type BandTone } from "@/components/landings/bands"
 import { SpecTable } from "@/components/landings/compare-table"
 import { slugifyHeading } from "@/components/landings/sections"
@@ -11,16 +13,18 @@ import {
 } from "@/lib/seo/compare-pages"
 
 /**
- * "All apps at a glance": the counts by type (straight from the app list),
- * then every app in one table. Links out of the table are nofollow, as on
- * the legacy page.
+ * "All apps at a glance": an optional line under the heading, the counts by
+ * type (straight from the app list), then every app in one table. Links out
+ * of the table are nofollow, as on the legacy page.
  */
 export function AppTableBand({
   heading,
+  intro,
   apps,
   tone,
 }: {
   heading: string
+  intro?: ReactNode
   apps: readonly MacWallpaperAppEntry[]
   tone: BandTone
 }) {
@@ -30,7 +34,7 @@ export function AppTableBand({
 
   return (
     <Section tone={tone} aria-labelledby={id}>
-      <SectionTitle id={id} title={heading} />
+      <SectionTitle id={id} title={heading} intro={intro} />
 
       <Container width="wide" className="mt-10 md:mt-12">
         <ul
