@@ -33,7 +33,7 @@ const REAL_PEOPLE = [
   "mbapp",
   "neymar",
   "haaland",
-  "yamal",
+  "lamine-yamal",
   "mudryk",
   // Cricket and tennis
   "dhoni",
@@ -41,7 +41,7 @@ const REAL_PEOPLE = [
   "federer",
   // Motorsport
   "verstappen",
-  "leclerc",
+  "charles-leclerc",
   "lewis-hamilton",
   "lando-norris",
   "oscar-piastri",
@@ -60,15 +60,133 @@ const REAL_PEOPLE = [
   "elon-musk",
 ] as const
 
-const PERSON = new RegExp(`(?:^|-)(?:${REAL_PEOPLE.join("|")})(?:-|$)`)
+/** Matches any of the entries as whole words of folded text. */
+function anyOf(entries: readonly string[]): RegExp {
+  return new RegExp(`(?:^|-)(?:${entries.join("|")})(?:-|$)`)
+}
+
+const PERSON = anyOf(REAL_PEOPLE)
+const FULL_NAMES = REAL_PEOPLE.filter((entry) => entry.includes("-")).map(
+  (entry) => entry.split("-")
+)
+
+/**
+ * Surnames that are also the name of something else: Yamal is a peninsula in
+ * Siberia, Leclerc a French tank. Words around the name decide. When none do,
+ * a catalog record is held and a bare slug is not judged.
+ */
+const SHARED_SURNAMES = [
+  {
+    name: anyOf(["yamal"]),
+    person: anyOf([
+      "lamine",
+      "football",
+      "soccer",
+      "barcelona",
+      "barca",
+      "spain",
+      "fifa",
+      "world-cup",
+    ]),
+    other: anyOf([
+      "peninsula",
+      "nenets",
+      "siberian?",
+      "russian?",
+      "arctic",
+      "tundra",
+      "reindeer",
+      "icebreaker",
+    ]),
+  },
+  {
+    name: anyOf(["leclerc"]),
+    person: anyOf([
+      "charles",
+      "ferrari",
+      "scuderia",
+      "f1",
+      "formula",
+      "racing",
+      "grand-prix",
+      "lap",
+      "driver",
+    ]),
+    other: anyOf(["tanks?", "amx", "mbt", "army", "military", "armou?red"]),
+  },
+]
 
 /**
  * A title about a thing, not a person. Uploads often tag a stadium, a crest
  * or a car with the player or driver linked to it, so a name found only in
  * the tags doesn't hold these. A name in the title or slug always does.
  */
-const THING =
-  /(?:^|-)(?:stadium|arena|logo|emblem|crest|flag|ball|car|livery)(?:-|$)/
+const THING = anyOf([
+  "stadium",
+  "arena",
+  "logo",
+  "emblem",
+  "crest",
+  "flag",
+  "ball",
+  "car",
+  "livery",
+])
+
+/**
+ * Makes and models that say which car a Cars title is about. A Cars title
+ * without one ("Sunset Lap") is generic, so its tags count.
+ */
+const NAMED_CAR = anyOf([
+  "911",
+  "alfa-romeo",
+  "alpine",
+  "amg",
+  "aston-martin",
+  "audi",
+  "aventador",
+  "bentley",
+  "bmw",
+  "bugatti",
+  "cadillac",
+  "challenger",
+  "charger",
+  "chevrolet",
+  "corvette",
+  "cybertruck",
+  "delorean",
+  "dodge",
+  "ferrari",
+  "ford",
+  "gt-?r",
+  "haas",
+  "honda",
+  "huracan",
+  "jaguar",
+  "koenigsegg",
+  "lamborghini",
+  "lexus",
+  "lotus",
+  "maserati",
+  "mazda",
+  "mclaren",
+  "mercedes",
+  "mitsubishi",
+  "mustang",
+  "nissan",
+  "pagani",
+  "porsche",
+  "range-rover",
+  "red-bull",
+  "rolls-royce",
+  "subaru",
+  "supra",
+  "tesla",
+  "toyota",
+  "volkswagen",
+  "volvo",
+  "williams",
+])
 
 /** Lowercase words joined by hyphens, accents removed. */
 function fold(text: string): string {
@@ -77,15 +195,35 @@ function fold(text: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
 }
 
 export type WallpaperHold = "source" | "likeness"
 
-/** The hold a URL shows by itself. Prefer `wallpaperHold` with a record. */
+/** Whether `text` names a real person; `context` settles a shared surname. */
+function namesPerson(text: string, context: string): boolean {
+  return (
+    PERSON.test(text) ||
+    SHARED_SURNAMES.some(
+      ({ name, person, other }) =>
+        name.test(text) && (person.test(context) || !other.test(context))
+    )
+  )
+}
+
+/**
+ * The hold a URL shows by itself. It misses a person named only in the title
+ * or tags, or by a shared surname alone: use `wallpaperHold` with a record.
+ */
 export function wallpaperSlugHold(slug: string): WallpaperHold | null {
   if (SOURCE_SUFFIX.test(slug)) return "source"
-  if (PERSON.test(fold(slug))) return "likeness"
-  return null
+  const words = fold(slug)
+  const person =
+    PERSON.test(words) ||
+    SHARED_SURNAMES.some(
+      (surname) => surname.name.test(words) && surname.person.test(words)
+    )
+  return person ? "likeness" : null
 }
 
 /** The hold on a catalog record: its canonical slug, then name, then tags. */
@@ -95,16 +233,19 @@ export function wallpaperHold(
 ): WallpaperHold | null {
   const bySlug = wallpaperSlugHold(slug)
   if (bySlug) return bySlug
-  const name = fold(wallpaper.name)
-  if (PERSON.test(name)) return "likeness"
+  const title = `${fold(slug)}-${fold(wallpaper.name)}`
+  const tags = wallpaper.tags.map(fold)
+  const context = [title, ...tags].join("-")
+  if (namesPerson(title, context)) return "likeness"
   if (
-    wallpaper.category.toLowerCase() === "cars" ||
-    THING.test(name) ||
-    THING.test(fold(slug))
+    THING.test(title) ||
+    (wallpaper.category.toLowerCase() === "cars" && NAMED_CAR.test(title))
   ) {
     return null
   }
-  return wallpaper.tags.some((tag) => PERSON.test(fold(tag)))
+  return tags.some((tag) => namesPerson(tag, context)) ||
+    // Older uploads split a name into one tag per word: "sydney", "sweeney".
+    FULL_NAMES.some((name) => name.every((word) => tags.includes(word)))
     ? "likeness"
     : null
 }

@@ -12,7 +12,10 @@ import Link from "next/link"
 import { Action } from "@/components/product/action"
 import { Container, Section } from "@/components/product/layout"
 import { Film } from "@/components/product/film.client"
-import { FilmGroup, FilmGroupButton } from "@/components/product/film-group.client"
+import {
+  FilmGroup,
+  FilmGroupButton,
+} from "@/components/product/film-group.client"
 import { MacBookPro } from "@/components/product/macbook-pro"
 import { Em, StoryHeader } from "@/components/product/story-header"
 import { productFilms } from "@/lib/marketing-assets-urls"
@@ -30,7 +33,10 @@ const SHOTS = [
   },
   {
     category: "Cars",
-    film: { ...productFilms.blossoms, poster: "/media/home/HomeScreen2-960.avif" },
+    film: {
+      ...productFilms.blossoms,
+      poster: "/media/home/HomeScreen2-960.avif",
+    },
     position: "md:order-1",
   },
   {
@@ -63,20 +69,22 @@ const FEATURES = [
   {
     icon: Sun03Icon,
     accent: "text-accent-yellow",
-    name: "Day Schedule",
+    name: "Playlists",
     detail: "Set a sunrise for the morning and switch to city lights at dusk.",
   },
   {
     icon: VolumeHighIcon,
     accent: "text-accent-teal",
     name: "Wallpaper sound",
-    detail: "Keep the ocean waves on and the city quiet. MacWall remembers each choice.",
+    detail:
+      "Keep the ocean waves on and the city quiet. MacWall remembers each choice.",
   },
   {
     icon: DashboardSpeed01Icon,
     accent: "text-accent-orange",
     name: "Playback speed",
-    detail: "Slow the clouds to half speed or watch them race by at twice the pace.",
+    detail:
+      "Slow the clouds to half speed or watch them race by at twice the pace.",
   },
 ]
 
@@ -97,8 +105,8 @@ export function StoryCatalog() {
             <p className="max-md:text-left">
               Pick from <Em>{macwall.categories.length} categories</Em>, from
               quiet nature to anime cities and deep space. Each wallpaper is
-              downloaded once, then plays offline, and some come with their
-              own sound. When you would rather save battery,{" "}
+              downloaded once, then plays offline, and some come with their own
+              sound. When you would rather save battery,{" "}
               <Em>{macwallCatalog.stillCount} stills in 4K</Em> keep the look
               without the motion.
             </p>
@@ -112,12 +120,15 @@ export function StoryCatalog() {
             role="region"
             aria-label="Three live wallpapers on the Mac desktop"
             tabIndex={0}
-            className="flex snap-x snap-mandatory scroll-px-[6.25vw] items-end gap-3 overflow-x-auto overscroll-x-contain px-[6.25vw] pb-1 scrollbar-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action md:justify-between md:gap-0 md:overflow-visible md:px-0 md:pb-0"
+            className="scrollbar-none flex snap-x snap-mandatory scroll-px-[6.25vw] items-end gap-3 overflow-x-auto overscroll-x-contain px-[6.25vw] pb-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action md:justify-between md:gap-0 md:overflow-visible md:px-0 md:pb-0"
           >
             {SHOTS.map(({ category, film, position }) => (
               <figure
                 key={category}
-                className={cn("w-[87.5vw] shrink-0 snap-start md:w-[32%] md:shrink", position)}
+                className={cn(
+                  "w-[87.5vw] shrink-0 snap-start md:w-[32%] md:shrink",
+                  position
+                )}
               >
                 <MacBookPro screen="wide">
                   <Film {...film} fill fit="contain" tone="dark" />
@@ -163,8 +174,11 @@ export function StoryCatalog() {
         </ul>
       </Container>
 
-      <nav aria-label="Wallpaper categories" className="mt-12 md:mx-auto md:mt-20 md:w-[87.5%] md:max-w-page">
-        <ul className="flex snap-x gap-2 overflow-x-auto overscroll-x-contain scroll-px-[6.25vw] px-[6.25vw] py-1 scrollbar-none md:flex-wrap md:justify-center md:gap-3 md:overflow-visible md:px-0">
+      <nav
+        aria-label="Wallpaper categories"
+        className="mt-12 md:mx-auto md:mt-20 md:w-[87.5%] md:max-w-page"
+      >
+        <ul className="scrollbar-none flex snap-x scroll-px-[6.25vw] gap-2 overflow-x-auto overscroll-x-contain px-[6.25vw] py-1 md:flex-wrap md:justify-center md:gap-3 md:overflow-visible md:px-0">
           {macwall.categories.map((category) => (
             <li key={category} className="shrink-0 snap-start">
               <Link
@@ -181,7 +195,12 @@ export function StoryCatalog() {
 
       <Container width="page">
         <p className="mt-8 text-center md:mt-10">
-          <Action href="/wallpapers" variant="link-night" size="text-lg" chevron>
+          <Action
+            href="/wallpapers"
+            variant="link-night"
+            size="text-lg"
+            chevron
+          >
             Browse the catalog
           </Action>
         </p>

@@ -6,6 +6,7 @@ import {
 } from "@/components/landings/bands"
 import { CompareNav } from "@/components/landings/compare-nav"
 import { layoutGroups } from "@/components/landings/group-bands"
+import { renderInline } from "@/components/landings/inline"
 import { comparedAppNode } from "@/components/landings/json-ld"
 import { LandingCta } from "@/components/landings/landing-cta"
 import {
@@ -86,18 +87,21 @@ function appsItemList(
 }
 
 /**
- * /compare in Apple's compare format: the intro, the full app table with
- * counts by type, the live wallpaper apps on their own (Lock Screen table,
- * library sizes, MacWall's strengths and weaknesses; the old
- * /best-live-wallpaper-mac page), "How to choose" as tiles, our comparison
- * pages as linked tiles, the FAQ, a platform-aware CTA (Macs download, everyone else gets
- * Send to my Mac) and the Sources as footnotes.
+ * /compare in Apple's compare format: one pick per need, the full app table
+ * with counts by type, the live wallpaper apps on their own (Intel and Lock
+ * Screen table, licenses and refunds, macOS versions, what MacWall includes,
+ * library sizes, where MacWall is weaker; the old /best-live-wallpaper-mac
+ * page), "How to choose" as tiles, our comparison pages as linked tiles, the
+ * FAQ, a platform-aware CTA (Macs download, everyone else gets Send to my
+ * Mac) and the Sources as footnotes.
  */
 export default function CompareIndexPage() {
   const page = compareIndexPage
   const origin = canonicalSiteOrigin()
   const apps = macWallpaperApps()
   const intro = splitSections(compareIntroSections)
+  const tableGroup = intro.groups[0]
+  const tableIntro = tableGroup?.blocks[0]
   const outro = splitSections(compareOutroSections)
   const live = layoutGroups(
     splitSections(compareLiveSections(macwallPriceFacts())).groups,
@@ -158,7 +162,12 @@ export default function CompareIndexPage() {
       />
 
       <AppTableBand
-        heading={intro.groups[0]?.heading ?? "All apps at a glance"}
+        heading={tableGroup?.heading ?? "All apps at a glance"}
+        intro={
+          tableIntro?.type === "p" ? (
+            <p>{renderInline(tableIntro.text)}</p>
+          ) : null
+        }
         apps={apps}
         tone="light"
       />
@@ -189,7 +198,6 @@ export default function CompareIndexPage() {
       <LandingCta
         location={LOCATION}
         tone={ctaTone}
-        pricing={false}
         secondary={
           <Action href="/wallpapers" variant="link" chevron>
             Browse the catalog

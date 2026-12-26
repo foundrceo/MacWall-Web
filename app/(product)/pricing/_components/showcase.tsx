@@ -1,3 +1,4 @@
+import { LYRIC_STYLE_COUNT } from "@/lib/macwall-pricing-copy"
 import { macwallCatalog, macwallPlaybackModes } from "@/lib/macwall-site"
 
 import { ShowcasePlayer, type ShowcaseSlide } from "./showcase.client"
@@ -17,7 +18,7 @@ const SLIDES: readonly ShowcaseSlide[] = [
   },
   {
     title: "Music scenes.",
-    body: "Records, covers, and synced lyrics in 13 styles.",
+    body: `Records, covers, and synced lyrics in ${LYRIC_STYLE_COUNT} styles.`,
     seconds: 12.9,
     media: "music",
   },
@@ -41,7 +42,7 @@ const SLIDES: readonly ShowcaseSlide[] = [
   },
   {
     title: "Easy on your battery.",
-    body: "Pauses behind full-screen apps, and on battery if you like.",
+    body: "It can pause behind full-screen apps, and on battery.",
     seconds: 10.5,
     media: "battery",
   },

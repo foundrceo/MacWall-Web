@@ -118,6 +118,16 @@ const resolutionList = macDisplays
   )
   .join(", ")
 
+/** "2560 × 1664 for the MacBook Air 13-inch, …": every current MacBook. */
+const macbookSizes = macDisplays
+  .filter((d) => d.current && d.family.startsWith("macbook"))
+  .map(
+    (d) =>
+      `${displayResolutionLabel(d)} for ${d.shortName.replace("″", "-inch")}`
+  )
+  .join(", ")
+  .replace(/, ([^,]+)$/, " and $1")
+
 const resizer: ToolPage = {
   slug: "wallpaper-resizer",
   pathname: "/tools/wallpaper-resizer",
@@ -197,6 +207,10 @@ const resizer: ToolPage = {
       question: "What size do I need for two different Macs?",
       answer:
         "Crop once per Mac. Pick the first Mac and download, then pick the second; your framing stays where you left it.",
+    },
+    {
+      question: "What size should I make a MacBook wallpaper in Canva?",
+      answer: `Set the design to your screen's native resolution, in pixels: ${macbookSizes}. If the design is already finished at another size, export it as a picture and crop it here.`,
     },
     {
       question: "Can I make a live wallpaper with this?",
@@ -586,7 +600,7 @@ const notchHider: ToolPage = {
     {
       label: "Strip height",
       value:
-        "64 pixels on MacBook Air and 74 on MacBook Pro: the part of the screen above a 16:10 picture.",
+        "64 pixels on MacBook Air and 74 on MacBook Pro with a notch: the part of the screen above a 16:10 picture.",
     },
     {
       label: "Your picture",
@@ -628,7 +642,12 @@ const notchHider: ToolPage = {
     {
       question: "Which MacBooks have a notch?",
       answer:
-        "MacBook Pro 14-inch and 16-inch, and MacBook Air 13-inch with a 2560 × 1664 screen and 15-inch. The MacBook Air with M1, the 13-inch MacBook Pro and MacBook Neo don't have one.",
+        "MacBook Pro 14-inch and 16-inch with a Liquid Retina XDR display, MacBook Air 13-inch with a 2560 × 1664 screen, and MacBook Air 15-inch. The MacBook Air with M1, the 13-inch MacBook Pro and MacBook Neo don't have one. The MacBook Pro models with a PROLED XDR display have a Dynamic Island instead.",
+    },
+    {
+      question: "Does it work on a MacBook Pro with a Dynamic Island?",
+      answer:
+        "Those models aren't in the list. The strip is made for the notch and hasn't been checked against the Dynamic Island on the 14-inch and 16-inch MacBook Pro with PROLED XDR display.",
     },
     {
       question: "Does this remove the notch?",
@@ -680,7 +699,8 @@ const collageMaker: ToolPage = {
     },
     {
       label: "Menu bar",
-      value: "On MacBooks with a notch, photos start below the menu bar.",
+      value:
+        "On MacBooks with a notch, photos start below the menu bar. On the PROLED XDR models, the top 96 pixels stay clear.",
     },
     { label: "Output", value: "One JPEG at your Mac's native resolution." },
     {

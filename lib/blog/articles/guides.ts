@@ -23,7 +23,7 @@ const lockScreenVideoSources = {
     name: "macOS Tahoe 26 is compatible with these computers",
     url: "https://support.apple.com/en-us/122867",
     publisher: "Apple Support",
-    accessed: "2026-11-06",
+    accessed: "2026-12-26",
   },
   hevcTemporalLevel: {
     name: "kCMSampleAttachmentKey_HEVCTemporalLevelInfo",
@@ -31,13 +31,39 @@ const lockScreenVideoSources = {
     publisher: "Apple Developer",
     accessed: "2026-11-06",
   },
-  baseLayerFrameRate: {
-    name: "kVTCompressionPropertyKey_BaseLayerFrameRate",
-    url: "https://developer.apple.com/documentation/videotoolbox/kvtcompressionpropertykey_baselayerframerate",
-    publisher: "Apple Developer",
-    accessed: "2026-11-06",
+  hotCorners: {
+    name: "Use hot corners on Mac",
+    url: "https://support.apple.com/guide/mac-help/perform-quick-actions-with-hot-corners-mchlp3000/mac",
+    publisher: "Apple Support",
+    accessed: "2026-12-26",
   },
 } as const satisfies Record<string, PageSource>
+
+/** Apple pages reopened on 26 December 2026; the claims below still match. */
+const reread = (source: PageSource): PageSource => ({
+  ...source,
+  accessed: "2026-12-26",
+})
+
+/** Apple's guide in German, Turkish and Japanese, for the menu names table. */
+const menuNameSources: PageSource[] = [
+  ["German", "de-de"],
+  ["Turkish", "tr-tr"],
+  ["Japanese", "ja-jp"],
+].flatMap(([language, locale]) => [
+  {
+    name: `Change Lock Screen settings on Mac (in ${language})`,
+    url: `https://support.apple.com/${locale}/guide/mac-help/mh11784/mac`,
+    publisher: "Apple Support",
+    accessed: "2026-12-26",
+  },
+  {
+    name: `Change Screen Saver settings on Mac (in ${language})`,
+    url: `https://support.apple.com/${locale}/guide/mac-help/mchlp1227/mac`,
+    publisher: "Apple Support",
+    accessed: "2026-12-26",
+  },
+])
 
 /** "Full Disk Access, Accessibility or Screen Recording" */
 const neverAskedPermissions = `${macwallPermissions.never.slice(0, -1).join(", ")} or ${macwallPermissions.never[macwallPermissions.never.length - 1]}`
@@ -51,7 +77,7 @@ export const guideArticles: BlogArticleInput[] = [
     description:
       "Set a live wallpaper on your Mac: install an app, pick a video loop and click Set Wallpaper. Plus how to change a normal wallpaper in System Settings.",
     excerpt:
-      "A live video wallpaper with MacWall, Apple's steps for changing and rotating a normal wallpaper on macOS 27 and Tahoe, and the rest of a custom desktop.",
+      "A live video wallpaper with MacWall, Apple's steps for changing and rotating a normal wallpaper on macOS 27 and Tahoe, and where the menu bar and Spaces settings are.",
     category: "guides",
     publishedAt: "2026-07-13",
     updatedAt: "2026-12-26",
@@ -234,7 +260,7 @@ export const guideArticles: BlogArticleInput[] = [
           ["Colors", "Yes", "Yes", "Solid colors, with a Rotate button"],
         ],
         caption:
-          "Wallpaper categories in System Settings, from Apple Support, accessed 27 October 2026.",
+          "Wallpaper categories in System Settings, from Apple Support, accessed 26 December 2026.",
       },
       { type: "h3", text: "Use your own photo" },
       {
@@ -273,20 +299,16 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Apple's pages for macOS 26 and 27 do not list the interval values, so open the Shuffle pop-up menu on your Mac to see which options it offers. On macOS Ventura 13 the same feature used different labels: turn on **Auto-Rotate** to cycle through the pictures in a folder or album, choose a time interval from the **Change picture** pop-up menu, and select **Randomly** to shuffle the order. Ventura also lists five ways to arrange a picture: Fill Screen, Fit to Screen, Stretch to Fill Screen, Center, and Tile.",
+        text: "Apple's pages for macOS 26 and 27 do not list the interval values, so open the Shuffle pop-up menu on your Mac to see which options it offers. On macOS Ventura 13 the same settings are called **Auto-Rotate**, **Change picture** and **Randomly**. For an album of your own, see [make a wallpaper slideshow](/blog/wallpaper-slideshow-mac).",
       },
       {
         type: "p",
-        text: "A Dynamic Wallpaper needs no schedule. Apple describes these images as ones that brighten and darken based on the time of day for your current location, and the Appearance pop-up menu offers Automatic, Dynamic, Light (Still), and Dark (Still). Apple first shipped the idea in macOS Mojave in 2018 as Dynamic Desktop. The full comparison is in [dynamic wallpaper vs live wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
+        text: "A Dynamic Wallpaper needs no schedule. Apple describes these images as ones that brighten and darken based on the time of day for your current location, and the Appearance pop-up menu offers Automatic, Dynamic, Light (Still), and Dark (Still). The full comparison is in [dynamic wallpaper vs live wallpaper](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).",
       },
       { type: "h2", text: "Aerials, the screen saver, and the Lock Screen" },
       {
         type: "p",
-        text: "On macOS 26 and 27, the aerial wallpapers (Landscape, Cityscape, Underwater, and Earth) animate as you lock or unlock your Mac, and the aerial you choose as wallpaper is also the screen saver by default. The Lock Screen shows the same picture as the desktop, so changing one changes the other. Screen saver options are in System Settings > Wallpaper > Screen Saver, and the idle timing is in System Settings > Lock Screen; both are covered in [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
-      },
-      {
-        type: "p",
-        text: "macOS Sonoma 14 worked the other way round: in Screen Saver settings you turned on **Show as wallpaper** to use a still aerial image as the desktop picture. That label does not appear on Apple's macOS 26 or 27 pages.",
+        text: "On macOS 26 and 27, the aerial wallpapers (Landscape, Cityscape, Underwater, and Earth) animate as you lock or unlock your Mac, and the aerial you choose as wallpaper is also the screen saver by default. The Lock Screen shows the same picture as the desktop, so changing one changes the other. Screen saver options are in System Settings > Wallpaper > Screen Saver, including when it starts. The timer that turns the display off is in System Settings > Lock Screen. Both are covered in [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
       },
       { type: "h2", text: "Multiple displays and Spaces" },
       {
@@ -300,21 +322,14 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The wallpaper sets the mood, and everything else takes its color from it, especially the translucent Liquid Glass menus and Dock of macOS Tahoe and later. These changes work the same on a MacBook Air, a MacBook Pro or a desktop Mac.",
+        text: "Three more settings to check once the wallpaper is set:",
       },
       {
         type: "ul",
         items: [
-          "**Appearance and Liquid Glass**: System Settings > Appearance chooses Light, Dark or Auto, plus an accent color and a highlight color. On macOS 27, Apple says you can also customize how Liquid Glass looks, from ultraclear to fully tinted, in the same settings. An accent that matches the wallpaper, purple with a purple loop for example, ties the system together.",
-          "To follow a song while you work, [float synced lyrics over your apps](/blog/spotify-apple-music-lyrics-mac) or try a [music visualizer around the screen](/blog/music-visualizer-mac).",
-          "**Desktop widgets**: Control-click an empty part of the desktop, choose **Edit Widgets**, and drag widgets such as Calendar, Weather, Reminders or Clock onto it. This works on macOS Sonoma and later, and widgets from iPhone apps work too when your iPhone is nearby or on the same network.",
-          "**Hide desktop icons**: in Finder > Settings > General, uncheck hard disks, external disks and connected servers under **Show these items on the desktop**, or turn on **Use Stacks** (Control-click the desktop) to group files. To hide every icon, run `defaults write com.apple.finder CreateDesktop false; killall Finder` in Terminal; replace `false` with `true` to bring them back.",
-          "**The Dock**: in System Settings > Desktop & Dock, turn on **Automatically hide and show the Dock**, which also gives a 13-inch screen more room, and turn off **Show suggested and recent apps in Dock**. Drag apps you rarely use out of the Dock until you see Remove.",
-          "**The menu bar**: hold Command and drag menu bar icons to reorder or remove them, and choose which system icons appear in System Settings > Control Center. Setting the menu bar to hide automatically gives a cleaner desktop.",
-          "**Custom app and folder icons**: copy an image (PNG works best), select the app or folder in Finder, press Command-I to open Get Info, click the small icon at the top left and press Command-V. On macOS Tahoe and later, folders can also take a color and a symbol or emoji directly from the Finder.",
-          "**Stage Manager and Spaces**: Stage Manager (in Control Center) keeps one app in focus and parks the rest at the side, leaving more of the wallpaper visible. Spaces in Mission Control give each workspace its own wallpaper, unless **Show on all Spaces** is on in Wallpaper settings.",
-          "**Lock Screen and screen saver**: the Lock Screen shows your wallpaper; on macOS 26 and 27, **Clock Appearance** in Wallpaper settings sets the large clock's font, weight and where it appears, System Settings > Lock Screen adds a message, and Users & Groups sets your login picture. Steps for each are in [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
-          "**Battery**: fewer widgets that refresh often, a still or Dynamic Wallpaper when you need every minute, and a live wallpaper that pauses when it is hidden all help a MacBook last unplugged.",
+          "**Menu bar**: choose its icons in System Settings > **Menu Bar** on macOS 26 and 27, or System Settings > **Control Center** on macOS 15. If the text is hard to read over the picture, see [make the menu bar easier to read](/blog/menu-bar-wallpaper-contrast-mac).",
+          "**Spaces**: each desktop Space can have its own picture. See [different wallpapers for desktop Spaces](/blog/wallpaper-spaces-mac).",
+          "**Lock Screen**: set the clock, message and login picture with [how to change the Lock Screen and screen saver on Mac](/blog/how-to-change-lock-screen-on-mac).",
         ],
       },
       { type: "h2", text: "Where to find live wallpapers" },
@@ -326,16 +341,20 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 27 October 2026",
-          "[Customize the wallpaper on your Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp3013/26.0/mac/26), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS Ventura 13)](https://support.apple.com/guide/mac-help/mchlp1103/13.0/mac/13.0), Apple Support, accessed 27 October 2026",
-          "[Use a screen saver on your Mac](https://support.apple.com/guide/mac-help/use-a-screen-saver-mchl4b68853d/mac), Apple Support, accessed 27 October 2026",
-          "[Change Screen Saver settings on Mac](https://support.apple.com/guide/mac-help/change-screen-saver-settings-mchlp1227/mac), Apple Support, accessed 27 October 2026",
-          "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 27 October 2026",
-          "[Find out which macOS your Mac is using](https://support.apple.com/en-us/109033), Apple Support, accessed 27 October 2026",
-          "[Apple introduces macOS Mojave](https://www.apple.com/newsroom/2018/06/apple-introduces-macos-mojave/), Apple Newsroom, accessed 27 October 2026",
+          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 26 December 2026",
+          "[Customize the wallpaper on your Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp3013/26.0/mac/26), Apple Support, accessed 26 December 2026",
+          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 26 December 2026",
+          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 26 December 2026",
+          "[Wallpaper settings on Mac (macOS Ventura 13)](https://support.apple.com/guide/mac-help/mchlp1103/13.0/mac/13.0), Apple Support, accessed 26 December 2026",
+          "[Use a screen saver on your Mac](https://support.apple.com/guide/mac-help/use-a-screen-saver-mchl4b68853d/mac), Apple Support, accessed 26 December 2026",
+          "[Change Screen Saver settings on Mac](https://support.apple.com/guide/mac-help/change-screen-saver-settings-mchlp1227/mac), Apple Support, accessed 26 December 2026",
+          "[Change Menu Bar settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/change-menu-bar-settings-mchlad96d366/mac), Apple Support, accessed 26 December 2026",
+          "[Change Menu Bar settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/change-menu-bar-settings-mchlad96d366/26/mac/26), Apple Support, accessed 26 December 2026",
+          "[Change Control Center settings on Mac (macOS Sequoia 15)](https://support.apple.com/guide/mac-help/change-control-center-settings-mchlad96d366/15.0/mac/15.0), Apple Support, accessed 26 December 2026",
+          "[Add and customize widgets on Mac](https://support.apple.com/guide/mac-help/add-and-customize-widgets-mchl52be5da5/mac), Apple Support, accessed 26 December 2026",
+          "[Desktop payload for managed Macs](https://developer.apple.com/documentation/devicemanagement/desktop), Apple Developer, accessed 26 December 2026",
+          "[Change Device Management settings on Mac](https://support.apple.com/guide/mac-help/change-device-management-settings-mh35474/mac), Apple Support, accessed 26 December 2026",
+          "[Find out which macOS your Mac is using](https://support.apple.com/en-us/109033), Apple Support, accessed 26 December 2026",
         ],
       },
     ],
@@ -357,7 +376,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "How do I get a live wallpaper on my MacBook?",
         answer:
-          "Install MacWall, open a wallpaper from the catalog and click Set Wallpaper. It works on every MacBook Air and MacBook Pro that runs macOS 15 or later, Apple silicon or Intel.",
+          "Install MacWall, open a wallpaper from the catalog and click Set Wallpaper. It works on every MacBook Air and MacBook Pro that runs macOS 15 or later, Apple silicon or Intel. See [what each macOS version supports](/blog/wallpaper-macos-compatibility).",
       },
       {
         question: "How do I use the same wallpaper on every display?",
@@ -382,6 +401,11 @@ export const guideArticles: BlogArticleInput[] = [
         question: "How do I hide desktop icons on a Mac?",
         answer:
           "Uncheck the items in Finder > Settings > General, use Stacks, or run defaults write com.apple.finder CreateDesktop false; killall Finder in Terminal.",
+      },
+      {
+        question: "Why can't I change the wallpaper on my work or school Mac?",
+        answer:
+          "The organization that manages the Mac can set the wallpaper and lock it. To see if the Mac is managed, open System Settings > General > Device Management. If a profile is listed there, ask the IT team or administrator to change the picture or allow changes.",
       },
       {
         question: "How do I remove a live wallpaper on Mac?",
@@ -515,7 +539,7 @@ export const guideArticles: BlogArticleInput[] = [
           "[Download MacWall](/download), install it and start the trial or activate Pro. See [license and activation](/docs/license-and-activation).",
           "Click **Add Wallpaper** in the toolbar, or press Command-O.",
           "Choose **Private**. Videos added here stay on your Mac and only you see them.",
-          "Drop up to 10 videos onto the page, or click **Choose Videos**.",
+          "Drop up to 10 videos onto the page, or click **Choose Files**.",
           "Check the name and category MacWall suggests for each file, then click **Add to Library**.",
           "Open the video in Library and click **Set Wallpaper**.",
         ],
@@ -538,7 +562,7 @@ export const guideArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           "**Black wallpaper right after setting it**: the clip is probably ProRes, AV1 or VP9 and is still being converted. Wait, or re-export it as H.264 or HEVC.",
-          "**\"MacWall can't open this video\"**: the container isn't one macOS reads (MKV, AVI, WMV). Re-export as MP4 or MOV.",
+          '**A message that ends "Use an MP4 or MOV file (H.264 or HEVC)"**: MacWall can\'t open that type of file, such as MKV, AVI or WMV. Export it again as MP4 or MOV.',
           "**A jump at the loop point**: trim or crossfade the ends; see above.",
           "If the image looks soft, compare the source resolution with the display. Check the [video formats and codecs guide](/blog/video-formats-and-codecs) before exporting again.",
         ],
@@ -568,6 +592,11 @@ export const guideArticles: BlogArticleInput[] = [
         question: "How do I make a GIF my wallpaper on Mac?",
         answer:
           "Convert it to an H.264 MP4 first with the [GIF to video converter](/tools/gif-to-video-wallpaper), then add the MP4 to MacWall under Add Wallpaper → Private. MacWall doesn't play GIF files directly.",
+      },
+      {
+        question: "Can I use a YouTube or TikTok video as my Mac wallpaper?",
+        answer:
+          "Only if you made the video or have permission to use it. MacWall needs a file on your Mac, saved as MP4 or MOV; it can't play a web link. For a clip you posted yourself, use the original from your camera or editor.",
       },
       {
         question: "What video format is best for a Mac wallpaper?",
@@ -607,7 +636,7 @@ export const guideArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**Yes, you can get an animated wallpaper on a Mac for free.** macOS includes aerials that animate as you lock or unlock and Dynamic Wallpapers that change with the time of day. For video that keeps playing on the desktop, the free options are apps such as Wallnetic and Wallspace's free plan. Backdrop and iWallpaper are free to try with a watermark, and Plash shows a web page as your wallpaper. MacWall, which publishes this blog, is not free: it has a free 24-hour trial, then Pro is a one-time purchase.",
+        text: "**Yes, you can get an animated wallpaper on a Mac for free.** macOS includes aerials that animate as you lock or unlock and Dynamic Wallpapers that change with the time of day. For video that keeps playing on the desktop, the free options are apps such as Wallnetic, Muro and Wallspace's free plan. Backdrop and iWallpaper are free to try with a watermark, and Plash shows a web page as your wallpaper. MacWall, which publishes this blog, is not free: it has a free 24-hour trial, then Pro is a one-time purchase.",
       },
       {
         type: "p",
@@ -640,19 +669,25 @@ export const guideArticles: BlogArticleInput[] = [
           ],
           [
             "Wallspace",
-            "The curated library, with no download limit; the Lock Screen and your own videos need Pro, a one-time purchase",
-            "Not mentioned",
+            "The curated library, with no time limit or download cap. The Lock Screen, playlists and your own videos need Pro, a one-time purchase",
+            "No",
             "macOS 15+ (Lock Screen needs macOS 26)",
           ],
           [
+            "Muro",
+            "Everything; it has no paid version. Apple hasn't notarized it, so macOS blocks the first launch until you allow it",
+            "Not mentioned",
+            "macOS 14+ (Lock Screen needs macOS 26)",
+          ],
+          [
             "Backdrop (Cindori)",
-            "Free to try with a limited number of wallpapers; the rest is a subscription or lifetime purchase",
-            "Yes, until you buy",
+            "Free to download and try. A subscription or lifetime license removes the badge and unlocks unlimited wallpapers",
+            "Yes, a badge until you buy",
             "macOS 15+, Apple silicon",
           ],
           [
             "iWallpaper",
-            "Free download; one $4.99 in-app purchase",
+            "Free download; a $4.99 in-app purchase removes a watermark",
             "Yes, until you buy",
             "macOS 10.15+",
           ],
@@ -670,11 +705,11 @@ export const guideArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "From each developer's site or US Mac App Store listing, read 26 December 2026. \"Not mentioned\" means the page doesn't say. Full details and links are on the comparison hub.",
+          "From each developer's site, GitHub page or US Mac App Store listing, read 26 December 2026. We haven't tested these apps. \"Not mentioned\" means the page doesn't say. Links are under Sources.",
       },
       {
         type: "p",
-        text: "Free usually has a catch, and it is worth knowing which one before you set up a desktop around an app: a watermark, a small free set, ads on a website, or a newer macOS than you run. Two things are worth checking in any free app: whether it pauses behind full-screen apps, so a hidden wallpaper isn't decoding video, and what it asks permission for. Setting a wallpaper needs no Screen Recording or Accessibility permission. Every app here, free and paid, is listed with its price and source on the [comparison hub](/compare).",
+        text: "Free usually has a catch, and it is worth knowing which one before you set up a desktop around an app: a watermark, a missing Lock Screen, no way to add your own video, or a newer macOS than you run. Two things are worth checking in any free app: whether it pauses behind full-screen apps, so a hidden wallpaper isn't decoding video, and what it asks permission for. Setting a wallpaper needs no Screen Recording or Accessibility permission. [Open-source live wallpaper apps](/blog/open-source-live-wallpaper-mac) has more free choices, and the [comparison hub](/compare) lists free and paid ones.",
       },
       { type: "h2", text: "Where MacWall fits" },
       {
@@ -696,15 +731,17 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 6 November 2026",
-          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 6 November 2026",
+          "[Customize the wallpaper on your Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp3013/mac), Apple Support, accessed 26 December 2026",
+          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 26 December 2026",
           "[Wallnetic: Live Wallpaper 4K](https://apps.apple.com/us/app/wallnetic-live-wallpaper-4k/id6760347328?mt=12), Mac App Store, accessed 26 December 2026",
           "[Wallspace pricing](https://wallspace.app/pricing), wallspace.app, accessed 26 December 2026",
+          "[Wallspace compared](https://wallspace.app/compare), wallspace.app, accessed 26 December 2026",
+          "[Muro](https://github.com/MrRockySL/Muro), GitHub, accessed 26 December 2026",
           "[Backdrop](https://cindori.com/backdrop), Cindori, accessed 26 December 2026",
           "[Backdrop store](https://cindori.com/store/backdrop), Cindori, accessed 26 December 2026",
           "[iWallpaper](https://apps.apple.com/us/app/iwallpaper-live-wallpaper/id1552826194?mt=12), Mac App Store, accessed 26 December 2026",
           "[Plash](https://apps.apple.com/us/app/plash/id1494023538), Mac App Store, accessed 26 December 2026",
-          "[Dynamic Wallpaper Club](https://dynamicwallpaper.club/), dynamicwallpaper.club, accessed 26 December 2026",
+          "[Dynamic Wallpaper Club](https://dynamicwallpaper.club/), dynamicwallpaper.club, accessed 27 October 2026",
         ],
       },
     ],
@@ -716,7 +753,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "Can I get a live wallpaper on Mac for free?",
         answer:
-          "Yes. Apple's aerials animate as you lock or unlock, and free apps such as Wallnetic and Wallspace's free plan play video on the desktop. Backdrop and iWallpaper are free to try, with a watermark until you pay.",
+          "Yes. Apple's aerials animate as you lock or unlock, and free apps such as Wallnetic, Muro and Wallspace's free plan play video on the desktop. Backdrop and iWallpaper are free to try, with a watermark until you pay.",
       },
       {
         question: "Does macOS have animated wallpapers?",
@@ -759,7 +796,11 @@ export const guideArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**Open the Apple menu → About This Mac** and check the model, chip and year. Three laptops sold as 13-inch Macs take different wallpaper sizes. The M2, M3, M4 and M5 Air use 2560 × 1664, the M1 and M2 MacBook Pro use 2560 × 1600 and the Neo uses 2408 × 1506.",
+        text: "**Current MacBook wallpaper sizes, in pixels: MacBook Air 13-inch 2560 × 1664, Air 15-inch 2880 × 1864, MacBook Pro 14-inch 3024 × 1964, Pro 16-inch 3456 × 2234, MacBook Neo 2408 × 1506.** The two MacBook Pros with a PROLED XDR display differ: 3024 × 1986 for the 14-inch and 3472 × 2266 for the 16-inch.",
+      },
+      {
+        type: "p",
+        text: "Not sure which Mac you have? Choose Apple menu → **About This Mac** and check the model, chip and year. Older 13-inch models use 2560 × 1600: the M1 Air, the M1 and M2 MacBook Pro, and [Intel models with a Retina display](#intel-macs).",
       },
       {
         type: "p",
@@ -805,11 +846,25 @@ export const guideArticles: BlogArticleInput[] = [
             "about 1.54:1",
           ],
           [
+            "MacBook Pro 14-inch, PROLED XDR (M5 Pro, M5 Max)",
+            "14.2-inch",
+            "3024 × 1986",
+            "254 ppi",
+            "about 1.52:1",
+          ],
+          [
             "MacBook Pro 16-inch (2021 and later, M1 Pro to M5 Max)",
             "16.2-inch",
             "3456 × 2234",
             "254 ppi",
             "about 1.55:1",
+          ],
+          [
+            "MacBook Pro 16-inch, PROLED XDR (M5 Pro, M5 Max)",
+            "16.3-inch",
+            "3472 × 2266",
+            "254 ppi",
+            "about 1.53:1",
           ],
           [
             "MacBook Pro 13-inch (M1, 2020 and M2, 2022)",
@@ -826,7 +881,7 @@ export const guideArticles: BlogArticleInput[] = [
             "about 1.6:1",
           ],
           [
-            "iMac 24-inch (M1, M3, M4)",
+            "iMac 24-inch (M1, M3, M4, M6)",
             "23.5-inch actual",
             "4480 × 2520",
             "218 ppi",
@@ -853,21 +908,62 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "MacBook Pro wallpaper size" },
       {
         type: "p",
-        text: "Every 14-inch MacBook Pro from 2021 to the M6 has a 3024 × 1964 panel at 254 ppi. Every 16-inch model since 2021 has 3456 × 2234, also at 254 ppi, the largest laptop panel in the table above. The 13-inch MacBook Pro with M1 or M2 has 2560 × 1600, the same as the M1 MacBook Air, and so does the Intel 13-inch Retina model from late 2013.",
+        text: "Check the display name first. A 14-inch MacBook Pro with a Liquid Retina XDR display, from 2021 to the M6, is 3024 × 1964. The 14-inch with a [PROLED XDR display](https://support.apple.com/en-us/148301) is 3024 × 1986. A 16-inch with Apple silicon and Liquid Retina XDR is 3456 × 2234, and the [16-inch PROLED XDR](https://support.apple.com/en-us/148302) is 3472 × 2266. All four are 254 ppi. The 13-inch MacBook Pro with M1 or M2 is 2560 × 1600.",
       },
       { type: "h2", text: "MacBook Neo wallpaper size" },
       {
         type: "p",
         text: "The MacBook Neo (13-inch, A18 Pro) has a 13.0-inch display at 2408 × 1506 and 219 ppi. Its shape works out to about 1.6:1, a touch wider than the current MacBook Air and MacBook Pro, so an image made for a MacBook Pro will lose a sliver at the top and bottom when it fills the screen. The [MacBook Neo wallpapers](/wallpapers/display/macbook-neo) page lists loops for this screen.",
       },
+      {
+        type: "h2",
+        text: "Wallpaper size for older Intel Macs",
+        id: "intel-macs",
+      },
+      {
+        type: "p",
+        text: "Find your model in Apple menu → About This Mac. These are the native sizes on Apple's specs page for each model.",
+      },
+      {
+        type: "table",
+        columns: ["Intel model", "Wallpaper size"],
+        rows: [
+          ["MacBook Pro 13-inch Retina (late 2012 to 2020)", "2560 × 1600"],
+          ["MacBook Pro 15-inch Retina (mid 2012 to 2019)", "2880 × 1800"],
+          ["MacBook Pro 16-inch (2019)", "3072 × 1920"],
+          ["MacBook Air 13-inch Retina (2018 to 2020)", "2560 × 1600"],
+          ["MacBook Air 13-inch without Retina (2015, 2017)", "1440 × 900"],
+          ["MacBook Air 11-inch (early 2015)", "1366 × 768"],
+          ["MacBook 12-inch Retina (early 2015)", "2304 × 1440"],
+          ["iMac 21.5-inch Retina 4K (late 2015 to 2019)", "4096 × 2304"],
+          ["iMac 21.5-inch without Retina (late 2009 to 2017)", "1920 × 1080"],
+          ["iMac 27-inch Retina 5K (late 2014 to 2020)", "5120 × 2880"],
+          [
+            "iMac 27-inch without Retina (late 2009 to late 2013)",
+            "2560 × 1440",
+          ],
+          ["iMac Pro 27-inch (2017)", "5120 × 2880"],
+        ],
+        caption:
+          "From the tech specs page of each model in Apple's lists, read 26 December 2026. The lists are linked under Sources.",
+      },
       { type: "h2", text: "iMac, Studio Display, and Pro Display XDR" },
       {
         type: "ul",
         items: [
-          "**iMac 24-inch (M4)**: 4480 × 2520 at 218 ppi. Apple calls it a 24-inch 4.5K Retina display and gives the actual diagonal as 23.5 inches.",
+          "**iMac 24-inch (M1, M3, M4 and M6)**: 4480 × 2520 at 218 ppi. Apple calls it a 24-inch 4.5K Retina display and gives the actual diagonal as 23.5 inches.",
           "**Studio Display and Studio Display XDR**: both 5120 × 2880 at 218 ppi, so a 5K image (5120 × 2880) is the right size. Apple lists an Apple silicon Mac on macOS Tahoe 26.3.1 or later as a requirement for both.",
           "**Pro Display XDR**: 6016 × 3384 at 218 ppi, and the only display in the table where Apple states the 16:9 ratio itself.",
         ],
+      },
+      {
+        type: "h2",
+        text: "Wallpaper size for a Mac mini, Mac Studio or Mac Pro",
+        id: "mac-mini-mac-studio",
+      },
+      {
+        type: "p",
+        text: "These Macs have no built-in screen, so match the monitor, not the Mac. Use the native resolution from the monitor maker's specs: 1920 × 1080 for Full HD, 2560 × 1440 for QHD, 3840 × 2160 for 4K and 5120 × 2880 for 5K. The [screen resolution checker](/tools/screen-resolution) shows what the monitor in front of you reports.",
       },
       { type: "h2", text: "How much of a 4K photo gets cropped on a MacBook?" },
       {
@@ -884,11 +980,19 @@ export const guideArticles: BlogArticleInput[] = [
         rows: [
           ["13-inch Air (M2 to M5)", "3323 px", "258 px"],
           ["M1 Air or 13-inch Pro", "3456 px", "192 px"],
+          ["15-inch Air", "3337 px", "251 px"],
           ["14-inch Pro", "3326 px", "257 px"],
+          ["14-inch Pro, PROLED XDR", "3289 px", "276 px"],
+          ["16-inch Pro", "3342 px", "249 px"],
+          ["16-inch Pro, PROLED XDR", "3310 px", "265 px"],
           ["13-inch Neo", "3454 px", "193 px"],
         ],
         caption:
           "For a centered fill, multiply 2160 by the screen width and divide by the screen height. Subtract that result from 3840 and halve the difference for each side. Values are rounded independently.",
+      },
+      {
+        type: "p",
+        text: "On both 16-inch models a 4K photo is slightly too short: 2160 pixels against 2234 or 2266, so macOS enlarges it by 3 to 5 percent to fill the screen. Use a 5K image if you want every pixel sharp.",
       },
       {
         type: "p",
@@ -898,9 +1002,9 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "**Match or exceed the native resolution.** An image smaller than the panel gets scaled up and looks soft. A larger one is scaled down and stays sharp.",
+          "**Match or exceed the native resolution.** An image smaller than the panel gets scaled up and looks soft ([how to fix a blurry wallpaper](/blog/blurry-wallpaper-mac)). A larger one is scaled down and stays sharp.",
           "**One image for several Macs**: a 5120 × 2880 image is at least as wide and as tall as every Mac in the table except Pro Display XDR, so it covers a mixed household or office.",
-          "**Mind the shape.** MacBooks sit between about 1.54:1 and 1.6:1, while the iMac and Apple's external displays are 16:9. A 16:9 image on a MacBook screen loses some width at the left and right when it fills the screen, so keep the subject near the center.",
+          "**Mind the shape.** MacBooks sit between about 1.52:1 and 1.6:1, while the iMac and Apple's external displays are 16:9. A 16:9 image on a MacBook screen loses some width at the left and right when it fills the screen, so keep the subject near the center.",
           "**Leave the top edge quiet.** The menu bar sits there, and the MacBook Air has rounded top corners.",
           "**Resize instead of stretching.** The [wallpaper resizer](/tools/wallpaper-resizer) fits an image to a target size, and the [screen resolution checker](/tools/screen-resolution) helps you confirm which screen you are designing for.",
         ],
@@ -932,6 +1036,31 @@ export const guideArticles: BlogArticleInput[] = [
         type: "p",
         text: "Aspect ratio matters more than pixel count. A resolution mismatch is only scaling; a shape mismatch means cropping, so a 16:9 image on a 21:9 ultrawide loses its top and bottom, or gets stretched. Prefer images in your display's shape, and keep the subject away from the edges so a crop does no harm. For legibility, keep the right-hand edge, where macOS lines up desktop icons by default, and the area under the translucent menu bar free of bright detail; low-contrast images are the practical choice for a desktop you work in front of all day.",
       },
+      {
+        type: "h2",
+        text: "MacBook wallpaper size in centimeters and inches",
+        id: "size-in-cm",
+      },
+      {
+        type: "p",
+        text: "For a wallpaper on the Mac itself, set the size in pixels. If a print or design document asks for a physical size, use these figures.",
+      },
+      {
+        type: "table",
+        columns: ["MacBook", "Centimeters", "Inches"],
+        rows: [
+          ["Neo 13-inch", "27.9 × 17.5", "11.0 × 6.9"],
+          ["Air 13-inch (M2 to M5)", "29.0 × 18.9", "11.4 × 7.4"],
+          ["Air M1, Pro 13-inch Retina", "28.6 × 17.9", "11.3 × 7.0"],
+          ["Air 15-inch", "32.7 × 21.1", "12.9 × 8.3"],
+          ["Pro 14-inch", "30.2 × 19.6", "11.9 × 7.7"],
+          ["Pro 14-inch, PROLED XDR", "30.2 × 19.9", "11.9 × 7.8"],
+          ["Pro 16-inch", "34.6 × 22.3", "13.6 × 8.8"],
+          ["Pro 16-inch, PROLED XDR", "34.7 × 22.7", "13.7 × 8.9"],
+        ],
+        caption:
+          "Calculated, not published by Apple: pixels divided by pixels per inch, then multiplied by 2.54 for centimeters. Rounded to one decimal. Width comes first.",
+      },
       { type: "h2", text: "External displays" },
       {
         type: "p",
@@ -940,7 +1069,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Live wallpaper sizes" },
       {
         type: "p",
-        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain: an 8K file on a 5K display costs far more to decode and shows no extra detail. On several displays, one loop shown on all of them is the cheapest setup, while a different loop per display is decoded once per unique video, so three different 4K loops need three decoders. The MacWall catalog holds ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, with filters for ultrawide screens and for what fits your displays. For a laptop, start with [MacBook live wallpapers](/wallpapers/macbook). Browse them all in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
+        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain. The MacWall catalog holds ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, with filters for ultrawide screens and for what fits your displays. For a laptop, start with [MacBook live wallpapers](/wallpapers/macbook). Browse them all in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
       },
       { type: "h2", text: "Sources" },
       {
@@ -970,10 +1099,17 @@ export const guideArticles: BlogArticleInput[] = [
           "[MacBook Pro (14-inch, M4, 2024) tech specs](https://support.apple.com/en-us/121552), Apple Support, accessed 26 December 2026",
           "[MacBook Pro (16-inch, 2024) tech specs](https://support.apple.com/en-us/121554), Apple Support, accessed 26 December 2026",
           "[MacBook Pro (14-inch, M6) tech specs](https://support.apple.com/en-us/148300), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro (14-inch PROLED XDR) tech specs](https://support.apple.com/en-us/148301), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro (16-inch PROLED XDR) tech specs](https://support.apple.com/en-us/148302), Apple Support, accessed 26 December 2026",
           "[MacBook Pro (13-inch, M1, 2020) tech specs](https://support.apple.com/en-us/111893), Apple Support, accessed 26 December 2026",
-          "[MacBook Pro (Retina, 13-inch, Late 2013) tech specs](https://support.apple.com/en-us/111946), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro models, with a specs link for each](https://support.apple.com/en-us/108052), Apple Support, accessed 26 December 2026",
+          "[MacBook Air models, with a specs link for each](https://support.apple.com/en-us/102869), Apple Support, accessed 26 December 2026",
+          "[iMac models, with a specs link for each](https://support.apple.com/en-us/108054), Apple Support, accessed 26 December 2026",
+          "[MacBook (Retina, 12-inch, Early 2015) tech specs](https://support.apple.com/en-us/112442), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro (16-inch, 2019) tech specs](https://support.apple.com/en-us/111932), Apple Support, accessed 26 December 2026",
           "[iMac (24-inch, M1, 2021) tech specs](https://support.apple.com/en-us/111895), Apple Support, accessed 26 December 2026",
           "[iMac (24-inch, M3, 2023) tech specs](https://support.apple.com/en-us/117733), Apple Support, accessed 26 December 2026",
+          "[iMac (24-inch, M6) tech specs](https://support.apple.com/en-us/148298), Apple Support, accessed 26 December 2026",
           "[Pro Display XDR tech specs](https://support.apple.com/en-us/111892), Apple Support, accessed 27 October 2026",
         ],
       },
@@ -987,12 +1123,23 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "What size should a MacBook Pro wallpaper be?",
         answer:
-          "3024 × 1964 pixels for any 14-inch MacBook Pro and 3456 × 2234 for any 16-inch model from 2021 on. The 13-inch MacBook Pro with M1 or M2 uses 2560 × 1600.",
+          "3024 × 1964 pixels for a 14-inch MacBook Pro and 3456 × 2234 for a 16-inch with Apple silicon. With a PROLED XDR display, use 3024 × 1986 for the 14-inch and 3472 × 2266 for the 16-inch. The 13-inch MacBook Pro with M1 or M2 uses 2560 × 1600.",
       },
       {
         question: "What size wallpaper fits a 13-inch Retina MacBook Pro?",
         answer:
-          "Use 2560 × 1600 pixels. Apple lists that size for the late 2013 Intel model and for the M1 (2020) and M2 (2022) models. A 16:10 photo fits edge to edge.",
+          "Use 2560 × 1600 pixels. Apple lists that size for every 13-inch Retina MacBook Pro, from the late 2012 Intel model to the M2 model of 2022. A 16:10 photo fits edge to edge.",
+      },
+      {
+        question:
+          "What size should a MacBook screen saver or Lock Screen picture be?",
+        answer:
+          "The same size as the wallpaper, because it fills the same screen. For a 13-inch MacBook Air with M2 or later, that is 2560 × 1664 pixels.",
+      },
+      {
+        question: "What wallpaper size fits a Mac mini?",
+        answer:
+          "The size of your monitor. A Mac mini has no screen of its own, so use the monitor's native resolution, for example 3840 × 2160 for a 4K monitor.",
       },
       {
         question: "What wallpaper size fits the Studio Display?",
@@ -1007,7 +1154,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "What aspect ratio are Mac wallpapers?",
         answer:
-          "Working from Apple's pixel counts, current MacBooks are about 1.54:1 to 1.6:1, the M1 MacBook Air and M2 13-inch MacBook Pro are 16:10, and the iMac and Apple's external displays are 16:9.",
+          "Working from Apple's pixel counts, current MacBooks are about 1.52:1 to 1.6:1, the M1 MacBook Air and M2 13-inch MacBook Pro are 16:10, and the iMac and Apple's external displays are 16:9.",
       },
       {
         question: "What size should a live wallpaper be on a Mac?",
@@ -1022,7 +1169,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         question: "Can different displays show different live wallpapers?",
         answer:
-          "Yes, in MacWall each display holds its own wallpaper. Every unique loop is decoded separately, so one loop on all displays costs the least.",
+          "Yes, in MacWall each display holds its own wallpaper. See [multi-monitor wallpaper on Mac](/blog/multi-monitor-wallpaper-mac) for the steps.",
       },
     ],
   },
@@ -1061,7 +1208,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `The steps below follow Apple's help pages for macOS 27 Golden Gate and macOS Tahoe 26, read on 6 November 2026, with notes where macOS Sequoia 15 differs. To see which version you have, choose Apple menu > About This Mac. A Lock Screen or screen saver that plays your own video is not something System Settings offers; the last part of this guide covers it with [MacWall](/download), which needs ${macwallLockScreenMacOSVersion} or later for that.`,
+        text: `The steps below follow Apple's help pages for macOS 27 Golden Gate and macOS Tahoe 26, read on 26 December 2026, with notes where macOS Sequoia 15 differs. To see which version you have, choose Apple menu > About This Mac. A Lock Screen or screen saver that plays your own video is not something System Settings offers; the last part of this guide covers it with [MacWall](/download), which needs ${macwallLockScreenMacOSVersion} or later for that.`,
       },
       { type: "h2", text: "What you can change on the Mac Lock Screen" },
       {
@@ -1110,7 +1257,7 @@ export const guideArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "From Apple Support's Mac User Guide for macOS 27 and macOS Tahoe 26, read 6 November 2026. The last row is MacWall.",
+          "From Apple Support's Mac User Guide for macOS 27 and macOS Tahoe 26, read 26 December 2026. The last row is MacWall.",
       },
       { type: "h2", text: "Change the Lock Screen wallpaper" },
       {
@@ -1138,7 +1285,11 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Change the clock on the Lock Screen" },
       {
         type: "p",
-        text: "On macOS 26 and 27, Wallpaper settings has a **Clock Appearance** section. Apple says it lets you choose whether the large clock appears and where it appears: on the Lock Screen only, or on both the screen saver and the Lock Screen. You can also choose the clock's font and its weight, meaning how light or heavy the numbers look. A thin clock suits a busy picture; a heavy one stays readable over a bright one.",
+        text: "On macOS 26 and 27, Wallpaper settings has a **Clock Appearance** section. Apple says it lets you choose whether the large clock appears and where it appears: on the Lock Screen only, or on both the screen saver and the Lock Screen. You can also choose the clock's font and its weight, meaning how light or heavy the numbers look. A heavy clock is easier to read over a busy or bright picture.",
+      },
+      {
+        type: "p",
+        text: "Apple's page lists no setting for the clock's size or color. MacWall's Depth Effect adds a clock of its own that you can resize, move and recolor, with the wallpaper's subject in front of it. It needs macOS 26 or later, System Wallpaper playback, and Apple's **Show large clock** set to **Never**.",
       },
       { type: "h2", text: "Change your login picture" },
       {
@@ -1205,7 +1356,7 @@ export const guideArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "Screen saver categories from Apple Support, read 6 November 2026.",
+          "Screen saver categories from Apple Support, read 26 December 2026.",
       },
       {
         type: "p",
@@ -1242,6 +1393,18 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "p",
         text: "To lock right away, press Control-Command-Q or choose Apple menu > Lock Screen, which Apple says also starts the screen saver. To start the screen saver by moving the pointer into a corner, go to System Settings > Desktop & Dock, click **Hot Corners** and pick Start Screen Saver for a corner. Pressing a key, moving the mouse or touching the trackpad stops the screen saver.",
+      },
+      {
+        type: "h3",
+        text: "The Lock Screen or screen saver starts too soon",
+      },
+      {
+        type: "ul",
+        items: [
+          "**It starts while you are reading**: set a longer time for **Start Screen Saver** and for the two **Turn display off** settings above.",
+          "**It asks for your password after a short break**: choose a longer time under **Require password after screen saver begins or display is turned off**. Anyone near your Mac can use it until that time is up.",
+          "**It starts when the pointer reaches a corner**: a [hot corner](https://support.apple.com/guide/mac-help/perform-quick-actions-with-hot-corners-mchlp3000/mac) is set to Lock Screen or Start Screen Saver. Change it in System Settings > Desktop & Dock > **Hot Corners**. To keep the corner but stop accidents, hold Command, Shift, Option or Control while you choose the action. The corner then works only with that key held.",
+        ],
       },
       { type: "h2", text: "Change the login window" },
       {
@@ -1307,7 +1470,32 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `In MacWall's testing, the encoder labelled every frame only when its base layer frame rate was exactly half the video's frame rate. Rounding that value, 12 instead of 11.988 for a 23.976 fps clip, left every frame unlabelled. Current MacWall builds encode at a standard constant frame rate with the base layer at exactly half, check the converted movie, convert again at 30 fps if the labels are missing, report an error rather than install a movie that would go black, and re-check the installed Lock Screen video at launch. With ${macwallPlaybackModes.systemWallpaper.setting} playback there is no aerial conversion at all.`,
+        text: `Current MacWall versions convert the clip into the format the Lock Screen needs and check the result. If yours goes black, update MacWall and set the wallpaper again. With ${macwallPlaybackModes.systemWallpaper.setting} playback there is no aerial conversion at all.`,
+      },
+      {
+        type: "h2",
+        text: "Menu names in German, Turkish and Japanese",
+        id: "menu-names",
+      },
+      {
+        type: "p",
+        text: "If your Mac isn't in English, look for these names in System Settings:",
+      },
+      {
+        type: "table",
+        columns: ["English", "German", "Turkish", "Japanese"],
+        rows: [
+          ["Wallpaper", "Hintergrundbild", "Duvar Kâğıdı", "壁紙"],
+          [
+            "Screen Saver",
+            "Bildschirmschoner",
+            "Ekran Koruyucu",
+            "スクリーンセーバ",
+          ],
+          ["Lock Screen", "Sperrbildschirm", "Kilitli Ekran", "ロック画面"],
+        ],
+        caption:
+          "From Apple's Mac User Guide for macOS 27 in each language, read 26 December 2026. Other versions may use different words.",
       },
       { type: "h2", text: "On macOS Sequoia 15" },
       {
@@ -1321,7 +1509,7 @@ export const guideArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "**Still the old picture**: set the wallpaper again in System Settings > Wallpaper, then lock with Control-Command-Q.",
+          "**Still the old picture**: set the wallpaper again in System Settings > Wallpaper, then lock with Control-Command-Q. If a MacWall wallpaper shows the previous picture on the login screen after a restart, update to MacWall 4.5.0 or later, which fixed that.",
           "**A different screen saver than you expect**: on macOS 26 and 27, the aerial you pick as wallpaper is also the screen saver by default; choosing another one under Screen Saver replaces it, including one MacWall set.",
           "**The screen saver never starts**: check Start Screen Saver isn't set to Never, and that the display isn't set to turn off sooner in Lock Screen settings. Apps that play video or keep the display awake, such as a call, also hold it off while they run.",
           "**An aerial shows black**: aerials marked for download need a network connection the first time; pick it again once you're online.",
@@ -1349,22 +1537,23 @@ export const guideArticles: BlogArticleInput[] = [
         text: "Desktop problems are covered in [troubleshooting](/docs/troubleshooting), and the layers underneath in [how macOS wallpapers work](/blog/how-macos-wallpapers-work).",
       },
       ...sourcesBlocks([
-        blogSources.appleLockScreenSettings,
-        blogSources.appleLockScreenSettings26,
-        blogSources.appleLockScreenSettings15,
-        blogSources.appleCustomizeWallpaper,
-        blogSources.appleWallpaperSettings,
-        blogSources.appleWallpaperSettings26,
-        blogSources.appleWallpaperSettings15,
-        blogSources.appleLoginPicture,
-        blogSources.appleUseScreenSaver,
-        blogSources.appleScreenSaverSettings,
-        blogSources.appleScreenSaverSettings15,
-        blogSources.appleMacOSVersions,
+        reread(blogSources.appleLockScreenSettings),
+        reread(blogSources.appleLockScreenSettings26),
+        reread(blogSources.appleLockScreenSettings15),
+        reread(blogSources.appleCustomizeWallpaper),
+        reread(blogSources.appleWallpaperSettings),
+        reread(blogSources.appleWallpaperSettings26),
+        reread(blogSources.appleWallpaperSettings15),
+        reread(blogSources.appleLoginPicture),
+        reread(blogSources.appleUseScreenSaver),
+        lockScreenVideoSources.hotCorners,
+        reread(blogSources.appleScreenSaverSettings),
+        reread(blogSources.appleScreenSaverSettings15),
+        ...menuNameSources,
+        reread(blogSources.appleMacOSVersions),
         lockScreenVideoSources.tahoeCompatibility,
-        blogSources.appleMacOS27Compatibility,
+        reread(blogSources.appleMacOS27Compatibility),
         lockScreenVideoSources.hevcTemporalLevel,
-        lockScreenVideoSources.baseLayerFrameRate,
       ]),
     ],
     faq: [

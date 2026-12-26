@@ -33,6 +33,7 @@ export const creatorArticles: BlogArticleInput[] = [
       "Turn a short recording into a catalog submission, from choosing a clean opening frame to checking the credit line.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "submit live wallpaper Mac",
       "MacWall website upload",
@@ -46,8 +47,29 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "This form is for the public catalog. If your aim is to put a family recording on your own Mac, choose **Add Wallpaper → Private** in the app. The [private import guide](/docs/import-your-own-videos) explains that route. The website and the app’s Public tab have different file limits, so use the following checks for the website.",
+        text: "This form is for the public catalog. If your aim is to put a family recording on your own Mac, choose **Add Wallpaper → Private** in the app. The [private import guide](/docs/import-your-own-videos) explains that route. To publish from the Mac app instead, use the **Publish** tab beside it. The two routes have different limits:",
       },
+      {
+        type: "table",
+        columns: ["", "Website", "Mac app"],
+        rows: [
+          [
+            "Where",
+            "[Upload a wallpaper](/upload)",
+            "**Add Wallpaper → Publish**",
+          ],
+          ["License", "Not needed", "Pro"],
+          ["Largest file", "100 MB", "300 MB"],
+          ["Smallest picture", "1280 pixels on the long side", "1920 × 1080"],
+          [
+            "Afterward",
+            "A reviewer can email you",
+            "A dashboard shows its review status, likes and downloads",
+          ],
+        ],
+        caption: "The Mac app also asks you to claim a creator name first.",
+      },
+      { type: "p", text: "The rest of this guide covers the website." },
       { type: "h2", text: "Will the file pass the first checks?" },
       {
         type: "table",
@@ -76,18 +98,18 @@ export const creatorArticles: BlogArticleInput[] = [
       { type: "h2", text: "Choose a frame that works at thumbnail size" },
       {
         type: "p",
-        text: "Imagine a twelve-second recording of rain falling into a stone birdbath. The picture fades up from black during the first second. The upload form normally takes its preview about 0.35 seconds into a clip of this length. The thumbnail may look almost black even though the rest of your loop is bright.",
+        text: "The form normally takes its preview picture about 0.35 seconds into the video. If your clip fades up from black, the thumbnail may be almost black too. Trim the fade on an editing copy, then check that the end runs into the start without a jump in position or brightness.",
       },
       {
         type: "p",
-        text: "Trim the fade on an editing copy, then watch the end roll back to the start. Check whether the water level, camera position and exposure jump at the join. Select the new file on the form and inspect the generated picture before submitting it. For more on what viewers see, read [how gallery previews work](/blog/wallpaper-gallery-previews-mac).",
+        text: "Select the new file and look at the generated picture before you submit it. For what visitors see, read [how gallery previews work](/blog/wallpaper-gallery-previews-mac).",
       },
       { type: "h2", text: "Make the scene easy to find" },
       {
         type: "ul",
         items: [
           "Replace the suggested filename with a clear title such as **Rain Rings in a Stone Birdbath**. The web form allows 2 to 80 characters.",
-          "Pick **Nature** for this example. Use short, comma-separated tags such as rain, garden, ripples and stone. The form keeps up to eight distinct tags.",
+          "Pick the closest category, here **Nature**. Use short, comma-separated tags such as rain, garden, ripples and stone. The form keeps up to eight distinct tags.",
           "If you want to supply credit, enter a creator name of 2 to 40 characters and a full web address in Credit link. Check [how to give accurate creator credit](/blog/wallpaper-creator-credit) before filling in a collaborator’s details.",
           "Use an email where the reviewer can reach you. Read the declaration carefully. It asks about your ability to share the work and excludes third-party copyrighted characters or footage. Only continue if the statement fits your video.",
         ],
@@ -127,6 +149,7 @@ export const creatorArticles: BlogArticleInput[] = [
       "A scene title can turn up several similar loops. Check the exact recording before you credit someone in a desk setup post.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac wallpaper creator credit",
       "MacWall wallpaper author",
@@ -136,7 +159,7 @@ export const creatorArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "Open the individual wallpaper page in the [MacWall gallery](/wallpapers). Look just below the title for a **by** line and read the description under the preview. A named byline gives you the credit recorded for that entry. If there is no name, share the exact page link and leave the creator field open until you can verify it.",
+        text: "Open the wallpaper’s page in the [MacWall gallery](/wallpapers). A recorded creator appears after **by** below the title, and in the **Source** row under Tech specs. Most wallpapers have no name on record: 102 of 1,441 had one on 26 December 2026. If there is none, link to the page and don’t guess.",
       },
       { type: "h2", text: "Read the credit on the page" },
       {
@@ -144,26 +167,20 @@ export const creatorArticles: BlogArticleInput[] = [
         columns: ["What the page shows", "What you can say about it"],
         rows: [
           [
-            "A name after “by”",
-            "The gallery credits this name for that wallpaper. Keep the spelling, spacing and capitalization.",
+            "**by [name]** below the title",
+            "The gallery credits this name for the wallpaper. Copy the spelling and capitalization.",
           ],
+          ["**Source: MacWall**", "MacWall made this loop."],
           [
-            "Made by MacWall",
-            "The catalog identifies this loop as a MacWall original.",
+            "**Source: Community upload**",
+            "Someone shared it with the gallery without a recorded name. The label does not identify the artist.",
           ],
-          [
-            "Community-submitted",
-            "Someone shared it with the gallery. This label does not identify a particular artist.",
-          ],
-          [
-            "A title and specifications, with no creator",
-            "The page gives you a reference for the scene. Its original creator is unclear.",
-          ],
+          ["No Source row", "The creator is not recorded."],
         ],
       },
       {
         type: "p",
-        text: "A gallery can contain several views of the same place. A title, a skyline and a dominant color will narrow your search. None of those details alone tells you who made a particular recording. The artist who drew a city and the person who animated the rain might also be different people.",
+        text: "A matching title, skyline or color doesn’t tell you who made a recording. The artist who drew a city and the person who animated the rain can also be different people.",
       },
       {
         type: "h2",
@@ -171,11 +188,11 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Suppose you remember a violet railway platform with a train crossing from right to left. Start by [finding wallpapers by color](/blog/find-wallpapers-by-color-mac). Open the closest matches in separate tabs. Look for the position of a lamp in relation to the roofline and the moment the first carriage reaches the edge of the platform.",
+        text: "Two wallpapers can share a still frame and move differently, so compare the [moving previews](/blog/wallpaper-gallery-previews-mac), loop lengths and framing. [Browsing by color](/blog/find-wallpapers-by-color-mac) helps you find close matches.",
       },
       {
         type: "p",
-        text: "Compare the [moving previews](/blog/wallpaper-gallery-previews-mac), loop lengths and framing. A still frame can match while the animation differs. If you have a public portfolio link from the creator, check whether it shows the same motion and crop. Keep each source beside the page it actually matches. When you can verify only the gallery listing, identify it as the source of the credit.",
+        text: "If the creator has a public portfolio, check that it shows the same motion and crop. If you can verify only the gallery listing, name the gallery as the source of the credit.",
       },
       { type: "h2", text: "Write a useful credit for a desk setup post" },
       {
@@ -188,12 +205,16 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       { type: "h2", text: "Send a correction that a reviewer can check" },
       {
+        type: "p",
+        text: "In the Mac app, open the wallpaper and click the flag. On the website:",
+      },
+      {
         type: "ol",
         items: [
           "Choose **Report wallpaper** below the preview on the affected page. The form identifies that wallpaper automatically.",
           "For a spelling or attribution correction, choose **Something else**. Include the current spelling, the proposed correction and a public link showing how the creator presents the work.",
           "Explain one matching detail if several pieces have similar names. Keep the description within 1,000 characters. Email is optional if you would like a reply.",
-          "Check the title in the dialog before choosing **Send report**. The confirmation means the team received the report. A reviewer still needs to check the evidence.",
+          "Check the title in the dialog before choosing **Send report**. A person then checks it.",
         ],
       },
       ...sourcesBlocks([
@@ -227,9 +248,10 @@ export const creatorArticles: BlogArticleInput[] = [
     description:
       "Save a wallpaper for later, check which videos are on your Mac and choose a small set to rotate. Learn why a favorite can still need a download.",
     excerpt:
-      "Sort a dozen ideas into three files for a trip and two scenes for a daily schedule.",
+      "Heart what you like, download what you need, and find your favorites again on your other Macs.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "MacWall favorites",
       "organize wallpapers Mac",
@@ -271,19 +293,31 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "One wallpaper can appear in several views because each filter answers a different question. A downloaded favorite playing on the desktop can appear in All, Favorites, Downloaded and In Use at once. Those four appearances refer to the same Library item.",
+        text: "One wallpaper can appear in several views at once. It is still a single Library item.",
       },
       {
         type: "h2",
-        text: "Turn twelve candidates into a small travel collection",
+        text: "Keep your favorites on every Mac",
+        id: "favorites-on-every-mac",
+      },
+      {
+        type: "p",
+        text: "With a license, your favorites are saved to it. They appear on your other Macs that use the license, and they come back when you reinstall MacWall. This covers hearts on live wallpapers and stills.",
+      },
+      {
+        type: "p",
+        text: "The hearts travel, not the video files. Each Mac downloads a wallpaper when you set it or choose **Save to Library**.",
+      },
+      {
+        type: "h2",
+        text: "Pick three wallpapers for a trip",
       },
       {
         type: "ol",
         items: [
-          "Browse the catalog and mark the candidates you like. If they all look similar, try [choosing a second color](/blog/find-wallpapers-by-color-mac) so you can tell them apart when they rotate.",
-          "Choose three scenes for the trip. Open each one and use **Save to Library**. Check the download size in the menu where available. Wait until all three appear under Downloaded.",
-          "Open **Library → Downloaded** and review the rest of the list. Starting Shuffle from that view includes the other downloaded catalog videos too. Use Favorites as the source if you want to narrow the rotation and your three choices are your only favorites.",
-          "If you want to keep all twelve favorites, leave the hearts alone. For three specific changes, use **Playlists** and assign only those three saved scenes to times of day.",
+          "Heart the wallpapers you like while you browse. If they all look alike, try [choosing a second color](/blog/find-wallpapers-by-color-mac).",
+          "Open the three you want to take and choose **Save to Library** for each. Wait until all three appear under **Library → Downloaded**.",
+          "Open **Playlists** and give each one a time of day. Your other favorites stay as they are. Shuffle would use every wallpaper in Favorites or Downloaded, not only these three.",
         ],
       },
       {
@@ -293,7 +327,7 @@ export const creatorArticles: BlogArticleInput[] = [
       { type: "h2", text: "Keep a bookmark when the file can go" },
       {
         type: "p",
-        text: "After the trip, you might want the night train to stay in Favorites without keeping the whole video on disk. Check that the heart is filled. If the train is still scheduled, choose a replacement for that time first. On the catalog card, open the menu and choose **Remove Download**. If it is playing, MacWall asks whether to stop it.",
+        text: "After the trip, you might want the night train to stay in Favorites without keeping the whole video on disk. Check that the heart is filled. If the train is still scheduled, choose a replacement for that time first. Control-click its card in the Library and choose **Remove Download**. If it is playing, MacWall asks whether to stop it.",
       },
       {
         type: "p",
@@ -305,7 +339,7 @@ export const creatorArticles: BlogArticleInput[] = [
       {
         question: "Is a catalog heart a private bookmark?",
         answer:
-          "A catalog heart can also register a community like. If you only want to keep a private list of links, bookmark the individual wallpaper pages in your browser.",
+          "Not entirely. It can also count as a public like on the wallpaper. With a license, your hearts are saved to it so they follow you to your other Macs. If you only want to keep a private list of links, bookmark the individual wallpaper pages in your browser.",
       },
       {
         question: "Why did Shuffle play a wallpaper outside Favorites?",
@@ -320,12 +354,12 @@ export const creatorArticles: BlogArticleInput[] = [
     title: "How Much Disk Space Do Mac Wallpapers Use?",
     headline: "How to Check MacWall Storage and Free Up Disk Space",
     description:
-      "Read MacWall’s storage totals, estimate the space used by downloaded loops and clear previews without losing the videos you want to keep.",
+      "A typical live wallpaper is about 30 MB. See real file sizes, check how much space MacWall uses on your Mac, delete one wallpaper or clear only the caches.",
     excerpt:
       "See which files come back as you browse, which stay on your Mac and why a smaller download limit can leave the total unchanged.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac wallpaper storage space",
       "MacWall cache",
@@ -336,28 +370,35 @@ export const creatorArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "Open **MacWall → Settings → Storage & Reset** and wait for **Used by MacWall** to finish calculating. Start with the largest section of the bar. If Previews takes most of the space, clearing that cache keeps your downloaded wallpapers. If Downloads is largest, look at the individual videos and decide which ones you still need on this Mac.",
+        text: "**A typical live wallpaper takes about 30 MB.** The median file in MacWall’s catalog was 29.6 MB on 26 December 2026, so ten files of that size need roughly 300 MB. To see your own total, open **MacWall → Settings → Storage & Reset** and read **Used by MacWall**. Previews and converted copies take space too, and you can clear those without losing a wallpaper.",
       },
-      { type: "h2", text: "Estimate what you could recover" },
-      {
-        type: "p",
-        text: "Four clips marked 4K can have very different file sizes. A long recording of falling snow can take more room than a short scene with a single moving light. Read the actual file sizes in the Downloads list. Add up only the files you are willing to fetch again.",
-      },
+      { type: "h2", text: "How big is one wallpaper?" },
       {
         type: "table",
-        columns: [
-          "Example group",
-          "Calculation",
-          "Space on disk, approximately",
-        ],
+        columns: ["Catalog file", "Size"],
         rows: [
-          ["Five small loops", "5 × 24 MB", "120 MB"],
-          ["Four longer loops", "4 × 95 MB", "380 MB"],
-          ["Two personal recordings", "2 × 300 MB", "600 MB"],
-          ["All eleven videos", "120 + 380 + 600 MB", "1,100 MB"],
+          ["Small (5% are smaller)", "5.6 MB"],
+          ["Median, all sizes", "29.6 MB"],
+          ["Median at 1920 × 1080", "17.4 MB"],
+          ["Median at 3840 × 2160", "30.7 MB"],
+          ["Large (5% are bigger)", "121.2 MB"],
+          ["Largest", "421.8 MB"],
         ],
         caption:
-          "Illustrative file sizes, before caches. Removing two of the 95 MB downloads would recover roughly 190 MB. Your measured totals may differ.",
+          "All 1,441 public MacWall wallpapers, measured on 26 December 2026.",
+      },
+      {
+        type: "p",
+        text: "Length and detail matter too, so two 4K files can differ a lot. MacWall shows the exact size of each one: on the wallpaper’s page in the app, and beside every file under **Settings → Storage & Reset → Downloads**. More catalog figures are in [what live wallpapers are made of](/blog/live-wallpaper-data).",
+      },
+      { type: "h2", text: "Delete one wallpaper", id: "delete-one-wallpaper" },
+      {
+        type: "ul",
+        items: [
+          "**A MacWall download:** open **Settings → Storage & Reset → Downloads**, click the bin beside it and choose **Delete Download**. Or Control-click its card in the Library and choose **Remove Download**, which also shows the size. You can download it again later.",
+          "**Your own video in MacWall:** Control-click its card in the Library and choose **Delete…**. This deletes MacWall’s copy, so check first that you still have the original.",
+          "**A photo you added to macOS:** open **System Settings → Wallpaper**, hold the pointer over the photo, folder or album and click the remove button. [Apple says](https://support.apple.com/guide/mac-help/choose-your-desktop-picture-mchlp3013/mac) you can’t remove the photo you are using now, so choose another wallpaper first.",
+        ],
       },
       { type: "h2", text: "Choose a cache to clear" },
       {
@@ -370,7 +411,7 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Check the total after each change. If you had 140 MB of previews and wanted to free 1 GB, even an empty preview cache would leave most of that goal unmet. Go straight to the video list before spending time clearing small caches you use every day.",
+        text: "If you need to free a gigabyte and Previews holds 140 MB, go straight to the downloads instead.",
       },
       { type: "h2", text: "Which downloads does MacWall keep?" },
       {
@@ -379,14 +420,24 @@ export const creatorArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Deleting a specific file by hand is a separate action. Check its name and origin first. For a personal recording, confirm that you can open the original outside MacWall and [back it up](/blog/mac-wallpaper-backup-restore). A catalog link can help you find an available download again. It cannot recover a private recording.",
+        text: "A private recording can’t be downloaded again. Before you delete one, confirm that you can open the original outside MacWall and [back it up](/blog/mac-wallpaper-backup-restore).",
       },
       { type: "h2", text: "Set a limit for the next few weeks" },
       {
         type: "p",
-        text: "The **Download limit** menu offers 2, 5, 10, 20 and 50 GB. When making room, MacWall can discard converted copies and thumbnails before removing older eligible downloads. Protected files and private imports can keep the total above your chosen limit. Before a trip, double-check the [wallpapers you expect to play offline](/blog/mac-wallpaper-offline).",
+        text: "The **Download limit** menu offers 2, 5, 10, 20 and 50 GB, and starts at 10. When making room, MacWall can discard converted copies and thumbnails before removing older eligible downloads. Protected files and private imports can keep the total above your chosen limit. Before a trip, double-check the [wallpapers you expect to play offline](/blog/mac-wallpaper-offline).",
       },
-      ...sourcesBlocks([releaseNotes, setup, imports]),
+      ...sourcesBlocks([
+        releaseNotes,
+        setup,
+        imports,
+        {
+          name: "Customize the wallpaper on your Mac",
+          url: "https://support.apple.com/guide/mac-help/choose-your-desktop-picture-mchlp3013/mac",
+          publisher: "Apple Support",
+          accessed: "2026-12-26",
+        },
+      ]),
     ],
     faq: [
       {

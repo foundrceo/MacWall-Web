@@ -633,6 +633,12 @@ function ownerAt(names, index) {
   return (before.at(-1) ?? names[0])?.name ?? null
 }
 
+/** As `ownerAt`, falling back to the table header or heading above the text. */
+function ownerIn(unit, names, about, index) {
+  const nearest = unit.where === "table" ? about[0] : about.at(-1)
+  return ownerAt(names, index) ?? nearest?.name ?? null
+}
+
 /**
  * `prices.allowed` is what copy may quote for MacWall ("$12.99"),
  * `prices.other` its other regular prices (more Macs).
@@ -643,10 +649,7 @@ export function priceProblems(page, apps, prices) {
     const text = visibleText(unit.text)
     const about = namesIn(visibleText(unit.about), apps)
     const names = namesIn(text, apps)
-    const ownerOf = (index) =>
-      unit.where === "table"
-        ? (ownerAt(names, index) ?? about[0]?.name ?? null)
-        : (ownerAt(names, index) ?? about.at(-1)?.name ?? null)
+    const ownerOf = (index) => ownerIn(unit, names, about, index)
     for (const match of text.matchAll(AMOUNT)) {
       const amount = match[0].replace(/^US|\s/g, "")
       const owner = ownerOf(match.index)
@@ -723,16 +726,77 @@ const FREE_APP = [
   /\bMacWall(?: app)?(?:,| is| has| offers| includes| comes with| remains| stays)(?: also| still)?(?: one of the best| the best| an?)? free (?![a-z0-9 -]*\btrial\b)(?:[a-z-]+ ){0,3}(?:apps?|plan|version|tier|account|option|pick)\b/i,
   /\bfree MacWall\b(?! (?:trial|updates?|download|tools?)\b)/i,
 ]
+/**
+ * "Free live wallpapers", "wallpapers are free" and "a free download": true of
+ * some other apps, never of MacWall unless the same sentence names the trial.
+ */
+const FREE_WALLPAPERS = [
+  /\bfree (?!and\b|or\b|on\b|for\b|to\b|with\b|in\b|from\b|trial\b)(?:[\w-]+ ){0,3}?(?:wallpapers\b(?! (?:tools?|apps?|options?)\b)|wallpaper(?= (?:for|on|to|downloads?)\b|[.,;:!]|$))/i,
+  /\bfree wallpapers?\b(?! (?:tools?|apps?|options?|resizer|maker|creator|converter|website|site)\b)/i,
+  /\bwallpapers? (?:is|are|stays?|remains?|comes?)(?: [\w-]+){0,2} free\b/i,
+  /\b(?:download|get|play|set|use)s?\b[^.;:]{0,30}\bwallpapers?\b[^.;:,]{0,15}\bfor free\b/i,
+]
+const FREE_DOWNLOAD =
+  /\bfree downloads?\b|\bdownload MacWall (?:now |today )?(?:for )?free\b/i
+const SAYS_TRIAL = /\btrial\b|\b(?:24|twenty-four)[- ]hours?\b/i
+const SAYS_PAID = /\bPro\b|\bpaid\b|\bpay\b|\$\d/
+/** Words that make unnamed copy ours: "our wallpapers", "we offer". */
+const OURS =
+  /\bour (?:[\w-]+ ){0,4}(?:wallpapers?|gallery|catalog|collection|library|downloads?)\b|\bwe(?:'ve| have| offer| give| provide| add| make| publish)\b|\bthis (?:(?:web)?site|gallery)\b/i
+/** An invitation to take them: "Browse free live wallpapers for your Mac". */
+const INVITES =
+  /^(?:browse|choose|discover|download|enjoy|explore|find|get|grab|pick|try)\b/i
+
+/**
+ * The problem with a sentence that offers free wallpapers or a free download,
+ * or null. `ownerOf(index)` is the app that part is about; `ownPage` says the
+ * page sells MacWall, so copy that names no app is about it. In a `label` (a
+ * title or heading) elsewhere, wallpapers that name no app get a note.
+ */
+function freeOffer(sentence, ownerOf, { ownPage, label }) {
+  // "MacWall has no free wallpapers" offers none.
+  const text = sentence.replace(HONEST_FREE[0], (match) =>
+    " ".repeat(match.length)
+  )
+  if (SAYS_TRIAL.test(text)) return null
+  const wallpapers = FREE_WALLPAPERS.map((pattern) => text.match(pattern)).find(
+    Boolean
+  )
+  const download = SAYS_PAID.test(text) ? null : text.match(FREE_DOWNLOAD)
+  const offer = wallpapers ?? download
+  if (!offer) return null
+  const owner = ownerOf(offer.index)
+  if (owner && owner !== "MacWall") return null
+  const what = wallpapers ? "wallpapers" : "download"
+  // A named place that isn't an app ("from Apple's site") is someone else's.
+  const elsewhere =
+    /\b(?:from|on|at|in) (?!Mac\b|macOS\b)(?:the )?\p{Lu}/u.test(
+      text.slice(offer.index)
+    )
+  if (
+    owner ||
+    (!elsewhere && (ownPage || OURS.test(text) || INVITES.test(text)))
+  )
+    return { blocking: true, text: `calls MacWall's ${what} free` }
+  return label && wallpapers && !elsewhere
+    ? { blocking: false, text: "check who is free here" }
+    : null
+}
+
 const NO_COST = /\b(?:at no (?:extra )?cost|costs? nothing|free of charge)\b/gi
 
 /**
  * After the trial the whole app needs Pro. Blocks a clause that calls a part
- * of MacWall free; notes one where "free" and MacWall share a sentence and no
- * other app is named, for a person to read.
+ * of MacWall, its wallpapers or its download free. Notes, for a person to
+ * read, one where "free" and MacWall share a sentence and no other app is
+ * named, and a title or heading that offers free wallpapers from nobody.
  */
 export function freeClaimProblems(page, apps) {
   const problems = []
+  const ownPage = page.kind === "commercial" && !page.comparison
   for (const unit of unitsOf(page)) {
+    const about = namesIn(visibleText(unit.about), apps)
+    const label = ["title", "headline", "heading"].includes(unit.where)
     const yes = visibleText(unit.text).match(/^Yes\b[^.]*/)?.[0]
     if (
       unit.where === "answer" &&
@@ -754,6 +818,19 @@ export function freeClaimProblems(page, apps) {
         problems.push({
           blocking: true,
           text: `calls MacWall free: ${quote(sentence)}`,
+        })
+        continue
+      }
+      const named = namesIn(rest, apps)
+      const offer = freeOffer(
+        rest,
+        (index) => ownerIn(unit, named, about, index),
+        { ownPage, label }
+      )
+      if (offer) {
+        problems.push({
+          blocking: offer.blocking,
+          text: `${offer.text}: ${quote(sentence)}`,
         })
         continue
       }
@@ -831,7 +908,7 @@ export function testedProblems(page) {
     /\bM\d(?: (?:Pro|Max|Ultra))?\b|\bIntel\b/.test(body) &&
     /\bmacOS \d+\.\d+/.test(body) &&
     new RegExp(
-      `\\b(?:tested|measured|timed)\\b[^.]{0,80}\\b\\d{1,2} (?:${MONTHS.join("|")}) \\d{4}`,
+      `\\b(?:tested|measured|timed|tried)\\b(?:[^.]|\\.(?=\\d)){0,120}\\b\\d{1,2} (?:${MONTHS.join("|")}) \\d{4}`,
       "i"
     ).test(body)
   return wordingProblems(page, [TESTED], (text) => ({

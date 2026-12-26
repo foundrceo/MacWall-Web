@@ -25,11 +25,7 @@ export const featureArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**To put a different live wallpaper on each display of a Mac, open a wallpaper in MacWall, click the arrow next to Set Wallpaper and pick the display; to use one wallpaper on every display with Apple's own settings, turn on Show on all Spaces in System Settings > Wallpaper.** Apple's help pages document that second option, but they do not spell out steps for a different still picture on each display.",
-      },
-      {
-        type: "p",
-        text: "This guide sticks to what Apple's pages actually say, then covers what MacWall does on multi-display desks, how to split one image across two screens, and the sizes to use for common Apple display pairs.",
+        text: "**To put a different live wallpaper on each monitor of a Mac, open a wallpaper in MacWall, click the arrow next to Set Wallpaper and pick the display; to use one wallpaper on every display with Apple's own settings, turn on Show on all Spaces in System Settings > Wallpaper.** Apple's help pages document that second option, but they do not spell out steps for a different still picture on each display.",
       },
       { type: "h2", text: "What Apple documents for multiple displays" },
       {
@@ -38,30 +34,7 @@ export const featureArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Apple's pages do not give a step-by-step method for a different wallpaper on each display, so we are not going to repeat steps we could not verify. If that is what you want, open System Settings > Wallpaper with every display connected and look at the options your version of macOS offers.",
-      },
-      { type: "h2", text: "How many displays your Mac can drive" },
-      {
-        type: "p",
-        text: "Before you plan a three-screen wallpaper, check that your Mac supports the displays. Apple's tech specs list these limits for external displays:",
-      },
-      {
-        type: "table",
-        columns: ["Mac", "External displays (Apple specs)"],
-        rows: [
-          [
-            "MacBook Air (M5)",
-            "Two at up to 6K 60Hz or 4K 144Hz, or one at up to 8K 60Hz, 5K 120Hz, or 4K 240Hz",
-          ],
-          ["MacBook Air (13-inch, M4, 2025)", "Up to two at up to 6K 60Hz"],
-          ["MacBook Air (M1, 2020)", "One at up to 6K 60Hz"],
-          ["MacBook Pro (M5)", "Up to two"],
-          ["MacBook Pro (M5 Pro)", "Up to three"],
-          ["MacBook Pro (M5 Max)", "Up to four"],
-          ["MacBook Pro (13-inch, M2, 2022)", "One at up to 6K 60Hz"],
-        ],
-        caption:
-          "Source: Apple tech specs and Apple Support, accessed 27 October 2026.",
+        text: "For a different still picture on each display, open System Settings > Wallpaper with every display connected and look at what your version of macOS offers.",
       },
       {
         type: "h2",
@@ -83,7 +56,7 @@ export const featureArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "**Assignments stick.** If you disconnect a display, MacWall keeps its wallpaper, and it returns when you reconnect.",
+          "**Assignments stick.** If you disconnect a display, MacWall keeps its wallpaper, and it returns when you reconnect. If a screen stays black after sleep instead, try [these fixes](/blog/wallpaper-black-after-sleep-mac).",
           "**Pausing is per display.** While MacWall is open, when a full-screen app covers one screen, that screen's wallpaper pauses while the others keep playing.",
           "**Ultrawide and portrait screens.** Start with the [ultrawide wallpapers](/wallpapers/display/ultrawide). For a vertical display a dedicated portrait loop looks better than a cropped landscape one.",
           "**Menu bar control.** Pause, resume or switch wallpapers from the menu bar without opening the main window.",
@@ -160,7 +133,7 @@ export const featureArticles: BlogArticleInput[] = [
           ["Two Pro Display XDRs", "6016 × 3384", "12032 × 3384"],
           [
             "MacBook Pro 14-inch and Studio Display",
-            "3024 × 1964 and 5120 × 2880",
+            "3024 × 1964 (3024 × 1986 with PROLED XDR) and 5120 × 2880",
             "Size each display separately",
           ],
           [
@@ -175,6 +148,30 @@ export const featureArticles: BlogArticleInput[] = [
       {
         type: "p",
         text: "Every other Mac is listed in [MacBook wallpaper size](/blog/macbook-wallpaper-size). For a third-party monitor, use the native resolution from its maker's spec sheet, or check it with the [screen resolution checker](/tools/screen-resolution).",
+      },
+      { type: "h2", text: "How many displays your Mac can drive" },
+      {
+        type: "p",
+        text: "Apple's tech specs list these limits for external displays:",
+      },
+      {
+        type: "table",
+        columns: ["Mac", "External displays (Apple specs)"],
+        rows: [
+          [
+            "MacBook Air (M5)",
+            "Two at up to 6K 60Hz or 4K 144Hz, or one at up to 8K 60Hz, 5K 120Hz, or 4K 240Hz",
+          ],
+          ["MacBook Air (13-inch, M4, 2025)", "Up to two at up to 6K 60Hz"],
+          ["MacBook Air (M1, 2020)", "One at up to 6K 60Hz"],
+          ["MacBook Pro (M6)", "Up to two"],
+          ["MacBook Pro (14-inch, M5)", "Up to two"],
+          ["MacBook Pro (M5 Pro, including PROLED XDR)", "Up to three"],
+          ["MacBook Pro (M5 Max, including PROLED XDR)", "Up to four"],
+          ["MacBook Pro (13-inch, M2, 2022)", "One at up to 6K 60Hz"],
+        ],
+        caption:
+          "Source: Apple tech specs and Apple Support, accessed 26 December 2026.",
       },
       { type: "h2", text: "Tips for a calmer multi-display desk" },
       {
@@ -194,17 +191,19 @@ export const featureArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 27 October 2026",
-          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 27 October 2026",
-          "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 27 October 2026",
-          "[MacBook Air (13-inch and 15-inch, M5) tech specs](https://www.apple.com/macbook-air/specs/), Apple, accessed 27 October 2026",
-          "[MacBook Air (13-inch, M4, 2025) tech specs](https://support.apple.com/en-us/122209), Apple Support, accessed 27 October 2026",
-          "[MacBook Air (M1, 2020) tech specs](https://support.apple.com/en-us/111883), Apple Support, accessed 27 October 2026",
-          "[MacBook Pro (14-inch and 16-inch, M5 family) tech specs](https://www.apple.com/macbook-pro/specs/), Apple, accessed 27 October 2026",
-          "[MacBook Pro (13-inch, M2, 2022) tech specs](https://support.apple.com/en-us/111869), Apple Support, accessed 27 October 2026",
-          "[Studio Display tech specs](https://www.apple.com/studio-display/specs/), Apple, accessed 27 October 2026",
-          "[Studio Display XDR tech specs](https://www.apple.com/studio-display-xdr/specs/), Apple, accessed 27 October 2026",
-          "[Pro Display XDR tech specs](https://support.apple.com/en-us/111892), Apple Support, accessed 27 October 2026",
+          "[Wallpaper settings on Mac (macOS 27)](https://support.apple.com/guide/mac-help/mchlp1103/mac), Apple Support, accessed 26 December 2026",
+          "[Wallpaper settings on Mac (macOS Tahoe 26)](https://support.apple.com/guide/mac-help/mchlp1103/26/mac/26), Apple Support, accessed 26 December 2026",
+          "[Change Screen Saver settings on Mac (macOS Sonoma 14)](https://support.apple.com/guide/mac-help/mchlp1227/14.0/mac/14.0), Apple Support, accessed 26 December 2026",
+          "[MacBook Air (13-inch and 15-inch, M5) tech specs](https://www.apple.com/macbook-air/specs/), Apple, accessed 26 December 2026",
+          "[MacBook Air (13-inch, M4, 2025) tech specs](https://support.apple.com/en-us/122209), Apple Support, accessed 26 December 2026",
+          "[MacBook Air (M1, 2020) tech specs](https://support.apple.com/en-us/111883), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro (Liquid Retina XDR; M6, M5 Pro and M5 Max) tech specs](https://www.apple.com/macbook-pro/liquid-retina-xdr-display/specs/), Apple, accessed 26 December 2026",
+          "[MacBook Pro (PROLED XDR; M5 Pro and M5 Max) tech specs](https://www.apple.com/macbook-pro/proled-xdr-display/specs/), Apple, accessed 26 December 2026",
+          "[MacBook Pro (14-inch, M5) tech specs](https://support.apple.com/en-us/125405), Apple Support, accessed 26 December 2026",
+          "[MacBook Pro (13-inch, M2, 2022) tech specs](https://support.apple.com/en-us/111869), Apple Support, accessed 26 December 2026",
+          "[Studio Display tech specs](https://www.apple.com/studio-display/specs/), Apple, accessed 26 December 2026",
+          "[Studio Display XDR tech specs](https://www.apple.com/studio-display-xdr/specs/), Apple, accessed 26 December 2026",
+          "[Pro Display XDR tech specs](https://support.apple.com/en-us/111892), Apple Support, accessed 26 December 2026",
         ],
       },
     ],

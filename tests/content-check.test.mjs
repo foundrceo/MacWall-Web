@@ -345,6 +345,17 @@ test("no paid part of MacWall is called free", () => {
     "MacWall has a free plan.",
     "MacWall, a free app for the Mac, plays video.",
     "Download the free MacWall app.",
+    "MacWall has 1,400+ free live wallpapers.",
+    "MacWall gives you free 4K wallpapers for your Mac.",
+    "Free live wallpapers in MacWall.",
+    "Browse our free live wallpapers.",
+    "Download free live wallpapers for your Mac.",
+    "Every one of our live wallpapers is free.",
+    "Plash is paid; MacWall has free animated wallpapers.",
+    "MacWall is a free download.",
+    "Free Download: MacWall for Mac",
+    "Download MacWall for free.",
+    "MacWall lets you download wallpapers for free.",
   ])
     assert.equal(blocks(free(wrong)), 1, wrong)
   for (const fine of [
@@ -362,12 +373,47 @@ test("no paid part of MacWall is called free", () => {
     "MacWall has a free 24-hour trial version.",
     "MacWall's free tools resize a picture.",
     "Plash is a free app; MacWall is paid.",
+    "MacWall has no free wallpapers.",
+    "MacWall is paid; Plash comes with free live wallpapers.",
+    "Plash is a free download, unlike MacWall.",
+    "MacWall is a free download with a 24-hour trial, then $12.99 once.",
+    "MacWall is a free download; setting wallpapers needs Pro after the trial.",
+    "Download free wallpapers from Apple's website.",
+    "Its store listing mentions 8 free wallpapers.",
+    "Open the free wallpaper resizer and pick your Mac.",
+    "We found free wallpapers on Pexels.",
+    "Our list covers apps with free wallpapers.",
   ])
     assert.deepEqual(free(fine), [], fine)
   const answer = article({
     faq: [{ question: "Is MacWall free?", answer: "Yes. Enjoy it." }],
   })
   assert.equal(blocks(freeClaimProblems(answer, apps)), 1)
+
+  // With no app named, a page that sells MacWall means MacWall. An article's
+  // title may be about any app, so a person reads it.
+  const titled = (page) =>
+    freeClaimProblems({ ...page, title: "Free Live Wallpapers for Mac" }, apps)
+  const selling = article({ kind: "commercial" })
+  assert.equal(blocks(titled(selling)), 1)
+  for (const page of [article(), { ...selling, comparison: true }])
+    assert.deepEqual([blocks(titled(page)), notes(titled(page))], [0, 1])
+
+  // A table cell and a paragraph belong to the app named above them.
+  const under = (name) =>
+    article({
+      sections: [
+        { type: "h2", text: `What ${name} costs` },
+        { type: "p", text: "It is a free download." },
+        {
+          type: "table",
+          columns: ["", name],
+          rows: [["Price", "Free download"]],
+        },
+      ],
+    })
+  assert.equal(blocks(freeClaimProblems(under("MacWall"), apps)), 2)
+  assert.deepEqual(freeClaimProblems(under("Plash"), apps), [])
 })
 
 test("filler and unrecorded tests block", () => {
@@ -393,6 +439,13 @@ test("filler and unrecorded tests block", () => {
     )
   )
   assert.deepEqual([blocks(recorded), notes(recorded) > 0], [0, true])
+  // One sentence can hold the record, full stop in "27.3" included.
+  const oneSentence = testedProblems(
+    withText(
+      "We tried two files on a MacBook Pro M5 with macOS 27.3 on 20 December 2026."
+    )
+  )
+  assert.deepEqual([blocks(oneSentence), notes(oneSentence)], [0, 1])
 })
 
 test("pictures need a file and alt text that says something", () => {

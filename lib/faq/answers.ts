@@ -38,7 +38,7 @@ export type FaqTopic = "price" | "performance" | "wallpapers" | "compatibility"
 export const FAQ_TOPIC_LABELS: Record<FaqTopic, string> = {
   price: "Price and licenses",
   performance: "Battery and performance",
-  wallpapers: "Lock Screen and your own videos",
+  wallpapers: "Wallpapers, sound and the Lock Screen",
   compatibility: "Compatibility and safety",
 }
 
@@ -168,7 +168,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `Prices are set in US dollars, and [pricing](/pricing) shows today's price in your currency.`,
+          text: `The price [depends on your country](/faq#why-macwall-price-differs-by-country). [Pricing](/pricing) shows yours, in your own currency when it can.`,
         },
         { type: "h2", text: "Getting your money back" },
         {
@@ -246,6 +246,42 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       quotesPrice: true,
       publishedAt: PUBLISHED,
       updatedAt: LICENSE_FACTS_UPDATED,
+    },
+    {
+      slug: "why-macwall-price-differs-by-country",
+      topic: "price",
+      question: `Why does the price of ${name} differ by country?`,
+      navLabel: "Price by country",
+      title: `Why Does the ${name} Price Differ by Country?`,
+      description: `${name} sets the price of Pro by country, to suit local prices and incomes. The pricing page shows yours, and you see the total before you pay.`,
+      answer: `${name} sets the price of Pro by country, to suit local prices and incomes. The pricing page shows the price for where you are, in your own currency when it can. The app is the same everywhere: every feature, one payment and free updates. You always see the total before you confirm.`,
+      details: [
+        { type: "h2", text: "Currency, tax and bank fees" },
+        {
+          type: "p",
+          text: `Prices are set in US dollars. [Pricing](/pricing) may show an estimate in your currency, and ${macwall.paymentProcessor} Checkout may charge you in it at its own exchange rate. We don't currently add sales tax, VAT or GST. Your bank may add a fee for a foreign payment ([Terms](/legal/terms#payment)).`,
+        },
+      ],
+      docLinks: [
+        {
+          href: "/pricing",
+          label: `${name} pricing`,
+          description: "Today's price where you are, for any number of Macs.",
+        },
+        {
+          href: "/legal/terms",
+          label: "Terms of Service",
+          description: "How payment, currency and taxes work.",
+        },
+      ],
+      keywords: [
+        "macwall price by country",
+        "macwall price",
+        "macwall local currency",
+      ],
+      quotesPrice: false,
+      publishedAt: APP_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "macwall-refund-policy",
@@ -539,6 +575,58 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       updatedAt: APP_FACTS_UPDATED,
     },
     {
+      slug: "do-live-wallpapers-have-sound",
+      topic: "wallpapers",
+      question: "Do live wallpapers have sound?",
+      navLabel: "Wallpaper sound",
+      title: "Do Live Wallpapers Have Sound on a Mac?",
+      description: `Some do. In ${name}, sound is off until you turn it on, and only a wallpaper whose file has a sound track can play any. Many are silent.`,
+      answer: `Some do, but many are silent. In ${name}, sound is off until you turn it on, and it plays only when the wallpaper's file has a sound track. In a random sample of 145 wallpapers from our catalog, 81 (56%) had none. ${name} remembers your choice for each wallpaper.`,
+      details: [
+        { type: "h2", text: "Turn the sound on or off" },
+        {
+          type: "ul",
+          items: [
+            `Click the speaker in the player bar, or click the ${name} menu bar icon and use the speaker there. It shows only for a wallpaper with sound.`,
+            "Set the level in **Settings → Wallpaper**, under **Sound**. If the wallpaper is silent, the volume is grayed out and a line says so.",
+            "**Mute when other audio plays**, in the same place, silences the wallpaper while music, a call or a video plays in another app.",
+          ],
+        },
+        { type: "h2", text: "Find a wallpaper with sound" },
+        {
+          type: "p",
+          text: `Use the sound filter in Explore. For your own video, keep the sound track when you export it.`,
+        },
+        { type: "h2", text: "Where the number comes from" },
+        {
+          type: "p",
+          text: "We read the file headers of 145 wallpapers picked at random from our catalog on December 26, 2026. For the whole catalog, the share with no sound track is likely between 48% and 64%. The [full counts and method](/blog/live-wallpaper-data) are on the blog.",
+        },
+      ],
+      docLinks: [
+        {
+          href: "/docs/set-a-live-wallpaper",
+          label: "Set a live wallpaper",
+          description:
+            "The player bar and menu bar controls, sound and shortcuts included.",
+        },
+        {
+          href: "/docs/import-your-own-videos",
+          label: "Import your own videos",
+          description:
+            "When to keep a video's sound track and when to strip it.",
+        },
+      ],
+      keywords: [
+        "live wallpaper with sound",
+        "live wallpaper with sound mac",
+        "do live wallpapers have sound",
+      ],
+      quotesPrice: false,
+      publishedAt: APP_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
+    },
+    {
       slug: "live-wallpaper-on-multiple-monitors",
       topic: "wallpapers",
       question: `Does ${name} work with multiple monitors?`,
@@ -745,6 +833,41 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       updatedAt: APP_FACTS_UPDATED,
     },
     {
+      slug: "which-languages-does-macwall-support",
+      topic: "compatibility",
+      question: `Which languages does ${name} support?`,
+      navLabel: "Languages",
+      title: `Which Languages Does ${name} Support?`,
+      description: `English only. ${name}'s menus and settings, this website and email support are all in English. The app still runs on a Mac set to another language.`,
+      answer: `English only. ${name}'s menus and settings, this website and email support are all in English. The app still runs on a Mac set to another language, but its own text stays in English. Our guides use the English names of macOS menus, so the names on your Mac may be different.`,
+      details: [
+        {
+          type: "p",
+          text: `When you write to ${supportLink}, please write in English and include your macOS version and Mac model.`,
+        },
+      ],
+      docLinks: [
+        {
+          href: "/docs/install-macwall",
+          label: `Install ${name}`,
+          description: "Setup steps, with the English menu names.",
+        },
+        {
+          href: "/contact",
+          label: `Contact ${name}`,
+          description: "Email support, in English.",
+        },
+      ],
+      keywords: [
+        "macwall languages",
+        "macwall language support",
+        "macwall english",
+      ],
+      quotesPrice: false,
+      publishedAt: APP_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
+    },
+    {
       slug: "is-macwall-safe",
       topic: "compatibility",
       question: `Is ${name} safe?`,
@@ -805,7 +928,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           type: "ul",
           items: [
             "**Downloading** a wallpaper the first time, in the app or with **Set on Mac** on the web.",
-            "**Activating** a license key.",
+            "**Starting the free trial** and **activating** a license key.",
             `**New wallpapers**: offline, Home and Explore show the catalog ${name} last loaded.`,
             `**Updates**: ${name} looks for new versions while it's open.`,
           ],
@@ -850,7 +973,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: APP_FACTS_UPDATED,
     },
   ]
 

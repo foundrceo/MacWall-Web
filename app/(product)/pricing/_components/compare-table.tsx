@@ -9,6 +9,7 @@ import {
   macwallCatalog,
   macwallImportFormatsLabel,
   macwallLockScreenMacOSVersion,
+  macwallPlaybackModes,
   macwallTrial,
 } from "@/lib/macwall-site"
 import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
@@ -82,6 +83,12 @@ const ROWS: readonly Row[] = [
   {
     feature: "Live Lock Screen and Screen Saver",
     detail: `${macwallLockScreenMacOSVersion} or later`,
+    trial: `For ${macwallTrial.hours} hours`,
+    pro: <Yes />,
+  },
+  {
+    feature: "Depth Effect on the Lock Screen",
+    detail: `${macwallLockScreenMacOSVersion} or later, with ${macwallPlaybackModes.systemWallpaper.setting} playback and the Mac’s own large clock set to Never`,
     trial: `For ${macwallTrial.hours} hours`,
     pro: <Yes />,
   },

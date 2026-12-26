@@ -80,19 +80,61 @@ test("displays of different density show the picture at one physical size", () =
   near(crops[0].y + crops[0].height, crops[1].y + crops[1].height, 1e-6)
 })
 
-test("only MacBooks with a notch get a strip", () => {
-  const strips = Object.fromEntries(
-    macDisplays.map((d) => [d.id, geometry.notchStripHeight(d)])
+const strips = (cutout) =>
+  macDisplays
+    .filter((d) => d.cutout === cutout)
+    .map((d) => [d.id, geometry.notchStripHeight(d)])
+
+test("the notch hider lists the MacBooks with a notch, each with its strip", () => {
+  assert.deepEqual(strips("notch"), [
+    ["macbook-air-13-m5", 64],
+    ["macbook-air-15-m5", 64],
+    ["macbook-pro-14-m5", 74],
+    ["macbook-pro-16-m5", 74],
+  ])
+  // It picks its Macs by cutout: the size alone would let the PROLED ones in.
+  const source = fs.readFileSync(
+    new URL(
+      "../app/(product)/tools/_components/notch-hider.client.tsx",
+      import.meta.url
+    ),
+    "utf8"
   )
-  assert.deepEqual(
-    Object.entries(strips).filter(([, height]) => height > 0),
-    [
-      ["macbook-air-13-m5", 64],
-      ["macbook-air-15-m5", 64],
-      ["macbook-pro-14-m5", 74],
-      ["macbook-pro-16-m5", 74],
-    ]
-  )
+  assert.match(source, /d\.cutout === "notch"/)
+})
+
+test("a collage keeps the top of a Dynamic Island screen clear", () => {
+  assert.deepEqual(strips("dynamic-island"), [
+    ["macbook-pro-14-proled", 96],
+    ["macbook-pro-16-proled", 96],
+  ])
+  for (const [id, height] of strips(undefined)) assert.equal(height, 0, id)
+})
+
+test("the PROLED screens split at their own size beside a monitor", () => {
+  const monitor = {
+    width: 3840,
+    height: 2160,
+    ppi: geometry.ppiOf({ width: 3840, height: 2160 }, 27),
+  }
+  for (const [id, width, height] of [
+    ["macbook-pro-14-proled", 3024, 1986],
+    ["macbook-pro-16-proled", 3472, 2266],
+  ]) {
+    const pro = macDisplays.find((d) => d.id === id)
+    const pair = [pro, monitor]
+    const image = geometry.minimumImage(pair, 0.6, "bottom")
+    const [left, right] = geometry.splitCrops(image, pair, {
+      gapInches: 0.6,
+      align: "bottom",
+      focus: { x: 0.5, y: 0.5 },
+    })
+    // The smallest image gives the MacBook its native pixels, one for one.
+    near(left.width, width, 1)
+    near(left.height, height, 1)
+    near(left.y + left.height, right.y + right.height, 1e-6)
+    near(left.width / (width / pro.ppi), right.width / (3840 / monitor.ppi))
+  }
 })
 
 test("crop loss names the edges that go", () => {
@@ -343,6 +385,8 @@ test("a collage fills the screen under the menu bar, with nothing overlapping", 
   for (const [width, height, top] of [
     [2560, 1664, 64],
     [3024, 1964, 74],
+    [3024, 1986, 96],
+    [3472, 2266, 96],
     [5120, 2880, 0],
   ]) {
     for (const layout of ["even", "large"]) {

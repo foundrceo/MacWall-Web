@@ -120,13 +120,15 @@ export function ComparisonArticle({
         location={LOCATION}
         tone={ctaTone}
         secondary={
-          <Action href="/blog" variant="link" chevron>
-            Read the blog
+          <Action href="/wallpapers" variant="link" chevron>
+            Browse wallpapers
           </Action>
         }
       />
 
-      {sources ? <SourcesBand group={sources} divider={ctaTone === "light"} /> : null}
+      {sources ? (
+        <SourcesBand group={sources} divider={ctaTone === "light"} />
+      ) : null}
     </>
   )
 }

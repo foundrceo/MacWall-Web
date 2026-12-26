@@ -25,6 +25,14 @@
  *
  * Checks (ids):
  *   page             title, description, canonical, OG/Twitter, Markdown twin
+ *   head-tags        exactly one title, description, canonical and robots tag,
+ *                    all before </head> in the HTML as sent
+ *   snippet-limits   no nosnippet or short max-snippet, and no googlebot or
+ *                    bingbot noindex that the robots tag doesn't have
+ *   canonical-header no Link header with a canonical other than the page's
+ *   page-basics      <html lang>, charset, viewport and no meta refresh
+ *   own-urls         no http:// resource and no link to a test host
+ *   faq-visible      every FAQPage question and answer is in the page's text
  *   h1               exactly one <h1> outside <div hidden> (React's
  *                    out-of-line Suspense segments live in those)
  *   duplicates       no two indexable pages share a title, H1 or description
@@ -41,11 +49,20 @@
  *                    regular (pre-sale) MacWall price
  *   redirects        non-canonical URLs answer with exactly one 308 to a 200
  *                    (and an unknown wallpaper is a 404 with no Location)
+ *   soft-404         made-up root, blog and collection URLs answer 404
+ *   host-redirects   http:// and www. end on the page through permanent
+ *                    redirects (production only; more than one is a note)
  *   edge             Markdown negotiation, public asset caching, CDN
  *                    preconnect, byte ranges on the home page's videos
  *   home             homepage title, downloads label, crawlable links, JSON-LD
  *   urls             every sitemap.xml, rss.xml and llms.txt URL on this
  *                    site answers 200 (no 3xx/4xx/5xx)
+ *   internal-links   links in the crawled pages that no list above covers
+ *                    answer 200; a redirect is a note
+ *   robots-txt       plain text, names the sitemap, and lets search and AI
+ *                    search crawlers reach the main pages
+ *   sitemap-files    no duplicate URL, a real <lastmod> on every page, and
+ *                    each file within 50,000 URLs and 50 MB
  *   media            sampled preview videos and thumbnails answer 200/206
  *                    with no `cf-resized: err=` header; an .mp4 on this site
  *                    must answer 206
@@ -53,7 +70,9 @@
  *   catalog-claim    the API total and the sitemap's /wallpaper/ URL count
  *                    are both at least the number in liveCountLabel
  *   sitemap-hygiene  no -moewalls-com / -wallhaven-com slugs and no
- *                    real-person (likeness) detail URLs in the sitemap
+ *                    real-person (likeness) detail URLs in the sitemap,
+ *                    including people named only in the title or tags; those
+ *                    pages answer noindex
  *   ai-text          llms.txt, llms-full.txt and ai-info.md carry no retired
  *                    claims ('Low Power Mode', 'charged in USD')
  *   social-proof     /api/social-proof exposes the downloads line only
@@ -61,14 +80,17 @@
  *   source-phrases   no retired product claims in AI, docs and blog copy
  *   source-dates     productInfoLastReviewedIso >= currentVersionReleasedIso
  *
- * Exits 1 when any check fails.
+ * Exits 1 when any check fails. Notes are printed and never fail.
  */
 
 import { readdirSync, readFileSync, statSync, appendFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { isHtmlOnlyPage } from "../lib/http/markdown-negotiation.ts"
-import { wallpaperSlugHold } from "../lib/seo/wallpaper-indexing.ts"
+import {
+  wallpaperHold,
+  wallpaperSlugHold,
+} from "../lib/seo/wallpaper-indexing.ts"
 
 const args = process.argv.slice(2)
 const origin = (
@@ -145,10 +167,14 @@ const NEVER_FETCH = [/^\/download\/latest/, /^\/api\/installers\//]
 // ---------------------------------------------------------------- reporting
 
 const failures = new Map()
+const notes = []
 const ran = new Set()
 function fail(check, target, message) {
   if (!failures.has(check)) failures.set(check, [])
   failures.get(check).push(target ? `${target}: ${message}` : message)
+}
+function note(check, message) {
+  notes.push(`${check}: ${message}`)
 }
 const enabled = (check) => {
   if (skip.has(check) || (onlyChecks && !onlyChecks.includes(check)))
@@ -169,8 +195,8 @@ function decode(text) {
     .replace(/&nbsp;|&#160;|&#xa0;/gi, " ")
 }
 
-const textOf = (html) =>
-  decode(
+function textOf(html) {
+  return decode(
     html
       .replace(/<!--[\s\S]*?-->/g, "")
       .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ")
@@ -178,6 +204,7 @@ const textOf = (html) =>
   )
     .replace(/\s+/g, " ")
     .trim()
+}
 
 function meta(html, attr, key) {
   const re = new RegExp(`<meta[^>]*${attr}="${key}"[^>]*>`, "i")
@@ -316,6 +343,9 @@ const catalogLabel = catalogLabelOverride ?? sourceLabel
 
 // ------------------------------------------------------------- site inputs
 
+/** Every sitemap file with pages: `{ path, bytes, entries: [{ loc, lastmod }] }`. */
+const sitemapFiles = []
+
 /** Every page URL, following a sitemap index one level down. */
 async function loadSitemap(path = "/sitemap.xml") {
   const res = await request(path)
@@ -327,9 +357,13 @@ async function loadSitemap(path = "/sitemap.xml") {
   if (files.length > 0) {
     return (await Promise.all(files.map((file) => loadSitemap(file)))).flat()
   }
-  return [
-    ...xml.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g),
-  ].map((m) => decode(m[1]).trim())
+  const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].flatMap((m) => {
+    const loc = m[1].match(/<loc>([^<]+)<\/loc>/)?.[1]
+    const lastmod = m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]
+    return loc ? [{ loc: decode(loc).trim(), lastmod: lastmod?.trim() }] : []
+  })
+  sitemapFiles.push({ path, bytes: Buffer.byteLength(xml), entries })
+  return entries.map((entry) => entry.loc)
 }
 
 let sitemapUrls = []
@@ -352,6 +386,7 @@ const pageData = new Map()
 const statusCache = new Map()
 const mediaUrls = new Map() // url -> first page it was seen on
 const ogImages = new Map()
+const pageLinks = new Map() // path on this site -> first page that links to it
 
 function isGalleryHub(path) {
   return (
@@ -381,6 +416,199 @@ function jsonLdBlocks(html, path) {
     }
   }
   return blocks
+}
+
+/** The HTML before and after </head>, without scripts, styles and drawings. */
+function splitHead(html) {
+  const plain = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|template|svg)\b[\s\S]*?<\/\1\s*>/gi, "")
+  const end = plain.search(/<\/head\s*>/i)
+  return end < 0
+    ? { head: "", body: plain }
+    : { head: plain.slice(0, end), body: plain.slice(end) }
+}
+
+/** An attribute of a tag, whatever its order or quotes. */
+function attribute(tag, name) {
+  const m = tag.match(
+    new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i")
+  )
+  return m ? decode(m[1] ?? m[2] ?? m[3] ?? "") : undefined
+}
+
+function tagsOf(html, tag) {
+  return html.match(new RegExp(`<${tag}(?=[\\s/>])[^>]*>`, "gi")) ?? []
+}
+
+/** Crawlers that don't run JavaScript may skip a tag that sits in the body. */
+function headTagProblems(html, noindex) {
+  const { head, body } = splitHead(html)
+  const count = {
+    title: (part) => tagsOf(part, "title").length,
+    description: (part) =>
+      tagsOf(part, "meta").filter(
+        (tag) => attribute(tag, "name")?.toLowerCase() === "description"
+      ).length,
+    canonical: (part) =>
+      tagsOf(part, "link").filter(
+        (tag) => attribute(tag, "rel")?.toLowerCase() === "canonical"
+      ).length,
+    robots: (part) =>
+      tagsOf(part, "meta").filter(
+        (tag) => attribute(tag, "name")?.toLowerCase() === "robots"
+      ).length,
+  }
+  const problems = []
+  const late = []
+  for (const [name, countIn] of Object.entries(count)) {
+    const inHead = countIn(head)
+    const inBody = countIn(body)
+    if (inBody > 0) late.push(name)
+    if (inHead + inBody > 1)
+      problems.push(`${inHead + inBody} ${name} tags, not one`)
+    // No robots tag means "index"; a noindex page needs no canonical.
+    const optional = name === "robots" || (name === "canonical" && noindex)
+    if (inHead + inBody === 0 && !optional) problems.push(`no ${name} tag`)
+  }
+  if (late.length) problems.unshift(`after </head>: ${late.join(", ")}`)
+  return problems
+}
+
+/** Rules that would shorten or remove the page's text in results. */
+function snippetProblems(html, robotsHeader) {
+  const rules = tagsOf(html, "meta").flatMap((tag) => {
+    const name = attribute(tag, "name")?.toLowerCase()
+    return ["robots", "googlebot", "bingbot"].includes(name)
+      ? [{ name, content: attribute(tag, "content") ?? "" }]
+      : []
+  })
+  if (robotsHeader) rules.push({ name: "X-Robots-Tag", content: robotsHeader })
+  const pageNoindex = rules.some(
+    ({ name, content }) => name === "robots" && /noindex|none/i.test(content)
+  )
+  const problems = []
+  for (const { name, content } of rules) {
+    if (/\bnosnippet\b/i.test(content)) problems.push(`${name}: nosnippet`)
+    const limit = content.match(/max-snippet\s*:\s*(-?\d+)/i)?.[1]
+    if (limit !== undefined && Number(limit) >= 0 && Number(limit) < 50)
+      problems.push(`${name}: max-snippet:${limit}`)
+    if (name !== "robots" && !pageNoindex && /noindex|none/i.test(content))
+      problems.push(`${name} says noindex, the robots tag doesn't`)
+  }
+  return problems
+}
+
+function canonicalHeaderProblems(html, linkHeader) {
+  const header = linkHeader
+    ?.split(/,(?=\s*<)/)
+    .find((part) => /rel="?canonical"?/i.test(part))
+    ?.match(/<([^>]+)>/)?.[1]
+  const inPage = link(html, "canonical")
+  return header && header !== inPage
+    ? [`Link header says ${header}, the page ${inPage ?? "nothing"}`]
+    : []
+}
+
+function basicsProblems(html) {
+  const metas = tagsOf(html, "meta")
+  const problems = []
+  if (!attribute(tagsOf(html, "html")[0] ?? "", "lang"))
+    problems.push("no lang on <html>")
+  if (!metas.some((tag) => attribute(tag, "charset")))
+    problems.push("no charset")
+  if (!metas.some((tag) => attribute(tag, "name") === "viewport"))
+    problems.push("no viewport")
+  if (
+    metas.some(
+      (tag) => attribute(tag, "http-equiv")?.toLowerCase() === "refresh"
+    )
+  )
+    problems.push("has a meta refresh")
+  return problems
+}
+
+/** Resources a browser blocks on https, and links to hosts nobody else has. */
+function ownUrlProblems(html) {
+  const { head, body } = splitHead(html)
+  const problems = new Set()
+  for (const tag of `${head}${body}`.match(/<[a-z][^>]*>/gi) ?? [])
+    for (const name of ["href", "src"]) {
+      const url = attribute(tag, name)
+      if (!url || !/^https?:\/\//i.test(url)) continue
+      let target
+      try {
+        target = new URL(url)
+      } catch {
+        problems.add(`unreadable URL ${url}`)
+        continue
+      }
+      // The build under test may itself run on one of these hosts.
+      if (target.host === new URL(origin).host) continue
+      if (
+        /^(localhost|127\.0\.0\.1)$|\.(workers|pages)\.dev$/.test(
+          target.hostname
+        )
+      )
+        problems.add(`test host in ${name}: ${url}`)
+      else if (
+        target.protocol === "http:" &&
+        (!/^<a\b/i.test(tag) || isOwnUrl(url))
+      )
+        problems.add(`http:// in ${name}: ${url}`)
+    }
+  return [...problems]
+}
+
+/** Letters and digits only, so markup and punctuation can't cause a miss. */
+function plainText(text) {
+  return textOf(text)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+}
+
+function faqProblems(html, blocks) {
+  const text = plainText(html)
+  const problems = []
+  for (const block of blocks)
+    walkJson(block, (node) => {
+      if (
+        !node ||
+        typeof node !== "object" ||
+        !typesOf(node).includes("Question")
+      )
+        return
+      const question = String(node.name ?? "")
+      if (!text.includes(plainText(question)))
+        problems.push(`question not on the page: "${question}"`)
+      for (const answer of [node.acceptedAnswer].flat().filter(Boolean)) {
+        // Prices on the page are in the visitor's currency; stop before one.
+        const start = textOf(String(answer.text ?? "")).slice(0, 80)
+        if (!text.includes(plainText(start.split(/[$€£₹]/)[0])))
+          problems.push(`answer not on the page: "${question}"`)
+      }
+    })
+  return problems
+}
+
+/** Paths a visitor's click may change something on, or that aren't pages. */
+function isCheckableLink(path) {
+  return (
+    !NEVER_FETCH.some((re) => re.test(path)) &&
+    !/^\/(?:api|auth|admin|md|_next|cdn-cgi|checkout|open|unsubscribe|activate)(?:[/?]|$)/.test(
+      path
+    )
+  )
+}
+
+function collectLinks(page, html) {
+  const { body } = splitHead(html)
+  for (const tag of tagsOf(body, "a")) {
+    const href = attribute(tag, "href")
+    if (!href || !/^(?:\/|https?:)/.test(href) || !isOwnUrl(href)) continue
+    const path = sitePath(href)
+    if (isCheckableLink(path) && !pageLinks.has(path)) pageLinks.set(path, page)
+  }
 }
 
 function typesOf(node) {
@@ -682,6 +910,22 @@ async function crawl(path) {
     pageData.set(path, checkPageMeta(path, html, []))
   }
 
+  const robotsHeader = res.headers.get("x-robots-tag") ?? ""
+  const { noindex } = pageData.get(path)
+  for (const [check, find] of [
+    ["head-tags", () => headTagProblems(html, noindex)],
+    ["snippet-limits", () => snippetProblems(html, robotsHeader)],
+    [
+      "canonical-header",
+      () => canonicalHeaderProblems(html, res.headers.get("link")),
+    ],
+    ["page-basics", () => basicsProblems(html)],
+    ["own-urls", () => ownUrlProblems(html)],
+    ["faq-visible", () => faqProblems(html, blocks)],
+  ])
+    if (enabled(check)) for (const p of find()) fail(check, path, p)
+  if (enabled("internal-links")) collectLinks(path, html)
+
   const h1s = [...visible.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
     textOf(m[1])
   )
@@ -917,6 +1161,58 @@ if (enabled("redirects")) {
     )
 }
 
+// ------------------------------------------------------- missing pages, hosts
+
+if (enabled("soft-404")) {
+  await pool(
+    [
+      "/does-not-exist-xyz",
+      "/blog/does-not-exist-xyz",
+      "/wallpapers/collections/does-not-exist-xyz",
+    ],
+    async (path) => {
+      const res = await request(path)
+      await res.body?.cancel()
+      if (res.status !== 404)
+        fail("soft-404", path, `HTTP ${res.status} (want 404)`)
+    }
+  )
+}
+
+/** Follows redirects from `start`; `request` never follows them itself. */
+async function redirectChain(start) {
+  const hops = []
+  let url = start
+  while (hops.length < 6) {
+    const res = await request(url)
+    await res.body?.cancel()
+    const location = res.headers.get("location")
+    if (res.status < 300 || res.status >= 400 || !location)
+      return { hops, url, status: res.status }
+    hops.push(res.status)
+    url = new URL(location, url).href
+  }
+  return { hops, url, status: "a redirect loop" }
+}
+
+if (origin === CANONICAL_ORIGIN && enabled("host-redirects")) {
+  const target = `${CANONICAL_ORIGIN}/pricing`
+  for (const host of [
+    "http://macwall.app",
+    "http://www.macwall.app",
+    "https://www.macwall.app",
+  ]) {
+    const start = `${host}/pricing`
+    const { hops, url, status } = await redirectChain(start)
+    if (status !== 200 || url !== target)
+      fail("host-redirects", start, `ends on ${url} (${status})`)
+    else if (hops.some((code) => code !== 301 && code !== 308))
+      fail("host-redirects", start, `${hops.join(", ")}: not all permanent`)
+    else if (hops.length > 1)
+      note("host-redirects", `${start} takes ${hops.length} redirects, not one`)
+  }
+}
+
 // --------------------------------------------------------------------- home
 
 if (enabled("home")) {
@@ -1069,6 +1365,118 @@ if (enabled("urls")) {
   })
 }
 
+if (enabled("internal-links")) {
+  // The sitemap's own URLs are the `urls` check's.
+  const listed = new Set(sitemapPaths)
+  const targets = [...pageLinks].filter(([path]) => !listed.has(path))
+  const checked = sample(targets, 300)
+  if (checked.length < targets.length)
+    note(
+      "internal-links",
+      `requested ${checked.length} of ${targets.length} link targets outside the sitemap`
+    )
+  await pool(checked, async ([path, page]) => {
+    const status = await statusOf(path).catch((e) => String(e))
+    if (status >= 300 && status < 400)
+      note("internal-links", `${page} links to ${path}, which redirects`)
+    else if (status !== 200)
+      fail("internal-links", page, `links to ${path}: HTTP ${status}`)
+  })
+}
+
+// --------------------------------------------------------- robots.txt, sitemap
+
+/** Whether robots.txt lets `bot` fetch `path`: its own group, longest rule. */
+function robotsAllows(text, bot, path) {
+  const groups = []
+  let group
+  let inRules = true
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.replace(/#.*/, "").match(/^\s*([\w-]+)\s*:\s*(.*?)\s*$/)
+    if (!m) continue
+    const [key, value] = [m[1].toLowerCase(), m[2]]
+    if (key === "user-agent") {
+      if (inRules) groups.push((group = { bots: [], rules: [] }))
+      inRules = false
+      group.bots.push(value.toLowerCase())
+    } else if (group && (key === "allow" || key === "disallow")) {
+      inRules = true
+      if (value) group.rules.push({ allow: key === "allow", value })
+    }
+  }
+  const named = groups.filter((g) => g.bots.includes(bot.toLowerCase()))
+  const rules = (
+    named.length ? named : groups.filter((g) => g.bots.includes("*"))
+  ).flatMap((g) => g.rules)
+  const matching = rules.filter(({ value }) => {
+    const pattern = value
+      .replace(/[.+?^{}()|[\]\\]/g, "\\$&")
+      .replace(/\*/g, ".*")
+      .replace(/\$(?!$)/g, "\\$")
+    return new RegExp(`^${pattern}`).test(path)
+  })
+  matching.sort(
+    (a, b) =>
+      b.value.length - a.value.length || Number(b.allow) - Number(a.allow)
+  )
+  return matching[0]?.allow ?? true
+}
+
+if (enabled("robots-txt")) {
+  const res = await request("/robots.txt")
+  const text = await res.text()
+  const type = res.headers.get("content-type") ?? ""
+  if (res.status !== 200 || !/^text\/plain\b/i.test(type))
+    fail("robots-txt", "/robots.txt", `HTTP ${res.status} ${type}`)
+  else {
+    if (!/^sitemap:\s*https:\/\/\S+\/sitemap\.xml\s*$/im.test(text))
+      fail("robots-txt", "/robots.txt", "doesn't name the sitemap")
+    const mainPages = [
+      "/",
+      "/download",
+      "/pricing",
+      "/wallpapers",
+      sitemapPaths.find((path) => /^\/blog\/[^/]+$/.test(path)),
+      detailPaths[0],
+    ].filter(Boolean)
+    for (const bot of [
+      "Googlebot",
+      "Bingbot",
+      "Applebot",
+      "OAI-SearchBot",
+      "PerplexityBot",
+      "Claude-SearchBot",
+    ])
+      for (const path of mainPages)
+        if (!robotsAllows(text, bot, path))
+          fail("robots-txt", "/robots.txt", `keeps ${bot} out of ${path}`)
+  }
+}
+
+function sitemapFileProblems(files, now) {
+  const problems = []
+  const seen = new Set()
+  for (const { path, bytes, entries } of files) {
+    if (entries.length > 50_000)
+      problems.push(`${path}: ${entries.length} URLs, over 50,000`)
+    if (bytes > 50 * 1024 * 1024) problems.push(`${path}: over 50 MB`)
+    for (const { loc, lastmod } of entries) {
+      if (seen.has(loc)) problems.push(`${loc} is listed twice`)
+      seen.add(loc)
+      const time = Date.parse(lastmod ?? "")
+      if (Number.isNaN(time)) problems.push(`${loc}: no readable <lastmod>`)
+      // A day of slack: a date without a time is midnight UTC.
+      else if (time > now + 86_400_000)
+        problems.push(`${loc}: <lastmod> ${lastmod} is in the future`)
+    }
+  }
+  return problems
+}
+
+if (enabled("sitemap-files"))
+  for (const problem of sitemapFileProblems(sitemapFiles, CRAWL_STARTED))
+    fail("sitemap-files", null, problem)
+
 // -------------------------------------------------------------------- media
 
 async function readDimensions(bytes) {
@@ -1209,18 +1617,82 @@ if (enabled("catalog-claim")) {
   }
 }
 
-if (enabled("sitemap-hygiene")) {
-  for (const path of detailPaths) {
+/** Every public wallpaper as `{ path, name, tags, category }`. */
+async function catalogRecords() {
+  const json = async (path) => {
+    const res = await request(path)
+    if (res.status === 200) return res.json()
+    await res.body?.cancel()
+    throw new Error(`${path} HTTP ${res.status}`)
+  }
+  const list = (page) => json(`/api/wallpapers?limit=60&page=${page}`)
+  const [{ byId }, first] = await Promise.all([
+    json("/api/catalog/paths"),
+    list(1),
+  ])
+  const rest = Array.from(
+    { length: Math.ceil(first.total / first.limit) - 1 },
+    (_, i) => i + 2
+  )
+  const pagesOfRecords = [first, ...(await pool(rest, list))]
+  const records = pagesOfRecords
+    .flatMap((page) => page.wallpapers)
+    .flatMap((record) =>
+      byId[record.id] ? [{ ...record, path: byId[record.id] }] : []
+    )
+  // Uploads during the crawl may shift a page, but a short list hides people.
+  if (!(records.length >= first.total * 0.95))
+    throw new Error(`${records.length} of ${first.total} records read`)
+  return records
+}
+
+/** Holds by path; the record also shows people the URL doesn't name. */
+function heldPaths(paths, records) {
+  const held = new Map()
+  for (const path of paths) {
     const hold = wallpaperSlugHold(path.split("/").pop())
-    if (hold === "source")
-      fail("sitemap-hygiene", path, "scraped-source slug in the sitemap")
-    if (hold === "likeness")
+    if (hold) held.set(path, hold)
+  }
+  for (const record of records) {
+    const hold = wallpaperHold(record.path.split("/").pop(), record)
+    if (hold) held.set(record.path, hold)
+  }
+  return held
+}
+
+if (enabled("sitemap-hygiene")) {
+  let records = []
+  try {
+    records = await catalogRecords()
+  } catch (error) {
+    fail("sitemap-hygiene", "catalog", `titles not checked: ${error.message}`)
+  }
+  const held = heldPaths(detailPaths, records)
+  const listed = new Set(detailPaths)
+  for (const [path, hold] of held)
+    if (listed.has(path))
       fail(
         "sitemap-hygiene",
         path,
-        "real-person (likeness) wallpaper in the sitemap"
+        hold === "source"
+          ? "scraped-source slug in the sitemap"
+          : "real-person (likeness) wallpaper in the sitemap"
       )
-  }
+  // The pages most easily missed: nothing in the URL says who is shown.
+  const byRecord = [...held.keys()].filter(
+    (path) => !wallpaperSlugHold(path.split("/").pop())
+  )
+  await pool(byRecord.slice(0, 20), async (path) => {
+    const res = await request(path)
+    const html = await res.text()
+    if (
+      res.status === 200 &&
+      !/noindex/i.test(
+        `${meta(html, "name", "robots")} ${res.headers.get("x-robots-tag")}`
+      )
+    )
+      fail("sitemap-hygiene", path, "real-person wallpaper without noindex")
+  })
 }
 
 if (enabled("ai-text")) {
@@ -1392,6 +1864,13 @@ for (const [check, list] of failures) {
   for (const item of shown) console.log(`  - ${item}`)
   if (shown.length < list.length)
     console.log(`  … ${list.length - shown.length} more`)
+}
+if (notes.length) {
+  console.log(`\nNotes (${notes.length})`)
+  const shown = detailLimit > 0 ? notes.slice(0, detailLimit) : notes
+  for (const item of shown) console.log(`  - ${item}`)
+  if (shown.length < notes.length)
+    console.log(`  … ${notes.length - shown.length} more`)
 }
 console.log(`\n${lines.join("\n")}`)
 console.log(

@@ -30,13 +30,18 @@ import {
  * `/docs` answers *how to use MacWall*; `/blog` explains concepts and
  * covers comparisons and news.
  *
- * Every product fact here matches the shipped app (4.3.2) and comes from the
+ * Every product fact here matches the shipped app (4.5.0) and comes from the
  * constants in lib/macwall-site.ts where one exists. Give a page a new
  * `updatedAt` only when its own text changes.
  */
 
 export type DocsSectionId =
-  "getting-started" | "wallpapers" | "pro" | "troubleshooting" | "developers"
+  | "getting-started"
+  | "wallpapers"
+  | "music"
+  | "pro"
+  | "troubleshooting"
+  | "developers"
 
 export type DocsPage = SeoContentPage & {
   section: DocsSectionId
@@ -52,6 +57,7 @@ export type DocsPage = SeoContentPage & {
 export const DOCS_SECTION_LABELS: Record<DocsSectionId, string> = {
   "getting-started": "Getting started",
   wallpapers: "Wallpapers",
+  music: "Music and Notch Hub",
   pro: "Pro & licensing",
   troubleshooting: "Troubleshooting",
   developers: "Developers",
@@ -60,6 +66,7 @@ export const DOCS_SECTION_LABELS: Record<DocsSectionId, string> = {
 export const DOCS_SECTION_ORDER: readonly DocsSectionId[] = [
   "getting-started",
   "wallpapers",
+  "music",
   "pro",
   "troubleshooting",
   "developers",
@@ -77,6 +84,20 @@ const playbackPath = macwallPlaybackModes.settingsPath
 const systemPlaybackCpuSentence = `${systemPlayback.cpu.charAt(0).toUpperCase()}${systemPlayback.cpu.slice(1)}.`
 const power = macwallBatteryPolicy
 const supportLink = `[${macwall.supportEmail}](mailto:${macwall.supportEmail})`
+
+/** Apple's pages on the permission macOS 27.3 split in two. */
+const macOS273ReleaseNotes: PageSource = {
+  name: "macOS 27.3 Release Notes",
+  url: "https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes",
+  publisher: "Apple Developer",
+  accessed: "2026-12-26",
+}
+const appProtectionOverride: PageSource = {
+  name: "If an app asks for Full Disk Access or System & App Protection Override on your Mac",
+  url: "https://support.apple.com/en-us/149699",
+  publisher: "Apple Support",
+  accessed: "2026-12-26",
+}
 
 /** Appends the page's Sources list to its sections. */
 function doc(page: DocsPage): DocsPage {
@@ -140,9 +161,34 @@ export const docsPages: DocsPage[] = [
         items: [
           `**Setting a wallpaper** requires no ${macwallPermissions.never.join(", no ")}. Review optional access in **Settings → Privacy & Permissions**.`,
           "**Music** uses Automation to read and control Apple Music or Spotify. System Audio Recording lets the [music visualizer](/blog/music-visualizer-mac) react to sound. It does not save audio or capture your screen. Music can also follow other apps that report what they play to macOS, such as a browser.",
-          "The [Notch Hub](/blog/macbook-notch-external-monitor) uses Accessibility for system popups. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt. To-Do uses Reminders, and Copy Text uses Screen Recording to read the words in the area you select. Everything is read on your Mac.",
+          "The [Notch Hub](/docs/notch-hub) uses Accessibility for system popups, such as the volume. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt. To-Do uses Reminders, and Copy Text uses Screen Recording to read the words in the area you select. Everything is read on your Mac.",
           "**Notifications and Open MacWall at login (optional)**: change them any time in MacWall → **Settings → General**.",
         ],
+      },
+      {
+        type: "h2",
+        id: "accessibility-page",
+        text: "Where to find Accessibility in System Settings",
+      },
+      {
+        type: "p",
+        text: `macOS 27 renamed this page, and macOS 27.3 [split it in two](${macOS273ReleaseNotes.url}). Open **System Settings → Privacy & Security**, then the page for your version:`,
+      },
+      {
+        type: "table",
+        columns: ["Your macOS", "Page to open"],
+        rows: [
+          ["macOS 15 and 26", "**Accessibility**"],
+          ["macOS 27, before 27.3", "**Device Control and Data Access**"],
+          [
+            "macOS 27.3 and later",
+            "**System & App Protection Override**. The page called Accessibility is now for assistive apps.",
+          ],
+        ],
+      },
+      {
+        type: "p",
+        text: "Access you already gave MacWall stays on after the update. MacWall 4.5.0 calls this permission Accessibility on every version of macOS.",
       },
       { type: "h2", text: "Updates" },
       {
@@ -169,7 +215,12 @@ export const docsPages: DocsPage[] = [
           "In the MacWall folder inside ~/Library/Application Support. Settings → Storage & Reset shows how much space it uses. See [Uninstall MacWall](/docs/uninstall-macwall) to remove it.",
       },
     ],
-    sources: [appleSources.macOS27Compatibility, appleSources.findMacOSVersion],
+    sources: [
+      appleSources.macOS27Compatibility,
+      appleSources.findMacOSVersion,
+      macOS273ReleaseNotes,
+      appProtectionOverride,
+    ],
   }),
 
   doc({
@@ -188,7 +239,7 @@ export const docsPages: DocsPage[] = [
       "quit macwall",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -203,7 +254,7 @@ export const docsPages: DocsPage[] = [
           "**Sound**: turns the wallpaper's sound on or off. Only wallpapers with sound play audio.",
           "**Speed**: from 0.5× to 2×.",
           "**Favorites**: click one to set it.",
-          "**Six switches** you choose in Settings → General → Menu bar switches. New Macs start with Notch Hub, Edge Glow, Floating Lyrics, Shuffle, Pause on Battery and Keep Awake.",
+          "**Six switches** you choose in Settings → General → Menu bar switches. New Macs start with Notch Hub, Edge Glow, Floating Lyrics, Shuffle, Pause on Battery and Keep Awake. What the first one turns on is in [Set up the Notch Hub](/docs/notch-hub).",
           "**Displays**, with more than one connected: what plays on each.",
           "**Open MacWall** and the **⋯** menu: Open Music, Keyboard Shortcuts, Settings and Quit MacWall.",
         ],
@@ -211,7 +262,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Music and lyrics" },
       {
         type: "p",
-        text: "While music plays, **Show on desktop** puts your song and its words behind your windows. To see [synced lyrics over apps or in the menu bar](/blog/spotify-apple-music-lyrics-mac), open **Settings → Music**. For songs without a timed match, you can [create an LRC file](/blog/create-lrc-file-mac) in the Lyrics Editor.",
+        text: "While music plays, **Show on desktop** puts your song and its words behind your windows. To see [synced lyrics over apps or in the menu bar](/blog/spotify-apple-music-lyrics-mac), open **Settings → Music**. For songs without a timed match, you can [create an LRC file](/blog/create-lrc-file-mac) in the Lyrics Editor. Scenes, lyric styles and permissions are in [Music, lyrics and Edge Glow](/docs/music-lyrics-edge-glow).",
       },
       { type: "h2", text: "Good to know" },
       {
@@ -368,6 +419,11 @@ export const docsPages: DocsPage[] = [
         type: "p",
         text: `Use **Add Wallpaper → Private** to turn a video on your Mac into a live wallpaper. The file stays on your Mac. ${macwallTrial.imports}`,
       },
+      { type: "h2", text: "Do you need to convert it first?" },
+      {
+        type: "p",
+        text: `Usually not. ${macwallImportFormatsLabel} files go straight in, and MacWall converts ProRes for you. Convert WebM, MKV and AVI files to MP4 first. If a video uses AV1 or VP9, export it as H.264 or HEVC, because not every Mac can read those.`,
+      },
       { type: "h2", text: "Add a video" },
       {
         type: "ol",
@@ -382,7 +438,8 @@ export const docsPages: DocsPage[] = [
         type: "ul",
         items: [
           `**${macwallImportFormatsLabel}** with H.264 or HEVC inside, the best choice: both decode on Apple's media hardware.`,
-          "**ProRes, AV1 or VP9 inside**: MacWall converts these when you set them, and the wallpaper can look black until that finishes. Export H.264 or HEVC instead.",
+          "**ProRes inside**: MacWall makes an HEVC or H.264 copy when you set the wallpaper. That takes a while with a large file.",
+          "**AV1 or VP9 inside**: MacWall can convert these only if your Mac can read them. An M1 or M2 has no AV1 decoder, for example. If MacWall says your Mac can't play the format, export the video as H.264 or HEVC.",
           "**JPG, PNG and HEIC** pictures work under Private. MacWall turns each into a three-second loop of the same frame. To keep an animated GIF moving, [convert the GIF to MP4](/tools/gif-to-video-wallpaper) first.",
         ],
       },
@@ -593,6 +650,366 @@ export const docsPages: DocsPage[] = [
   }),
 
   doc({
+    section: "music",
+    navLabel: "Music, lyrics and Edge Glow",
+    slug: "music-lyrics-edge-glow",
+    pathname: "/docs/music-lyrics-edge-glow",
+    title: "Set Up Music, Lyrics & Edge Glow",
+    headline: "Set up music, lyrics and Edge Glow",
+    description:
+      "Show the playing song on your Mac desktop: choose one of 8 scenes and 21 lyric styles, decide where lyrics show, turn on Edge Glow and check permissions.",
+    keywords: [
+      "macwall music",
+      "macwall lyrics",
+      "macwall edge glow",
+      "macwall lyric styles",
+    ],
+    publishedAt: "2026-12-26",
+    updatedAt: "2026-12-26",
+    sections: [
+      {
+        type: "p",
+        text: "Open **Music** in MacWall, pick a look and click **Show on Desktop**. Play a song, and its cover and lyrics appear behind your windows. Edge Glow, floating lyrics and Lock Screen music are separate switches. All of them are off until you turn them on, and all are part of the trial and Pro.",
+      },
+      { type: "h2", text: "Show the song on your desktop" },
+      {
+        type: "ol",
+        items: [
+          "Open MacWall and click **Music**. The preview at the top plays MacWall's own song.",
+          "Pick a card under **Scenes** and one under **All Styles**. Each click applies at once.",
+          "Click **Show on Desktop**. The button changes to **On Your Desktop**.",
+          "Play a song in Apple Music, Spotify or another app. If macOS asks whether MacWall can control Music or Spotify, allow it.",
+        ],
+      },
+      {
+        type: "p",
+        text: "When you pause, the scene stays for about a minute, then your wallpaper comes back. To turn it off, click **On Your Desktop** again: it reads **Turn Off** under the pointer. If it doesn't leave, see [Music wallpaper stuck](/blog/music-wallpaper-stuck-mac).",
+      },
+      { type: "h2", text: "Choose a scene" },
+      {
+        type: "table",
+        columns: ["Scene", "What you see"],
+        rows: [
+          [
+            "Sleeve (the default)",
+            "The record slides out of its sleeve and spins",
+          ],
+          ["Melt", "The cover fills one side and melts into its own colors"],
+          ["Full Cover", "The cover fills the whole screen"],
+          ["Cover", "The cover on its own colors, with the words beside it"],
+          ["Colors", "Only the cover's colors, drifting slowly"],
+          ["Turntable", "A record player"],
+          ["Big Record", "One huge record turning at the edge of the screen"],
+          ["My Wallpaper", "Your own wallpaper, with only the words added"],
+        ],
+      },
+      {
+        type: "p",
+        text: "**Background**, at the top of the Music page, changes what moves behind the scene. There are eight: Silk, Swirl, Folds, Sails, Aurora, Mosaic, Letters and Soft Light. Their colors come from the cover, or from a set you pick. You won't see a background with My Wallpaper, or with a scene that covers the screen.",
+      },
+      { type: "h2", text: "Choose a lyric style" },
+      {
+        type: "p",
+        text: "There are 21 styles: Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars, Vine, Web, Chat, Receipts, Alerts, Map, Neon, Rise, Liquid, Decode, Hop, Glitch, Shine and Split Flap. Choose **No Lyrics** to show the scene without words. **Size**, **Font** and **Colors** at the top of the page change how the words look.",
+      },
+      { type: "h2", text: "Where lyrics can show" },
+      {
+        type: "table",
+        columns: ["Place", "How to turn it on"],
+        rows: [
+          [
+            "On the desktop, behind your windows",
+            "**Show on Desktop** on the Music page",
+          ],
+          [
+            "Over your apps",
+            "**Settings → Music → Floating lyrics window**. Turn on **Let clicks pass through it** to click what's underneath.",
+          ],
+          [
+            "In the menu bar",
+            "**Settings → Music → Lyric line in the menu bar**",
+          ],
+          [
+            "On the Lock Screen",
+            "The lock button on the Music page, or **Settings → Lock Screen → Music on the Lock Screen**",
+          ],
+          [
+            "In the Notch Hub",
+            "On Home, under the song. [Set up the Notch Hub](/docs/notch-hub)",
+          ],
+          [
+            "As a full page",
+            "The **…** menu on the Music page, then **Read Lyrics**",
+          ],
+        ],
+      },
+      { type: "h3", text: "If the words are missing, wrong or late" },
+      {
+        type: "ul",
+        items: [
+          "**Missing**: not every song has synced lyrics. While the song plays, open the **…** menu on the Music page, then **Fix Lyrics**. Choose **Look Again**, or **Add Lyrics File…** to use your own. You can also [create an LRC file](/blog/create-lrc-file-mac).",
+          "**Wrong song**: choose **Choose Different Lyrics…** in the same **Fix Lyrics** menu.",
+          "**Early or late**: press **⌥⌘[** to move the words earlier, or **⌥⌘]** to move them later. **Timing for every song**, in Settings → Music → More options, shifts all of them.",
+        ],
+      },
+      {
+        type: "p",
+        text: "MacWall uses your own lyrics first, then looks online at [LRCLIB](https://lrclib.net). It sends the song's title and artist, and for Apple Music and Spotify the album and length too. To stop that, set **Where lyrics come from** to **Only on this Mac** in Settings → Music → More options.",
+      },
+      { type: "h2", text: "Turn on Edge Glow" },
+      {
+        type: "p",
+        text: "**Edge Glow** draws a band of light around your screen in the cover's colors while music plays. Click its round button on the Music page, or turn it on in **Settings → Music**. It works with or without a music scene.",
+      },
+      {
+        type: "ul",
+        items: [
+          "**Look**: click **Glow** at the top of the Music page and choose Glow, Comet, Spectrum or Aurora.",
+          "**Place**: **Over Everything** keeps the light in front of your apps. **Desktop Only** keeps it behind your windows.",
+          "**Strength**: **Beat sensitivity** in Settings → Music → More options sets how strongly it reacts.",
+          "**Flashing**: **Limit flashing** is on by default and keeps flashes to three a second at most.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The light needs System Audio Recording to follow the beat. Without it, the light drifts on its own, and Spectrum stays a still line. More tuning steps are in [audio-reactive wallpaper](/blog/audio-reactive-wallpaper-mac).",
+      },
+      { type: "h2", text: "Permissions" },
+      {
+        type: "table",
+        columns: ["Permission", "What it is for"],
+        rows: [
+          [
+            "Automation",
+            "Reading and controlling the song in Apple Music or Spotify. macOS asks once for each app.",
+          ],
+          [
+            "System Audio Recording",
+            "Following the beat. Nothing is saved, and your screen is not captured.",
+          ],
+          [
+            "None",
+            "**Other apps**, such as a browser or Podcasts. Turn it on or off in Settings → Music.",
+          ],
+        ],
+      },
+      {
+        type: "p",
+        text: "Clicked Don't Allow? Open **Settings → Privacy & Permissions** in MacWall to see what is missing. In System Settings, Automation is under Privacy & Security.",
+      },
+      { type: "h2", text: "What works on macOS 15 and macOS 26" },
+      {
+        type: "ul",
+        items: [
+          "**macOS 15 and later**: every scene and lyric style, floating lyrics, the menu bar line, Edge Glow and music on the Lock Screen.",
+          `**${macwallLockScreenMacOSVersion} and later**: a translation under each lyric line, and ${systemPlayback.setting} playback, which puts Lock Screen music behind the Mac's own clock. On macOS 15, MacWall shows the time there itself.`,
+        ],
+      },
+      {
+        type: "p",
+        text: "MacWall has to be open for any of this. More about [music on the Lock Screen](/docs/live-lock-screen-and-screen-saver).",
+      },
+    ],
+    faq: [
+      {
+        question: "Do the scenes move to the beat?",
+        answer:
+          "No. Scenes follow the song, its cover and its words. Edge Glow follows the beat, and moving backgrounds can too when Move with the Beat is on.",
+      },
+      {
+        question: "Which music apps work with MacWall?",
+        answer:
+          "Apple Music, Spotify, and other apps that tell macOS what they play, such as a browser or Podcasts. If several play at once, choose one under When several play in Settings → Music.",
+      },
+      {
+        question: "Are music and lyrics included in the trial?",
+        answer: `Yes. The ${macwallTrial.hours}-hour trial opens music, lyrics and Edge Glow. After it, they need Pro.`,
+      },
+    ],
+  }),
+
+  doc({
+    section: "music",
+    navLabel: "Notch Hub",
+    slug: "notch-hub",
+    pathname: "/docs/notch-hub",
+    title: "Set Up the MacWall Notch Hub",
+    headline: "Set up the Notch Hub",
+    description:
+      "Turn on the MacWall Notch Hub, pin the pages you use, choose its displays and stop it opening by accident. All 14 pages with the permission each one needs.",
+    keywords: [
+      "macwall notch hub",
+      "macwall notch",
+      "mac notch app settings",
+      "turn off notch hub",
+    ],
+    publishedAt: "2026-12-26",
+    updatedAt: "2026-12-26",
+    sections: [
+      {
+        type: "p",
+        text: "Open **Settings → Notch Hub** in MacWall and turn on **Notch Hub**. Move the pointer to the notch and the hub opens, with your music on Home and a place for files on Shelf. It is off on a new install. It is part of the trial and Pro, and works on Macs without a notch too.",
+      },
+      { type: "h2", text: "Pin the pages you use" },
+      {
+        type: "p",
+        text: "The bar under the open hub starts with **Home**, **Shelf** and **More**. Everything else waits in More.",
+      },
+      {
+        type: "ol",
+        items: [
+          "Right-click the notch and choose **Edit Bar…**, or open **More** and click **Edit**.",
+          "Click a page or shortcut to pin it, and click it again to unpin it. Home always stays.",
+          "To change the order, use **Pinned pages** and **Pinned shortcuts** in **Settings → Notch Hub**.",
+        ],
+      },
+      { type: "h2", text: "All 14 pages" },
+      {
+        type: "table",
+        columns: ["Page", "What it does", "Starts in", "Permission"],
+        rows: [
+          [
+            "Home",
+            "Player and lyrics for the playing song",
+            "The bar",
+            "Automation, for Apple Music or Spotify",
+          ],
+          [
+            "Shelf",
+            "Holds up to 50 files, links, images and bits of text",
+            "The bar",
+            "None",
+          ],
+          [
+            "Clipboard",
+            "Your last 20 copies. History is off until you turn it on.",
+            "More",
+            "None",
+          ],
+          [
+            "Mirror",
+            "Shows your camera while the page is open",
+            "More",
+            "Camera",
+          ],
+          ["Note", "One plain-text note, saved on this Mac", "More", "None"],
+          [
+            "System",
+            "Processor, memory, storage, network and batteries",
+            "More",
+            "None",
+          ],
+          [
+            "To-Do",
+            "Reminders that are overdue, due today or without a date",
+            "More",
+            "Reminders",
+          ],
+          [
+            "Launcher",
+            "Opens apps, files, folders and Shortcuts",
+            "More",
+            "None",
+          ],
+          [
+            "Colors",
+            "Picks a color from the screen and keeps the last 12",
+            "More",
+            "None",
+          ],
+          [
+            "Drives",
+            "Ejects drives, memory cards and disk images",
+            "More",
+            "None",
+          ],
+          [
+            "Prompter",
+            "Scrolls a script at the top of the screen",
+            "More",
+            "None",
+          ],
+          [
+            "Calendar",
+            "Your next event. Its shortcut is called **Next event**.",
+            "More",
+            "Calendars",
+          ],
+          [
+            "Weather",
+            "The weather where you are, or in a place you type",
+            "More",
+            "None if you type a place; otherwise Location Services",
+          ],
+          [
+            "Timer",
+            "A timer from 1 minute to 8 hours, or Pomodoro rounds",
+            "More",
+            "None; Notifications are optional",
+          ],
+        ],
+      },
+      {
+        type: "p",
+        text: "More also has two tools. **Keep Awake** stops your Mac from sleeping, for a set time or until you turn it off. You can also right-click the notch and choose **Keep Mac Awake**. **Copy Text** reads the words in an area of the screen you select, and needs Screen Recording.",
+      },
+      { type: "h2", text: "Choose where it shows" },
+      {
+        type: "ul",
+        items: [
+          "**Displays**: the display with the notch (the default), your main display, or all of them.",
+          "**Displays without a notch**: a floating pill (the default), a notch shape, or off.",
+        ],
+      },
+      {
+        type: "p",
+        text: "For a closed lid or a desk with several screens, see [the Notch Hub on an external monitor](/blog/macbook-notch-external-monitor).",
+      },
+      { type: "h2", text: "Stop it opening by accident" },
+      {
+        type: "ul",
+        items: [
+          "Set **Open with** to **Click**. The default is **Hover**; a click always works.",
+          "Keep **Pause while typing** on, under **More options**. The hub then doesn't open on hover while you type.",
+          "Keep **Hide in full-screen apps** on. Both are on by default.",
+        ],
+      },
+      { type: "h2", text: "Volume, brightness and other popups" },
+      {
+        type: "p",
+        text: "**System popups** can show the volume, screen brightness, keyboard backlight and Caps Lock in the notch. They need the Accessibility permission, and Caps Lock also needs one of the other popups on. Until you allow it, macOS shows its own popups. Brightness and keyboard backlight are off until you turn them on. System Settings calls that page something else on macOS 27: [find it for your version](/docs/install-macwall#accessibility-page).",
+      },
+      {
+        type: "p",
+        text: "Download alerts are off by default and need access to your Downloads folder. MacWall asks for a permission only when you turn on something that uses it. Review them all in **Settings → Privacy & Permissions**.",
+      },
+      { type: "h2", text: "Turn it off" },
+      {
+        type: "p",
+        text: "Turn off **Notch Hub** at the top of **Settings → Notch Hub**. You can also use its switch in [the menu bar window](/docs/menu-bar-controls). Your music and wallpapers keep playing.",
+      },
+    ],
+    faq: [
+      {
+        question: "Does the Notch Hub work on a Mac without a notch?",
+        answer:
+          "Yes. It shows as a floating pill at the top of the screen. In Settings → Notch Hub, Displays without a notch changes it to a notch shape or turns it off there.",
+      },
+      {
+        question: "Does the clipboard page save passwords?",
+        answer:
+          "It skips copies from common password managers and anything an app marks as hidden. The history is off until you turn it on, and it stays in memory, not in a file.",
+      },
+      {
+        question:
+          "Why doesn't the hub open when I move the pointer to the notch?",
+        answer:
+          "Open with may be set to Click, or the hub may be waiting because you are typing or using a full-screen app. Leave the full-screen app or click the notch, then check those settings in Settings → Notch Hub. With no music playing, Open the hub with nothing playing must also be on, under Closed notch.",
+      },
+    ],
+  }),
+
+  doc({
     section: "pro",
     navLabel: "License and activation",
     slug: "license-and-activation",
@@ -709,7 +1126,7 @@ export const docsPages: DocsPage[] = [
           "**Displays asleep**: always. Nothing decodes while the displays sleep.",
           `**Screen locked**: with ${appPlayback.setting} playback the desktop stops while the Mac is locked. With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you choose **Desktop only** in Settings → Lock Screen → Wallpaper moves.`,
           `**${power.pauseOnBattery.label}** (off by default): since 4.1.0 it ${power.pauseOnBattery.detail}, even while MacWall is closed. Pressing Play overrides it until you plug in or unplug again. Through 4.0.9 it acted only in Low Power Mode or at the low-battery warning.`,
-          `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}. With ${systemPlayback.setting} playback the wallpaper shows at most 30 frames a second. With ${appPlayback.setting} playback the picture is scaled to at most 1,920 pixels on its long edge. It's not needed while ${power.pauseOnBattery.label} is on, since the wallpaper is already paused then.`,
+          `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}. It also applies in [Low Power Mode](#low-power-mode). With ${systemPlayback.setting} playback the wallpaper shows at most 30 frames a second. With ${appPlayback.setting} playback the picture is scaled to at most 1,920 pixels on its long edge. It's not needed while ${power.pauseOnBattery.label} is on, since the wallpaper is already paused then.`,
           `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}, then plays again when the load drops.`,
         ],
       },
@@ -720,6 +1137,15 @@ export const docsPages: DocsPage[] = [
       {
         type: "p",
         text: `Find playback pause settings in ${power.settingsPath} and Lock Screen motion in Settings → Lock Screen. Automatic pauses hold the last frame and resume playback when the pause condition clears.`,
+      },
+      { type: "h2", id: "low-power-mode", text: "In Low Power Mode" },
+      {
+        type: "p",
+        text: `Low Power Mode doesn't pause your wallpaper by itself. To make the wallpaper lighter while it's on, turn on **${power.lowerQualityOnBattery.label}** in ${power.settingsPath}. It is off by default. Once on, it applies on battery and in Low Power Mode, even while your Mac is plugged in.`,
+      },
+      {
+        type: "p",
+        text: `**${power.pauseOnBattery.label}** is different: it follows the power cable, not Low Power Mode.`,
       },
       { type: "h2", text: "Playback mode and CPU" },
       {
@@ -749,7 +1175,7 @@ export const docsPages: DocsPage[] = [
         type: "ul",
         items: [
           "**Check the source video.** A 60 fps 8K import costs far more to decode than a 4K 30 fps loop. Re-encode using the guidance in [Import your own videos](/docs/import-your-own-videos).",
-          "**Check the codec.** H.264 and HEVC decode in hardware. AV1 needs a recent Apple silicon Mac, and ProRes or VP9 imports are converted first.",
+          "**Check the codec.** H.264 and HEVC decode in hardware. MacWall converts ProRes first. Not every Mac can read AV1 or VP9, so export those as H.264 or HEVC.",
           `**Count displays.** With ${systemPlayback.setting} playback, displays showing the same video share one player, so only a display with its own wallpaper adds decode work. With ${appPlayback.setting} playback, each display has its own player. Several 4K displays with different loops cost more than one.`,
           "**Check memory too.** [How much RAM a live wallpaper uses](/blog/live-wallpaper-memory-mac) shows how to measure it on your Mac.",
           "**Quit other wallpaper apps.** On macOS 26 there is one system wallpaper, and another app setting its own replaces MacWall's.",
@@ -763,7 +1189,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Does MacWall pause in Low Power Mode?",
-        answer: `Not by itself since 4.1.0. Turn on ${power.pauseOnBattery.label} to hold the frame whenever your Mac is unplugged, which covers Low Power Mode on battery. ${power.lowerQualityOnBattery.label} also decodes less in Low Power Mode.`,
+        answer: `Not by itself since 4.1.0. Turn on ${power.pauseOnBattery.label} to hold the frame whenever your Mac is unplugged, whether or not Low Power Mode is on. To keep it moving but decode less, turn on ${power.lowerQualityOnBattery.label}: it also applies in Low Power Mode, even while plugged in.`,
       },
       {
         question: "Does MacWall run when the lid is closed?",
@@ -790,7 +1216,7 @@ export const docsPages: DocsPage[] = [
     title: "MacWall Troubleshooting",
     headline: "Fix the most common MacWall issues",
     description:
-      "Wallpaper not showing, playback stuck on one frame, downloads failing, black screen after a macOS update, with the fix for each.",
+      "Wallpaper not showing, stuck on one frame, black after a macOS update, failed downloads or a missing Depth Effect clock, with the fix for each.",
     keywords: [
       "macwall not working",
       "live wallpaper not showing mac",
@@ -837,7 +1263,7 @@ export const docsPages: DocsPage[] = [
         items: [
           "Update MacWall first. [/download](/download) always serves the current build, and wallpaper behavior changes between macOS releases.",
           "Make sure MacWall is running (its icon is in the menu bar), then click **Set Wallpaper** again.",
-          "Your own ProRes, AV1 or VP9 video can stay black while MacWall converts it. Give it a moment, or re-export it as H.264 or HEVC.",
+          "Your own ProRes video can stay black while MacWall converts it, so give it a moment. If the video uses AV1 or VP9, export it as H.264 or HEVC: not every Mac can read those.",
           "If the desktop stays black, restart your Mac and set the wallpaper again.",
         ],
       },
@@ -849,6 +1275,32 @@ export const docsPages: DocsPage[] = [
       {
         type: "p",
         text: "Lock Screen playback needs Pro (or the trial) and macOS 26 or later. The full checklist is in [Live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
+      },
+      {
+        type: "h2",
+        id: "depth-effect",
+        text: "The Depth Effect clock doesn't show, or stays in front",
+      },
+      {
+        type: "p",
+        text: `If you see only your Mac's own clock, macOS is still showing it in place of MacWall's. Check these in order:`,
+      },
+      {
+        type: "ol",
+        items: [
+          "In System Settings → Wallpaper, open **Clock Appearance** and set **Show large clock** to **Never**.",
+          `In MacWall, make sure ${playbackPath} is set to **${systemPlayback.setting}**. Depth Effect doesn't show with ${appPlayback.setting} playback, and it needs ${macwallLockScreenMacOSVersion} or later.`,
+          "Check that **Depth Effect** is on in **Settings → Lock Screen**. It is off until you turn it on, and needs Pro or the trial.",
+          "Lock your Mac (**Control-Command-Q**) and look again.",
+        ],
+      },
+      {
+        type: "p",
+        text: "If the clock shows but nothing stands in front of it, read the line under **Clock** in the same settings. When a wallpaper has no clear subject, the clock stays in front, so try one with a single person, animal or car. If MacWall says the subject couldn't be found, click **Customize…** to try again.",
+      },
+      {
+        type: "p",
+        text: "No clock at all? Depth Effect is off while **Show large clock** is still set to Never. Turn either one back on. The full setup is in [Put the clock behind your wallpaper's subject](/docs/live-lock-screen-and-screen-saver#depth-effect).",
       },
       { type: "h2", text: "Still stuck" },
       {

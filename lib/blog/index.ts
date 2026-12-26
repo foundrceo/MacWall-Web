@@ -12,6 +12,8 @@ import { explainerArticles } from "@/lib/blog/articles/explainers"
 import { featureArticles } from "@/lib/blog/articles/features"
 import { guideArticles } from "@/lib/blog/articles/guides"
 import { macosArticles } from "@/lib/blog/articles/macos"
+import { researchArticles } from "@/lib/blog/articles/research"
+import { softwareArticles } from "@/lib/blog/articles/software"
 import { contentWordCount, readMinutesForWords } from "@/lib/content/word-count"
 import type { BlogArticle, BlogArticleInput } from "@/lib/content/types"
 
@@ -98,6 +100,8 @@ export const blogArticles: BlogArticle[] = [
   ...featureArticles,
   ...macosArticles,
   ...explainerArticles,
+  ...softwareArticles,
+  ...researchArticles,
 ]
   .map(withReadTime)
   .sort((a, b) => {

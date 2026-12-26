@@ -11,6 +11,7 @@ import {
 } from "@/lib/pricing/mac-seats"
 import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
+import { macwallLockScreenMacOSVersion } from "@/lib/macwall-site"
 
 /**
  * Shared facts for the comparison pages (/compare,
@@ -28,7 +29,9 @@ export const COMPARISONS_CHECKED_ISO = "2026-10-27"
 /**
  * Every competitor's site, GitHub README, Steam page and US Mac App Store
  * listing, plus Microsoft's Windows-on-Mac page, were read again on this date
- * (US prices). Re-check a source before changing its figure.
+ * (US prices). Dynamic Wallpaper Club was not: its site refused the request,
+ * so its entries keep COMPARISONS_CHECKED_ISO. Re-check a source before
+ * changing its figure.
  */
 export const COMPARISONS_RECHECKED_ISO = "2026-12-26"
 
@@ -97,6 +100,7 @@ export const COMPARISON_SOURCES = {
   wallperMusic: "https://www.wallper.app/blog/2026/10/music-wallpaper-mac",
   wallperLyrics: "https://www.wallper.app/blog/2026/10/lyrics-wallpaper-mac",
   wallux: "https://wallux.app/",
+  walluxTerms: "https://wallux.app/terms",
   hanami:
     "https://apps.apple.com/us/app/hanami-live-wallpaper/id1456235760?mt=12",
   fourKLive: "https://apps.apple.com/us/app/4k-live-wallpaper/id1469182113",
@@ -118,6 +122,8 @@ export const COMPARISON_SOURCES = {
   plashAppStore: "https://apps.apple.com/us/app/plash/id1494023538",
   twentyFourHour:
     "https://apps.apple.com/us/app/24-hour-wallpaper/id1226087575?mt=12",
+  twentyFourHourSite: "https://24hourwallpaper.com/",
+  twentyFourHourSetapp: "https://setapp.com/apps/24-hour-wallpaper",
   dynamicWallpaperClub: "https://dynamicwallpaper.club/",
   wallpaperEngineSteam:
     "https://store.steampowered.com/app/431960/Wallpaper_Engine/?cc=us",
@@ -127,20 +133,31 @@ export const COMPARISON_SOURCES = {
   liveWall:
     "https://store.steampowered.com/app/4681350/LiveWall_Wallpaper_for_Mac/",
   wallpaperMachine: "https://github.com/MMFoundation/WallpaperMachine",
+  muro: "https://github.com/MrRockySL/Muro",
+  muroSite: "https://murowallpaper.com/",
+  phosphene: "https://github.com/kageroumado/phosphene",
+  mirage: "https://github.com/laobamac/MirageWallpaper",
+  aerial: "https://github.com/AerialScreensaver/Aerial",
+  aerialFaq: "https://aerialscreensaver.github.io/faq/",
   windowsOnAppleSilicon:
     "https://support.microsoft.com/en-us/windows/options-for-using-windows-11-with-mac-computers-with-apple-m1-m2-and-m3-chips-cd15fd62-9b34-4b78-b0bc-121baa3c568c",
-  lively: "https://github.com/rocksdanister/lively",
+  lively: "https://github.com/lively-community/lively",
   appleChangeWallpaper:
     "https://support.apple.com/guide/mac-help/mchlp3013/mac",
   appleWallpaperSettings:
     "https://support.apple.com/guide/mac-help/mchlp1103/mac",
   appleScreenSaverSettings:
     "https://support.apple.com/guide/mac-help/change-screen-saver-settings-mchlp1227/mac",
+  appleGoldenGateMacs: "https://support.apple.com/en-us/127255",
+  appleRefunds: "https://support.apple.com/en-us/118223",
   appleMojave:
     "https://www.apple.com/newsroom/2018/06/apple-introduces-macos-mojave/",
 } as const
 
 export const MACWALL_PLATFORMS = "macOS 15+ (Apple silicon and Intel)"
+
+/** MacWall's Lock Screen cell in the comparison tables. */
+export const MACWALL_LOCK_SCREEN = `Video, ${macwallLockScreenMacOSVersion} or later; Intel Macs need System Wallpaper playback`
 
 export const MACWALL_FACTS_NOTE =
   "MacWall's own prices and requirements come from our [pricing](/pricing) and [download](/download) pages."
@@ -181,7 +198,7 @@ export function macwallPriceFacts(now: number = Date.now()) {
     ),
     onSale: pro.saleCents !== null,
     /** One summary for every comparison table. */
-    summary: `${proText} one-time for ${pro.macs} Macs; one license covers up to ${maxMacs} Macs; 24-hour free trial`,
+    summary: `${proText} one-time for ${pro.macs} Macs; more Macs cost extra, up to ${maxMacs}; 24-hour free trial`,
   }
 }
 

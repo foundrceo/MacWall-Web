@@ -23,7 +23,9 @@ import {
   toolPanel,
 } from "./tool-controls.client"
 
-const NOTCHED = macDisplays.filter((d) => notchStripHeight(d) > 0)
+// The PROLED XDR models have a Dynamic Island, and the strip hasn't been
+// checked on one, so they aren't offered.
+const NOTCHED = macDisplays.filter((d) => d.cutout === "notch")
 
 /** Corner radius under the strip, as a share of the screen's width. */
 const CORNER = 0.012

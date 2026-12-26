@@ -113,4 +113,10 @@ export const blogCoverAlt: Readonly<Record<string, string>> = {
     "An orange paper bird flying above folded green hills",
   "multi-monitor-wallpaper-mac":
     "Two displays showing a city in portrait and a coast in landscape",
+  "open-source-live-wallpaper-mac":
+    "A framed mountain landscape between two large curly braces",
+  "live-wallpaper-data": "A bar chart cut from a coastal landscape",
+  "interactive-wallpaper-mac": "A pointer sending ripples across a moonlit bay",
+  "rainmeter-for-mac":
+    "A gauge, a bar meter and a rain cloud over a mountain peak",
 }

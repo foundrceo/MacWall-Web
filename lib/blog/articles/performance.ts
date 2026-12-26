@@ -3,13 +3,17 @@ import type { BlogArticleInput, ContentBlock } from "@/lib/content/types"
 
 const publishedAt = "2026-12-15"
 
-function reference(name: string, path: string): PageSource {
+function reference(
+  name: string,
+  path: string,
+  accessed: string = publishedAt
+): PageSource {
   const apple = path.startsWith("https://support.apple.com/")
   return {
     name,
     url: apple ? path : "https://macwall.app" + path,
     publisher: apple ? "Apple Support" : "MacWall",
-    accessed: publishedAt,
+    accessed,
   }
 }
 
@@ -53,7 +57,7 @@ export const performanceArticles: BlogArticleInput[] = [
     title: "Live Wallpaper on MacBook Battery Power",
     headline: "How to Pause a Live Wallpaper When You Unplug Your MacBook",
     description:
-      "Stop wallpaper motion automatically when you unplug your MacBook, or keep a lighter version playing. Check the result with a simple power test.",
+      "Stop wallpaper motion automatically when you unplug your MacBook, or keep a lighter version playing. See what each battery setting does and when motion returns.",
     excerpt:
       "Let the charger decide when the animation runs, with a temporary override for the times you want to show it off.",
     publishedAt,
@@ -69,15 +73,12 @@ export const performanceArticles: BlogArticleInput[] = [
         "Open **MacWall → Settings → Battery** and turn on **Pause on battery**. Unplug the charger. The last frame stays behind your windows. Connect power again and the video resumes, provided no other pause rule is active. For a wallpaper that keeps moving on the train, leave that switch off and choose **Lower quality on battery** instead. For what a live wallpaper costs in the first place, see [do live wallpapers drain battery on a Mac](/blog/live-wallpaper-cpu-usage-mac)."
       ),
       h2("Choose what happens away from your desk"),
-      p(
-        "Imagine you work at a desk in the morning and take the same laptop to a seminar in the afternoon. You like the water moving on your second screen, but you have no use for animation during a lecture. The single battery switch covers both situations. You can leave your favorite scene in place all day."
-      ),
       {
         type: "table",
         columns: ["What matters today", "Setting to use", "What to expect"],
         rows: [
           [
-            "A still image throughout the lecture",
+            "A still image whenever you are unplugged",
             "Pause on battery",
             "The picture holds even with the desktop fully visible.",
           ],
@@ -108,10 +109,7 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       h2("Does the change matter on your MacBook?"),
       p(
-        "Try two otherwise similar reading sessions at the same screen brightness. Download the loop first, keep the same windows open and put the desktop in view for the same amount of time. Record the battery percentage at both ends of each session. Repeat in reverse order on another day to catch the effect of background work."
-      ),
-      p(
-        "The Energy tab in Activity Monitor gives a relative score. A difference of two points does not mean two hours of battery life. Read the [CPU and energy guide](/blog/live-wallpaper-cpu-usage-mac) for a closer comparison of the processes doing the work, especially if macOS is playing the wallpaper."
+        "It depends on your Mac, the video and how much of the desktop you can see. The Energy tab in Activity Monitor gives a relative score, so a difference of two points does not mean two hours of battery life. Read the [CPU and energy guide](/blog/live-wallpaper-cpu-usage-mac) for a closer comparison of the processes doing the work, especially if macOS is playing the wallpaper."
       ),
       ...sourcesBlocks([battery, menu, energy]),
     ],
@@ -147,14 +145,11 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "For a useful RAM reading, open **Activity Monitor → Memory**, find MacWall and compare the whole Mac’s **Memory Pressure** graph before and after starting your wallpaper. There is no fixed memory figure for every Mac. The player, the number of different clips and the windows you leave open all affect the result."
+        "**There is no fixed memory figure for a live wallpaper.** The player, the number of different clips and the windows you leave open all change it. To see yours, open **Activity Monitor → Memory**, find MacWall and compare the whole Mac’s **Memory Pressure** graph before and after you start the wallpaper."
       ),
       h2("A small movie on disk can still fill large frames"),
       p(
-        "Take an example frame 3840 pixels wide by 2160 pixels high. In a hypothetical format that stores four bytes per pixel, that single picture occupies 33,177,600 bytes, about 31.6 MiB. That is simple image arithmetic. The actual decoder can use a different format, share surfaces or hold several pictures while it prepares the next one."
-      ),
-      p(
-        "A compressed movie might spend very few bytes describing a still sky from one frame to the next. The display still has to show every pixel in that sky. That is why the file size beside a download is such a poor way of guessing the RAM it will use. Our [hardware decoding explainer](/blog/hardware-video-decode) follows the picture from file to display."
+        "A small, compressed movie still becomes full-size frames before it reaches the display, so the size of the download tells you little about RAM. The [hardware decoding explainer](/blog/hardware-video-decode) follows the picture from file to display."
       ),
       h2("Run a comparison you can reproduce"),
       steps(
@@ -294,7 +289,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "The moment the picture stops tells you whether to check the file, the player or an automatic pause.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "live wallpaper Mac frozen",
@@ -316,7 +311,7 @@ export const performanceArticles: BlogArticleInput[] = [
           ],
           [
             "Motion stops as windows fill the screen",
-            "Expose most of the desktop. Review [the window rules](/blog/live-wallpaper-pause-full-screen).",
+            "Expose most of the desktop. With two or more displays, the MacWall menu also shows **Paused while covered** beside the screen. Review [the window rules](/blog/live-wallpaper-pause-full-screen).",
           ],
           [
             "A brief hitch every time a wave reaches the shore",
@@ -340,7 +335,7 @@ export const performanceArticles: BlogArticleInput[] = [
         "Switch back to the troublesome clip. If it is your own import, play the original in QuickTime Player and note whether it stops at the same instant."
       ),
       p(
-        "Imagine the clip shows headlights crossing a bridge. If the picture catches just as the headlights reach the third lamp every time, inspect the file around that point. If the headlights freeze in a different spot every time you start an export, review **Pause when your Mac is busy** in Settings → Battery."
+        "If it stops at the same moment every time, check the file. If it stops when the Mac is busy, review **Pause when your Mac is busy** in Settings → Battery."
       ),
       h2("Check where motion belongs"),
       p(
@@ -394,7 +389,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "After you unlock the Mac, bring a Finder window onto the dark screen. If you can read the window over a black background, the display is drawing a picture. Start with the wallpaper. If the entire monitor stays dark, check the display connection before changing MacWall settings."
+        "**If your windows show but the wallpaper is black, set a downloaded wallpaper again. If the whole monitor is black, check the display connection.** Not sure which it is? Unlock the Mac and bring a Finder window onto the dark screen. If you can read it, the display works and the wallpaper is the problem."
       ),
       h2("When only the desktop is black"),
       steps(
@@ -456,7 +451,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Use one downloaded wallpaper and a stopwatch to separate the time it takes to open MacWall from the time it takes to play a video.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "MacWall slow startup",
@@ -502,9 +497,6 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       p(
         "If the gallery is ready and a new clip stays on **Downloading**, follow the [download checklist](/blog/mac-wallpaper-download-stuck). If it reaches **Applying** and only your own recording takes a long time, compare a second local video. Some imports require conversion. Try a short H.264 copy before committing to a long export."
-      ),
-      p(
-        "If you see **Start delay** in Playback settings, record its value and try **None** for one run. That setting can deliberately postpone motion after you select a wallpaper. It has no bearing on how quickly thumbnails appear. Start delay appears on versions of macOS before 26."
       ),
       h2("Compare like with like"),
       p(
@@ -649,7 +641,7 @@ export const performanceArticles: BlogArticleInput[] = [
       },
       h2("Estimate whether the wait makes sense"),
       p(
-        "Consider a hypothetical 120 MB wallpaper on a connection delivering 8 megabits per second to that download. Eight bits make a byte, so that is roughly one megabyte per second. Even under ideal conditions the download takes about two minutes. At a quarter of that speed it takes around eight minutes. Other apps sharing the connection can extend the wait."
+        "At 8 megabits per second, a 120 MB wallpaper takes about two minutes, and longer if other apps share the connection."
       ),
       p(
         "The small preview may already be moving. The wallpaper you set comes from a separate full-quality file. Think of the preview as a way to choose the scene. For the actual download size, open the menu beside **Set Wallpaper** and look at **Save to Library**."
@@ -666,9 +658,23 @@ export const performanceArticles: BlogArticleInput[] = [
       p(
         "Avoid clearing your whole library to fix a single interrupted transfer. Clearing previews leaves downloads intact. Removing the video itself means you will need to fetch it again. The [troubleshooting page](/docs/troubleshooting) covers playback errors once the download is complete."
       ),
-      ...sourcesBlocks([help, setup, releases]),
+      ...sourcesBlocks([
+        help,
+        setup,
+        releases,
+        reference(
+          "Wallpaper settings on Mac",
+          "https://support.apple.com/guide/mac-help/mchlp1103/mac",
+          "2026-12-26"
+        ),
+      ]),
     ],
     faq: [
+      {
+        question: "What if one of Apple’s own wallpapers will not download?",
+        answer:
+          "That download belongs to macOS, not MacWall. Open System Settings → Wallpaper and click the picture that has a down arrow next to its name. Stay online until it finishes.",
+      },
       {
         question: "Can I cancel one transfer and try later?",
         answer:
@@ -854,6 +860,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Follow one edge through the last second of a clip. A moving object, a held frame and a flash each need a different edit.",
     publishedAt,
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "seamless video wallpaper Mac",
@@ -905,9 +912,9 @@ export const performanceArticles: BlogArticleInput[] = [
         "Preview the selection, click **Trim** and save it under a new name. Turn on **View → Loop** and let the new version repeat.",
         "Watch once with the sound muted. If the jump disappears only when muted, inspect the audio cut separately or leave the wallpaper sound off."
       ),
-      h2("A four-second example for a repeating animation"),
+      h2("Remove a repeated frame"),
       p(
-        "At 30 frames per second, four seconds contain 120 frames. Imagine a rotating shape drawn at three-degree intervals. Start at zero degrees and end at 357. The next three-degree step is the first frame again. An extra exported frame at 360 would duplicate zero degrees, creating a small hold once per turn."
+        "If the last frame of an animation matches the first, the picture holds for a moment on every pass. Remove the last frame."
       ),
       p(
         "For that level of precision, use a video editor with a frame ruler. QuickTime is convenient for removing a title or fade. Changing the [frame rate](/blog/60fps-wallpaper-mac) alone cannot repair a repeated pose or a missing section of movement."
@@ -933,7 +940,7 @@ export const performanceArticles: BlogArticleInput[] = [
       {
         question: "How long should a seamless wallpaper be?",
         answer:
-          "Choose the shortest segment that completes the movement naturally. A rotating pattern may repeat in seconds. A shot of clouds may need much longer before the repeat becomes unobtrusive.",
+          "Long enough to finish the movement naturally. In MacWall’s catalog of 1,441 wallpapers, the median loop is 18.8 seconds and 5% run for a minute or longer (measured on December 26, 2026). Those [figures](/blog/live-wallpaper-data) describe one catalog. They are not a limit: a rotating pattern can repeat in seconds, and clouds may need much longer.",
       },
       {
         question: "Will a crossfade always hide the seam?",

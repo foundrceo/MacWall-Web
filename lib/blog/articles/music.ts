@@ -3,8 +3,8 @@ import type { BlogArticleInput } from "@/lib/content/types"
 import { macwallMinimumMacOSVersion } from "@/lib/macwall-site"
 
 const publishedAt = "2026-12-15"
-/** Last checked against the app: MacWall 4.3.2. */
-const updatedAt = "2026-12-20"
+/** Last checked against the app: MacWall 4.5.0. */
+const updatedAt = "2026-12-26"
 
 const releaseNotes: PageSource = {
   name: "MacWall changelog and release notes",
@@ -32,7 +32,7 @@ export const musicArticles: BlogArticleInput[] = [
       "Keep a line of lyrics in view while you work and fix the timing when the words fall behind.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "floating lyrics mac",
       "Spotify lyrics overlay Mac",
@@ -52,11 +52,20 @@ export const musicArticles: BlogArticleInput[] = [
       { type: "h2", text: "How to see lyrics inside the player" },
       {
         type: "p",
-        text: "In the Spotify desktop app or web player, play a track and click **Lyrics** at the bottom. In the Music app, Apple Music subscribers can click **Lyrics** and jump to a verse by selecting a timed line. Both services have songs without lyrics.",
+        text: "In the Spotify desktop app or web player, play a track and click **Lyrics** at the bottom. In the Music app, Apple Music subscribers can click **Lyrics** and jump to a verse by selecting a timed line.",
+      },
+      { type: "h2", text: "Why does Spotify show no lyrics on my Mac?" },
+      {
+        type: "p",
+        text: "Spotify may not have lyrics for that song. [Spotify says](https://support.spotify.com/us/article/lyrics/) lyrics may be missing for some songs and devices, and that availability varies between markets. Free and Premium both include lyrics, so changing your plan won’t add them.",
       },
       {
         type: "p",
-        text: "MacWall looks up lyrics separately. A song with lyrics in Spotify can still be missing a timed match in MacWall, especially if you’re listening to a live version.",
+        text: "To check, play a well-known song and click **Lyrics** at the bottom of the window. If its words appear, the button works and the first song has no lyrics for you yet. Spotify adds new ones every day, so try it again later.",
+      },
+      {
+        type: "p",
+        text: "MacWall looks up lyrics separately. It may find timed words for a song that has none in Spotify, and it can also miss a song that Spotify covers, especially a live version.",
       },
       { type: "h2", text: "Check the song before choosing a display" },
       {
@@ -83,7 +92,7 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "On a two-screen desk, use **Show music on** in **Settings → Music → More options** to put desktop lyrics on the second display. For a smaller view, the [Notch Hub on an external monitor](/blog/macbook-notch-external-monitor) can show the current line under the song. [Lyrics on the Lock Screen](/blog/mac-lock-screen-music-player) have their own switch.",
+        text: "On a two-screen desk, use **Show music on** in **Settings → Music → More options** to put desktop lyrics on the second display. For a smaller view, the [Notch Hub on an external monitor](/blog/macbook-notch-external-monitor) can show the current line under the song. [Lyrics on the Lock Screen](/blog/mac-lock-screen-music-player) have their own switch. Before you present, [hide the song on a shared screen](/blog/music-display-privacy-mac).",
       },
       { type: "h2", text: "Why are the lyrics out of sync?" },
       {
@@ -103,7 +112,7 @@ export const musicArticles: BlogArticleInput[] = [
           name: "View lyrics",
           url: "https://support.spotify.com/us/article/lyrics/",
           publisher: "Spotify Support",
-          accessed: "2026-12-14",
+          accessed: updatedAt,
         },
         {
           name: "View and enter lyrics in Music on Mac",
@@ -139,7 +148,7 @@ export const musicArticles: BlogArticleInput[] = [
     title: "How to Create an LRC File on Mac for Synced Lyrics",
     headline: "How to Create an LRC File on Mac for Synced Lyrics",
     description:
-      "Make a timed .lrc file in TextEdit or tap along in MacWall’s Lyrics Editor. Try a three-line example, adjust the timing and export a copy.",
+      "Make a timed .lrc file in TextEdit, tap along in MacWall’s Lyrics Editor, or let it time your words to a song file. Includes a three-line example.",
     excerpt:
       "Learn what each timestamp means, tap along to your recording and save a reusable lyrics file.",
     category: "guides",
@@ -155,7 +164,7 @@ export const musicArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**An LRC file is plain text with a start time before each line of lyrics.** You can type the timestamps in TextEdit or play your recording and press Space as each line starts in MacWall’s Lyrics Editor. Save the result with the `.lrc` extension.",
+        text: "**An LRC file is plain text with a start time before each line of lyrics.** You can type the timestamps in TextEdit or play your recording and press Space as each line starts in MacWall’s Lyrics Editor. On macOS 26 or later, MacWall can also time your words to a song file. Save the result with the `.lrc` extension.",
       },
       { type: "h2", text: "What does an LRC timestamp look like?" },
       {
@@ -202,6 +211,25 @@ export const musicArticles: BlogArticleInput[] = [
           "Replay the first verse and the final chorus. Click **Save** to use the lyrics in MacWall. Choose **… → Export → LRC (line timing)** to write a separate file you can take to another player.",
         ],
       },
+      { type: "h2", text: "Let MacWall time the words" },
+      {
+        type: "p",
+        text: "This needs macOS 26 or later and the song as an audio file on your Mac. It can’t use a Spotify stream or a song protected by Apple Music. If the menu below has no **Time to the Singing…**, your Mac doesn’t support it or the lyrics came from a licensed provider.",
+      },
+      {
+        type: "ol",
+        items: [
+          "In the Lyrics Editor, type or import your own lyrics. Then open the **…** menu and choose **Time to the Singing…**.",
+          "Click **Choose…** beside **Song file** and pick the recording. Check that **Language** matches the lyrics.",
+          "Click **Time My Lyrics** and allow Speech Recognition if macOS asks. The first use may download a speech model for that language.",
+          "Read the result. MacWall shows what share of your words it heard and places the rest between them. Click **Close**.",
+          "Replay the song, correct the lines that are off and click **Save**. Export it as LRC the same way as above.",
+        ],
+      },
+      {
+        type: "p",
+        text: "MacWall listens to the file on your Mac and sends nothing. If it hears too few words, it says so and you can tap the timing instead.",
+      },
       { type: "h2", text: "Fix one line or move the whole song" },
       {
         type: "p",
@@ -239,6 +267,11 @@ export const musicArticles: BlogArticleInput[] = [
           "Changing a line’s text clears its timing. Time that line again and check that each line starts at or after the previous one. MacWall accepts fully timed lyrics or plain text. A partly timed draft needs the remaining lines filled in.",
       },
       {
+        question: "Can I add my LRC file to Spotify?",
+        answer:
+          "Not from MacWall. Lyrics you save stay in MacWall, and an exported file stays on your Mac. Neither changes what Spotify shows.",
+      },
+      {
         question: "Can I export every song’s lyrics?",
         answer:
           "MacWall disables export for lyrics from a licensed provider. Use your own text and recordings for the exercise.",
@@ -262,14 +295,13 @@ export const musicArticles: BlogArticleInput[] = [
       "music visualizer Mac",
       "Apple Music visualizer Mac",
       "Spotify visualizer Mac",
-      "audio reactive wallpaper Mac",
       "album art wallpaper Mac",
       "spectrum visualizer macOS",
     ],
     sections: [
       {
         type: "p",
-        text: "**To start the built-in Mac visualizer, play a song in Apple’s Music app and choose Window → Visualizer.** Press **Esc** to exit. For a visualizer that follows Spotify or Apple Music while you work, MacWall can run light or a spectrum around the display, and put the cover, a spinning record and the lyrics behind your windows.",
+        text: "**To start the built-in Mac visualizer, play a song in Apple’s Music app and choose Window → Visualizer.** Press **Esc** to exit. Spotify songs need a separate app. MacWall follows Spotify and Apple Music while you work, with light or a spectrum around the display and a background that moves with the beat.",
       },
       { type: "h2", text: "What kind of visualizer do you want?" },
       {
@@ -280,6 +312,10 @@ export const musicArticles: BlogArticleInput[] = [
           [
             "Bars that rise from the screen edges",
             "MacWall → Music → Glow → Spectrum",
+          ],
+          [
+            "A background that moves with the beat",
+            "MacWall → Music → Background",
           ],
           [
             "The album cover or its colors as wallpaper",
@@ -293,13 +329,13 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "If you use the built-in visualizer, press the question mark key while it runs to see its commands. Open **Window → Visualizer Settings** for more options. Some visualizers have no extra settings.",
+        text: "[Apple says](https://support.apple.com/guide/music/turn-on-visual-effects-muse3aa39574/mac) a song needs to be playing before you can use the built-in visualizer, so press Play first. Press the question mark key while it runs to see its commands. Open **Window → Visualizer Settings** for more options. Some visualizers have no extra settings.",
       },
       { type: "h2", text: "Set up a Spotify or Apple Music spectrum on Mac" },
       {
         type: "ol",
         items: [
-          `Open Spotify or Music and start a track with a steady beat. In [MacWall](/download) 4.3 on ${macwallMinimumMacOSVersion} or later, open **Settings → Music** and check that the player is on.`,
+          `Open Spotify or Music and start a track with a steady beat. In [MacWall](/download) 4.4 on ${macwallMinimumMacOSVersion} or later, open **Settings → Music** and check that the player is on.`,
           "Click the MacWall icon in the menu bar and check the song. If you see a different title, pause the other player or set **When several play** in **Settings → Music**.",
           "Open **Music** in MacWall and click **Glow** at the top. Turn on **Edge Glow** and choose **Spectrum**. The other looks are Glow, Comet and Aurora.",
           "For bars that respond to the sound, review **Settings → Privacy & Permissions → System Audio Recording**. MacWall analyzes audio for the beat without saving a recording or capturing the screen.",
@@ -317,7 +353,7 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The scenes follow the song, not the sound: the cover changes, the record turns and the words light up as they are sung. Edge Glow is the part that [reacts to the beat](/blog/audio-reactive-wallpaper-mac). The two work together, so you can have a [spinning record](/blog/record-player-wallpaper-mac) with light running around it.",
+        text: "The background behind a scene can also move with the beat. Click **Background**, choose Silk or another moving look and turn on **Move with the Beat**. It works together with Edge Glow, so you can have a [spinning record](/blog/record-player-wallpaper-mac) with light running around it.",
       },
       {
         type: "h2",
@@ -325,18 +361,14 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The song title and the sound come through separate permissions. **Automation** lets MacWall read and control Music or Spotify. **System Audio Recording** lets it measure the beat. If the colors change with every song but the light drifts through a drum break, check audio access first.",
-      },
-      {
-        type: "p",
-        text: "Find both entries in **MacWall → Settings → Privacy & Permissions**. In macOS, you can review audio access in **System Settings → Privacy & Security → Screen & System Audio Recording**. The audio-only option is enough for beat detection.",
+        text: "The song title and the sound come through separate permissions, so the colors can change with every song while the light ignores the drums. Check **System Audio Recording** in **MacWall → Settings → Privacy & Permissions**, then follow the [missing beat steps](/blog/audio-reactive-wallpaper-mac) if it is already on.",
       },
       ...sourcesBlocks([
         {
           name: "Turn on visual effects in Music on Mac",
-          url: "https://support.apple.com/en-ca/guide/music/muse3aa39574/mac",
+          url: "https://support.apple.com/guide/music/turn-on-visual-effects-muse3aa39574/mac",
           publisher: "Apple Support",
-          accessed: "2026-12-14",
+          accessed: updatedAt,
         },
         {
           name: "Control access to screen and system audio recording on Mac",

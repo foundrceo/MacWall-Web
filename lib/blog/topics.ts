@@ -3,6 +3,9 @@ const topicBySlug: Readonly<Record<string, string>> = {
   "dynamic-wallpaper-vs-live-wallpaper-mac": "Basics",
   "choosing-live-wallpaper-app-mac": "Basics",
   "animated-desktop-background-mac-free": "Basics",
+  "open-source-live-wallpaper-mac": "Basics",
+  "interactive-wallpaper-mac": "Basics",
+  "rainmeter-for-mac": "Basics",
   "wallpaper-engine-files-mac": "Basics",
   "how-to-use-video-as-wallpaper-mac": "Basics",
   "set-wallpaper-from-browser-mac": "Basics",
@@ -62,6 +65,7 @@ const topicBySlug: Readonly<Record<string, string>> = {
   "mac-wallpaper-backup-restore": "Library",
   "wallpaper-video-loop-seam": "Library",
   "video-formats-and-codecs": "Library",
+  "live-wallpaper-data": "Library",
 }
 
 export function blogTopic(slug: string) {

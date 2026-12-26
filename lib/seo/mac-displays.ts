@@ -38,13 +38,15 @@ export type MacDisplay = {
   ppi: number
   /** Still sold on apple.com when the specs were read. */
   current: boolean
+  /** What sits in the top edge of a built-in screen; absent when nothing does. */
+  cutout?: "notch" | "dynamic-island"
   /** The wallpaper page that covers this screen. */
   page: DisplayPageSlug
   source: string
   accessed: string
 }
 
-export const MAC_DISPLAY_SPECS_ACCESSED = "2026-10-27"
+export const MAC_DISPLAY_SPECS_ACCESSED = "2026-12-26"
 
 export const macDisplays: readonly MacDisplay[] = [
   {
@@ -57,6 +59,7 @@ export const macDisplays: readonly MacDisplay[] = [
     height: 1664,
     ppi: 224,
     current: true,
+    cutout: "notch",
     page: "macbook-air",
     source: "https://www.apple.com/macbook-air/specs/",
     accessed: MAC_DISPLAY_SPECS_ACCESSED,
@@ -71,6 +74,7 @@ export const macDisplays: readonly MacDisplay[] = [
     height: 1864,
     ppi: 224,
     current: true,
+    cutout: "notch",
     page: "macbook-air",
     source: "https://www.apple.com/macbook-air/specs/",
     accessed: MAC_DISPLAY_SPECS_ACCESSED,
@@ -91,7 +95,7 @@ export const macDisplays: readonly MacDisplay[] = [
   },
   {
     id: "macbook-pro-14-m5",
-    name: "MacBook Pro 14-inch (M5 and M6)",
+    name: "MacBook Pro 14-inch (Liquid Retina XDR)",
     shortName: "MacBook Pro 14″",
     family: "macbook-pro",
     sizeInches: 14.2,
@@ -99,13 +103,14 @@ export const macDisplays: readonly MacDisplay[] = [
     height: 1964,
     ppi: 254,
     current: true,
+    cutout: "notch",
     page: "macbook-pro",
     source: "https://www.apple.com/macbook-pro/specs/",
     accessed: MAC_DISPLAY_SPECS_ACCESSED,
   },
   {
     id: "macbook-pro-16-m5",
-    name: "MacBook Pro 16-inch (M5 Pro / M5 Max)",
+    name: "MacBook Pro 16-inch (Liquid Retina XDR)",
     shortName: "MacBook Pro 16″",
     family: "macbook-pro",
     sizeInches: 16.2,
@@ -113,8 +118,39 @@ export const macDisplays: readonly MacDisplay[] = [
     height: 2234,
     ppi: 254,
     current: true,
+    cutout: "notch",
     page: "macbook-pro",
     source: "https://www.apple.com/macbook-pro/specs/",
+    accessed: MAC_DISPLAY_SPECS_ACCESSED,
+  },
+  {
+    id: "macbook-pro-14-proled",
+    name: "MacBook Pro 14-inch (PROLED XDR)",
+    shortName: "MacBook Pro 14″ PROLED",
+    family: "macbook-pro",
+    sizeInches: 14.2,
+    width: 3024,
+    height: 1986,
+    ppi: 254,
+    current: true,
+    cutout: "dynamic-island",
+    page: "macbook-pro",
+    source: "https://support.apple.com/en-us/148301",
+    accessed: MAC_DISPLAY_SPECS_ACCESSED,
+  },
+  {
+    id: "macbook-pro-16-proled",
+    name: "MacBook Pro 16-inch (PROLED XDR)",
+    shortName: "MacBook Pro 16″ PROLED",
+    family: "macbook-pro",
+    sizeInches: 16.3,
+    width: 3472,
+    height: 2266,
+    ppi: 254,
+    current: true,
+    cutout: "dynamic-island",
+    page: "macbook-pro",
+    source: "https://support.apple.com/en-us/148302",
     accessed: MAC_DISPLAY_SPECS_ACCESSED,
   },
   {
@@ -147,7 +183,7 @@ export const macDisplays: readonly MacDisplay[] = [
   },
   {
     id: "imac-24-m4",
-    name: "iMac 24-inch (M4)",
+    name: "iMac 24-inch (M4 and M6)",
     shortName: "iMac 24″",
     family: "imac",
     // Apple markets it as 24-inch; the measured diagonal is 23.5 inches.

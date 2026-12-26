@@ -2,8 +2,8 @@ import { sourcesBlocks, type PageSource } from "@/lib/content/sources"
 import type { BlogArticleInput, ContentBlock } from "@/lib/content/types"
 
 const publishedAt = "2026-12-15"
-/** Last checked against the app: MacWall 4.3.2. */
-const updatedAt = "2026-12-20"
+/** Last checked against the app: MacWall 4.5.0. */
+const updatedAt = "2026-12-26"
 
 const releaseNotes: PageSource = {
   name: "MacWall updates and release history",
@@ -52,12 +52,12 @@ export const listeningArticles: BlogArticleInput[] = [
     title: "Music Wallpapers for Mac That Follow Your Songs",
     headline: "How to Choose a Music Wallpaper for Your Mac",
     description:
-      "Compare eight music scenes for the Mac desktop: album covers, spinning records and colors, each with synced lyrics for Spotify and Apple Music.",
+      "Compare eight music scenes for the Mac desktop, from album covers to spinning records. Choose a moving background and add lyrics from Spotify or Apple Music.",
     excerpt:
       "Do you want to recognize a record, read the next verse or watch vinyl turn? Each calls for a different scene.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "music wallpaper Mac",
       "now playing desktop Mac",
@@ -69,7 +69,7 @@ export const listeningArticles: BlogArticleInput[] = [
         "**For a Mac wallpaper that changes with the song, open Music in MacWall, pick a scene and a lyric style, and click Show on Desktop.** Play a song in Spotify or Apple Music, and it fills the desktop behind your windows. When the music stops, your own wallpaper comes back."
       ),
       p(
-        "The Music page plays a built-in demo song, so you can look at every scene before you choose. A click on a card applies it at once. You need [MacWall](/download) 4.3 or later."
+        "The Music page plays a built-in demo song, so you can look at every scene before you choose. A click on a card applies it at once. You need [MacWall](/download) 4.4 or later. For permissions and every place lyrics can show, see [Set up music, lyrics and Edge Glow](/docs/music-lyrics-edge-glow)."
       ),
       h2("Eight scenes, and what each one is for"),
       table(
@@ -92,7 +92,7 @@ export const listeningArticles: BlogArticleInput[] = [
           ],
           [
             "Colors",
-            "Only the colors of the cover, drifting slowly.",
+            "Only the cover’s colors, in the background you choose.",
             "You work in front of it all day.",
           ],
           [
@@ -117,9 +117,34 @@ export const listeningArticles: BlogArticleInput[] = [
           ],
         ]
       ),
+      h2("Choose what moves behind it"),
+      p(
+        "Click **Background** at the top of the Music page. Silk, Swirl, Folds, Sails, Aurora, Mosaic and Letters move behind the song. The eighth choice, Soft Light, lets the cover’s colors drift slowly. Full Cover usually hides the background, and My Wallpaper keeps your own."
+      ),
+      p("The seven moving backgrounds share these controls:"),
+      table(
+        ["Control", "What it does"],
+        [
+          [
+            "Color",
+            "Takes the colors from each cover, or keeps one of eight sets, such as Lagoon, Ember or Graphite.",
+          ],
+          [
+            "Follow the Pointer",
+            "The background makes way for your pointer. In Mosaic and Letters, a click also sends a wave through it.",
+          ],
+          [
+            "Move with the Beat",
+            "The background reacts to each beat and moves faster in loud passages.",
+          ],
+        ]
+      ),
+      p(
+        "**Move with the Beat** starts on, so macOS may ask for System Audio Recording the first time a song plays on your desktop. MacWall measures the beat and saves no sound. If you would rather not allow it, turn that switch off. Edge Glow and the Notch Hub’s beat effects use the same permission."
+      ),
       h2("Add the words, or leave them out"),
       p(
-        "There are 21 lyric styles: Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars, Vine, Web, Chat, Receipts, Alerts, Map, Neon, Rise, Liquid, Decode, Hop, Glitch, Shine and Split Flap. Every one lights up the words as they are sung. Choose **No Lyrics** if you only want the picture and the song’s name. **Size**, **Font** and **Colors** are at the top of the page, and [a readable lyrics wallpaper](/blog/desktop-lyrics-wallpaper-mac) shows how to test them from your seat."
+        "There are 21 lyric styles, and each lights up the words as they are sung. Flow keeps the next lines in view, Big Word shows one word at a time and Typewriter types each line. Choose **No Lyrics** if you only want the picture and the song’s name. **Size**, **Font** and **Colors** at the top of the page change the words, and [a readable lyrics wallpaper](/blog/desktop-lyrics-wallpaper-mac) shows how to test them from your seat."
       ),
       p(
         "If you play from the Music app, [Apple Music album art on your desktop](/blog/apple-music-album-art-mac) compares the cover scenes and shows how to fix missing artwork."
@@ -139,7 +164,7 @@ export const listeningArticles: BlogArticleInput[] = [
         "**For work on one laptop**, try Colors with no lyrics, or keep your wallpaper and use the [Notch Hub player](/blog/spotify-widget-mac) for the title and controls. If a spreadsheet covers the desktop most of the day, a large cover will spend most of its time out of sight."
       ),
       p(
-        "**For a listening corner**, use [Turntable or Big Record](/blog/record-player-wallpaper-mac) on a clear display. With two displays, **Settings → Music → More options → Show music on** picks which one gets the song."
+        "**For a listening corner**, use [Turntable or Big Record](/blog/record-player-wallpaper-mac) on a clear display. With two displays, **Settings → Music → More options → Show music on** picks which one gets the song. Before a meeting, [hide the song from a shared screen](/blog/music-display-privacy-mac)."
       ),
       p(
         "**For a screen across the room**, pair Cover with Big Word or Drift and raise the lyric size. To add light in time with the beat, turn on [Edge Glow](/blog/audio-reactive-wallpaper-mac)."
@@ -150,7 +175,7 @@ export const listeningArticles: BlogArticleInput[] = [
       {
         question: "Does a music wallpaper replace my saved video?",
         answer:
-          "No. The scene covers it while music plays, and the video underneath stops decoding. It comes back when the music stops or you click Show on Desktop again to turn it off.",
+          "No. The scene covers it while music plays, and the video underneath stops decoding. It comes back when the music stops or you click Turn Off on the Music page.",
       },
       {
         question: "Can I try this with a browser player?",
@@ -167,10 +192,10 @@ export const listeningArticles: BlogArticleInput[] = [
     description:
       "Show the current Spotify cover on your Mac desktop. Check the playback device, choose a scene and fix a picture that follows the wrong song.",
     excerpt:
-      "A playlist can play through a speaker while your Mac acts as a remote. Check where the song is playing before setting up your background.",
+      "Put the current cover behind your windows in five steps, then check the player if the picture or the beat is wrong.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "Spotify wallpaper Mac",
       "Spotify album art desktop",
@@ -181,20 +206,20 @@ export const listeningArticles: BlogArticleInput[] = [
       p(
         "**Play a track in the Spotify desktop app, open Music in MacWall, choose the Cover scene and click Show on Desktop.** Move Spotify to one side. The cover appears behind your windows on a background made from its own colors, with the lyrics beside it when the song has them."
       ),
-      h2("Start with Spotify playing on this Mac"),
-      p(
-        "Spotify Connect lets you control a song from one device while another device plays it. You could choose a track on your Mac, hear it on a speaker in the kitchen and see a progress bar moving on both. That tells you the remote works. Your Mac may still have no local audio for a beat effect to follow."
-      ),
-      p(
-        "For the first test, open the device picker in Spotify and select the Mac you are using. Pause other music and close any browser tab that is also playing Spotify. Keep the desktop app open. Once the picture works locally, try your usual speaker arrangement and compare."
-      ),
       h2("Connect the player to the desktop"),
       steps(
         "Start a song you recognize. Queue a second song from another record so you can test a visible change.",
         "Open [MacWall](/download), go to **Settings → Music** and check that **Spotify** is on. If macOS asks for Automation access, review the request for Spotify. MacWall reads the song and its position, and sends the controls you press.",
         "Click the MacWall icon in the menu bar. Compare the artist and the song with Spotify. If Music is also playing, choose **Spotify** under **When several play** in **Settings → Music**.",
-        "Open **Music** in MacWall, choose **Cover** under Scenes and click **Show on Desktop**. For a cover without words, choose **No Lyrics**.",
-        "Skip to the next record and watch the cover change. Then try **Full Cover** for the art edge to edge, **Melt** for art that fades into its colors, or **Colors** for a background without a picture of the sleeve."
+        "Open **Music** in MacWall, choose **Cover** under Scenes and click **Show on Desktop**. For a cover without words, choose **No Lyrics**. macOS may ask for System Audio Recording, which lets the background move with the beat. The cover works without it.",
+        "Skip to the next record and watch the cover change. To try another look, [compare all eight scenes](/blog/music-wallpaper-mac)."
+      ),
+      h2("If Spotify is playing on another device"),
+      p(
+        "With Spotify Connect, your Mac can control a song that plays on a speaker or phone. The Mac then makes no sound of its own, so there is no beat for the light or the background to follow."
+      ),
+      p(
+        "For the first test, open the device picker in Spotify and select the Mac you are using. Pause other music and close any browser tab that is also playing Spotify. Once the picture works, go back to your usual speaker and compare."
       ),
       h2("What if you use the Spotify web player?"),
       p(
@@ -202,7 +227,7 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("Separate the cover from the beat"),
       p(
-        "If the cover changes between albums, you have already proved that the desktop is receiving track information. The scenes follow the song, not the sound. For light that rises with the beat, turn on **Edge Glow** on the Music page and allow System Audio Recording when macOS asks. The [beat walkthrough](/blog/audio-reactive-wallpaper-mac) has a short test with local playback."
+        "The cover follows the song. The background can also move with the beat, and **Edge Glow** adds light around the screen. If the cover changes but nothing answers the drums, MacWall has the song and is missing the sound. The [beat walkthrough](/blog/audio-reactive-wallpaper-mac) shows what to check."
       ),
       p(
         "If the cover is right but you keep bringing Spotify forward to skip songs, keep the wallpaper and add [compact playback controls](/blog/spotify-widget-mac). When the point is to sing along, [floating lyrics](/blog/spotify-apple-music-lyrics-mac) stay in sight even when another window covers the art. For the same setup with the Music app, see [Apple Music album art as a wallpaper](/blog/apple-music-album-art-mac)."
@@ -233,7 +258,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "The sleeve, the playlist image and the colors behind the song can all come from different places.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "Apple Music wallpaper Mac",
       "album artwork desktop",
@@ -265,20 +290,10 @@ export const listeningArticles: BlogArticleInput[] = [
             "The cover, edge to edge",
             "A spare monitor across the room",
           ],
-          [
-            "Melt",
-            "The cover on one side, melting into its colors",
-            "Art on one half, words on the other",
-          ],
-          [
-            "Colors",
-            "Only the colors, drifting slowly",
-            "A background behind documents",
-          ],
         ]
       ),
       p(
-        "Try **Colors** on two records with very different sleeves, then switch to **Cover** on the same two. **No Lyrics** leaves only the picture and the song’s name. To display the cover beside a spinning disc instead, try the [Sleeve scene](/blog/record-player-wallpaper-mac). All eight scenes are in the [music wallpaper guide](/blog/music-wallpaper-mac), and Spotify has [its own setup steps](/blog/spotify-wallpaper-mac)."
+        "Choose **No Lyrics** to leave only the picture and the song’s name. The [music wallpaper guide](/blog/music-wallpaper-mac) compares all eight scenes and the moving backgrounds. To display the cover beside a spinning disc, try the [Sleeve scene](/blog/record-player-wallpaper-mac). Spotify has [its own setup steps](/blog/spotify-wallpaper-mac)."
       ),
       h2("Repair missing artwork on a local music file"),
       p(
@@ -288,9 +303,6 @@ export const listeningArticles: BlogArticleInput[] = [
         "In Music, choose **Songs** in the sidebar. Select the exact recording, then choose **Song → Get Info → Artwork**.",
         "Use **Add Artwork** to choose a picture you own. A square JPEG or PNG is a practical starting point. Apple says WAV files need conversion before you can embed artwork.",
         "Play another song, then return to the edited one. Check Music first and the desktop second. If only the desktop is stale, clear **Lyrics and covers** in **Settings → Storage & Reset → Caches** and play the song again. MacWall looks the cover up again, and your own lyrics stay."
-      ),
-      p(
-        "For a radio edit and a live performance with the same title, check the album and track length before applying a picture. That extra check prevents an entire queue of concert recordings from picking up the sleeve of a single."
       ),
       ...sourcesBlocks([
         {
@@ -306,7 +318,7 @@ export const listeningArticles: BlogArticleInput[] = [
       {
         question: "Can I use just the cover colors without the cover?",
         answer:
-          "Yes. Choose the Colors scene. With No Lyrics, only the colors and the song’s name stay on screen. Check every display if you plan to share your screen.",
+          "Yes. Choose the Colors scene. With No Lyrics, only the colors and the song’s name stay on screen. Click Background at the top of the Music page to choose how the colors move.",
       },
       {
         question:
@@ -333,13 +345,14 @@ export const listeningArticles: BlogArticleInput[] = [
       "spinning vinyl desktop",
       "turntable Spotify Mac",
       "vinyl Apple Music wallpaper",
+      "vinyl widget Mac",
     ],
     sections: [
       p(
         "**Open Music in MacWall, choose the Turntable scene and click Show on Desktop.** Play a song in Music or Spotify. The arm comes down, and a record with the cover on its label turns on the deck, with the title and artist underneath."
       ),
       p(
-        "A video of a turntable can look convincing until you pause a song. The needle retraces the same path each time the video loops. MacWall draws the record from the current track and its play state. You can check the difference by pausing half a verse, resuming, then changing albums."
+        "This is a wallpaper, not a widget. The record fills the desktop behind your windows, and you can’t drag it around or press buttons on it. To pause and skip without opening your music app, add [compact playback controls](/blog/spotify-widget-mac)."
       ),
       h2("Three ways to put vinyl on the desktop"),
       table(
@@ -370,7 +383,7 @@ export const listeningArticles: BlogArticleInput[] = [
         "Skip to a different album. In Sleeve, the record slides back in, the sleeve turns over and the next one comes out."
       ),
       p(
-        "That steady rotation is intentional. A fast dance track and a quiet piano piece both turn at the same speed. For something that follows the sound, turn on [Edge Glow](/blog/audio-reactive-wallpaper-mac) next to it: light runs around the screen and is brightest on the beat."
+        "That steady rotation is intentional. A fast dance track and a quiet piano piece both turn at the same speed. For something that follows the sound, leave **Move with the Beat** on under **Background**, and the backdrop behind the record moves with the music. You can also turn on [Edge Glow](/blog/audio-reactive-wallpaper-mac) for light around the screen."
       ),
       h2("Add the words"),
       p(
@@ -394,7 +407,7 @@ export const listeningArticles: BlogArticleInput[] = [
       {
         question: "What if I want my normal background between records?",
         answer:
-          "You get it back by itself about a minute after you pause. To see it at once, click Show Wallpaper in MacWall’s menu bar window, or turn off Show on Desktop on the Music page.",
+          "You get it back by itself about a minute after you pause. To see it at once, click Show Wallpaper in MacWall’s menu bar window, or click Turn Off on the Music page.",
       },
     ],
   },
@@ -404,9 +417,9 @@ export const listeningArticles: BlogArticleInput[] = [
     title: "Spotify Widget on Mac and Mini Player Options",
     headline: "How to Get Spotify Controls on Your Mac Desktop",
     description:
-      "Check the Mac widget gallery for Spotify, find the desktop Miniplayer and set up compact playback controls by your MacBook camera or on a monitor.",
+      "The Spotify app for Mac has no widget of its own. Show the iPhone widget, open the Miniplayer or keep playback controls at the top of your screen.",
     excerpt:
-      "Where should the controls live when you cover the desktop with a window? Try a desktop tile, a floating player or the top of the display.",
+      "Three ways to see and skip songs without opening Spotify, and what each one needs.",
     category: "guides",
     publishedAt,
     updatedAt,
@@ -418,42 +431,39 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Control-click an empty part of your Mac wallpaper, choose Edit Widgets and search for Spotify.** The gallery lists the widgets available on your setup. If the result is missing, or opens something on your phone, you can still control Spotify from a small player on your Mac."
+        "**We found no Spotify widget made for the Mac.** The Spotify app for Mac, version 1.3.14, didn’t include one when we checked on 26 December 2026. You can show a widget from your iPhone, open Spotify’s Miniplayer with Premium, or put the controls at the top of the screen with [MacWall](/download)."
       ),
-      h2("Decide what the widget should do"),
-      p(
-        "Try this before rearranging your desktop. Start a playlist, open a browser at your usual window size and skip one track. Did you want to open a favorite playlist, pause without changing apps, or just glance at the current song? Each task fits a different place on the screen."
-      ),
+      h2("Three ways to control Spotify on a Mac"),
       table(
-        ["Where", "What to try", "What covers it"],
+        ["Option", "Where it sits", "What it needs"],
         [
           [
-            "Desktop or Notification Center",
-            "A widget listed in Edit Widgets",
-            "Open windows can hide a desktop tile.",
+            "Spotify’s iPhone widget",
+            "On the desktop or in Notification Center. Open windows can hide it.",
+            "An iPhone with iOS 17 or later, nearby or on the same Wi-Fi, with the same Apple Account",
           ],
           [
-            "A small movable window",
-            "Spotify’s desktop Miniplayer",
-            "You choose where to place the window.",
+            "Spotify’s Miniplayer",
+            "In a small window you can move and resize",
+            "Spotify Premium and the desktop app",
           ],
           [
-            "Top of the display",
             "MacWall’s Notch Hub",
-            "Its visibility depends on your full-screen and display settings.",
+            "At the top of the display, around the camera or as a floating pill",
+            "MacWall’s 24-hour trial or Pro",
           ],
         ]
       ),
-      h2("Check whether the tile comes from your iPhone"),
+      h2("Show the iPhone widget on your Mac"),
       p(
-        "Apple allows the Mac to show eligible widgets from a nearby iPhone. Check **System Settings → Desktop & Dock → Widgets → Use iPhone widgets**. Apple requires iOS 17 or later, the same Apple Account on both devices and an iPhone nearby or on the same Wi-Fi network."
+        "A Mac can show eligible widgets from a nearby iPhone. Turn on **System Settings → Desktop & Dock → Widgets → Use iPhone widgets**. Then Control-click an empty part of your wallpaper, choose **Edit Widgets** and search for Spotify."
       ),
       p(
-        "Search the gallery again. If you see a Spotify tile, drag it to the desktop and choose Done. Click the tile once with the Mac app playing. A request to continue on your iPhone tells you that action depends on the phone. If you need local playback controls, test one of the options below."
+        "If you see a Spotify tile, drag it to the desktop and choose **Done**, then click it once. Some iPhone widgets only tell you to open the app on your phone. [Apple says](https://support.apple.com/guide/mac-help/add-and-customize-widgets-mchl52be5da5/mac) that happens when the app isn’t installed on your Mac. For controls that act on this Mac, use one of the options below."
       ),
       h2("Keep the Spotify window small"),
       p(
-        "Spotify documents a desktop Miniplayer for Premium listeners. In the desktop app, look at the lower right near the volume and full-screen controls. Open the Miniplayer if available, then position it beside your document. Try it with a large browser window and again with two apps side by side. Give it a corner that leaves your scroll bars and document controls free. The player remains a Spotify window, so look for it inside the app if you can’t find it in the widget gallery."
+        "[Spotify’s Miniplayer](https://newsroom.spotify.com/2024-04-11/spotify-premium-tips-tricks/) is for Premium listeners. In the desktop app, look at the lower right near the volume and full-screen controls, open it and drag it beside your document. It is a Spotify window, so it won’t appear in the widget gallery. When listeners asked for a Mac widget, Spotify [marked the request as implemented](https://community.spotify.com/forum/en/discussion/4879430/desktop-mac-widget) and pointed to this player."
       ),
       h2("Use the space beside the camera"),
       steps(
@@ -468,14 +478,20 @@ export const listeningArticles: BlogArticleInput[] = [
         {
           name: "Add and customize widgets on Mac",
           publisher: "Apple Support",
-          url: "https://support.apple.com/en-qa/guide/mac-help/mchl52be5da5/mac",
-          accessed: publishedAt,
+          url: "https://support.apple.com/guide/mac-help/add-and-customize-widgets-mchl52be5da5/mac",
+          accessed: updatedAt,
         },
         {
           name: "5 Spotify Premium Hacks You Need To Know",
           publisher: "Spotify",
           url: "https://newsroom.spotify.com/2024-04-11/spotify-premium-tips-tricks/",
-          accessed: publishedAt,
+          accessed: updatedAt,
+        },
+        {
+          name: "[Desktop] Mac Widget: idea and status",
+          publisher: "Spotify Community",
+          url: "https://community.spotify.com/forum/en/discussion/4879430/desktop-mac-widget",
+          accessed: updatedAt,
         },
         {
           name: "Spotify moderator’s answer on finding the desktop Miniplayer",
@@ -560,11 +576,11 @@ export const listeningArticles: BlogArticleInput[] = [
         ]
       ),
       p(
-        "Those are five of 13. The others are Icons, Lens, Stars, Vine, Web, Receipts, Alerts and Map. The demo at the top of the Music page plays each one the moment you click it."
+        "Those are five of 21 styles. The demo at the top of the Music page plays each one the moment you click it."
       ),
       h2("Pick the backdrop for the room"),
       p(
-        "**My Wallpaper** works best over a dark, quiet part of a [wallpaper](/wallpapers). A still skyline can be easier to read over than waves that turn white every few seconds. **Colors** puts the words on the cover’s own colors, which keeps them readable on any wallpaper. **Cover** and **Melt** give one side to the art and the other to the words."
+        "**My Wallpaper** works best over a dark, quiet part of a [wallpaper](/wallpapers). A still skyline can be easier to read over than waves that turn white every few seconds. **Colors** puts the words on a [background you choose](/blog/music-wallpaper-mac), in the cover’s colors, so your wallpaper no longer affects them. If the movement distracts you, click **Background** and choose Soft Light. **Cover** and **Melt** give one side to the art and the other to the words."
       ),
       h2("Compare the same verse twice"),
       steps(
@@ -640,7 +656,7 @@ export const listeningArticles: BlogArticleInput[] = [
           [
             "A cover, a record or a wash of color",
             "The music scene",
-            "Click **Show on Desktop** on the Music page to turn it off.",
+            "Click **Turn Off** on the Music page. The button reads **On Your Desktop** until you point at it.",
           ],
           [
             "A light around the screen",
@@ -658,13 +674,6 @@ export const listeningArticles: BlogArticleInput[] = [
             "It stays on purpose, with Play ready for the app you used last.",
           ],
         ]
-      ),
-      h2("Run a two-minute pause test"),
-      steps(
-        "Leave the desktop visible on one display. Start a track and watch the scene appear.",
-        "Press pause in the same app. The record stops, or the cover rests.",
-        "Wait. After about a minute your own wallpaper should come back, still or moving, as you left it.",
-        "If it doesn’t, quit every other app that can play sound, including browser tabs, and repeat the test."
       ),
       h2("What if the wrong song returns?"),
       p(
@@ -696,12 +705,12 @@ export const listeningArticles: BlogArticleInput[] = [
     headline:
       "How to Make Your Mac Desktop React to Bass, Beats and Quiet Passages",
     description:
-      "Make light run around your Mac screen on the beat of Spotify or Apple Music. Compare four Edge Glow looks, tune the reaction and fix a missing beat.",
+      "Run light around your Mac screen on the beat of Spotify or Apple Music, or let a moving background answer it. Set up both and fix a missing beat.",
     excerpt:
       "Try a drum entrance and a quiet break to find out what actually moves the light.",
     category: "features",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "audio reactive wallpaper Mac",
       "bass reactive desktop Mac",
@@ -710,14 +719,14 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open Music in MacWall and turn on Edge Glow. The light around your screen reacts to the sound; the wallpaper video does not.** Play a song with a clear kick drum and allow System Audio Recording when macOS asks. A band of light in the cover’s colors runs around your screen. It rises as the beat comes and is brightest the moment you hear it."
+        "**Two things in MacWall react to the sound: Edge Glow, a light around your screen, and the moving background behind a music scene. Your wallpaper video does not.** Open Music in MacWall, turn on either one and play a song with a clear kick drum. Allow System Audio Recording when macOS asks."
       ),
       p(
-        "The wallpaper behind the light can be anything: your usual video, a still picture, or a [music scene with lyrics](/blog/music-wallpaper-mac). The scenes follow the song, the cover and the words, not the drums. This guide uses [MacWall](/download) 4.3.2 or later."
+        "Edge Glow works over anything: your usual video, a still picture or a [music scene with lyrics](/blog/music-wallpaper-mac). The background belongs to the scene and fills the desktop behind the cover. This guide uses [MacWall](/download) 4.4 or later. For the light show inside Apple’s Music app, see [music visualizers on a Mac](/blog/music-visualizer-mac)."
       ),
-      h2("Choose one of four looks"),
+      h2("Edge Glow: choose one of four looks"),
       p(
-        "Click **Glow** at the top of the Music page. The four tiles change what the light draws:"
+        "Click **Glow** at the top of the Music page and turn on **Edge Glow**. The four tiles change what the light draws:"
       ),
       table(
         ["Look", "What you see", "Best with"],
@@ -744,7 +753,7 @@ export const listeningArticles: BlogArticleInput[] = [
           ],
         ]
       ),
-      h2("Tune one control at a time"),
+      h2("Tune the light one control at a time"),
       steps(
         "Pick a passage where the drums come in after a quiet opening. Play the same twenty seconds each time you change something.",
         "Move **Thickness** until you notice the light without looking at it.",
@@ -752,15 +761,22 @@ export const listeningArticles: BlogArticleInput[] = [
         "Open **Settings → Music → More options** and compare **Beat sensitivity** at Low, Normal and High. It sets how strongly the light moves with the music.",
         "Leave **Limit flashing** on. It keeps flashes to three a second at most, which matters if flashing light affects anyone watching."
       ),
+      h2("Make the background move with the beat"),
+      steps(
+        "On the Music page, choose a scene such as Cover, Colors or Sleeve. Full Cover usually hides the background, and My Wallpaper has none.",
+        "Click **Background** and choose Silk, Swirl, Folds, Sails, Aurora, Mosaic or Letters. Soft Light drifts slowly and doesn’t follow the beat.",
+        "Check that **Move with the Beat** is on.",
+        "Click **Show on Desktop**, play a song and move a window aside."
+      ),
       h2("The light moves, but not on the beat"),
       p(
-        "The song’s title and its sound reach MacWall through two different permissions. If the colors change with every cover but the light drifts through a drum break, the sound is missing. Open **Settings → Privacy & Permissions** in MacWall and check **System Audio Recording**. Nothing is recorded or kept, and the screen is never captured."
+        "The song’s title and its sound reach MacWall through two different permissions. If the colors change with every cover but the light or background drifts through a drum break, the sound is missing. Open **Settings → Privacy & Permissions** in MacWall and check **System Audio Recording**. Nothing is recorded or kept, and the screen is never captured."
       ),
       p(
         "Then check where the song plays. A remote speaker can play a track while Spotify on your Mac acts as a controller, and your Mac never hears it. Review the [Spotify playback device](/blog/spotify-wallpaper-mac) and try again with the song on this Mac."
       ),
       p(
-        "It follows the beat on speakers and on Bluetooth headphones. If Reduce Motion is on in System Settings, the light stays calm on purpose."
+        "Edge Glow follows the beat on speakers and on Bluetooth headphones. If Reduce Motion is on in System Settings, the light stays calm and the background holds still on purpose."
       ),
       h2("Where the light shows"),
       p(
@@ -777,7 +793,7 @@ export const listeningArticles: BlogArticleInput[] = [
       {
         question: "Can the whole desktop move with the bass?",
         answer:
-          "No. MacWall’s music scenes show the cover, the record and the lyrics of the song. The light around the screen is the part that reacts to the sound.",
+          "Yes, with a music scene. Choose a moving background and turn on Move with the Beat. Your own wallpaper video doesn’t react, but you can add Edge Glow around it.",
       },
     ],
   },
@@ -799,6 +815,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "Mac now playing wrong app",
       "switch Spotify Apple Music Mac",
       "browser music lyrics Mac",
+      "YouTube Music Mac desktop",
     ],
     sections: [
       p(
@@ -806,10 +823,10 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("Look for the source of the title"),
       p(
-        "Think of a desk with Music open on a paused album, Spotify playing a playlist and a browser with a video ready to start. Moving a window to the front tells you which app has your keyboard. It doesn’t settle which app supplies the song. Click the MacWall icon in the menu bar after each change: the song it shows is the one every scene, lyric and light follows."
+        "The window in front doesn’t decide which song MacWall follows. Click the MacWall icon in the menu bar after each change: the song it shows is the one every scene, lyric and light follows."
       ),
       p(
-        "The Music page itself always plays a demo song, so don’t judge by its picture. The small pill with a player’s name at the top of the page opens **Music Sources**, a list of what MacWall can see from each app, and why not when it can’t."
+        "The Music page itself always plays a demo song, so don’t judge by its picture. The pill with your players’ icons at the top of the page opens a list of what MacWall can see from each app. A green dot means MacWall can read the player, amber that macOS hasn’t asked yet, red that access was refused and gray that the player isn’t open or is turned off."
       ),
       table(
         [
@@ -837,10 +854,14 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("Test the players in isolation"),
       steps(
-        "Choose three recordings with different titles. A piano track, a podcast episode and a rock song are easier to distinguish than different mixes of the same single. Keep a note of which app plays each.",
+        "Choose three recordings with clearly different titles, one for each app.",
         "Pause the browser and Spotify. Open Music yourself, play the first selection and check MacWall’s menu bar window. MacWall asks running players for information. It never opens a music app for you.",
         "Pause Music and start Spotify locally. Compare the title and artist again. Use the [Spotify setup guide](/blog/spotify-wallpaper-mac) if the Mac is controlling a remote speaker.",
         "Pause both desktop players. Start the browser video or podcast and check the system’s Now Playing controls. If the app supplies only a title, an empty cover or missing lyrics may reflect the details available for that recording."
+      ),
+      h2("YouTube Music and other browser players"),
+      p(
+        "If you play YouTube Music in a browser, turn on **Other apps** in **Settings → Music**, start a song and check the title in MacWall’s menu bar window. MacWall shows what the browser tells macOS, so the cover can be missing. Lyrics are matched by the song’s details, and a video title with extra words may find none."
       ),
       h2("Set a preference for the overlap"),
       p(
@@ -851,7 +872,7 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("When the title is right but something else is missing"),
       p(
-        "Check **Settings → Privacy & Permissions** for the individual player. In macOS, Automation is under **Privacy & Security**. A permission for one app doesn’t cover the other. Separate the missing item before changing settings. For a blank sleeve, [check artwork in Music](/blog/apple-music-album-art-mac). For light that ignores the sound, [check the beat input](/blog/audio-reactive-wallpaper-mac). For a lyric delay on just one recording, compare the album and duration with the version you hear."
+        "Check **Settings → Privacy & Permissions** for the individual player. In macOS, Automation is under **Privacy & Security**. A permission for one app doesn’t cover the other. Separate the missing item before changing settings. For a blank sleeve, [check artwork in Music](/blog/apple-music-album-art-mac). For light or a background that ignores the sound, [check the beat input](/blog/audio-reactive-wallpaper-mac). For a lyric delay on just one recording, compare the album and duration with the version you hear."
       ),
       ...sourcesBlocks([automation, connect, releaseNotes]),
     ],
@@ -880,7 +901,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "A hidden album cover can leave a lyric in the menu bar or a song on the Lock Screen. Check each place before presenting.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "hide music screen sharing Mac",
       "hide song title Mac",
@@ -898,7 +919,7 @@ export const listeningArticles: BlogArticleInput[] = [
           [
             "Behind open windows",
             "Music → Show on Desktop",
-            "Turn it off to reveal your usual wallpaper.",
+            "Click **Turn Off**. The button reads **On Your Desktop** until you point at it.",
           ],
           [
             "On a second display",
@@ -927,8 +948,7 @@ export const listeningArticles: BlogArticleInput[] = [
       ),
       h2("Rehearse the window change"),
       steps(
-        "Play a harmless test track with recognizable artwork. Open your slides, then switch to the document or browser you expect to use during the meeting.",
-        "Check the sharing preview with the slides in a window and again when they fill the screen. Minimize that window once. The song’s cover can be right behind it.",
+        "Play a test track with recognizable artwork and open your slides. Check the sharing preview with the slides in a window, in full screen and minimized. The song’s cover can be right behind them.",
         "Check the display after connecting the projector. With mirroring, the audience sees the same desktop you see. For separate displays, review [the desktop lyrics selection](/blog/desktop-lyrics-wallpaper-mac) and the [Notch Hub display choice](/blog/macbook-notch-external-monitor).",
         "If you use a break slide, check what happens when the Mac locks. [Music on the Lock Screen](/blog/mac-lock-screen-music-player) has its own switch, and it is off unless you turned it on. Check the music app’s own notifications separately."
       ),
@@ -940,7 +960,14 @@ export const listeningArticles: BlogArticleInput[] = [
         "In the same place, review **Keep a listening journal**. The journal is optional and stored on your Mac. Switching off the feature stops new entries. Earlier plays stay in **Listening Journal**, in the **…** menu on the Music page, where you can remove single entries or clear them all. Check what a recap picture contains before sharing it."
       ),
       p(
-        "Finally, review **Settings → Privacy & Permissions** if you only want [one player to supply track details](/blog/music-sources-mac). Automation lets MacWall communicate with supported desktop players. System Audio Recording is a different permission, for light that follows the beat. MacWall analyzes the sound on your Mac without saving it. The same page has **Share anonymous usage data**, which you can turn off."
+        "Finally, review **Settings → Privacy & Permissions** if you only want [one player to supply track details](/blog/music-sources-mac). Automation lets MacWall communicate with supported desktop players. The same page has **Share anonymous usage data**, which you can turn off."
+      ),
+      h2("Stop MacWall from listening for the beat"),
+      p(
+        "System Audio Recording is a separate permission. It lets Edge Glow, the moving background and the closed Notch Hub follow the beat, and macOS may ask for it the first time a song plays on the desktop. MacWall analyzes the sound on your Mac without saving it."
+      ),
+      p(
+        "To do without it, switch MacWall off under **System Settings → Privacy & Security → Screen & System Audio Recording**. Songs, covers and lyrics still show, but nothing follows the beat. To keep the permission and stop only the background, click **Background** on the Music page and turn off **Move with the Beat**."
       ),
       ...sourcesBlocks([
         {
@@ -958,12 +985,12 @@ export const listeningArticles: BlogArticleInput[] = [
       {
         question: "Will pausing a song hide the album from the desktop?",
         answer:
-          "Not at once. The scene stays for about a minute after a pause. Turn off Show on Desktop if you need to be sure it won’t show as you switch windows.",
+          "Not at once. The scene stays for about a minute after a pause. Click Turn Off on the Music page if you need to be sure it won’t show as you switch windows.",
       },
       {
         question: "Can I keep the song playing without a full desktop cover?",
         answer:
-          "Yes. Turn off Show on Desktop and leave the music app playing. The menu bar window and the Notch Hub still control the song. The [music wallpaper guide](/blog/music-wallpaper-mac) has quieter scenes for later.",
+          "Yes. Click Turn Off on the Music page and leave the music app playing. The menu bar window and the Notch Hub still control the song. The [music wallpaper guide](/blog/music-wallpaper-mac) has quieter scenes for later.",
       },
     ],
   },

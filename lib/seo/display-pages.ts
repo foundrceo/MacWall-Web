@@ -78,11 +78,18 @@ export type DisplayPageDef = {
   paginate?: boolean
   /** Title stem for the numbered pages: "{pageLabel}, Page 2". */
   pageLabel?: string
+  /** Day this page's own copy or screens last changed (YYYY-MM-DD). */
+  copyUpdatedAt?: string
   /** Paragraphs about this model only, above the how-to. Inline Markdown. */
   notes?: string[]
   /** Questions about this model only, before the shared ones. Plain text. */
   faq?: ContentFaq[]
 }
+
+/** Pages whose copy hasn't changed since they were written. */
+const DISPLAY_COPY_WRITTEN = "2026-10-27"
+/** PROLED XDR screens added, and the catalog counted against 5K and 6K. */
+const DISPLAY_COPY_REVISED = "2026-12-26"
 
 /** Apple displays on a page, smallest first (from `MacDisplay.page`). */
 function displayIdsOn(slug: DisplayPageSlug): string[] {
@@ -133,7 +140,7 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
     headline: "MacBook Pro live wallpapers in 4K",
     label: "MacBook Pro",
     description:
-      "Live wallpapers for MacBook Pro in 4K, led by loops that cover the 14-inch 3024 × 1964 and 16-inch 3456 × 2234 screens. Preview each one here, then set it.",
+      "Live wallpapers for MacBook Pro in 4K, picked for the 14-inch and 16-inch screens, including the PROLED XDR models. Preview each one here, then set it.",
     keywords: [
       "macbook pro wallpaper",
       "macbook pro wallpaper 4k",
@@ -142,9 +149,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
       "macbook pro live wallpaper",
     ],
     displayIds: displayIdsOn("macbook-pro"),
+    copyUpdatedAt: DISPLAY_COPY_REVISED,
     notes: [
       `With an external monitor connected, each screen can play its own loop, or both can play the same one. The [dual monitor guide](/blog/multi-monitor-wallpaper-mac) has the steps, and the ${CPU_GUIDE} covers what a second display adds.`,
-      "The 14-inch and 16-inch models have a notch. To hide it on a still picture, the [MacBook notch wallpaper tool](/tools/macbook-notch-wallpaper) adds a black strip behind the menu bar.",
+      "The 14-inch and 16-inch models with a Liquid Retina XDR display have a notch. To hide it on a still picture, the [MacBook notch wallpaper tool](/tools/macbook-notch-wallpaper) adds a black strip behind the menu bar. The PROLED XDR models have a [Dynamic Island](https://www.apple.com/macbook-pro/proled-xdr-display/specs/) instead, and the tool doesn't cover them.",
       BEND_NOTE,
     ],
     faq: [batteryFaq("MacBook Pro")],
@@ -181,6 +189,7 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
       "4.5k wallpaper",
     ],
     displayIds: displayIdsOn("imac"),
+    copyUpdatedAt: DISPLAY_COPY_REVISED,
     notes: [
       "A standard 4K loop (3840 × 2160) is scaled up about 17% on this screen. For a still picture at the full 4480 × 2520, crop your own photo with the [wallpaper resizer](/tools/wallpaper-resizer).",
     ],
@@ -202,7 +211,9 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
     ],
     displayIds: displayIdsOn("studio-display"),
     targetId: "studio-display",
+    copyUpdatedAt: DISPLAY_COPY_REVISED,
     notes: [
+      "Pro Display XDR has more pixels again, at 6016 × 3384. A 3840 × 2160 loop is scaled up about 57% there, against 33% on Studio Display.",
       `Using it next to a MacBook or a second display? ${macwall.name} can play a different loop on each screen. For one still picture across two or three screens, the [dual monitor wallpaper tool](/tools/dual-monitor-wallpaper) cuts it into a piece for each.`,
     ],
   },
@@ -242,6 +253,7 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
     ],
     displayIds: [],
     match: "uhd",
+    copyUpdatedAt: DISPLAY_COPY_REVISED,
     paginate: true,
     pageLabel: "4K Wallpapers for Mac",
   },
@@ -380,6 +392,11 @@ function joinList(items: readonly string[], conjunction = "and"): string {
   if (items.length <= 1) return items[0] ?? ""
   if (items.length === 2) return `${items[0]} ${conjunction} ${items[1]}`
   return `${items.slice(0, -1).join(", ")} ${conjunction} ${items.at(-1)}`
+}
+
+/** "1,441" */
+function countLabel(count: number): string {
+  return count.toLocaleString("en-US")
 }
 
 /** "a MacBook Air", "an iMac 24-inch". */
@@ -645,16 +662,17 @@ function fitCountFor(
   }).length
 }
 
-/** Newest wallpaper among `items`, or the specs date, whichever is later (YYYY-MM-DD). */
-function lastModified(items: readonly PublicWallpaper[]): string {
+/** Newest wallpaper among `items`, or the day the copy changed, whichever is later (YYYY-MM-DD). */
+function lastModified(
+  items: readonly PublicWallpaper[],
+  copyUpdatedAt: string = DISPLAY_COPY_WRITTEN
+): string {
   const newest = items
     .map((wallpaper) => String(wallpaper.createdAt ?? "").slice(0, 10))
     .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))
     .sort()
     .at(-1)
-  return newest && newest > MAC_DISPLAY_SPECS_ACCESSED
-    ? newest
-    : MAC_DISPLAY_SPECS_ACCESSED
+  return newest && newest > copyUpdatedAt ? newest : copyUpdatedAt
 }
 
 function isMacBook(display: MacDisplay): boolean {
@@ -763,11 +781,21 @@ function modelSections(
       return true
     })
     .map((d) => `the ${d.name} is ${displayResolutionLabel(d)}`)
+  // How a 4K loop sits on each current screen: some may need enlarging.
+  const uhdOn = shown.map((d) => ({
+    name: d.shortName,
+    scale: upscaleToCover(UHD_SAMPLE, d) ?? 1,
+  }))
+  const uhdCovers = uhdOn.filter((d) => d.scale <= 1)
+  const uhdEnlarged = uhdOn.filter((d) => d.scale > 1)
+  const enlargedList = joinList(
+    uhdEnlarged.map((d) => `${percent(d.scale)}% on the ${d.name}`)
+  )
 
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**According to Apple's tech specs, ${natives.join(" and ")} pixels. A live wallpaper encoded at ${displayResolutionLabel(target)} or larger fills the ${target.shortName} screen at native resolution. ${fitCount} wallpapers in the ${macwall.name} catalog fill it at native resolution or with no more than 5% upscaling.**`,
+      text: `**According to Apple's tech specs, ${joinList(natives)} pixels. A live wallpaper encoded at ${displayResolutionLabel(target)} or larger fills ${natives.length > 2 ? "all of them" : `the ${target.shortName} screen`} at native resolution. ${countLabel(fitCount)} wallpapers in the ${macwall.name} catalog fill ${natives.length > 2 ? `the largest, the ${target.shortName},` : "it"} at native resolution or with no more than 5% upscaling.**`,
     },
     {
       type: "table",
@@ -804,9 +832,13 @@ function modelSections(
   } else if (uhdScale <= MAX_UPSCALE) {
     sections.push({
       type: "p",
-      text: `A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to fill the ${target.shortName}.${
+      text: `A 3840 × 2160 loop is ${
+        uhdCovers.length > 0
+          ? `larger than the ${joinList(uhdCovers.map((d) => d.name))} ${uhdCovers.length === 1 ? "screen" : "screens"}, so it is scaled down there. It is `
+          : ""
+      }scaled up ${enlargedList}.${
         smallestNative
-          ? ` The grid leads with loops encoded at ${nativeFrom} or larger, which cover it with no upscaling at all (${plan.native.length} in the catalog), then mixes in the most-liked 4K loops.`
+          ? ` ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "loop" : "loops"} in the catalog, such as ${plan.native.length === 1 ? "the one" : "those"} encoded at ${nativeFrom}, ${plan.native.length === 1 ? "covers" : "cover"} ${shown.length > 1 ? "every one of these screens" : "it"} with no upscaling at all. The grid leads with loops like that, then mixes in the most-liked 4K loops.`
           : ""
       }`,
     })
@@ -814,13 +846,19 @@ function modelSections(
     const upscaled = plan.grid
       .filter((wallpaper) => !fitIds.has(wallpaper.id))
       .map((wallpaper) => percent(upscaleToCover(wallpaper, target) ?? 1))
+    sections.push({
+      type: "p",
+      text: `Of the ${countLabel(catalog.length)} wallpapers in the catalog, ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "has" : "have"} enough pixels to fill ${withArticle(target.shortName)} with no enlargement, and ${countLabel(catalog.filter(isUhd).length)} are at least 4K (3840 × 2160). A loop counts when it is at least as large as the screen in both directions, and the count updates as wallpapers are added.`,
+    })
     if (upscaled.length > 0) {
       sections.push({
         type: "p",
         text: `${
           plan.fits.length === 0
             ? "No loop in the catalog covers this screen within 5% yet, so the grid shows"
-            : `Only ${plan.fits.length} ${plan.fits.length === 1 ? "loop covers" : "loops cover"} this screen within 5%, so the grid starts with ${plan.fits.length === 1 ? "it" : "them"} and continues with`
+            : plan.fits.length === plan.native.length
+              ? `The grid starts with ${plan.fits.length === 1 ? "that loop" : `those ${plan.fits.length}`} and continues with`
+              : `The grid starts with the ${plan.fits.length === 1 ? "loop that covers" : `${plan.fits.length} loops that cover`} this screen within 5% and continues with`
         } the sharpest 4K and larger loops, which are scaled up ${percentRange(upscaled)} to fill it. Up close they look a little softer than a native-resolution file.`,
       })
     }
@@ -828,12 +866,22 @@ function modelSections(
 
   // Aspect ratio and cropping.
   const crops = shown.map((d) => sixteenNineCropPercent(d))
-  const shapes = joinList([...new Set(shown.map((d) => displayAspectLabel(d)))])
+  const shapeLabels = [
+    ...new Set(
+      [...shown]
+        .sort((a, b) => a.width / a.height - b.width / b.height)
+        .map((d) => displayAspectLabel(d))
+    ),
+  ]
+  const shapes =
+    shapeLabels.length > 2
+      ? `${shapeLabels[0]} to ${shapeLabels.at(-1)}`
+      : joinList(shapeLabels)
   sections.push({
     type: "p",
     text: crops.every((crop) => crop === 0)
       ? `The ${joinList(shown.map((d) => d.shortName))} ${shown.length === 1 ? "screen is" : "screens are"} 16:9, the same shape as most loops in the catalog, so a 16:9 loop fills ${shown.length === 1 ? "it" : "them"} with nothing cropped.`
-      : `${shown.length === 1 ? `The ${shown[0].shortName} screen is` : `The ${joinList(shown.map((d) => d.shortName))} screens are`} ${shapes}, taller than the 16:9 shape of most loops. ${macwall.name} fills the screen edge to edge instead of adding black bars, so a 16:9 loop loses about ${percentRange(crops)} of its width at the sides. Loops with the subject near the middle frame best.`,
+      : `${shown.length === 1 ? `The ${shown[0].shortName} screen is` : shown.length > 2 ? "These screens are" : `The ${joinList(shown.map((d) => d.shortName))} screens are`} ${shapes}, taller than the 16:9 shape of most loops. ${macwall.name} fills the screen edge to edge instead of adding black bars, so a 16:9 loop loses about ${percentRange(crops)} of its width at the sides. Loops with the subject near the middle frame best.`,
   })
 
   sections.push(
@@ -848,15 +896,19 @@ function modelSections(
   )
 
   const device = displays.every(isMacBook) ? "MacBook" : "Mac"
+  // 4K covers some of the page's screens and is a little short on others.
+  const mixed =
+    uhdCovers.length > 0 && uhdEnlarged.length > 0 && uhdScale <= MAX_UPSCALE
   const faq: ContentFaq[] = [
     {
       question: `What resolution should ${withArticle(def.label)} wallpaper be?`,
       answer: `Match the native resolution: ${joinList(displays.map((d) => `${displayResolutionLabel(d)} for the ${d.name}`))}. Anything larger is scaled down cleanly; anything smaller is scaled up and looks softer.`,
     },
     {
-      question: `Is a 4K wallpaper sharp on the ${target.shortName}?`,
-      answer:
-        uhdScale <= 1
+      question: `Is a 4K wallpaper sharp on ${mixed ? withArticle(def.label) : `the ${target.shortName}`}?`,
+      answer: mixed
+        ? `Yes on the ${joinList(uhdCovers.map((d) => d.name))}: a 3840 × 2160 loop is larger than those screens, so it is scaled down. Nearly on the rest: it is scaled up ${enlargedList}. Loops encoded at ${nativeFrom} or larger cover every one with no upscaling, and this page lists them first.`
+        : uhdScale <= 1
           ? `Yes. At 3840 × 2160 a 4K loop is larger than the ${displayResolutionLabel(target)} screen, so it is scaled down, never up.`
           : uhdScale <= MAX_UPSCALE
             ? `Nearly. A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to cover the ${displayResolutionLabel(target)} screen. Loops encoded at ${nativeFrom} or larger cover it with no upscaling, and this page lists them first.`
@@ -979,12 +1031,11 @@ function uhdSections(plan: Plan): {
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**${fits.length} wallpapers in the ${macwall.name} catalog are encoded at 3840 × 2160 or larger, and this page lists every one, most-liked first. At that size a loop fills most external 4K monitors and the ${joinList(noUpscale.map((d) => d.shortName))} without upscaling.**${slight
-        .map(
-          (d) =>
-            ` The ${d.shortName} is ${d.height} pixels tall, so a 3840 × 2160 loop is scaled up by about ${percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)}% there.`
-        )
-        .join("")}`,
+      text: `**${countLabel(fits.length)} wallpapers in the ${macwall.name} catalog are encoded at 3840 × 2160 or larger, and this page lists every one, most-liked first. At that size a loop fills most external 4K monitors and the ${joinList(noUpscale.map((d) => d.shortName))} without upscaling.**${
+        slight.length > 0
+          ? ` The ${joinList(slight.map((d) => `${d.shortName} (${d.height} pixels tall)`))} ${slight.length === 1 ? "needs" : "need"} a little more height, so a 3840 × 2160 loop is scaled up by about ${percentRange(slight.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} there.`
+          : ""
+      }`,
     },
     {
       type: "table",
@@ -1017,7 +1068,7 @@ function uhdSections(plan: Plan): {
       question: "Is 4K enough for a MacBook wallpaper?",
       answer: `Yes. A 3840 × 2160 loop covers the ${joinList(noUpscale.map((d) => d.shortName))} without upscaling${
         slight.length > 0
-          ? ` and the ${joinList(slight.map((d) => d.shortName))} with a ${percent(upscaleToCover(UHD_SAMPLE, slight[0]) ?? 1)}% upscale`
+          ? `, and the ${joinList(slight.map((d) => d.shortName))} with ${percentRange(slight.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} upscaling`
           : ""
       }. The iMac and Studio Display need more pixels than 4K for a fully sharp picture.`,
     },
@@ -1070,7 +1121,7 @@ export function buildDisplayPage(
     ? plan.list.slice(offset, offset + DISPLAY_GRID_LIMIT)
     : plan.grid
   const pathname = displayPagePath(def.slug)
-  const updatedAt = lastModified(plan.fits)
+  const updatedAt = lastModified(plan.fits, def.copyUpdatedAt)
 
   if (pageNumber > 1) {
     const copy = numberedPageCopy({
@@ -1157,7 +1208,7 @@ export function buildMacbookHub(
   if (pageNumber > totalPages) return null
   const offset = (pageNumber - 1) * DISPLAY_GRID_LIMIT
   const wallpapers = plan.list.slice(offset, offset + DISPLAY_GRID_LIMIT)
-  const updatedAt = lastModified(plan.fits)
+  const updatedAt = lastModified(plan.fits, DISPLAY_COPY_REVISED)
   const base = {
     wallpapers,
     fitCount: plan.fits.length,
@@ -1228,7 +1279,7 @@ export function buildMacbookHub(
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**A MacBook wallpaper looks sharpest at the screen's native resolution. According to Apple's tech specs, the current models are ${currentLine}. A 4K loop (3840 × 2160) covers every one of them at native resolution or within 5%, and ${plan.fits.length} live wallpapers in the ${macwall.name} catalog are 4K or larger.**`,
+      text: `**A MacBook wallpaper looks sharpest at the screen's native resolution. According to Apple's tech specs, the current models are ${currentLine}. A 4K loop (3840 × 2160) covers every one of them at native resolution or within 5%, and ${countLabel(plan.fits.length)} live wallpapers in the ${macwall.name} catalog are 4K or larger.**`,
     },
     { type: "h2", text: "MacBook screen sizes" },
     {
@@ -1288,7 +1339,7 @@ export function buildMacbookHub(
       text: `Yes. ${
         enlarged.length === 0
           ? "3840 × 2160 is wider and taller than every current MacBook screen, so a 4K loop is only ever scaled down."
-          : `3840 × 2160 is wider and taller than every current MacBook screen except the ${joinList(enlarged.map((d) => `${d.shortName}, which is ${d.height} pixels tall`))}, so a 4K loop is enlarged ${percentRange(enlarged.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} there.`
+          : `3840 × 2160 is wider and taller than every current MacBook screen except the ${joinList(enlarged.map((d) => `${d.shortName} (${d.height} pixels tall)`))}, so a 4K loop is enlarged ${percentRange(enlarged.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} there.`
       }${
         proNative
           ? ` The [MacBook Pro page](${displayPagePathFor("macbook-pro")}) leads with loops encoded at ${proNative} or larger, which need no enlarging at all.`
@@ -1488,7 +1539,7 @@ export function buildDisplayIndex(
       keywords: [...displayIndexDef.keywords],
       sections,
       faq,
-      updatedAt: catalog ? lastModified(catalog) : MAC_DISPLAY_SPECS_ACCESSED,
+      updatedAt: lastModified(catalog ?? [], DISPLAY_COPY_REVISED),
     },
   }
 }

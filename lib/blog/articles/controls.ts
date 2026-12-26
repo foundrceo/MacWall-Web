@@ -3,14 +3,16 @@ import type { BlogArticleInput } from "@/lib/content/types"
 import { macwallMinimumMacOSVersion } from "@/lib/macwall-site"
 
 const publishedAt = "2026-12-15"
-/** Last checked against the app: MacWall 4.3.2. */
-const updatedAt = "2026-12-20"
+/** Last checked against the app: MacWall 4.5.0. */
+const updatedAt = "2026-12-26"
+/** The day the release notes were last read for these posts. */
+const releaseNotesRead = "2026-12-20"
 
 const releaseNotes: PageSource = {
   name: "MacWall changelog and release notes",
   url: "https://macwall.app/changelog",
   publisher: "MacWall",
-  accessed: updatedAt,
+  accessed: releaseNotesRead,
 }
 
 export const controlsArticles: BlogArticleInput[] = [
@@ -29,7 +31,6 @@ export const controlsArticles: BlogArticleInput[] = [
     keywords: [
       "MacBook notch app external monitor",
       "Dynamic Island for Mac without a notch",
-      "free Mac notch app",
       "Mac notch file shelf",
       "Notch Hub main display",
     ],
@@ -40,7 +41,7 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub works during the free 24-hour trial and with Pro, and new Macs start with it off. These steps use MacWall 4.3 or later.`,
+        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac, such as a Mac mini. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub works during the free 24-hour trial and with Pro, and new Macs start with it off. Every page and permission is listed in [Set up the Notch Hub](/docs/notch-hub). These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "Which display should the hub follow?" },
       {
@@ -80,12 +81,12 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Suppose you need a PDF from one Finder folder and two photos from another for a document on your second screen. You can gather all three before opening the document.",
+        text: "The Shelf holds files while you move between windows. Drop them on the hub from different folders, then drag them out together into the app that needs them.",
       },
       {
         type: "ol",
         items: [
-          "Drag the PDF onto the closed hub. The **Shelf** opens. Drop the photos there too. Far from the notch? Shake the pointer while you drag, and a small Shelf opens right there.",
+          "Drag a file onto the closed hub and the **Shelf** opens. Add files from other folders the same way. Far from the notch? Shake the pointer while you drag, and a small Shelf opens right there.",
           "Select a file and press **Space** for Quick Look. Command-click the other files you want and drag a selected tile into an app that accepts files.",
           "Right-click a tile and choose **Show in Finder** to locate the original. The same menu can AirDrop a file, convert a picture, make a PDF or copy the text in it. Choose **Remove from Shelf** to clear the entry. **Command-Z** restores the most recent removal.",
         ],
@@ -99,10 +100,28 @@ export const controlsArticles: BlogArticleInput[] = [
         type: "p",
         text: "The bar starts with **Home** and the **Shelf**. Everything else is in **More**, the last icon: Clipboard, Calendar, Weather, a Timer, To-Do, Note, Mirror, System, Drives, Colors, a Launcher and a Prompter that scrolls your script right under the camera. Click **Edit** in More to pin the ones you use. Clipboard history, download alerts and glances are off until you turn them on.",
       },
+      { type: "h2", text: "Notch Hub or a dedicated notch app?" },
+      {
+        type: "p",
+        text: "The Notch Hub comes with MacWall, next to live wallpapers, lyrics and Lock Screen video. One license covers all of it. Choose it if you want the notch and a moving desktop in one app. If a notch panel is all you want, a dedicated notch app may suit you better, because you would not be paying for wallpapers you never use. The 24-hour trial includes the hub, so you can try it on your own monitor first.",
+      },
+      { type: "h2", text: "Which Macs have a notch?" },
+      {
+        type: "ul",
+        items: [
+          "**A notch.** Apple describes a [camera housing in the screen](https://support.apple.com/en-us/102125) on the MacBook Air with a Liquid Retina display and the MacBook Pro with a Liquid Retina XDR display.",
+          "**A Dynamic Island.** Apple lists it for the 14-inch and 16-inch [MacBook Pro with PROLED XDR Display](https://www.apple.com/macbook-pro/proled-xdr-display/specs/).",
+          "**No built-in screen.** A Mac mini or Mac Studio uses the monitor you connect. If it has no camera cutout, **Displays without a notch** decides what you see.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Apple’s article is older than the MacBook Neo and does not name it. You don’t need to know in advance: MacWall checks each connected screen for a cutout, and uses **Displays without a notch** where it finds none.",
+      },
       { type: "h2", text: "Which features ask for permission?" },
       {
         type: "p",
-        text: "Open **MacWall → Settings → Privacy & Permissions** to review the features you use. Volume popups use Accessibility. Mirror uses the camera. Download alerts need access to the Downloads folder. To-Do asks for your reminders, and Copy Text asks for Screen Recording to read the words in the area you select. You can leave these features off while using the Shelf.",
+        text: "Open **MacWall → Settings → Privacy & Permissions** to review the features you use. Volume popups need permission to control your Mac. Mirror uses the camera. Download alerts need access to the Downloads folder. To-Do asks for your reminders, and Copy Text asks for Screen Recording to read the words in the area you select. You can leave these features off while using the Shelf.",
       },
       {
         type: "p",
@@ -114,6 +133,24 @@ export const controlsArticles: BlogArticleInput[] = [
           url: "https://support.apple.com/guide/mac-help/extend-mirror-mac-desktop-multiple-displays-mchlb5f905a1/mac",
           publisher: "Apple Support",
           accessed: publishedAt,
+        },
+        {
+          name: "How to adjust an app's settings to appear below the camera area on your MacBook Air or MacBook Pro",
+          url: "https://support.apple.com/en-us/102125",
+          publisher: "Apple Support",
+          accessed: updatedAt,
+        },
+        {
+          name: "MacBook Pro with PROLED XDR Display: tech specs",
+          url: "https://www.apple.com/macbook-pro/proled-xdr-display/specs/",
+          publisher: "Apple",
+          accessed: updatedAt,
+        },
+        {
+          name: "Change Menu Bar settings on Mac",
+          url: "https://support.apple.com/guide/mac-help/change-menu-bar-settings-mchlad96d366/mac",
+          publisher: "Apple Support",
+          accessed: updatedAt,
         },
         {
           name: "Allow accessibility apps to access your Mac",
@@ -141,6 +178,11 @@ export const controlsArticles: BlogArticleInput[] = [
           "Check Hide in full-screen apps under Opening; it starts on. If the pill is visible but hovering does nothing, try a click. Pause while typing can temporarily stop hover from opening the hub.",
       },
       {
+        question: "Why does the song show twice at the top of my screen?",
+        answer:
+          "macOS can show its own Now Playing item in the menu bar, next to the hub. On macOS 26 and 27, open System Settings → Menu Bar and turn off Now Playing.",
+      },
+      {
         question: "Where is the Shelf if it’s missing from the bar?",
         answer:
           "Open More at the end of the bar. To keep Shelf in view, click Edit in More, or go to Settings → Notch Hub → Pinned pages and add Shelf to the bar.",
@@ -158,7 +200,7 @@ export const controlsArticles: BlogArticleInput[] = [
       "The cover, the title and the words as they are sung, behind the clock and the password field.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-26",
+    updatedAt,
     keywords: [
       "Mac Lock Screen music",
       "Spotify on Mac Lock Screen",
@@ -205,12 +247,16 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
+        text: "With MacWall App playback, the scene runs from edge to edge and MacWall shows the time. To keep the scene between the Mac’s own clock and the password field instead, turn off **Fill the whole screen** in **Settings → Lock Screen**. With System Wallpaper, the scene always fills the screen.",
+      },
+      {
+        type: "p",
         text: "If [Edge Glow](/blog/music-visualizer-mac) is on, it runs around the edges of the Lock Screen too. With two displays, the music shows on the same ones as on the desktop: choose them in **Settings → Music → More options → Show music on**.",
       },
       { type: "h2", text: "Keep the display on while you listen" },
       {
         type: "p",
-        text: "Your display stays on while a song plays on the Lock Screen. If you would rather let it turn off as usual, switch off **While music plays** under **Keep the screen on** in **Settings → Lock Screen**. On battery, the display may turn off again when the charge gets low. Pausing the song ends it too.",
+        text: "Your display stays on while a song plays on the Lock Screen. If you would rather let it turn off as usual, switch off **While music plays** under **Keep the screen on** in **Settings → Lock Screen**. On battery, the display may turn off again once the charge is at 10% or less. Pausing the song ends it too.",
       },
       { type: "h2", text: "If the song doesn’t show" },
       {

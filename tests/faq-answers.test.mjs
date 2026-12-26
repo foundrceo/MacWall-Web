@@ -27,6 +27,7 @@ const {
   getAllFaqSlugs,
   getFaqAnswer,
 } = await import("../lib/faq/answers.ts")
+const { LYRIC_STYLE_COUNT } = await import("../lib/macwall-pricing-copy.ts")
 const { faqHubJsonLd } = await import("../lib/faq/json-ld.ts")
 const { getDocsPage } = await import("../lib/docs/pages.ts")
 const { getBlogArticle } = await import("../lib/blog/index.ts")
@@ -49,9 +50,9 @@ const MOMENTS = [
   "2026-12-03T00:00:00Z",
 ].map(at)
 
-test("10 to 12 answers with unique slugs, each at /faq#{slug}", () => {
+test("10 to 15 answers with unique slugs, each at /faq#{slug}", () => {
   const slugs = getAllFaqSlugs()
-  assert.ok(slugs.length >= 10 && slugs.length <= 12, `${slugs.length}`)
+  assert.ok(slugs.length >= 10 && slugs.length <= 15, `${slugs.length}`)
   assert.equal(new Set(slugs).size, slugs.length)
   for (const answer of faqAnswers()) {
     assert.match(answer.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/)
@@ -163,6 +164,21 @@ test("doc links point at pages (and sections) that exist", () => {
         )
     }
   }
+})
+
+test("links between answers point at answers that exist", () => {
+  const slugs = new Set(getAllFaqSlugs())
+  for (const answer of faqAnswers()) {
+    for (const [, slug] of pageText(answer).matchAll(/\/faq#([a-z0-9-]+)/g))
+      assert.ok(slugs.has(slug), `${answer.slug} links /faq#${slug}`)
+  }
+})
+
+test("the lyric style count on /pricing and home matches the docs list", () => {
+  const docs = JSON.stringify(getDocsPage("music-lyrics-edge-glow"))
+  const [, count, list] = docs.match(/There are (\d+) styles: ([^.]+)\./)
+  assert.equal(Number(count), LYRIC_STYLE_COUNT)
+  assert.equal(list.split(/, | and /).length, LYRIC_STYLE_COUNT)
 })
 
 test("the battery and CPU questions are one answer", () => {

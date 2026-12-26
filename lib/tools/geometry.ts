@@ -115,9 +115,11 @@ export function ppiOf({ width, height }: Size, diagonalInches: number): number {
 }
 
 /**
- * Height in native pixels of the strip beside the notch. A MacBook with a
- * notch has a 16:10 screen with the strip added on top, so it's what is left
- * above 16:10. 0 when the screen has none.
+ * Height in native pixels of the strip at the top of a MacBook screen. A
+ * MacBook with a notch has a 16:10 screen with the strip added on top, so it's
+ * what is left above 16:10. 0 when the screen has none. The PROLED XDR screens
+ * (Dynamic Island) also have a strip above 16:10, but nobody has checked it
+ * against the island on a real one: see `MacDisplay.cutout`.
  */
 export function notchStripHeight({ width, height }: Size): number {
   const strip = height - Math.round((width * 10) / 16)
