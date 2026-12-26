@@ -4,6 +4,9 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 const {
+  COLLECTION_GROUP_LABELS,
+  COLLECTION_GROUP_ORDER,
+  GENERIC_COLLECTION_GROUPS_FIRST,
   collectionPublishable,
   promotableCollections,
   wallpaperCollections,
@@ -19,6 +22,20 @@ test("promotable collections: generic, or cleared, never likeness", () => {
     assert.notEqual(entry.rights, "likeness", entry.slug)
     assert.ok(entry.rights === "generic" || entry.rightsCleared, entry.slug)
   }
+})
+
+test("every group is listed once, the generic ones together", () => {
+  assert.deepEqual(
+    [...COLLECTION_GROUP_ORDER].sort(),
+    Object.keys(COLLECTION_GROUP_LABELS).sort()
+  )
+  const generic = ["moods", "space", "colors"]
+  assert.deepEqual(
+    GENERIC_COLLECTION_GROUPS_FIRST
+      ? COLLECTION_GROUP_ORDER.slice(0, 3)
+      : COLLECTION_GROUP_ORDER.slice(-3),
+    generic
+  )
 })
 
 test("likeness collections are never built", () => {

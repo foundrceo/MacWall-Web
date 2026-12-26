@@ -12,7 +12,7 @@ import { aspectRatioLabel } from "@/lib/public-catalog/format"
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
 import { wallpaperDetailSlug } from "@/lib/public-catalog/urls"
 import { wallpaperCategoryAltLabel } from "@/lib/public-catalog/wallpaper-alt"
-import { wallpaperSlugHold } from "@/lib/seo/wallpaper-indexing"
+import { wallpaperHold } from "@/lib/seo/wallpaper-indexing"
 import {
   collectionsForWallpaper,
   wallpaperCollections,
@@ -128,7 +128,7 @@ export function displayTags(
 export function isIndexableWallpaper(
   wallpaper: Pick<PublicWallpaper, "id" | "name" | "tags" | "category">
 ): boolean {
-  if (wallpaperSlugHold(wallpaperDetailSlug(wallpaper))) return false
+  if (wallpaperHold(wallpaperDetailSlug(wallpaper), wallpaper)) return false
   return (
     displayTags(wallpaper).length > 0 ||
     collectionsForWallpaper(wallpaper).length > 0

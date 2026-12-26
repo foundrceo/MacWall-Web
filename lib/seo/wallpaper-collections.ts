@@ -53,16 +53,26 @@ export const COLLECTION_GROUP_LABELS: Record<WallpaperCollectionGroup, string> =
     colors: "Colors",
   }
 
-export const COLLECTION_GROUP_ORDER: readonly WallpaperCollectionGroup[] = [
+/**
+ * TEST, 2026-12-26: moods, places and colours come before the character and
+ * brand groups on the collections hub and its Markdown twin. Set to `false`
+ * to go back to the old order.
+ */
+export const GENERIC_COLLECTION_GROUPS_FIRST: boolean = true
+
+const GENERIC_GROUPS = ["moods", "space", "colors"] as const
+const CHARACTER_AND_BRAND_GROUPS = [
   "anime",
   "heroes",
   "gaming",
   "cars",
   "sports",
-  "moods",
-  "space",
-  "colors",
 ] as const
+
+export const COLLECTION_GROUP_ORDER: readonly WallpaperCollectionGroup[] =
+  GENERIC_COLLECTION_GROUPS_FIRST
+    ? [...GENERIC_GROUPS, ...CHARACTER_AND_BRAND_GROUPS]
+    : [...CHARACTER_AND_BRAND_GROUPS, ...GENERIC_GROUPS]
 
 /**
  * What a collection's topic is: a generic subject (rain, neon, pixel art), a

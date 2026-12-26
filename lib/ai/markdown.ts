@@ -172,7 +172,12 @@ export function seoPageToMarkdown(
 /** Shared response helper so every Markdown route sends consistent headers. */
 export function markdownResponse(
   body: string,
-  options: { cacheSeconds?: number; canonicalPath?: string } = {}
+  options: {
+    cacheSeconds?: number
+    canonicalPath?: string
+    /** The page itself is noindex: worker/edge.ts keeps this value. */
+    held?: boolean
+  } = {}
 ): Response {
   const cacheSeconds = options.cacheSeconds ?? 3600
   const origin = canonicalSiteOrigin()
@@ -185,7 +190,7 @@ export function markdownResponse(
       "Content-Type": "text/markdown; charset=utf-8",
       "Content-Language": "en",
       "Cache-Control": `public, s-maxage=${cacheSeconds}, stale-while-revalidate=86400`,
-      "X-Robots-Tag": "noindex",
+      "X-Robots-Tag": options.held ? "noindex, follow" : "noindex",
       // The page URL also answers with this body for `Accept: text/markdown`.
       Vary: "Accept",
       ...(canonicalUrl

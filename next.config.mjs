@@ -207,6 +207,10 @@ const blogMergeRedirects = Object.entries(BLOG_MERGES).flatMap(
 )
 
 const nextConfig = {
+  // Put title, description, robots and canonical in <head> for every visitor.
+  // Streamed metadata lands at the end of <body>, and the shared page cache
+  // hands that copy to crawlers that never run JavaScript.
+  htmlLimitedBots: /.*/,
   poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,

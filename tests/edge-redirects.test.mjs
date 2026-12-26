@@ -476,6 +476,14 @@ test("negotiating Markdown respects a wallpaper's review hold", () => {
     assert.equal(headers.get("x-robots-tag"), expected, slug)
     assert.equal(headers.get("content-location"), `${pathname}.md`)
   }
+  // A hold only the catalog record shows: the Markdown route marks it.
+  const marked = new Headers({ "x-robots-tag": "noindex, follow" })
+  applyResponseRules(marked, 200, {
+    pathname: "/wallpaper/others/wallpaper-1766065699",
+    markdownPath: "/wallpaper/others/wallpaper-1766065699.md",
+    negotiated: true,
+  })
+  assert.equal(marked.get("x-robots-tag"), "noindex, follow")
 })
 
 test("response rules: Markdown twin, HTML and assets", () => {

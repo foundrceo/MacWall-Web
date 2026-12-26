@@ -36,6 +36,7 @@ export async function GET(
       return markdownResponse(catalog.body, {
         canonicalPath: catalog.canonicalPath,
         cacheSeconds: 86400,
+        held: catalog.held,
       })
     }
   }

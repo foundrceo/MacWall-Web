@@ -314,8 +314,14 @@ export function applyResponseRules(
   if (negotiated && markdownPath !== null) {
     // Mirror the review hold on the negotiated representation. Ordinary
     // canonical pages must not inherit noindex from the direct .md URL.
+    // "noindex, follow" is a hold found in the name or tags, which the slug
+    // doesn't show (`markdownResponse`'s `held`).
     const detail = parseWallpaperDetailPath(pathname)
-    if (detail && wallpaperSlugHold(detail.slug)) {
+    if (
+      detail &&
+      (wallpaperSlugHold(detail.slug) ||
+        headers.get("x-robots-tag") === "noindex, follow")
+    ) {
       headers.set("x-robots-tag", "noindex, follow")
     } else {
       headers.delete("x-robots-tag")
