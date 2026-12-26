@@ -91,7 +91,7 @@ export const macDisplays: readonly MacDisplay[] = [
   },
   {
     id: "macbook-pro-14-m5",
-    name: "MacBook Pro 14-inch (M5)",
+    name: "MacBook Pro 14-inch (M5 and M6)",
     shortName: "MacBook Pro 14″",
     family: "macbook-pro",
     sizeInches: 14.2,

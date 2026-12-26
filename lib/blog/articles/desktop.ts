@@ -249,7 +249,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Use a short clip when the Mac sits idle and keep your desktop quiet while you work.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "video screen saver Mac",
       "MP4 screensaver Mac",
@@ -260,11 +260,11 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "On macOS 26 or later, open MacWall, choose **Add Wallpaper → Private**, add your video to the Library and pick **Lock Screen Only** from the menu beside **Set Wallpaper**. The Lock Screen and screen saver share the clip. Set the idle time in macOS, then leave the keyboard and trackpad alone to test it.",
+        text: "On macOS 26 or later, open MacWall, choose **Add Wallpaper → Private**, add your video to the Library and pick **Lock Screen Only** from the menu beside **Set Wallpaper**. The Lock Screen and screen saver share the clip. Set the idle time in macOS, then leave the keyboard and trackpad alone to test it. On an Intel Mac, choose System Wallpaper playback first.",
       },
       {
         type: "p",
-        text: "If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 24-hour trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
+        text: "For what the app does as a whole, see [MacWall as a Mac screensaver app](/screen-saver-mac). Apple's own screen saver options are in the [Lock Screen and screen saver guide](/blog/how-to-change-lock-screen-on-mac#screen-saver). If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 24-hour trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
       },
       { type: "h2", text: "Choose what moves while you work" },
       {
@@ -354,6 +354,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Two movies can have the same .mov extension and behave differently. Look inside the file before you export it again.",
     category: "guides",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac Lock Screen video format",
       "HEVC lock screen wallpaper",
@@ -369,7 +370,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "Identify the video inside the file" },
       {
         type: "p",
-        text: "Open the original in QuickTime Player. Choose **Window → Show Movie Inspector** or press **Command-I**. Write down the video format, resolution and frame rate. Scrub through the beginning and end to see whether the camera turns or the exposure jumps. Those details tell you more than a filename like Morning.mov.",
+        text: "Open the original in QuickTime Player. Choose **Window → Show Movie Inspector** or press **Command-I**. Write down the video format, resolution and frame rate. Scrub through the beginning and end to see whether the camera turns or the exposure jumps. Those details tell you more than a filename like Morning.mov. The [wallpaper checker](/tools/wallpaper-checker) reads the same details in your browser, without uploading the file.",
       },
       {
         type: "table",
@@ -407,7 +408,7 @@ export const desktopArticles: BlogArticleInput[] = [
       { type: "h2", text: "What MacWall prepares for the Lock Screen" },
       {
         type: "p",
-        text: "With **System Wallpaper**, macOS runs MacWall’s wallpaper extension. With **MacWall App** playback, the app prepares a separate movie for the system’s aerial player. Its normal conversion creates a silent QuickTime movie with HEVC Main 10 video, writes the orientation into the frames and limits the picture to 4K. The original recording stays available for editing.",
+        text: "With **System Wallpaper**, macOS runs MacWall’s wallpaper extension. With **MacWall App** playback, the app prepares a separate movie for the system’s aerial player. Its normal conversion creates a silent QuickTime movie with HEVC Main 10 video, writes the orientation into the frames and limits the picture to 4K. The original recording stays available for editing. An Intel Mac can't make that movie, so use System Wallpaper there.",
       },
       {
         type: "p",
@@ -443,6 +444,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Use two pictures as a visual cue for work and home, even on a MacBook with a single display.",
     category: "macos",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "different wallpaper per space Mac",
       "Mac desktop 1 desktop 2 backgrounds",
@@ -452,7 +454,7 @@ export const desktopArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "To give each Mac desktop Space its own picture, open two desktops in Mission Control, assign **System Settings** to **All Desktops** in the Dock and turn off **Show on all Spaces** in Wallpaper settings. Then visit each desktop and choose its picture there. You can do this with one MacBook screen.",
+        text: "To give each Mac desktop Space its own picture, open two desktops in Mission Control, assign **System Settings** to **All Desktops** in the Dock and turn off **Show on all Spaces** in Wallpaper settings. Then visit each desktop and choose its picture there. You can do this with one MacBook screen. For a different wallpaper on each monitor, see the [dual monitor guide](/blog/multi-monitor-wallpaper-mac).",
       },
       { type: "h2", text: "Set up two desktops you can recognize instantly" },
       {
@@ -817,7 +819,7 @@ export const desktopArticles: BlogArticleInput[] = [
       "Check your operating system and Mac model before you plan an upgrade for a single wallpaper feature.",
     category: "macos",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "MacWall compatibility",
       "live wallpaper macOS 15",
@@ -856,7 +858,7 @@ export const desktopArticles: BlogArticleInput[] = [
           [
             "Tahoe 26",
             "Yes, with System Wallpaper or MacWall App.",
-            "Yes, with a trial or Pro.",
+            "Yes, with a trial or Pro. Intel Macs need System Wallpaper playback.",
           ],
           [
             "Golden Gate 27",
@@ -874,7 +876,7 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "**A 16-inch Intel MacBook Pro from 2019.** Apple lists this model for Tahoe. If it is already on Tahoe, you can use Lock Screen video there. Golden Gate requires Apple silicon, so installing that version is outside the supported path for this Mac. Check the exact model against Apple’s Tahoe list before drawing the same conclusion for another Intel machine.",
+        text: "**A 16-inch Intel MacBook Pro from 2019.** Apple lists this model for Tahoe. If it is already on Tahoe, you can use Lock Screen video there with System Wallpaper playback. Golden Gate requires Apple silicon, so installing that version is outside the supported path for this Mac. Check the exact model against Apple’s Tahoe list before drawing the same conclusion for another Intel machine.",
       },
       {
         type: "p",

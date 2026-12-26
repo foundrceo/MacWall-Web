@@ -8,18 +8,17 @@ export const featureArticles: BlogArticleInput[] = [
     title: "Dual Monitor Wallpaper on Mac: One per Screen",
     headline: "Dual Monitor Wallpaper on Mac",
     description:
-      "Wallpapers on two or more Mac displays: what Apple documents, how to split one image across screens, and a different live wallpaper on each display.",
+      "Put a different live wallpaper on each monitor on a Mac, split one image across two screens, or use one wallpaper everywhere. Sizes and display limits included.",
     excerpt:
       "What macOS documents for multiple displays, how to span an image, and live wallpapers per display with MacWall.",
     category: "features",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "dual monitor wallpaper",
       "dual monitor wallpaper mac",
       "multi monitor wallpaper mac",
       "different wallpaper on each monitor mac",
-      "span wallpaper across two monitors mac",
       "ultrawide wallpaper mac",
       "dual monitor live wallpaper macos",
     ],
@@ -39,7 +38,7 @@ export const featureArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Apple's pages do not give a step-by-step method for a different wallpaper on each display, so we are not going to repeat steps we could not verify. If that is what you want, open System Settings > Wallpaper with every display connected and look at the options your version of macOS offers. For still images you can also use the split method further down.",
+        text: "Apple's pages do not give a step-by-step method for a different wallpaper on each display, so we are not going to repeat steps we could not verify. If that is what you want, open System Settings > Wallpaper with every display connected and look at the options your version of macOS offers.",
       },
       { type: "h2", text: "How many displays your Mac can drive" },
       {
@@ -85,8 +84,8 @@ export const featureArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           "**Assignments stick.** If you disconnect a display, MacWall keeps its wallpaper, and it returns when you reconnect.",
-          "**Pausing is per display.** When a full-screen app covers one screen, that screen's wallpaper pauses while the others keep playing.",
-          "**Ultrawide and portrait screens.** The catalog has an Ultrawide filter, and for a vertical display a dedicated portrait loop looks better than a cropped landscape one.",
+          "**Pausing is per display.** While MacWall is open, when a full-screen app covers one screen, that screen's wallpaper pauses while the others keep playing.",
+          "**Ultrawide and portrait screens.** Start with the [ultrawide wallpapers](/wallpapers/display/ultrawide). For a vertical display a dedicated portrait loop looks better than a cropped landscape one.",
           "**Menu bar control.** Pause, resume or switch wallpapers from the menu bar without opening the main window.",
         ],
       },
@@ -105,8 +104,8 @@ export const featureArticles: BlogArticleInput[] = [
         rows: [
           [
             "Same loop on every display",
-            "Decoded once and drawn on each display",
-            "Laptops driving external screens, battery use",
+            "With System Wallpaper playback, decoded once and drawn on each display. With MacWall App, each display has its own player",
+            "Laptops driving external screens",
           ],
           [
             "A different loop per display",
@@ -128,19 +127,24 @@ export const featureArticles: BlogArticleInput[] = [
       { type: "h2", text: "Span one still image across two screens" },
       {
         type: "p",
-        text: "Apple's pages do not describe an option to stretch one picture across two displays. The usual workaround is to make two images that line up:",
+        text: "Apple's pages do not describe an option to stretch one picture across two displays, so the picture has to be cut into one piece per display. The [dual monitor splitter](/tools/dual-monitor-wallpaper) does the cutting in your browser:",
       },
       {
         type: "ol",
         items: [
-          "Start with a wide image at least as large as both displays side by side. Two Studio Displays, for example, need a 10240 × 2880 canvas.",
-          "Cut it into a left and a right piece, each matching its display's native resolution (5120 × 2880 each in that example). The [wallpaper resizer](/tools/wallpaper-resizer) helps with the sizing.",
-          "Set the left piece on the left display and the right piece on the right display.",
+          "Start with a wide image. Two Studio Displays side by side need 10240 × 2880 pixels to stay sharp.",
+          "Pick your displays in the splitter and frame the picture across them. Add a gap if you want it to carry on behind the bezels.",
+          "Download one image per display, each at that display's native resolution.",
+          "Open System Settings > Wallpaper with both displays connected and look for a way to choose the display each piece goes to. Apple's guide doesn't describe this step, so what you see depends on your version of macOS.",
         ],
       },
       {
         type: "p",
-        text: "For separate backgrounds, leave [automatic wallpaper changes](/blog/schedule-wallpaper-mac) off. They apply to all displays. You can also [put Notch Hub on an external monitor](/blog/macbook-notch-external-monitor). Splitting one image works best with two identical displays. A MacBook Pro (254 ppi) next to a Studio Display (218 ppi) shows the same image at different physical sizes, so the two halves will not line up exactly at the seam.",
+        text: "The two displays don't have to match. The splitter measures each piece in inches, so a horizon stays level from a MacBook Pro (254 ppi) to a Studio Display (218 ppi). If you cut the picture by pixels alone, the same scene shows at two different sizes and jumps at the seam.",
+      },
+      {
+        type: "p",
+        text: "For separate backgrounds, leave [automatic wallpaper changes](/blog/schedule-wallpaper-mac) off. They apply to all displays. You can also [put Notch Hub on an external monitor](/blog/macbook-notch-external-monitor).",
       },
       { type: "h2", text: "Wallpaper sizes for common Apple display pairs" },
       {
@@ -179,7 +183,7 @@ export const featureArticles: BlogArticleInput[] = [
           "Put a slow loop such as [rain](/wallpapers/collections/rain) or [ocean](/wallpapers/collections/ocean) on the screen you work on.",
           "Save bolder motion, such as [cyberpunk](/wallpapers/collections/cyberpunk) or [JDM cars](/wallpapers/collections/jdm), for a secondary screen.",
           "Match each loop's resolution to its display, so you are not decoding pixels you never see.",
-          "On battery, use one loop on every display so it is decoded only once.",
+          "On battery, use one loop on every display. With System Wallpaper playback it is decoded only once.",
         ],
       },
       {
@@ -219,13 +223,13 @@ export const featureArticles: BlogArticleInput[] = [
         question:
           "How do I stretch one wallpaper across two monitors on a Mac?",
         answer:
-          "Split a wide image into two pieces, each sized to its display's native resolution, and set one piece on each display. It lines up best on two identical displays.",
+          "Cut a wide image into one piece per display with the [dual monitor splitter](/tools/dual-monitor-wallpaper), then set each piece on its own display if your version of macOS offers that in Wallpaper settings. It matches the pieces by physical size, so a MacBook and an external monitor can share one picture.",
       },
       {
         question:
           "Do live wallpapers on two monitors use double the resources?",
         answer:
-          "Only if the loops are different. MacWall decodes the same loop once for every display that shows it, while each unique loop is decoded separately.",
+          "With two different loops, yes: each one is decoded separately. With the same loop on both, System Wallpaper playback decodes it once, while MacWall App runs a player per display.",
       },
       {
         question: "What happens to the wallpaper when I unplug a display?",

@@ -2,6 +2,8 @@ import "./alias-hooks.mjs"
 
 import assert from "node:assert/strict"
 import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { createJiti } from "jiti"
 
 const {
   WALLPAPER_DESCRIPTION_MAX,
@@ -272,4 +274,38 @@ test("display page follows the loop's shape and size", () => {
   const qhd = matchingDisplayPage("2560x1440", macFitRows("2560x1440"))
   assert.ok(qhd.href.startsWith("/wallpapers/display/"))
   assert.equal(matchingDisplayPage("", []), null)
+})
+
+test("a tag never links to a collection that isn't built", async () => {
+  // jiti, because the palette data is a JSON import.
+  const root = fileURLToPath(new URL("..", import.meta.url))
+  const jiti = createJiti(import.meta.url, { alias: { "@": root } })
+  const { buildWallpaperDetailLinks } = await jiti.import(
+    `${root}lib/seo/wallpaper-detail-links.ts`
+  )
+  const { buildWallpaperDetailContent } = await jiti.import(
+    `${root}lib/seo/wallpaper-detail-content.ts`
+  )
+  const wallpaper = {
+    id: "stadium-night",
+    name: "Stadium Night",
+    category: "Others",
+    tags: ["football", "rain"],
+    resolution: "3840x2160",
+    durationSeconds: 12,
+    likeCount: 0,
+  }
+  for (const catalog of [null, Array.from({ length: 8 }, () => wallpaper)]) {
+    const links = buildWallpaperDetailLinks({
+      wallpaper,
+      content: buildWallpaperDetailContent(wallpaper),
+      catalog,
+      similar: [],
+    })
+    assert.doesNotMatch(
+      JSON.stringify(links),
+      /collections\/(?:football|ronaldo)/
+    )
+    assert.match(JSON.stringify(links), /collections\/rain/)
+  }
 })

@@ -317,6 +317,12 @@ let rendered = 0
 let kept = 0
 
 for (const doc of siteMarkdownDocuments()) {
+  // Blog posts share their own illustrated card (public/blog/thumbs).
+  if (
+    doc.path.startsWith("/blog/") &&
+    existsSync(join(root, `public/blog/thumbs/${doc.path.slice(6)}-og.jpg`))
+  )
+    continue
   const title = cleanTitle(doc.path, doc.title)
   const label = LABELS[doc.group] ?? "MacWall"
   const url = `macwall.app${doc.path === "/" ? "" : doc.path}`

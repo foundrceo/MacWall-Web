@@ -12,6 +12,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "Check the source file before you move your collection from Windows. A rendered video and a live scene behave differently.",
     category: "guides",
     publishedAt: "2026-12-15",
+    updatedAt: "2026-12-26",
     keywords: [
       "Wallpaper Engine files Mac",
       "Workshop wallpaper Mac",
@@ -21,7 +22,7 @@ export const fieldArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "If you already have an **MP4, MOV or M4V** that you made or have permission to use, you can try it as a private wallpaper in MacWall. A Wallpaper Engine scene package, web project or Steam Workshop link cannot be opened that way. The first thing to identify is what actually makes the picture move.",
+        text: "If you already have an **MP4, MOV or M4V** that you made or have permission to use, you can try it as a private wallpaper in MacWall. A Wallpaper Engine scene package, web project or Steam Workshop link cannot be opened that way. The first thing to identify is what actually makes the picture move. For the app itself, see [does Wallpaper Engine work on a Mac](/alternatives/wallpaper-engine).",
       },
       {
         type: "h2",
@@ -233,7 +234,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "Use one video and a short checklist to decide which app fits your daily routine.",
     category: "comparisons",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "choose live wallpaper app Mac",
       "compare Mac wallpaper apps",
@@ -242,7 +243,7 @@ export const fieldArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "The most revealing test of a live wallpaper app is to leave your desk. Apply a clip, close your laptop, come back, reconnect your display and see what returns. Before you do that, pick **one thing the app must do**. A beautiful catalog means little if the scene you need is a private video on your drive.",
+        text: "The most revealing test of a live wallpaper app is to leave your desk. Apply a clip, close your laptop, come back, reconnect your display and see what returns. Before you do that, pick **one thing the app must do**. A beautiful catalog means little if the scene you need is a private video on your drive. If you have no apps in mind yet, the [Mac app comparison](/compare) gives you a shortlist by platform and features.",
       },
       {
         type: "h2",
@@ -254,11 +255,11 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Check About This Mac first. MacWall supports desktop video starting on macOS 15. Its live Lock Screen needs macOS 26 or later. If a feature depends on a newer system than yours, record that limit before testing anything else. The [Mac app comparison](/compare) gives you a shortlist by platform and features.",
+        text: "Check About This Mac first. MacWall supports desktop video starting on macOS 15. Its live Lock Screen needs macOS 26 or later. If a feature depends on a newer system than yours, record that limit before testing anything else.",
       },
       {
         type: "h2",
-        text: "Take four notes during the trial",
+        text: "Take five notes during the trial",
       },
       {
         type: "table",
@@ -284,7 +285,16 @@ export const fieldArticles: BlogArticleInput[] = [
             "Reconnect the display and lock the Mac",
             "Which image appeared on each screen?",
           ],
+          [
+            "Quit",
+            "Quit the app from its menu, then look at the desktop and Activity Monitor",
+            "Does the wallpaper still move, and what is still running?",
+          ],
         ],
+      },
+      {
+        type: "p",
+        text: "Motion after you quit isn’t a fault by itself. With MacWall’s System Wallpaper playback on macOS 26 or later, macOS keeps playing the video after the app closes. With MacWall App playback, the desktop holds a still frame.",
       },
       {
         type: "p",
@@ -347,7 +357,7 @@ export const fieldArticles: BlogArticleInput[] = [
       "A one-song tour through the new Music page, the Lock Screen and the Notch Hub in releases 4.3.0 and 4.3.2.",
     category: "features",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "MacWall 4.3",
       "MacWall Music",
@@ -405,7 +415,7 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "The last one is new. With the lock button on, the scene and its lyrics show [on your Lock Screen](/blog/mac-lock-screen-music-player), between the clock and the password field, and the display stays on while the song plays.",
+        text: "The last one is new. With the lock button on, the scene and its lyrics show [on your Lock Screen](/blog/mac-lock-screen-music-player), behind the clock and the password field, and the display stays on while the song plays.",
       },
       { type: "h2", text: "Add light on the beat" },
       {

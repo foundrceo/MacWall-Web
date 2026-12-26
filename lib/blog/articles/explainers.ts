@@ -52,7 +52,7 @@ export const explainerArticles: BlogArticleInput[] = [
     excerpt:
       "Find out what changes when you switch Spaces, connect a monitor, lock your Mac or quit a live wallpaper app.",
     publishedAt: "2026-08-02",
-    updatedAt,
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -134,7 +134,7 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         question: "Can my Mac Lock Screen show the song that plays?",
         answer:
-          "Yes, with MacWall. The song’s cover and its synced lyrics can show between the clock and the password field, over a video or an ordinary picture. It is off until you turn it on with the lock button on the Music page.",
+          "Yes, with MacWall. The song’s cover and its synced lyrics can fill the Lock Screen, behind the clock and the password field. It is off until you turn it on with the lock button on the Music page.",
       },
       {
         question: "What should I check if a wallpaper stops after an update?",
@@ -254,7 +254,7 @@ export const explainerArticles: BlogArticleInput[] = [
     excerpt:
       "Check the codec inside your video, pick an export setting and test the cut where the loop repeats.",
     publishedAt: "2026-08-02",
-    updatedAt,
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -268,6 +268,10 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         type: "p",
         text: "Open the clip in **QuickTime Player → Window → Show Movie Inspector** or press **Command-I**. Check the video compression format, resolution and frame rate. If the file won’t open in QuickTime, use the editor that created it to check its export settings.",
+      },
+      {
+        type: "p",
+        text: "HEVC files can carry one of two labels, **hvc1** or **hev1**. Apple’s player may refuse a file labelled hev1. In our own test it refused the hev1 samples and played the hvc1 ones. The [wallpaper checker](/tools/wallpaper-checker) tells you if your file has the hev1 label. If it does, export the video again as HEVC with the hvc1 label, or as H.264.",
       },
       {
         type: "table",
@@ -340,7 +344,7 @@ export const explainerArticles: BlogArticleInput[] = [
       {
         question: "How do I turn an animated GIF into a wallpaper?",
         answer:
-          "Convert the animation to an MP4 or MOV video first. Check that the exported clip includes the animation and that the last frame flows back into the first.",
+          "Convert it to an MP4 first. The [GIF to video converter](/tools/gif-to-video-wallpaper) does it in your browser. Check that the exported clip includes the animation and that the last frame flows back into the first.",
       },
     ],
   },

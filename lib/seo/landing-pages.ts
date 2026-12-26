@@ -13,7 +13,7 @@ import {
   categorySeoFor,
 } from "@/lib/seo/category-seo"
 import {
-  COMPARISONS_CHECKED_ISO,
+  APPLE_SCREEN_SAVER_READ_ISO,
   COMPARISONS_RECHECKED_ISO,
   COMPARISON_SOURCES,
   MACWALL_FACTS_NOTE,
@@ -28,7 +28,6 @@ import { maxExtraSeats } from "@/lib/pricing/mac-seats"
 import type { SeoContentPage } from "@/lib/content/types"
 
 const S = COMPARISON_SOURCES
-const CHECKED = accessedLabel(COMPARISONS_CHECKED_ISO)
 const RECHECKED = accessedLabel(COMPARISONS_RECHECKED_ISO)
 
 /** Macs one Pro license covers; fixed per pack, so FAQs can name it. */
@@ -53,7 +52,7 @@ export const downloadPage: SeoContentPage = {
   sections: [
     {
       type: "p",
-      text: `**MacWall needs macOS 15 Sequoia or later** on an Apple silicon or Intel Mac. A live Lock Screen and Screen Saver need **${macwallLockScreenMacOSVersion} or later**. Check Apple menu → About This Mac before you download. If you are on an older version, see [live wallpapers on macOS Sonoma](/blog/macos-wallpapers#macos-sonoma).`,
+      text: `**MacWall needs macOS 15 Sequoia or later** on an Apple silicon or Intel Mac. A live Lock Screen and Screen Saver need **${macwallLockScreenMacOSVersion} or later**, and an Intel Mac also needs System Wallpaper playback for them. Check Apple menu → About This Mac before you download. If you are on an older version, see [live wallpapers on macOS Sonoma](/blog/macos-wallpapers#macos-sonoma).`,
     },
     {
       type: "p",
@@ -87,7 +86,7 @@ export const downloadPage: SeoContentPage = {
         "Curated cloud catalog across 9 categories, with search and filters",
         "A different wallpaper on each display, or the same loop on all of them",
         `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} and later`,
-        "Hardware-decoded playback that pauses behind full-screen apps",
+        "Hardware-decoded playback that pauses behind full-screen apps while MacWall is open",
         "Menu bar control: play, pause, stop, switch",
         "Music scenes with synced lyrics for Apple Music and Spotify, the Notch Hub, and Bend on Apple silicon MacBooks",
         `Import your own ${macwallImportFormatsLabel} clips during the trial or with Pro`,
@@ -98,13 +97,18 @@ export const downloadPage: SeoContentPage = {
       type: "ul",
       items: [
         macwallMinimumMacOSRequirementOrLater,
-        `Lock Screen & Screen Saver video: ${macwallLockScreenMacOSVersion} or later`,
-        "Apple silicon or Intel Mac",
+        `Lock Screen & Screen Saver video: ${macwallLockScreenMacOSVersion} or later. Intel Macs also need System Wallpaper playback`,
+        "Apple silicon or Intel Mac. There is no Windows, iPhone, iPad or Android version",
         "Internet for catalog sync; downloaded wallpapers play offline",
       ],
     },
   ],
   faq: [
+    {
+      question: "Is there a MacWall app for Windows?",
+      answer:
+        "No. MacWall runs only on Macs with macOS 15 or later. There is no Windows, iPhone, iPad or Android version. If you also own a Mac, open this page on your PC or phone and choose Send to my Mac to email yourself the download link.",
+    },
     {
       question: "How much does MacWall cost?",
       answer: `The download and the 24-hour trial are free. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with free updates and no subscription; each extra Mac costs less. The pricing page shows today's price, including any running sale. Every license has a ${macwall.refundWindowDays}-day money-back guarantee.`,
@@ -131,11 +135,11 @@ const WE_BOOT_CAMP_URL = "https://support.apple.com/en-us/102622"
 export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
   slug: "wallpaper-engine",
   pathname: "/alternatives/wallpaper-engine",
-  title: `Wallpaper Engine for Mac (${comparisonTitleYear(COMPARISONS_RECHECKED_ISO)}): Every Option`,
+  title: `Does Wallpaper Engine Work on Mac? Options (${comparisonTitleYear(COMPARISONS_RECHECKED_ISO)})`,
   headline:
     "Wallpaper Engine for Mac: every way to get it, and the best alternatives",
   description:
-    "Wallpaper Engine has no Mac version. What its developers say, WallpaperMachine, a Windows VM and native Mac alternatives, with dated sources.",
+    "Wallpaper Engine has no Mac version. Ways round it: WallpaperMachine or LiveWall for wallpapers you own, Windows in a virtual machine, or a native Mac app.",
   keywords: [
     "wallpaper engine mac",
     "wallpaper engine for mac",
@@ -150,7 +154,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
   sections: [
     {
       type: "p",
-      text: `**Wallpaper Engine has no Mac version.** Its [Steam page](${S.wallpaperEngineSteam}) lists Windows 10 and Windows 11 only, and its [help center](${S.wallpaperEngineHelpMac}) says it is "currently available for Windows and Android", with no immediate plans for other platforms. On a Mac you have three routes: WallpaperMachine, a free open-source app that plays Wallpaper Engine wallpapers; Windows in a virtual machine; or a native Mac live wallpaper app. MacWall is one of those apps and wrote this page, so every outside fact links to its source, read on the date shown. MacWall is not affiliated with Wallpaper Engine.`,
+      text: `**Wallpaper Engine has no Mac version.** Its [Steam page](${S.wallpaperEngineSteam}) lists Windows 10 and Windows 11 only, and its [help center](${S.wallpaperEngineHelpMac}) says it is "currently available for Windows and Android", with no immediate plans for other platforms. On a Mac you have three routes: WallpaperMachine, a free open-source app that plays Wallpaper Engine wallpapers; Windows in a virtual machine; or a native Mac live wallpaper app. MacWall is one of those apps and wrote this page, so every outside fact links to its source, read on the date shown. MacWall plays video; it cannot open Wallpaper Engine projects. MacWall is not affiliated with Wallpaper Engine.`,
     },
     { type: "h2", text: "Can Wallpaper Engine be used on Mac?" },
     {
@@ -159,20 +163,23 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     },
     {
       type: "table",
-      columns: ["Route", "What you get", "What it needs"],
+      columns: ["Route", "Cost", "What plays", "What you need"],
       rows: [
         [
-          "WallpaperMachine (option 1)",
-          "Many Wallpaper Engine scene, video and web wallpapers on your Mac desktop",
+          "[WallpaperMachine](#wallpapermachine) (option 1)",
+          "Free app; Wallpaper Engine is $4.99 on Steam",
+          "Many Wallpaper Engine scene, video and web wallpapers, on your Mac desktop",
           "macOS 15+ on Apple silicon, and a Steam account that owns Wallpaper Engine for Workshop downloads",
         ],
         [
           "Windows in a virtual machine (option 2)",
+          "A Windows license and Wallpaper Engine; some virtual machine apps cost extra",
           "Wallpaper Engine itself, on the Windows desktop inside the virtual machine",
-          "A virtual machine app, a Windows license and Wallpaper Engine",
+          "A virtual machine app, Windows and Wallpaper Engine",
         ],
         [
           "A native Mac app (option 3)",
+          "From free to $29.99 once, or a subscription",
           "Video wallpapers made for macOS, often with the Lock Screen",
           "Nothing from Wallpaper Engine; your own clips carry over as video files",
         ],
@@ -207,7 +214,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
         [
           "**Scene**",
           "A project made in the Wallpaper Engine Editor and drawn in real time",
-          "Not in Wallpaper Engine; WallpaperMachine renders many, with varying compatibility",
+          "Not in Wallpaper Engine; WallpaperMachine and LiveWall list support that varies by scene",
         ],
         [
           "**Video**",
@@ -227,7 +234,11 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
       ],
       caption: `Types from Wallpaper Engine's designer documentation and its Steam page, read ${accessedLabel(WE_LEARN_READ_ISO)}.`,
     },
-    { type: "h2", text: "Option 1: WallpaperMachine (free, open source)" },
+    {
+      type: "h2",
+      text: "Option 1: WallpaperMachine (free, open source)",
+      id: "wallpapermachine",
+    },
     {
       type: "p",
       text: `[WallpaperMachine](${S.wallpaperMachine}) is an independent, open-source Mac app (GPL-3.0) from MMFoundation that plays Wallpaper Engine scene, video and web wallpapers on the desktop, with Steam Workshop browsing built in. Its README says it is not affiliated with Wallpaper Engine or Valve and that compatibility varies by wallpaper. It needs macOS 15 Sequoia or later on Apple silicon (M1 or later); Intel Macs aren't supported.`,
@@ -235,6 +246,14 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     {
       type: "p",
       text: "**The ownership caveat**: you can browse the Workshop without signing in, but downloads need a Steam account that owns Wallpaper Engine ($4.99 on Steam in the US), and scene wallpapers use shared resources from a Wallpaper Engine you own. The README says Workshop wallpapers belong to their creators and the app bundles neither those wallpapers nor Wallpaper Engine's resources. Its lock screen and screen saver features are marked experimental. We haven't tested WallpaperMachine, so read its README for current details before you install it.",
+    },
+    {
+      type: "p",
+      text: `**On an Intel Mac or macOS 14**, [LiveWall Wallpaper for Mac](${S.liveWall}) is another route. It costs $5.99 on Steam in the US and lists macOS 14+ on Intel and Apple silicon. Its Steam page says it imports Wallpaper Engine web, video and scene wallpapers, with scene support that varies by wallpaper. It came out on 16 September 2026 and we haven't tested it.`,
+    },
+    {
+      type: "p",
+      text: "[Wallux](https://wallux.app/), a paid Mac app with a 7-day trial, also lists Wallpaper Engine imports, in beta. Its site says video wallpapers import directly and supported scenes import with selected effects. We haven't tested that either.",
     },
     { type: "h2", text: "Option 2: Windows in a virtual machine" },
     {
@@ -258,7 +277,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
         ],
         [
           `[iWallpaper](/alternatives/iwallpaper)`,
-          "Free; Remove watermark $6.99 (in-app purchase)",
+          "Free; Remove watermark $4.99 (in-app purchase)",
           "macOS 10.15+",
           "Wallpapers shared by its users; settings per monitor",
         ],
@@ -270,15 +289,15 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
         ],
         [
           `[Backdrop](/alternatives/macwall-vs-backdrop)`,
-          "Free tier (3 watermarked wallpapers); $1.99/month, $14.99/year or $29.99 lifetime",
-          "macOS 15+",
+          "Free version with a watermark; $1.99/month, $14.99/year or $29.99 lifetime",
+          "macOS 15+, Apple silicon only",
           "Community library; Lock Screen video",
         ],
         [
           `[Wallspace](/alternatives/macwall-vs-wallspace)`,
-          "Free; Pro $12.99 one-time",
+          "Free plan; Pro $12.99 one-time for one Mac",
           "macOS 15+",
-          "1,000+ wallpapers; Lock Screen with Pro on macOS 26+",
+          "Curated library; Lock Screen with Pro on macOS 26+",
         ],
         [
           `[Wallper](${S.wallper})`,
@@ -299,7 +318,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
           "A website as your wallpaper, not a video",
         ],
       ],
-      caption: `US prices from each developer's site or the US Mac App Store: iWallpaper and Live Wallpaper Engine HD read on ${RECHECKED}, the rest on ${CHECKED}.`,
+      caption: `Regular US prices from each developer's site or the US Mac App Store, read on ${RECHECKED}.`,
     },
     {
       type: "p",
@@ -313,12 +332,12 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     {
       type: "ul",
       items: [
-        "**Play the Wallpaper Engine wallpapers you already have**: WallpaperMachine.",
+        "**Play the Wallpaper Engine wallpapers you already have**: WallpaperMachine (free, Apple silicon) or LiveWall ($5.99, Intel too).",
         "**A ready-made catalog of video wallpapers**: MacWall, Backdrop, Wallspace or iWallpaper.",
         "**Clocks and weather on the desktop**: Live Wallpaper Engine HD.",
         "**A web page as the wallpaper**: Plash.",
         "**Motion with nothing to install**: macOS's own aerials, which animate as you lock or unlock, Dynamic Wallpapers that follow the time of day, and slow-motion screen savers, all in System Settings > Wallpaper. [Live vs dynamic vs aerial wallpapers](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains the difference.",
-        "**Your own video clips**: MacWall during the trial or with Pro, Backdrop's Creator or Wallspace.",
+        "**Your own video clips**: MacWall during the trial or with Pro, Backdrop, or Wallspace with Pro.",
       ],
     },
     { type: "h2", text: "Wallpaper Engine vs MacWall" },
@@ -345,7 +364,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
           `Video, on ${macwallLockScreenMacOSVersion} or later`,
         ],
       ],
-      caption: `Wallpaper Engine facts from Steam and its help center, accessed ${RECHECKED}, and wallpaperengine.io, accessed ${CHECKED}.`,
+      caption: `Wallpaper Engine facts from Steam, its help center and wallpaperengine.io, accessed ${RECHECKED}. The price is the regular one; Steam runs sales.`,
     },
     { type: "h2", text: "Where Wallpaper Engine is the better fit" },
     {
@@ -369,15 +388,10 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     {
       type: "ul",
       items: [
-        sourceItem(
-          "Wallpaper Engine on Steam",
-          S.wallpaperEngineSteam,
-          COMPARISONS_RECHECKED_ISO
-        ),
+        sourceItem("Wallpaper Engine on Steam", S.wallpaperEngineSteam),
         sourceItem(
           "Wallpaper Engine help: Wallpaper Engine on Linux or Mac OS",
-          S.wallpaperEngineHelpMac,
-          COMPARISONS_RECHECKED_ISO
+          S.wallpaperEngineHelpMac
         ),
         sourceItem("Wallpaper Engine official site", S.wallpaperEngineSite),
         sourceItem(
@@ -395,29 +409,21 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
           WE_BOOT_CAMP_URL,
           WE_LEARN_READ_ISO
         ),
-        sourceItem(
-          "WallpaperMachine on GitHub",
-          S.wallpaperMachine,
-          COMPARISONS_RECHECKED_ISO
-        ),
+        sourceItem("WallpaperMachine on GitHub", S.wallpaperMachine),
+        sourceItem("LiveWall Wallpaper for Mac on Steam", S.liveWall),
         sourceItem(
           "Microsoft Support: Options for using Windows 11 with Mac computers with Apple M1, M2 and M3 chips",
-          S.windowsOnAppleSilicon,
-          COMPARISONS_RECHECKED_ISO
+          S.windowsOnAppleSilicon
         ),
-        sourceItem(
-          "iWallpaper on the Mac App Store",
-          S.iwallpaper,
-          COMPARISONS_RECHECKED_ISO
-        ),
+        sourceItem("iWallpaper on the Mac App Store", S.iwallpaper),
         sourceItem(
           "Live Wallpaper Engine HD on the Mac App Store",
-          S.liveWallpaperEngineHd,
-          COMPARISONS_RECHECKED_ISO
+          S.liveWallpaperEngineHd
         ),
         sourceItem("Backdrop by Cindori", S.backdrop),
         sourceItem("Wallspace", S.wallspace),
         sourceItem("Wallper", S.wallper),
+        sourceItem("Wallux", S.wallux),
         sourceItem("Hanami on the Mac App Store", S.hanami),
         sourceItem("Plash on the Mac App Store", S.plashAppStore),
       ],
@@ -469,23 +475,24 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
 export const macwallVsBackdropPage = salePricedPage((price) => ({
   slug: "macwall-vs-backdrop",
   pathname: "/alternatives/macwall-vs-backdrop",
-  title: "MacWall vs Backdrop for Mac: Price and Features",
+  title: "Backdrop for Mac vs MacWall: Is Backdrop Free?",
   headline: "MacWall vs Backdrop",
   description:
-    "MacWall vs Backdrop by Cindori: prices, free tier, Lock Screen, library and requirements compared with dated sources, and when Backdrop fits better.",
+    "Is Backdrop free? It has a free version with a watermark. Compare its plans, Lock Screen, library and Mac requirements with MacWall, from dated sources.",
   keywords: [
     "backdrop mac",
     "backdrop app mac",
+    "is backdrop free",
     "macwall vs backdrop",
     "backdrop alternative mac",
     "backdrop cindori alternative",
   ],
   publishedAt: "2026-07-13",
-  updatedAt: COMPARISONS_CHECKED_ISO,
+  updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
-      text: `**Backdrop and MacWall are both native Mac apps that play video as your wallpaper, including on the Lock Screen, and both need macOS 15.** Backdrop, by Cindori, has a free tier with no time limit and sells $1.99 monthly, $14.99 yearly and $29.99 lifetime plans, per [its page](${S.backdrop}). MacWall has a 24-hour trial and a one-time license: ${price.proText} for ${price.proMacs} Macs, and up to ${price.maxMacs} Macs on the same license, each extra Mac costing less.`,
+      text: `**Is Backdrop free? It is free to download and try, but the free version puts a watermark on your wallpaper; buying it removes the watermark and unlocks unlimited wallpapers.** Backdrop, by Cindori, sells $1.99 monthly, $14.99 yearly and $29.99 lifetime plans, and one license covers up to three of your own Macs, per [its page](${S.backdrop}) and [store](${S.backdropStore}). MacWall has no free version: it has a 24-hour trial, then a one-time license, ${price.proText} for ${price.proMacs} Macs and up to ${price.maxMacs} Macs on the same license, each extra Mac costing less. Both are native Mac apps that play video on the desktop and the Lock Screen, and both need macOS 15.`,
     },
     {
       type: "table",
@@ -495,17 +502,17 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         [
           "Price model",
           price.summary,
-          "$1.99/month, $14.99/year or $29.99 lifetime",
+          "$1.99/month, $14.99/year or $29.99 lifetime, for up to 3 Macs",
         ],
         [
           "Free use",
           "24 hours of the full catalog, no card",
-          "Free tier with no time limit, 3 watermarked wallpapers",
+          "Free version with a watermark and a limited number of wallpapers",
         ],
         [
           "Platforms",
           MACWALL_PLATFORMS,
-          "macOS 15+; its page also says it supports macOS 27",
+          "macOS 15+ on Apple silicon, macOS 27 included. Intel Macs can keep using Backdrop 2",
         ],
         [
           "Lock Screen",
@@ -520,7 +527,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         [
           "Your own videos",
           `Import ${macwallImportFormatsLabel} during the trial or with Pro`,
-          "Custom video import (Creator)",
+          "Custom video import",
         ],
         [
           "Multiple displays",
@@ -534,13 +541,13 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         ],
         ["Full-screen apps", "Pauses behind them", "Pauses behind them"],
       ],
-      caption: `Backdrop facts from cindori.com/backdrop, accessed ${CHECKED}, in USD; Backdrop's store shows local prices by region.`,
+      caption: `Backdrop facts from cindori.com, accessed ${RECHECKED}, in USD; Backdrop's store shows local prices by region.`,
     },
     { type: "h2", text: "Pick Backdrop if" },
     {
       type: "ul",
       items: [
-        "You want to use an app free for weeks before paying, and 3 watermarked wallpapers are enough for that.",
+        "You want to try an app with a watermark before you decide to pay.",
         "You prefer a monthly or yearly plan to paying upfront.",
         "You want to search by style, color, mood, resolution or creator; Backdrop lists all of these filters.",
         "You want playlists with scheduling.",
@@ -553,6 +560,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         price.proCurrentCents < 2999
           ? `You want a one-time price below Backdrop's $29.99 lifetime plan: ${price.proText} for ${price.proMacs} Macs.`
           : `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
+        "You have an Intel Mac. The current Backdrop needs Apple silicon.",
         "You like the categories in the [catalog](/wallpapers): anime, cars, nature, space, dark and more.",
         "You want Bend on an Apple silicon MacBook, music scenes with synced lyrics, or a live Screen Saver as well as the Lock Screen.",
       ],
@@ -560,16 +568,19 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     { type: "h2", text: "Performance" },
     {
       type: "p",
-      text: "Backdrop's page says it uses under 0.3% CPU on a 10-core M1 Max. MacWall decodes video in hardware and pauses behind full-screen apps. Neither of us publishes an independent head-to-head test, so compare both in Activity Monitor on your own Mac; the [performance guide](/docs/performance-and-battery) shows how.",
+      text: "Backdrop's page says it uses under 0.3% CPU on a 10-core M1 Max, which its footnote says Activity Monitor shows as 3%. MacWall decodes video in hardware and, while it is open, pauses behind full-screen apps. Neither of us publishes an independent head-to-head test, so compare both in Activity Monitor on your own Mac; the [performance guide](/docs/performance-and-battery) shows how.",
     },
     {
       type: "p",
-      text: "More comparisons: [MacWall vs Wallspace](/alternatives/macwall-vs-wallspace), [iWallpaper vs MacWall](/alternatives/iwallpaper) and [the best live wallpaper apps for Mac](/compare#live-wallpaper-apps).",
+      text: "More comparisons: [MacWall vs Wallspace](/alternatives/macwall-vs-wallspace), [MacWall vs Wallper](/alternatives/macwall-vs-wallper), [iWallpaper vs MacWall](/alternatives/iwallpaper) and [the best live wallpaper apps for Mac](/compare#live-wallpaper-apps).",
     },
     { type: "h2", text: "Sources" },
     {
       type: "ul",
-      items: [sourceItem("Backdrop by Cindori", S.backdrop)],
+      items: [
+        sourceItem("Backdrop by Cindori", S.backdrop),
+        sourceItem("Backdrop store", S.backdropStore),
+      ],
     },
     { type: "p", text: MACWALL_FACTS_NOTE },
   ],
@@ -584,7 +595,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     {
       question: "Is Backdrop free?",
       answer:
-        "Backdrop has a free tier with no time limit that is limited to 3 watermarked wallpapers. The full library needs a paid plan.",
+        "Backdrop is free to download and try. The free version shows a watermark on your wallpaper and limits how many wallpapers you can use; a paid plan removes both limits.",
     },
     {
       question: "Do both work on the Mac Lock Screen?",
@@ -592,7 +603,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     },
     {
       question: "Can I use my own videos in both apps?",
-      answer: `Yes. Backdrop lists custom video import through its Creator, and MacWall imports ${macwallImportFormatsLabel} files during the trial or with Pro.`,
+      answer: `Yes. Backdrop lists custom video import, and MacWall imports ${macwallImportFormatsLabel} files during the trial or with Pro.`,
     },
     {
       question: "Which app uses less CPU?",
@@ -607,23 +618,24 @@ const WALLSPACE_PRO_CENTS = 1299
 export const macwallVsWallspacePage = salePricedPage((price) => ({
   slug: "macwall-vs-wallspace",
   pathname: "/alternatives/macwall-vs-wallspace",
-  title: "MacWall vs Wallspace: Price, Trial and Features",
+  title: "Wallspace for Mac vs MacWall: Free Plan and Price",
   headline: "MacWall vs Wallspace",
   description:
-    "MacWall vs Wallspace: free tier, one-time Pro price, Lock Screen, library and requirements compared with dated sources, and when Wallspace fits better.",
+    "Is Wallspace free? Its free plan, one-time Pro price, Lock Screen and library compared with MacWall, from dated sources, and when Wallspace fits better.",
   keywords: [
     "wallspace",
     "wallspace app",
+    "is wallspace free",
     "wallspace alternative mac",
     "macwall vs wallspace",
     "apps like wallspace mac",
   ],
   publishedAt: "2026-07-13",
-  updatedAt: COMPARISONS_CHECKED_ISO,
+  updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
-      text: `**Wallspace and MacWall are both native Mac apps for video wallpapers that need macOS 15, with Lock Screen video on macOS 26.** Wallspace is free to download and use, and Wallspace Pro is $12.99 one-time, per [wallspace.app](${S.wallspace}). MacWall Pro is ${price.proText} one-time for ${price.proMacs} Macs (one license can cover up to ${price.maxMacs}), and MacWall starts with a 24-hour trial instead of a free tier.`,
+      text: `**Is Wallspace free? Yes. Its free plan has the curated library with no download limit, no account and no ads.** Wallspace Pro is $12.99 one-time for one Mac and adds Lock Screen wallpapers, automatic changes, premium collections and your own videos, per its [pricing page](${S.wallspacePricing}). MacWall has no free plan: it starts with a 24-hour trial, then Pro is ${price.proText} one-time for ${price.proMacs} Macs (one license can cover up to ${price.maxMacs}). Both are native Mac apps that need macOS 15, and macOS 26 for Lock Screen video.`,
     },
     {
       type: "table",
@@ -633,12 +645,12 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         [
           "Price model",
           price.summary,
-          "Free; Pro $12.99 one-time",
+          "Free plan; Pro $12.99 one-time for one Mac",
         ],
         [
           "Free use",
           "24-hour trial, then Pro",
-          "Free to download and use",
+          "The curated library, with no time or download limit listed",
         ],
         ["Platforms", MACWALL_PLATFORMS, "macOS 15+"],
         [
@@ -649,17 +661,22 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         [
           "Library",
           `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
-          "1,000+ wallpapers",
+          "5,000+ curated wallpapers",
         ],
         [
           "Your own videos",
           `${macwallImportFormatsLabel} during the trial or with Pro`,
-          "Your own MP4 files",
+          "Your own MP4 files, with Pro",
         ],
         [
           "Multiple displays",
           "Different loop per display, or the same on all",
           "Different per display, or mirrored",
+        ],
+        [
+          "Rotation",
+          "Shuffle, and Playlists by time of day",
+          "Automatic changes and playlists, with Pro",
         ],
         ["Install", "DMG from macwall.app", "Direct download or Homebrew"],
         [
@@ -668,13 +685,13 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
           "No login; also says no ads or tracking",
         ],
       ],
-      caption: `Wallspace facts from wallspace.app, accessed ${CHECKED}.`,
+      caption: `Wallspace facts from wallspace.app, accessed ${RECHECKED}. $12.99 is its regular price; the site showed a holiday discount that day.`,
     },
     { type: "h2", text: "Pick Wallspace if" },
     {
       type: "ul",
       items: [
-        "You want to keep using a free version indefinitely.",
+        "You want a free plan and don't need the Lock Screen or your own videos.",
         "You install apps with Homebrew.",
         "You want AI search across the library, which Wallspace lists.",
       ],
@@ -689,6 +706,11 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         "You like what is in the [MacWall catalog](/wallpapers).",
       ],
     },
+    { type: "h2", text: "Wallspace or Backdrop?" },
+    {
+      type: "p",
+      text: "For free use, Wallspace gives you more: its free plan lists no watermark, while Backdrop shows one until you pay. Both sell a one-time license, Wallspace Pro at $12.99 for one Mac and Backdrop at $29.99 for up to three, and Backdrop also has monthly and yearly plans. Backdrop needs an Apple silicon Mac. The [comparison table](/compare#live-wallpaper-apps) puts both next to the other Mac apps.",
+    },
     { type: "h2", text: "Performance" },
     {
       type: "p",
@@ -696,12 +718,18 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: "More comparisons: [MacWall vs Backdrop](/alternatives/macwall-vs-backdrop), [iWallpaper vs MacWall](/alternatives/iwallpaper) and [the best live wallpaper apps for Mac](/compare#live-wallpaper-apps).",
+      text: "More comparisons: [MacWall vs Backdrop](/alternatives/macwall-vs-backdrop), [MacWall vs Wallper](/alternatives/macwall-vs-wallper), [iWallpaper vs MacWall](/alternatives/iwallpaper) and [every Mac wallpaper app](/compare).",
     },
     { type: "h2", text: "Sources" },
     {
       type: "ul",
-      items: [sourceItem("Wallspace", S.wallspace)],
+      items: [
+        sourceItem("Wallspace", S.wallspace),
+        sourceItem("Wallspace pricing", S.wallspacePricing),
+        sourceItem("Wallspace comparison", S.wallspaceCompare),
+        sourceItem("Backdrop by Cindori", S.backdrop),
+        sourceItem("Backdrop store", S.backdropStore),
+      ],
     },
     { type: "p", text: MACWALL_FACTS_NOTE },
   ],
@@ -709,17 +737,17 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
     {
       question: "Is Wallspace free?",
       answer:
-        "Wallspace is free to download and use. Wallspace Pro, at $12.99 one-time, adds unlimited downloads, 4K, the Lock Screen and community features, per its site.",
+        "Yes. The free plan has the curated library with no download limit, no account and no ads. Wallspace Pro, $12.99 one-time for one Mac, adds the Lock Screen, automatic changes, premium collections and your own videos, per its site.",
     },
     {
       question: "Which is cheaper, MacWall or Wallspace?",
-      answer: `Wallspace Pro is $12.99 one-time in the US. MacWall Pro's regular US price is ${
+      answer: `Wallspace Pro is $12.99 one-time in the US for one Mac. MacWall Pro's regular US price is ${
         PRO_REGULAR_CENTS === WALLSPACE_PRO_CENTS
           ? "the same"
           : PRO_REGULAR_CENTS < WALLSPACE_PRO_CENTS
             ? "lower"
             : "higher"
-      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}), and costs less during sales; the pricing page shows today's price. Wallspace has a free version; MacWall has a 24-hour trial.`,
+      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}). Check both pricing pages for today's price. Wallspace has a free plan; MacWall has a 24-hour trial.`,
     },
     {
       question: "Does MacWall require an account?",
@@ -738,13 +766,188 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
   ],
 }))
 
+const WALLPER_PRO_CENTS = 1499
+
+export const macwallVsWallperPage = salePricedPage((price) => ({
+  slug: "macwall-vs-wallper",
+  pathname: "/alternatives/macwall-vs-wallper",
+  title: "Wallper vs MacWall: Price, Trial and Lock Screen",
+  headline: "MacWall vs Wallper",
+  description:
+    "Wallper and MacWall compared on price, trial length, macOS version, library size, Lock Screen and lyrics, from dated sources, and when Wallper fits better.",
+  keywords: [
+    "wallper",
+    "wallper app",
+    "wallper mac app",
+    "wallper alternative mac",
+    "macwall vs wallper",
+    "wallper vs macwall",
+  ],
+  publishedAt: "2026-12-26",
+  updatedAt: COMPARISONS_RECHECKED_ISO,
+  sections: [
+    {
+      type: "p",
+      text: `**Wallper has the longer trial, the larger library and support for macOS 14.6. MacWall's one-time license can cover more Macs than Wallper's personal plans, and it shows synced lyrics on the Lock Screen.** Wallper Pro is $14.99 one-time for 3 Macs after a 7-day trial, per its [pricing page](${S.wallperPricing}). MacWall Pro is ${price.proText} one-time for ${price.proMacs} Macs after a 24-hour trial, and one license can cover up to ${price.maxMacs}. Neither app has a free plan, and both need macOS 26 for Lock Screen video.`,
+    },
+    {
+      type: "table",
+      columns: ["", "MacWall", "Wallper"],
+      rows: [
+        ["Developer", "MacWall", "Sandimax LLC"],
+        [
+          "Price model",
+          price.summary,
+          "Pro $14.99 one-time for 3 Macs; Pro+ $24.99 one-time for 5 Macs; per-seat plans for teams",
+        ],
+        [
+          "Trial",
+          "24 hours, no card; asks for an email",
+          "7 days, no card and no login; then the app locks until you buy",
+        ],
+        [
+          "Refunds",
+          `${macwall.refundWindowDays}-day money-back guarantee`,
+          "14-day money-back guarantee",
+        ],
+        [
+          "Platforms",
+          MACWALL_PLATFORMS,
+          "macOS 14.6+ (Apple silicon and Intel)",
+        ],
+        [
+          "Lock Screen",
+          `Video, ${macwallLockScreenMacOSVersion} or later, plus Screen Saver`,
+          "Video, macOS 26 or later, plus screen saver",
+        ],
+        [
+          "Library",
+          `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
+          "3,300+ wallpapers; its FAQ lists Full HD and 4K",
+        ],
+        [
+          "Your own videos",
+          `${macwallImportFormatsLabel} during the trial or with Pro`,
+          "MP4 (H.264 or HEVC)",
+        ],
+        [
+          "Multiple displays",
+          "Different loop per display, or the same on all",
+          "Different wallpaper per display",
+        ],
+        [
+          "Music on the desktop",
+          "8 scenes, 21 lyric styles",
+          "12 layouts, two of them with synced lyrics",
+        ],
+        [
+          "Music on the Lock Screen",
+          "Cover and synced lyrics, while MacWall is open",
+          "The song's colors as a moving gradient, macOS 26 or later; no lyrics",
+        ],
+        [
+          "On battery",
+          "Keeps playing; Pause on battery is a setting",
+          "Pauses by default; you can change it",
+        ],
+      ],
+      caption: `Wallper facts from wallper.app, accessed ${RECHECKED}, in USD; its pricing page shows local prices by region.`,
+    },
+    { type: "h2", text: "Pick Wallper if" },
+    {
+      type: "ul",
+      items: [
+        "You want a week to try the app before you pay, or a longer refund window.",
+        "Your Mac runs macOS 14.6 Sonoma. MacWall needs macOS 15 Sequoia.",
+        "You want the larger library.",
+        "You want to make your own live wallpapers; Wallper has a built-in Studio, with full export in Pro.",
+        "You want more music layouts, including several with a record player.",
+      ],
+    },
+    { type: "h2", text: "Pick MacWall if" },
+    {
+      type: "ul",
+      items: [
+        `You want one license for ${price.proMacs} to ${price.maxMacs} Macs.`,
+        "You want synced lyrics on the Lock Screen as well as the desktop, or more lyric styles to choose from.",
+        "You want [Bend](/bend) on an Apple silicon MacBook, or the Notch Hub.",
+        "You like what is in the [MacWall catalog](/wallpapers).",
+      ],
+    },
+    { type: "h2", text: "Lyrics in both apps" },
+    {
+      type: "p",
+      text: `Both apps can show synced lyrics on the desktop for Apple Music and Spotify. Wallper has two lyric layouts and also names YouTube Music in the browser, per its [lyrics guide](${S.wallperLyrics}). MacWall has 21 lyric styles and can also float lyrics over your apps or show them in the menu bar. Not every song has synced lyrics in either app.`,
+    },
+    { type: "h2", text: "Performance" },
+    {
+      type: "p",
+      text: `Wallper's [performance page](${S.wallperPerformance}) gives 5% CPU or less for a 4K HEVC video and 1 to 3% extra battery drain, from its own testing on Apple silicon. Both apps decode video in hardware and pause behind full-screen apps; MacWall does this while it is open. Neither of us publishes an independent head-to-head test. Compare them in Activity Monitor on your own Mac; the [performance guide](/docs/performance-and-battery) shows how.`,
+    },
+    {
+      type: "p",
+      text: "More comparisons: [MacWall vs Wallspace](/alternatives/macwall-vs-wallspace), [MacWall vs Backdrop](/alternatives/macwall-vs-backdrop) and [every Mac wallpaper app](/compare).",
+    },
+    { type: "h2", text: "Sources" },
+    {
+      type: "ul",
+      items: [
+        sourceItem("Wallper", S.wallper),
+        sourceItem("Wallper pricing", S.wallperPricing),
+        sourceItem("Wallper FAQ", S.wallperFaq),
+        sourceItem("Wallper performance", S.wallperPerformance),
+        sourceItem("Wallper music wallpaper guide", S.wallperMusic),
+        sourceItem("Wallper lyrics wallpaper guide", S.wallperLyrics),
+      ],
+    },
+    { type: "p", text: MACWALL_FACTS_NOTE },
+  ],
+  faq: [
+    {
+      question: "Is Wallper free?",
+      answer:
+        "Not after the trial. Wallper is free for 7 days with no card, then the app locks until you buy a license: Pro is $14.99 one-time for 3 Macs, per its pricing page. MacWall works the same way with a shorter, 24-hour trial.",
+    },
+    {
+      question: "Which is cheaper, MacWall or Wallper?",
+      answer: `Wallper Pro is $14.99 one-time in the US for 3 Macs. MacWall Pro's regular US price is ${
+        PRO_REGULAR_CENTS === WALLPER_PRO_CENTS
+          ? "the same"
+          : PRO_REGULAR_CENTS < WALLPER_PRO_CENTS
+            ? "lower"
+            : "higher"
+      } for ${PRO_MACS} Macs, and one license can cover up to ${MAX_MACS}. Check both pricing pages for today's price.`,
+    },
+    {
+      question: "Do both work on the Mac Lock Screen?",
+      answer:
+        "Yes. Both play video on the Lock Screen on macOS 26 or later. On an Intel Mac, MacWall's Lock Screen video needs System Wallpaper playback.",
+    },
+    {
+      question: "Do both show song lyrics?",
+      answer:
+        "Yes, both show synced lyrics on the desktop for Apple Music and Spotify. MacWall can also show them on the Lock Screen while it is open. Wallper says its Lock Screen option shows the song's colors without lyrics.",
+    },
+    {
+      question: "Does Wallper work on macOS Sonoma?",
+      answer:
+        "Yes, on macOS 14.6 or later, per its site; its Lock Screen video needs macOS 26. MacWall needs macOS 15 Sequoia or later, so on Sonoma Wallper is the one that runs.",
+    },
+    {
+      question: "Is MacWall affiliated with Wallper?",
+      answer:
+        "No. MacWall is an independent Mac app and is not affiliated with Wallper or Sandimax LLC.",
+    },
+  ],
+}))
+
 export const livelyWallpaperMacPage = salePricedPage((price) => ({
   slug: "lively-wallpaper-mac",
   pathname: "/alternatives/lively-wallpaper-mac",
   title: "Lively Wallpaper for Mac: Is There a Mac Version?",
   headline: "Lively Wallpaper for Mac",
   description:
-    "Lively Wallpaper is Windows only, per its GitHub README. Here is what runs on a Mac instead, free and paid, with prices from dated sources.",
+    "No Mac version of Lively Wallpaper exists. These Mac apps do the same job: free picks, one open-source option and MacWall, with prices and dated sources.",
   keywords: [
     "lively wallpaper mac",
     "lively wallpaper for macos",
@@ -758,8 +961,24 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
   sections: [
     {
       type: "p",
-      text: `**Lively Wallpaper does not run on macOS.** Its [GitHub README](${S.lively}) describes a native Windows app, offered through the Microsoft Store (Windows 10 version 1809 or newer) and an installer (Windows 10 version 1903 or newer), and does not mention a Mac version. On a Mac you need a native app instead: MacWall is one, and free options are listed below.`,
+      text: `**Lively Wallpaper does not run on macOS.** Its [GitHub README](${S.lively}) describes a native Windows app, offered through the Microsoft Store (Windows 10 version 1809 or newer) and an installer (Windows 10 version 1903 or newer), and does not mention a Mac version. On a Mac you need a native app instead: MacWall is one, and the free options come first below.`,
     },
+    { type: "h2", text: "Free options on a Mac" },
+    {
+      type: "p",
+      text: "Lively is free, so start with the free Mac apps if price matters most:",
+    },
+    {
+      type: "ul",
+      items: [
+        `[WallpaperMachine](${S.wallpaperMachine}) is the open-source pick (GPL-3.0). It plays Wallpaper Engine wallpapers, and its [Workshop downloads need a Steam account that owns Wallpaper Engine](/alternatives/wallpaper-engine#wallpapermachine). Needs macOS 15 and Apple silicon.`,
+        "[Wallspace](/alternatives/macwall-vs-wallspace) has a free plan with its curated library, and Pro at $12.99 one-time for one Mac. Needs macOS 15.",
+        "[Backdrop](/alternatives/macwall-vs-backdrop) is free to try with a watermark on your wallpaper. Needs macOS 15 and Apple silicon.",
+        "Wallnetic is free on the Mac App Store with no in-app purchases listed. Needs macOS 13.",
+        "[Plash](/alternatives/plash) is free and shows a website as your wallpaper instead of a video.",
+      ],
+    },
+    { type: "h2", text: "Lively Wallpaper and MacWall compared" },
     {
       type: "table",
       columns: ["", "Lively Wallpaper", "MacWall"],
@@ -780,20 +999,6 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
       ],
       caption: `Lively facts from its GitHub README, accessed ${RECHECKED}.`,
     },
-    { type: "h2", text: "Free options on a Mac" },
-    {
-      type: "p",
-      text: "Lively is free, so start with the free Mac apps if price matters most:",
-    },
-    {
-      type: "ul",
-      items: [
-        "[Wallspace](/alternatives/macwall-vs-wallspace) is free to download and use, with Pro at $12.99 one-time. Needs macOS 15.",
-        "[Backdrop](/alternatives/macwall-vs-backdrop) has a free tier with no time limit and 3 watermarked wallpapers. Needs macOS 15.",
-        "Wallnetic is free on the Mac App Store with no in-app purchases listed. Needs macOS 13.",
-        "[Plash](/alternatives/plash) is free and shows a website as your wallpaper instead of a video.",
-      ],
-    },
     { type: "h2", text: "Why MacWall instead of Lively on Mac" },
     {
       type: "ul",
@@ -808,7 +1013,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: "Lively is the better fit if you are on Windows, or if you want a free, open-source app. MacWall is neither free nor open source. For a free, open-source Mac app, see WallpaperMachine on the [Wallpaper Engine for Mac](/alternatives/wallpaper-engine) page.",
+      text: "Lively is the better fit if you are on Windows, or if you want a free, open-source app. MacWall is neither free nor open source. For a free, open-source Mac app, see WallpaperMachine above.",
     },
     { type: "h2", text: "Switching from Lively" },
     {
@@ -824,13 +1029,11 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     {
       type: "ul",
       items: [
-        sourceItem(
-          "Lively Wallpaper on GitHub",
-          S.lively,
-          COMPARISONS_RECHECKED_ISO
-        ),
-        sourceItem("Wallspace", S.wallspace),
+        sourceItem("Lively Wallpaper on GitHub", S.lively),
+        sourceItem("WallpaperMachine on GitHub", S.wallpaperMachine),
+        sourceItem("Wallspace pricing", S.wallspacePricing),
         sourceItem("Backdrop by Cindori", S.backdrop),
+        sourceItem("Backdrop store", S.backdropStore),
         sourceItem("Wallnetic on the Mac App Store", S.wallnetic),
         sourceItem("Plash on the Mac App Store", S.plashAppStore),
       ],
@@ -846,7 +1049,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     {
       question: "Is there a free alternative to Lively on Mac?",
       answer:
-        "Yes. Wallspace is free to use, Backdrop has a free tier with 3 watermarked wallpapers, and Wallnetic is free on the Mac App Store. Plash is free and shows a website as your wallpaper.",
+        "Yes. Wallspace has a free plan, Wallnetic is free on the Mac App Store, and WallpaperMachine is free and open source. Backdrop is free to try with a watermark. Plash is free and shows a website as your wallpaper.",
     },
     {
       question: "Can I use my Lively wallpapers in MacWall?",
@@ -863,11 +1066,12 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
 export const screenSaverMacPage: SeoContentPage = {
   slug: "screen-saver-mac",
   pathname: "/screen-saver-mac",
-  title: "Live Video Screen Savers for Mac (macOS 26+)",
+  title: "Mac Screensaver App: Your Own Video, macOS 26+",
   headline: "Live video screen savers for Mac",
   description:
-    "Set a video as your Mac screen saver and Lock Screen on macOS 26 Tahoe or later. Try your own clip or a MacWall wallpaper during the free trial.",
+    "Turn a video into your Mac screensaver on macOS 26 Tahoe or later. Use your own clip or a 4K loop, on the Lock Screen too. 24-hour trial, then pay once.",
   keywords: [
+    "mac screensaver app",
     "mac screensaver",
     "screensaver mac",
     "video screensaver mac",
@@ -875,8 +1079,8 @@ export const screenSaverMacPage: SeoContentPage = {
     "custom screensaver mac",
     "aerial screensaver mac",
   ],
-  publishedAt: COMPARISONS_RECHECKED_ISO,
-  updatedAt: COMPARISONS_RECHECKED_ISO,
+  publishedAt: "2026-11-06",
+  updatedAt: "2026-12-26",
   sections: [
     {
       type: "p",
@@ -901,14 +1105,14 @@ export const screenSaverMacPage: SeoContentPage = {
       type: "ul",
       items: [
         "**System Wallpaper**: macOS plays the video even after you quit MacWall. In **Settings → Lock Screen → Wallpaper moves**, choose **Only when locked** to keep the desktop on a still frame and let the loop move when the Mac locks or the screen saver starts.",
-        "**MacWall App**: MacWall plays the desktop while it's open, and Apple's own Aerials player plays a converted copy of the video, without sound, on the Lock Screen and as the screen saver. Turn it on with **Show on Lock Screen and screen saver** in Settings → Lock Screen. The first time a 4K loop goes on the Lock Screen, converting it takes several seconds.",
-        "In either mode, set a desktop wallpaper first. For a separate Lock Screen and screen saver video, open a second loop and choose **Lock Screen Only** from the menu next to Set Wallpaper.",
+        "**MacWall App**: MacWall plays the desktop while it's open, and Apple's own Aerials player plays a converted copy of the video, without sound, on the Lock Screen and as the screen saver. Turn it on with **Show on Lock Screen and screen saver** in Settings → Lock Screen. The first time a 4K loop goes on the Lock Screen, converting it takes several seconds. An Intel Mac can't make that copy, so choose System Wallpaper there.",
+        "For a separate Lock Screen and screen saver video, set a desktop wallpaper first, then open a second loop and choose **Lock Screen Only** from the menu next to Set Wallpaper. On Intel Macs, Lock Screen video needs System Wallpaper playback.",
       ],
     },
     { type: "h2", text: "Your song on the Lock Screen" },
     {
       type: "p",
-      text: "While music plays, MacWall can show the [song's cover and its lyrics on the Lock Screen](/blog/mac-lock-screen-music-player), between the clock and the password field. It is off until you turn it on with the lock button on the Music page. It steps aside when a screen saver starts, and the display stays on while the song plays. To keep the display on for the wallpaper too, turn on **With the wallpaper** in **Settings → Lock Screen**; that uses more battery.",
+      text: "While music plays, MacWall can show the [song's cover and its lyrics on the Lock Screen](/blog/mac-lock-screen-music-player). Your music scene fills the Lock Screen behind the clock and password field. It is off until you turn it on with the lock button on the Music page. It steps aside when a screen saver starts, and the display stays on while the song plays. To keep the display on for the wallpaper too, turn on **With the wallpaper** in **Settings → Lock Screen**; that uses more battery.",
     },
     { type: "h2", text: "MacWall or Apple's aerial screen savers" },
     {
@@ -925,7 +1129,7 @@ export const screenSaverMacPage: SeoContentPage = {
       type: "ul",
       items: [
         `${macwallLockScreenMacOSVersion} or later for the Lock Screen and screen saver; macOS 15 Sequoia for the desktop`,
-        "Apple silicon or Intel Mac",
+        "Apple silicon or Intel Mac; on Intel, the Lock Screen and screen saver need System Wallpaper playback",
         "MacWall Pro or the free 24-hour trial, both of which include private imports",
       ],
     },
@@ -940,12 +1144,11 @@ export const screenSaverMacPage: SeoContentPage = {
         sourceItem(
           "Apple Support: Change Screen Saver settings on Mac",
           S.appleScreenSaverSettings,
-          COMPARISONS_RECHECKED_ISO
+          APPLE_SCREEN_SAVER_READ_ISO
         ),
         sourceItem(
           "Live Wallpaper Engine HD on the Mac App Store",
-          S.liveWallpaperEngineHd,
-          COMPARISONS_RECHECKED_ISO
+          S.liveWallpaperEngineHd
         ),
       ],
     },
@@ -964,12 +1167,12 @@ export const screenSaverMacPage: SeoContentPage = {
     {
       question: "Can the screen saver show a different video from my desktop?",
       answer:
-        "Yes. In both System Wallpaper and MacWall App playback, set a desktop wallpaper first. Open the video you want as your screen saver and choose Lock Screen Only from the menu beside Set Wallpaper.",
+        "Yes. Set a desktop wallpaper first, then open the video you want as your screen saver and choose Lock Screen Only from the menu beside Set Wallpaper. On Intel Macs this needs System Wallpaper playback.",
     },
     {
       question: "Does the screen saver play sound?",
       answer:
-        "With System Wallpaper playback, the Lock Screen and screen saver play the wallpaper's sound, if it has any. With MacWall App playback they are silent, because Apple's Aerials player plays them.",
+        "With System Wallpaper playback, the Lock Screen and screen saver play the wallpaper's sound, if it has any, while MacWall is open. With MacWall App playback they are silent, because Apple's Aerials player plays them.",
     },
     {
       question: "Does MacWall have a clock screen saver?",

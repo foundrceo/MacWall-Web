@@ -37,6 +37,7 @@ test('old and trimmed URLs land on the page that owns them, with a 308', () => {
     '/live-wallpaper-mac': '/',
     '/support': '/docs',
     '/alternatives': '/compare',
+    '/blog/macwall-vs-wallper': '/alternatives/macwall-vs-wallper',
     '/wallpapers/page/1': '/wallpapers',
     '/wallpapers/anime/page/1': '/wallpapers/anime',
     '/wallpapers/collections/city/page/1': '/wallpapers/collections/city',
@@ -65,6 +66,8 @@ test('old and trimmed URLs land on the page that owns them, with a 308', () => {
 test('the Markdown twin of a merged blog post moves with it', () => {
   assert.equal(resolve('/blog/mp4-wallpaper-mac-guide.md')?.destination, '/blog/how-to-use-video-as-wallpaper-mac.md')
   assert.equal(resolve('/blog/anime-live-wallpaper-mac.md')?.destination, '/wallpapers/anime.md')
+  // The upload form has no Markdown twin, so the old post's twin goes to the form.
+  assert.equal(resolve('/blog/upload-wallpaper-macwall-community.md')?.destination, '/upload')
 })
 
 test('production enforces the part of the content policy the site never needs', async () => {

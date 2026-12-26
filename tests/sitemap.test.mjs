@@ -29,6 +29,12 @@ const {
   noteDate,
   parseContentDate,
 } = await import("../lib/seo/sitemap-helpers.ts")
+const {
+  renderSitemap,
+  renderSitemapIndex,
+  wallpaperSitemapCount,
+  wallpaperSitemapIndex,
+} = await import("../lib/seo/sitemap-xml.ts")
 const { blogArticles } = await import("../lib/blog/index.ts")
 const { blogTilePoster } = await import("../lib/blog/tile-media.ts")
 
@@ -134,13 +140,43 @@ test("every blog post's sitemap image is a file in public/", () => {
   }
 })
 
-test("the sitemap stays one /sitemap.xml with no video entries", () => {
+test("sitemap files are numbered from the catalog size", () => {
+  assert.equal(wallpaperSitemapCount(0), 1)
+  assert.equal(wallpaperSitemapCount(5000), 1)
+  assert.equal(wallpaperSitemapCount(5001), 2)
+  assert.equal(wallpaperSitemapCount(100000), 20)
+  assert.equal(wallpaperSitemapIndex("wallpapers-12.xml"), 12)
+  for (const file of ["wallpapers-0.xml", "wallpapers-01.xml", "pages.xml", "wallpapers-1", "x"])
+    assert.equal(wallpaperSitemapIndex(file), null, file)
+})
+
+test("sitemap XML escapes URLs and leaves out what it doesn't know", () => {
+  const xml = renderSitemap([
+    {
+      url: "https://macwall.app/a?x=1&y=2",
+      lastModified: day("2026-12-01"),
+      images: ["https://cdn.macwall.app/a.jpg"],
+    },
+    { url: "https://macwall.app/b" },
+  ])
+  assert.match(xml, /<loc>https:\/\/macwall\.app\/a\?x=1&amp;y=2<\/loc>/)
+  assert.match(xml, /<lastmod>2026-12-01T00:00:00\.000Z<\/lastmod>/)
+  assert.match(xml, /<image:loc>https:\/\/cdn\.macwall\.app\/a\.jpg<\/image:loc>/)
+  assert.match(xml, /<url><loc>https:\/\/macwall\.app\/b<\/loc><\/url>/)
+
+  const index = renderSitemapIndex([{ url: "https://macwall.app/sitemaps/pages.xml" }])
+  assert.match(index, /<sitemapindex [^>]+>\n<sitemap><loc>/)
+  assert.doesNotMatch(index, /<url>/)
+})
+
+test("/sitemap.xml stays the entry point and lists no videos or held pages", () => {
+  // robots.txt and Search Console point at /sitemap.xml.
+  assert.ok(fs.existsSync(new URL("../app/sitemap.xml/route.ts", import.meta.url)))
+  assert.ok(!fs.existsSync(new URL("../app/sitemap.ts", import.meta.url)))
   const source = fs.readFileSync(
-    new URL("../app/sitemap.ts", import.meta.url),
+    new URL("../lib/seo/sitemap-sections.ts", import.meta.url),
     "utf8"
   )
-  // robots.txt and Search Console point at /sitemap.xml.
-  assert.doesNotMatch(source, /generateSitemaps/)
   // Previews aren't fetchable yet; video entries would list failing URLs.
   assert.doesNotMatch(source, /videos\s*:/)
   // Thin pages and review holds are noindex.

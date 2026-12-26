@@ -1,0 +1,262 @@
+import { siteMarkdownDocuments } from "@/lib/ai/site-content"
+import { blogArticles } from "@/lib/blog"
+import { blogTilePoster } from "@/lib/blog/tile-media"
+import { curatedChangelogReleases } from "@/lib/changelog/curated-releases"
+import { docsPages } from "@/lib/docs/pages"
+import { macwall } from "@/lib/macwall-site"
+import {
+  collectionMembersFrom,
+  listCollectionSummaries,
+} from "@/lib/public-catalog/collections"
+import { loadDisplayPage } from "@/lib/public-catalog/display-wallpapers"
+import {
+  countPublicWallpapers,
+  listPublicWallpaperSitemapEntries,
+  listPublicWallpapersForCollections,
+} from "@/lib/public-catalog/fetch"
+import type { PublicWallpaper } from "@/lib/public-catalog/types"
+import { categorySlugFromName } from "@/lib/seo/category-slugs"
+import { comparisonPages } from "@/lib/seo/compare-pages"
+import {
+  DISPLAY_PAGES_PATH,
+  displayPageDefs,
+  displayPagePath,
+} from "@/lib/seo/display-pages"
+import { screenSaverMacPage } from "@/lib/seo/landing-pages"
+import { indexableMarketingPaths } from "@/lib/seo/routes"
+import {
+  absoluteSiteUrl,
+  addImages,
+  applyHubDates,
+  contentImageSources,
+  newestDate,
+  noteDate,
+  parseContentDate,
+  type SitemapHub,
+} from "@/lib/seo/sitemap-helpers"
+import {
+  wallpaperSitemapCount,
+  type SitemapEntry,
+} from "@/lib/seo/sitemap-xml"
+import {
+  WALLPAPER_COLLECTIONS_HUB_PATH,
+  wallpaperCollectionPath,
+} from "@/lib/seo/wallpaper-collections"
+import { canonicalSiteOrigin } from "@/lib/site-url"
+
+/**
+ * Listing pages and the pages they list. A hub's lastmod is the newest of
+ * its own date and its children's, so `/blog` moves when a post is edited.
+ */
+const SITEMAP_HUBS: readonly SitemapHub[] = [
+  { path: "/blog", isChild: (path) => path.startsWith("/blog/") },
+  { path: "/docs", isChild: (path) => path.startsWith("/docs/") },
+  { path: "/tools", isChild: (path) => path.startsWith("/tools/") },
+  { path: "/legal", isChild: (path) => path.startsWith("/legal/") },
+  {
+    path: "/compare",
+    isChild: (path) => path.startsWith("/alternatives/"),
+  },
+  {
+    path: DISPLAY_PAGES_PATH,
+    isChild: (path) => path.startsWith(`${DISPLAY_PAGES_PATH}/`),
+  },
+  {
+    // The MacBook hub is about the MacBook display pages.
+    path: "/wallpapers/macbook",
+    isChild: (path) => path.startsWith(`${DISPLAY_PAGES_PATH}/macbook-`),
+  },
+  {
+    path: WALLPAPER_COLLECTIONS_HUB_PATH,
+    isChild: (path) => path.startsWith(`${WALLPAPER_COLLECTIONS_HUB_PATH}/`),
+  },
+]
+
+/**
+ * Editorial dates: each page's own `updatedAt` (or `publishedAt`). Real
+ * content dates only: a lastmod that always says "now" gets ignored.
+ */
+function editorialDates(): Map<string, Date> {
+  const dates = new Map<string, Date>()
+  for (const document of siteMarkdownDocuments()) {
+    noteDate(dates, document.path, parseContentDate(document.updatedAt))
+  }
+  // Pages that have no Markdown twin yet.
+  for (const page of [...comparisonPages, screenSaverMacPage]) {
+    noteDate(
+      dates,
+      page.pathname,
+      newestDate([
+        parseContentDate(page.updatedAt),
+        parseContentDate(page.publishedAt),
+      ])
+    )
+  }
+  return dates
+}
+
+function newestCreated(
+  wallpapers: readonly PublicWallpaper[]
+): Date | undefined {
+  return newestDate(
+    wallpapers.map((wallpaper) => parseContentDate(wallpaper.createdAt))
+  )
+}
+
+/** Every indexable page except the wallpapers' own (`/sitemaps/pages.xml`). */
+export async function pageSitemapEntries(): Promise<SitemapEntry[]> {
+  const origin = canonicalSiteOrigin()
+  const dates = editorialDates()
+  const images = new Map<string, string[]>()
+
+  // Throw on transient failures so ISR retains its last successful sitemap.
+  const catalog = await listPublicWallpapersForCollections()
+  // These read the same cached catalog, warm by now.
+  const [collectionSummaries, displayPages] = await Promise.all([
+    listCollectionSummaries(),
+    Promise.all(
+      displayPageDefs.map(async (def) => ({
+        path: displayPagePath(def.slug),
+        data: await loadDisplayPage(def.slug),
+      }))
+    ),
+  ])
+
+  // Galleries list the catalog most-liked first: the cover is the first loop,
+  // and the page changes whenever a wallpaper is added.
+  noteDate(dates, "/wallpapers", newestCreated(catalog))
+  addImages(images, "/wallpapers", [catalog[0]?.thumbUrl])
+  const byCategoryPath = new Map<string, PublicWallpaper[]>()
+  for (const wallpaper of catalog) {
+    const slug = categorySlugFromName(wallpaper.category)
+    if (!slug) continue
+    const path = `/wallpapers/${slug}`
+    const list = byCategoryPath.get(path) ?? []
+    list.push(wallpaper)
+    byCategoryPath.set(path, list)
+  }
+  for (const [path, wallpapers] of byCategoryPath) {
+    noteDate(dates, path, newestCreated(wallpapers))
+    addImages(images, path, [wallpapers[0]?.thumbUrl])
+  }
+
+  // A collection changes when a loop joins it: its date is the newest member's.
+  const listedCollections = collectionSummaries.filter(
+    (summary) => summary.indexable
+  )
+  // Same matcher as the collection pages, over the catalog already in hand.
+  const members = listedCollections.map((summary) =>
+    collectionMembersFrom(catalog, summary.collection)
+  )
+  listedCollections.forEach((summary, index) => {
+    const path = wallpaperCollectionPath(summary.collection.slug)
+    noteDate(dates, path, newestCreated(members[index]))
+    addImages(images, path, [summary.cover?.thumbUrl])
+  })
+  // The hub shows every listed collection's cover.
+  addImages(
+    images,
+    WALLPAPER_COLLECTIONS_HUB_PATH,
+    listedCollections.map((summary) => summary.cover?.thumbUrl)
+  )
+
+  for (const { path, data } of displayPages) {
+    if (!data) continue
+    noteDate(dates, path, newestCreated(data.wallpapers))
+    addImages(images, path, [data.wallpapers[0]?.thumbUrl])
+  }
+
+  // /download serves the current release; /changelog lists every release.
+  const releaseDate = parseContentDate(macwall.currentVersionReleasedIso)
+  noteDate(dates, "/download", releaseDate)
+  noteDate(
+    dates,
+    "/changelog",
+    newestDate([
+      releaseDate,
+      ...curatedChangelogReleases.map(
+        (release) => parseContentDate(release.date)
+      ),
+    ])
+  )
+
+  for (const article of blogArticles) {
+    addImages(images, article.pathname, [
+      absoluteSiteUrl(
+        origin,
+        blogTilePoster(article.slug, article.category, "tile")
+      ),
+      ...contentImageSources(article.sections).map((src) =>
+        absoluteSiteUrl(origin, src)
+      ),
+    ])
+  }
+  for (const page of docsPages) {
+    addImages(
+      images,
+      page.pathname,
+      contentImageSources(page.sections).map((src) =>
+        absoluteSiteUrl(origin, src)
+      )
+    )
+  }
+
+  const paths = [
+    ...new Set([
+      ...indexableMarketingPaths(),
+      WALLPAPER_COLLECTIONS_HUB_PATH,
+      ...listedCollections.map((summary) =>
+        wallpaperCollectionPath(summary.collection.slug)
+      ),
+    ]),
+  ]
+
+  applyHubDates(dates, paths, SITEMAP_HUBS)
+
+  // A page with no date of its own is built from the product facts in
+  // lib/macwall-site.ts; this is the day those were last checked.
+  const factsReviewed = parseContentDate(macwall.productInfoLastReviewedIso)
+
+  return paths.map((path) => ({
+    url: path === "/" ? origin : `${origin}${path}`,
+    lastModified: dates.get(path) ?? factsReviewed,
+    images: images.get(path),
+  }))
+}
+
+/** How many `/sitemaps/wallpapers-N.xml` files the catalog fills today. */
+export async function wallpaperSitemapFileCount(): Promise<number> {
+  return wallpaperSitemapCount(await countPublicWallpapers())
+}
+
+/**
+ * The wallpaper pages of file `index` (1-based), oldest first, so a new
+ * wallpaper only changes the last file. Thin pages and detail URLs held for
+ * review stay out.
+ */
+export async function wallpaperSitemapEntries(
+  index: number
+): Promise<SitemapEntry[]> {
+  const origin = canonicalSiteOrigin()
+  const entries = await listPublicWallpaperSitemapEntries(index)
+  return entries
+    .filter((entry) => entry.indexable)
+    .map((entry) => ({
+      url: `${origin}${entry.path}`,
+      // The data cache hands dates back as ISO strings.
+      lastModified: parseContentDate(entry.lastModified),
+      images: entry.imageUrl ? [entry.imageUrl] : undefined,
+    }))
+}
+
+/** Every URL in every section, for the IndexNow cron. */
+export async function allSitemapEntries(): Promise<SitemapEntry[]> {
+  const count = await wallpaperSitemapFileCount()
+  const sections = await Promise.all([
+    pageSitemapEntries(),
+    ...Array.from({ length: count }, (_, index) =>
+      wallpaperSitemapEntries(index + 1)
+    ),
+  ])
+  return sections.flat()
+}

@@ -317,6 +317,15 @@ test("titles name MacWall once", () => {
   )
 })
 
+test("the gallery's title tag is the one its JSON-LD and Markdown use", async () => {
+  const { wallpaperGalleryIndexMetadata } =
+    await import("../lib/seo/wallpaper-metadata.ts")
+  const { galleryIndexSeo } = await import("../lib/seo/category-seo.ts")
+  const metadata = wallpaperGalleryIndexMetadata()
+  assert.equal(metadata.title, galleryIndexSeo.title)
+  assert.equal(metadata.description, galleryIndexSeo.description)
+})
+
 test("wallpaper robots match sitemap eligibility without changing the URL", async () => {
   const { isIndexableWallpaper } =
     await import("../lib/seo/wallpaper-detail-content.ts")

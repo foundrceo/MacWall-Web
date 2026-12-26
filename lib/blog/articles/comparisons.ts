@@ -21,7 +21,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       "Live video wallpapers, Dynamic Wallpapers and Apple's aerials compared: what each file is, when it moves, what it costs, and how to make your own dynamic wallpaper.",
     category: "comparisons",
     publishedAt: "2026-07-13",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "dynamic wallpaper mac",
       "mac dynamic wallpaper",
@@ -143,7 +143,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "A live wallpaper is a short video loop, usually H.264 or HEVC in an MP4 or MOV file, drawn where your desktop picture normally sits, behind every icon, window and menu. Nothing about how you use the Mac changes: you click through it, windows cover it, and Mission Control and Stage Manager treat it like any wallpaper. The only difference is that the image moves.",
+        text: "A live wallpaper is a short video loop, usually H.264 or HEVC in an MP4 or MOV file, drawn where your desktop picture normally sits, behind every icon, window and menu. [How macOS wallpapers work](/blog/how-macos-wallpapers-work) covers that layer across displays and Spaces. Nothing about how you use the Mac changes: you click through it, windows cover it, and Mission Control and Stage Manager treat it like any wallpaper. The only difference is that the image moves.",
       },
       { type: "h3", text: "The terms people mix up" },
       {
@@ -268,7 +268,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Both stay on the dynamic side of the line: the image changes with the hour, but nothing plays as video. For a side-by-side look at live wallpaper apps, see the [comparison hub](/compare).",
+        text: "Both stay on the dynamic side of the line: the image changes with the hour, but nothing plays as video. To see the first one next to MacWall, read [24 Hour Wallpaper vs MacWall](/alternatives/24-hour-wallpaper). For a side-by-side look at live wallpaper apps, see the [comparison hub](/compare).",
       },
       { type: "h2", text: "Which should you use?" },
       {
@@ -362,7 +362,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       },
       {
         question: "Which Macs can run MacWall live wallpapers?",
-        answer: `Apple silicon and Intel Macs on ${macwallMinimumMacOSVersion} or later. Live Lock Screen and Screen Saver video needs ${macwallLockScreenMacOSVersion} or later and a Pro license.`,
+        answer: `Apple silicon and Intel Macs on ${macwallMinimumMacOSVersion} or later. Live Lock Screen and Screen Saver video needs ${macwallLockScreenMacOSVersion} or later, with Pro or during the trial. Intel Macs also need System Wallpaper playback.`,
       },
     ],
   },
@@ -370,14 +370,14 @@ export const comparisonArticles: BlogArticleInput[] = [
     slug: "live-wallpaper-cpu-usage-mac",
     pathname: "/blog/live-wallpaper-cpu-usage-mac",
     title: "Do Live Wallpapers Drain Battery on a Mac?",
-    headline: "Live Wallpaper CPU and Battery Use on Mac: What Drives It",
+    headline: "Do Live Wallpapers Drain Battery on a Mac?",
     description:
-      "What makes a live wallpaper cost CPU and battery on a Mac, how hardware decoding and pause rules cut it, and how to measure it in Activity Monitor.",
+      "Yes, a live wallpaper uses some battery, because playing video costs energy. See what drives it on a Mac, how to cut it, and how to measure it on yours.",
     excerpt:
       "Decoding, resolution, frame rate, displays and pause rules decide what a live wallpaper costs. How to keep it low and measure your own Mac.",
     category: "comparisons",
     publishedAt: "2026-07-15",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "live wallpaper cpu usage mac",
       "do live wallpapers drain battery mac",
@@ -441,12 +441,12 @@ export const comparisonArticles: BlogArticleInput[] = [
         type: "ul",
         items: [
           `**${macwallPlaybackModes.systemWallpaper.setting} playback** (${macwallPlaybackModes.systemWallpaper.minimumMacOS} and later): macOS plays the wallpaper itself, so you can quit MacWall and it keeps moving; ${macwallPlaybackModes.systemWallpaper.cpu}.`,
-          `**${macwallBatteryPolicy.pauseBehindFullScreen.label}** (on by default): a wallpaper covered by a full-screen app does no decoding, display by display.`,
+          `**${macwallBatteryPolicy.pauseBehindFullScreen.label}** (on by default): while MacWall is open, a wallpaper covered by a full-screen app does no decoding, display by display.`,
           `**${macwallBatteryPolicy.pauseOnBattery.label}** (off by default): ${macwallBatteryPolicy.pauseOnBattery.detail}, even while MacWall is closed.`,
           `**${macwallBatteryPolicy.lowerQualityOnBattery.label}** (off by default): ${macwallBatteryPolicy.lowerQualityOnBattery.detail}.`,
           `**${macwallBatteryPolicy.pauseWhenBusy.label}** (off by default): ${macwallBatteryPolicy.pauseWhenBusy.detail}.`,
           "**Display sleep**: playback stops while your displays sleep.",
-          "**Shared loops**: displays showing the same wallpaper share one decoder.",
+          "**Shared loops**: with System Wallpaper playback, displays showing the same wallpaper share one player.",
         ],
       },
       {
@@ -483,7 +483,7 @@ export const comparisonArticles: BlogArticleInput[] = [
           `**Most battery**: turn on ${macwallBatteryPolicy.pauseOnBattery.label}. The wallpaper holds its frame unplugged and plays again when you plug in.`,
           `**Motion on battery, for less**: leave that off and turn on ${macwallBatteryPolicy.lowerQualityOnBattery.label}.`,
           `**Games, exports and builds**: turn on ${macwallBatteryPolicy.pauseWhenBusy.label}.`,
-          "**One loop on every display** when a MacBook drives external screens, so it is decoded once.",
+          "**One loop on every display** when a MacBook drives external screens. With System Wallpaper playback it is decoded once.",
           "**Then lower the screen brightness**, which saves more than any wallpaper setting.",
         ],
       },
@@ -525,7 +525,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       {
         question: "Is a 4K live wallpaper too heavy for a MacBook Air?",
         answer:
-          "A 4K loop decodes more pixels than a 13-inch MacBook Air panel shows. Use a loop sized to the display, or turn on Lower quality on battery, for the same look at less cost.",
+          "A 4K loop decodes more pixels than a 13-inch MacBook Air panel shows. Use a loop sized to the display, or turn on Lower quality on battery to decode less while you are unplugged.",
       },
       {
         question: "Is Energy Impact measured in watts?",
@@ -540,7 +540,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       {
         question: "Do two monitors double the cost?",
         answer:
-          "Only with two different loops. The same wallpaper on both displays is decoded once.",
+          "With two different loops, each is decoded separately. The same wallpaper on both displays is decoded once with System Wallpaper playback; MacWall App runs a player per display.",
       },
     ],
   },

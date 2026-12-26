@@ -3,7 +3,7 @@ import { TOOLS_HUB_PATH, tools } from "@/lib/tools/tools"
 
 const LINKS = [
   { label: "All tools", href: TOOLS_HUB_PATH },
-  ...tools.map((tool) => ({ label: tool.name, href: tool.pathname })),
+  ...tools.map((tool) => ({ label: tool.navName, href: tool.pathname })),
 ]
 
 /** The /tools local nav: the hub and every tool. */

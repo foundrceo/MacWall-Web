@@ -36,7 +36,7 @@ const {
   stripTrackingParams,
   wallpaperGoneResponse,
   withTrackingParams,
-  withoutAmpParam,
+  withoutRetiredParams,
 } = await import("../worker/edge.ts")
 
 const UUID = "918d4150-36a6-4bab-aead-172e566fd0c9"
@@ -141,6 +141,21 @@ test("canonical, unknown and non-detail URLs fall through to vinext", () => {
   )
 })
 
+test("a wallpaper's Markdown twin moves with its page", () => {
+  const anime = paths.byId[UUID]
+  assert.equal(redirectOf(`${anime}.md`), null)
+  assert.equal(
+    redirectOf(`/wallpaper/space/old-name-${UUID}.md`),
+    `${anime}.md`
+  )
+  assert.equal(
+    redirectOf("/wallpaper/space/accretion-disk-black-hole.md"),
+    "/wallpaper/space/gargantua-accretion-disk.md"
+  )
+  assert.equal(redirectOf("/wallpaper/others/taken-down-clip.md").kind, "gone")
+  assert.equal(redirectOf("/wallpaper/space/does-not-exist-xyz.md"), null)
+})
+
 test("redirect rules: renamed, removed and taken down", () => {
   assert.equal(
     redirectOf("/wallpaper/space/accretion-disk-black-hole"),
@@ -157,6 +172,13 @@ test("redirect rules: renamed, removed and taken down", () => {
     undefined
   )
   assert.equal(Object.keys(paths.redirects).length, 3)
+  // A removed wallpaper redirects under every category it was listed in.
+  assert.equal(
+    redirectOf(
+      "/wallpaper/sci-fi/i-am-ironman-8c6c8a32-9432-42f2-aebb-fd562b7220b6"
+    ),
+    "/wallpaper/heroes/iron-man-9d16c780"
+  )
   assert.deepEqual(
     resolveWallpaperDetailRequest("/wallpaper/others/taken-down-clip", paths),
     {
@@ -347,15 +369,28 @@ test("redirects vinext sends keep the stripped tracking params", () => {
 
 test("amp params, page scope and origins", () => {
   assert.equal(
-    withoutAmpParam(new URL("https://macwall.app/?amp="))?.search,
+    withoutRetiredParams(new URL("https://macwall.app/?amp="))?.search,
     ""
   )
   assert.equal(
-    withoutAmpParam(new URL("https://macwall.app/blog/x?amp=1&utm_source=a"))
-      ?.search,
+    withoutRetiredParams(
+      new URL("https://macwall.app/blog/x?amp=1&utm_source=a")
+    )?.search,
     "?utm_source=a"
   )
-  assert.equal(withoutAmpParam(new URL("https://macwall.app/blog/x?q=1")), null)
+  assert.equal(
+    withoutRetiredParams(new URL("https://macwall.app/blog/x?q=1")),
+    null
+  )
+  // Old "Report wallpaper" links: the chat params go, the rest stays.
+  assert.equal(
+    withoutRetiredParams(
+      new URL(
+        "https://macwall.app/wallpaper/heroes/x?support-chat=1&support-new=1&support-message=Hi%20there&via=a"
+      )
+    )?.search,
+    "?via=a"
+  )
   assert.equal(isPageRequest("GET", "/"), true)
   assert.equal(isPageRequest("HEAD", "/wallpaper/cars/x"), true)
   assert.equal(isPageRequest("POST", "/"), false)

@@ -10,10 +10,7 @@ import {
   macwallSupportedMacOS,
   macwallTrial,
 } from "@/lib/macwall-site"
-import {
-  LICENSE_MAX_MACS,
-  LICENSE_MIN_MACS,
-} from "@/lib/ai/price-facts"
+import { LICENSE_MAX_MACS, LICENSE_MIN_MACS } from "@/lib/ai/price-facts"
 import {
   formatPriceCents,
   proPriceFor,
@@ -42,7 +39,7 @@ export const FAQ_TOPIC_LABELS: Record<FaqTopic, string> = {
   price: "Price and licenses",
   performance: "Battery and performance",
   wallpapers: "Lock Screen and your own videos",
-  compatibility: "Compatibility",
+  compatibility: "Compatibility and safety",
 }
 
 export const FAQ_TOPIC_ORDER: readonly FaqTopic[] = [
@@ -132,6 +129,8 @@ function salePricesNote(price: SaleAwarePrice): string {
 const PUBLISHED = "2026-11-06"
 /** Pricing by number of Macs, Unlink and lost keys, as the 4.2 app has them. */
 const LICENSE_FACTS_UPDATED = "2026-12-12"
+/** Checked against the 4.5.0 app: Intel Lock Screen, pauses, music, safety. */
+const APP_FACTS_UPDATED = "2026-12-26"
 
 function buildFaqAnswers(now: number): FaqAnswer[] {
   const pro = proPriceFor("default", now)
@@ -147,7 +146,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
       description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
-      answer: `${name} offers a free ${macwallTrial.hours}-hour trial with the full catalog and private imports. You need an email address to start, and no card. Afterward the whole app, synced lyrics and Notch Hub included, requires Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
+      answer: `No. ${name} is a paid app with a free ${macwallTrial.hours}-hour trial. The trial needs an email address and no card. Afterward the whole app, synced lyrics and Notch Hub included, needs Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
@@ -181,8 +180,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           href: "/pricing",
           label: `${name} pricing`,
-          description:
-            "Today's price for Pro, for any number of Macs.",
+          description: "Today's price for Pro, for any number of Macs.",
         },
         {
           href: "/docs/license-and-activation",
@@ -199,7 +197,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: true,
       publishedAt: PUBLISHED,
-      updatedAt: LICENSE_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "how-many-macs-per-license",
@@ -235,7 +233,8 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           href: "/pricing",
           label: `${name} pricing`,
-          description: "Today's price for every license size, from 3 to 99 Macs.",
+          description:
+            "Today's price for every license size, from 3 to 99 Macs.",
         },
       ],
       keywords: [
@@ -300,13 +299,13 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `Does ${name} drain your battery or use a lot of CPU?`,
       navLabel: "Battery and CPU use",
       title: `Does ${name} Drain Battery or Use a Lot of CPU?`,
-      description: `${name} decodes video in hardware, pauses behind full-screen apps and while displays sleep, and ${power.pauseOnBattery.label} holds it when you unplug.`,
-      answer: `A playing live wallpaper uses some battery, because your Mac decodes video while the desktop is visible. ${name} decodes on the media hardware rather than the CPU, pauses behind full-screen apps by default and stops while displays sleep. Turn on ${power.pauseOnBattery.label} and it holds a still frame whenever your Mac is unplugged.`,
+      description: `${name} decodes video in hardware, pauses behind full-screen apps while it's open, and ${power.pauseOnBattery.label} holds the wallpaper when you unplug.`,
+      answer: `A playing live wallpaper uses some battery, because your Mac decodes video while the desktop is visible. ${name} decodes on the media hardware rather than the CPU. While open, it pauses behind full-screen apps by default. Playback stops while displays sleep. Turn on ${power.pauseOnBattery.label} and it holds a still frame whenever your Mac is unplugged.`,
       details: [
         { type: "h2", text: "Where the decoding happens" },
         {
           type: "p",
-          text: `${name} plays wallpapers through Apple's video frameworks, which decode H.264 and HEVC on the Mac's media hardware instead of on the CPU. When nothing can see the wallpaper, behind a full-screen app or with the displays asleep, it stops decoding instead of playing in the background.`,
+          text: `${name} plays wallpapers through Apple's video frameworks, which decode H.264 and HEVC on the Mac's media hardware instead of on the CPU. While ${name} is open, it stops decoding for a display that a full-screen app covers. Nothing is decoded while the displays sleep.`,
         },
         { type: "h2", text: "Playback mode makes a difference" },
         {
@@ -328,7 +327,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         {
           type: "ul",
           items: [
-            `**${power.pauseBehindFullScreen.label}** (on by default): a display covered by a full-screen app stops decoding until the wallpaper can be seen again.`,
+            `**${power.pauseBehindFullScreen.label}** (on by default): while ${name} is open, a display covered by a full-screen app stops decoding until the wallpaper can be seen again.`,
             `**${power.pauseWhenDesktopCovered.label}** is off by default. Enable it if you want regular windows that hide most of a display to pause that wallpaper too.`,
             `**${power.pauseOnBattery.label}** (off by default): ${power.pauseOnBattery.detail}, even while ${name} is closed.`,
             `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}.`,
@@ -400,7 +399,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: "2026-12-09",
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "live-wallpaper-on-mac-lock-screen",
@@ -417,13 +416,14 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           items: [
             `**${systemPlayback.setting}** (${systemPlayback.marketing}) keeps playing even while ${name} is closed. Choose **Settings → Lock Screen → Wallpaper moves → Only when locked** to keep the desktop still.`,
             `**${appPlayback.setting}** (${appPlayback.marketing}) converts the Lock Screen video for macOS to play. The first conversion can take a moment.`,
+            "On an Intel Mac, choose System Wallpaper: Lock Screen video doesn't work there with MacWall App playback.",
             "In either mode, set the desktop first. To give the Lock Screen its own video, open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**.",
           ],
         },
         { type: "h2", text: "Your song and its lyrics" },
         {
           type: "p",
-          text: "While music plays, the Lock Screen can also show the scene and lyrics you picked in Music, between the clock and the password field. Turn it on with the lock button on the Music page, or in Settings → Lock Screen. It has no playback buttons.",
+          text: "While music plays, your music scene and its lyrics can fill the Lock Screen behind the password field. Turn it on with the lock button on the Music page, or in Settings → Lock Screen. It has no playback buttons.",
         },
         {
           type: "p",
@@ -445,7 +445,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/docs/live-lock-screen-and-screen-saver",
           label: "Live Lock Screen and screen saver",
           description:
-            "Set it up in either playback mode, with the full checklist for when motion doesn't appear.",
+            "Turn it on, pick a separate Lock Screen wallpaper and see what to check when motion doesn't appear.",
         },
         {
           href: "/blog/how-to-change-lock-screen-on-mac#how-lock-screen-video-works",
@@ -468,7 +468,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "use-your-own-video-as-mac-wallpaper",
@@ -490,7 +490,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: "You can also add JPG, PNG and HEIC pictures privately. For an animated GIF, convert it to MP4 first to keep the motion.",
+          text: "You can also add JPG, PNG and HEIC pictures privately. To keep an animated GIF moving, [convert the GIF to MP4](/tools/gif-to-video-wallpaper) first.",
         },
         { type: "h2", text: "Export settings that play best" },
         {
@@ -536,7 +536,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "live-wallpaper-on-multiple-monitors",
@@ -564,7 +564,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "Pausing with several displays" },
         {
           type: "p",
-          text: `A full-screen app pauses only the display it covers, while the others keep playing. Each display with its own wallpaper adds decoding work; with ${systemPlayback.setting} playback, displays showing the same wallpaper share one player and stay on the same frame.`,
+          text: `While ${name} is open, a full-screen app pauses only the display it covers, and the others keep playing. Each display with its own wallpaper adds decoding work; with ${systemPlayback.setting} playback, displays showing the same wallpaper share one player and stay on the same frame.`,
         },
       ],
       docLinks: [
@@ -593,7 +593,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "does-macwall-work-on-macos-27",
@@ -637,7 +637,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
           href: "/docs/live-lock-screen-and-screen-saver",
           label: "Live Lock Screen and screen saver",
           description:
-            "Lock Screen and screen saver motion on macOS 26 and 27, in both playback modes.",
+            "Lock Screen and screen saver motion on macOS 26 and 27, and which playback mode your Mac needs.",
         },
         {
           href: "/docs/troubleshooting",
@@ -662,18 +662,18 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: "Intel Macs",
       title: `Does ${name} Work on Intel Macs?`,
       description: `Yes. ${name} is a universal app for ${macwallSupportedMacOS.architectures} on ${macwallMinimumMacOSVersion} or later. macOS 27 needs Apple silicon, so Intel Macs use 15 or 26.`,
-      answer: `Yes. ${name} ships as a universal app for ${macwallSupportedMacOS.architectures} and needs macOS 15 Sequoia or later. Apple's macOS 27 runs only on Apple silicon, so an Intel Mac uses ${name} on macOS 15 or macOS 26. An Intel Mac on macOS 26 Tahoe also gets the live Lock Screen.`,
+      answer: `Yes. ${name} ships as a universal app for ${macwallSupportedMacOS.architectures} and needs macOS 15 Sequoia or later. Apple's macOS 27 runs only on Apple silicon, so an Intel Mac uses ${name} on macOS 15 or macOS 26. On macOS 26 Tahoe it also gets the live Lock Screen, with ${systemPlayback.setting} playback.`,
       details: [
         { type: "h2", text: "What an Intel Mac gets on each macOS" },
         {
           type: "ul",
           items: [
             `**macOS 15 Sequoia**: live desktop wallpapers with ${appPlayback.setting} playback; the Lock Screen shows a still.`,
-            `**macOS 26 Tahoe**: live desktop, Lock Screen and screen saver, with ${systemPlayback.setting} or ${appPlayback.setting} playback.`,
+            `**macOS 26 Tahoe**: live desktop, Lock Screen and screen saver with ${systemPlayback.setting} playback. With ${appPlayback.setting} playback only the desktop moves.`,
             "**macOS 27 Golden Gate**: Apple silicon only, per [Apple's list of compatible Macs](https://support.apple.com/en-us/127255).",
           ],
         },
-        { type: "h2", text: "The one exception" },
+        { type: "h2", text: "What needs Apple silicon" },
         {
           type: "p",
           text: "[Bend](/bend), which frosts and dims the desktop as you close the lid, reads the lid angle of Apple silicon MacBooks, so it isn't offered on Intel Macs.",
@@ -710,7 +710,86 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       ],
       quotesPrice: false,
       publishedAt: PUBLISHED,
-      updatedAt: PUBLISHED,
+      updatedAt: APP_FACTS_UPDATED,
+    },
+    {
+      slug: "is-there-a-windows-version",
+      topic: "compatibility",
+      question: `Is there a Windows version of ${name}?`,
+      navLabel: "Windows",
+      title: `Is There a ${name} for Windows?`,
+      description: `No. ${name} is a Mac app and needs ${macwallMinimumMacOSVersion} or later. There is no Windows, iPhone or iPad version. You can still preview the catalog in a browser.`,
+      answer: `No. ${name} is made only for the Mac and needs ${macwallMinimumMacOSVersion} or later, on Apple silicon or Intel. There is no version for Windows, Linux, iPhone or iPad. On those devices you can preview the wallpapers on this website, but setting one as a live wallpaper needs the Mac app.`,
+      details: [
+        { type: "h2", text: "What works without a Mac" },
+        {
+          type: "p",
+          text: "The [wallpaper gallery](/wallpapers) plays previews in any current browser. The [image and video tools](/tools) run in the browser too and are free to use.",
+        },
+      ],
+      docLinks: [
+        {
+          href: "/download",
+          label: `Download ${name} for Mac`,
+          description: "The current build and what your Mac needs to run it.",
+        },
+        {
+          href: "/docs/install-macwall",
+          label: `Install ${name}`,
+          description: "Setup steps for macOS 15, 26 and 27.",
+        },
+      ],
+      keywords: ["macwall windows", "macwall for windows", "macwall for pc"],
+      quotesPrice: false,
+      publishedAt: APP_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
+    },
+    {
+      slug: "is-macwall-safe",
+      topic: "compatibility",
+      question: `Is ${name} safe?`,
+      navLabel: `Is ${name} safe?`,
+      title: `Is ${name} Safe to Install on a Mac?`,
+      description: `Yes. ${name} is signed and notarized by Apple. It has no account, asks for no card in the trial, and needs no special permission to set a wallpaper.`,
+      answer: `Yes. ${name} is signed with an Apple Developer ID and notarized, which means Apple checked it for malicious software and found none. There is no account to create, and the trial asks for an email address but no card. Setting a wallpaper needs no Full Disk Access, Accessibility or Screen Recording permission.`,
+      details: [
+        { type: "h2", text: "Where to download it" },
+        {
+          type: "p",
+          text: `Get ${name} only from [macwall.app/download](/download). It is not on the Mac App Store. The first time you open it, macOS shows its usual question about an app from the internet. Apple explains [what signing and notarization check](https://support.apple.com/en-us/102445).`,
+        },
+        { type: "h2", text: "Check it yourself" },
+        {
+          type: "p",
+          text: "With MacWall in Applications, open Terminal and run `spctl -a -vv /Applications/MacWall.app`. The answer should say `accepted`, `Notarized Developer ID` and `OG APPS LLC`.",
+        },
+        { type: "h2", text: "Permissions and your files" },
+        {
+          type: "p",
+          text: `Some optional features ask for a permission when you turn them on, such as the camera for Mirror in the Notch Hub. You can review them in Settings → Privacy & Permissions. Videos you add under **Private** stay on your Mac.`,
+        },
+      ],
+      docLinks: [
+        {
+          href: "/docs/install-macwall",
+          label: `Install ${name}`,
+          description: "The install steps, and what each permission is for.",
+        },
+        {
+          href: "/legal/privacy",
+          label: "Privacy Policy",
+          description: `What data ${name} collects and why.`,
+        },
+        {
+          href: "/docs/uninstall-macwall",
+          label: `Uninstall ${name}`,
+          description: "Remove the app, its downloads and its settings.",
+        },
+      ],
+      keywords: ["is macwall safe", "is macwall app safe", "macwall notarized"],
+      quotesPrice: false,
+      publishedAt: APP_FACTS_UPDATED,
+      updatedAt: APP_FACTS_UPDATED,
     },
     {
       slug: "does-macwall-work-offline",
@@ -829,7 +908,7 @@ export function faqAnswersByTopic(
 export const faqHubPage: SeoContentPage = {
   slug: "faq",
   pathname: FAQ_HUB_PATH,
-  title: `${name} FAQ: Price, Battery, Lock Screen and macOS`,
+  title: `${name} FAQ: Is It Free, Safe, and Which macOS?`,
   headline: `${name} questions, answered`,
   description: `Short, direct answers about ${name}: the free trial and price, battery and CPU use, the Lock Screen, macOS 27, Intel Macs, multiple displays and refunds.`,
   keywords: [

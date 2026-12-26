@@ -63,7 +63,8 @@ export default function ToolsPage() {
         intro={
           <p>
             Free tools that run in your browser. Size a wallpaper for any Mac
-            screen, check your resolution, or pull the colors out of an image.
+            screen, turn a GIF into a video, hide the notch, or span one picture
+            across two monitors.
           </p>
         }
         actions={

@@ -57,7 +57,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Let the charger decide when the animation runs, with a temporary override for the times you want to show it off.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "pause live wallpaper on battery",
@@ -66,7 +66,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "Open **MacWall → Settings → Battery** and turn on **Pause on battery**. Unplug the charger. The last frame stays behind your windows. Connect power again and the video resumes, provided no other pause rule is active. For a wallpaper that keeps moving on the train, leave that switch off and choose **Lower quality on battery** instead."
+        "Open **MacWall → Settings → Battery** and turn on **Pause on battery**. Unplug the charger. The last frame stays behind your windows. Connect power again and the video resumes, provided no other pause rule is active. For a wallpaper that keeps moving on the train, leave that switch off and choose **Lower quality on battery** instead. For what a live wallpaper costs in the first place, see [do live wallpapers drain battery on a Mac](/blog/live-wallpaper-cpu-usage-mac)."
       ),
       h2("Choose what happens away from your desk"),
       p(
@@ -84,7 +84,7 @@ export const performanceArticles: BlogArticleInput[] = [
           [
             "Gentle movement during a commute",
             "Lower quality on battery",
-            "The desktop video keeps playing with less detail.",
+            "The desktop video keeps playing with fewer frames or less detail.",
           ],
           [
             "Motion only while you can see the scene",
@@ -94,7 +94,7 @@ export const performanceArticles: BlogArticleInput[] = [
         ],
       },
       p(
-        "With MacWall App playback, the reduced setting limits the long edge to 1920 pixels. A wide mountain scene can look softer, especially on a large external screen. It leaves the original file intact. Turn down the workload this way before spending time making a second export of every clip."
+        "With System Wallpaper playback, the reduced setting shows at most 30 frames a second. With MacWall App playback, it limits the long edge to 1920 pixels. A wide mountain scene can look softer, especially on a large external screen. It leaves the original file intact. Turn down the workload this way before spending time making a second export of every clip."
       ),
       h2("Check the charger, including the cable to a monitor"),
       steps(
@@ -124,7 +124,7 @@ export const performanceArticles: BlogArticleInput[] = [
       {
         question: "Why is Lower quality on battery unavailable?",
         answer:
-          "Pause on battery takes priority. Turn that switch off if you want a lower-resolution moving desktop while unplugged.",
+          "Pause on battery takes priority. Turn that switch off if you want a lighter moving desktop while unplugged.",
       },
     ],
   },
@@ -138,7 +138,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "Read memory pressure alongside app memory, then test the one change that matters on a desk with two displays.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "Mac live wallpaper RAM usage",
@@ -173,7 +173,7 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       h2("A second display makes a useful test"),
       p(
-        "Set the same loop on both displays, then change only one screen to a different video. A second distinct clip needs its own decode work. Compare those runs before lowering resolution everywhere. If motion stops during the test, check [why a wallpaper can appear frozen](/blog/live-wallpaper-freezing-mac). For the display controls, see [wallpapers on multiple monitors](/blog/multi-monitor-wallpaper-mac)."
+        "Set the same loop on both displays, then change only one screen to a different video. With **System Wallpaper** playback, two displays showing the same loop share one player, and a second distinct clip needs its own decode work. With **MacWall App** playback, each display has its own player even when the loop is the same. Compare those runs before lowering resolution everywhere. If motion stops during the test, check [why a wallpaper can appear frozen](/blog/live-wallpaper-freezing-mac). For the display controls, see [wallpapers on multiple monitors](/blog/multi-monitor-wallpaper-mac)."
       ),
       ...sourcesBlocks([
         reference(
@@ -385,6 +385,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "A visible Finder window changes the diagnosis. Start there before reconnecting a monitor or replacing a video.",
     publishedAt,
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "Mac wallpaper black after sleep",
@@ -394,13 +395,6 @@ export const performanceArticles: BlogArticleInput[] = [
     sections: [
       p(
         "After you unlock the Mac, bring a Finder window onto the dark screen. If you can read the window over a black background, the display is drawing a picture. Start with the wallpaper. If the entire monitor stays dark, check the display connection before changing MacWall settings."
-      ),
-      h2("When the entire monitor is dark"),
-      p(
-        "Check its power and input source. If a hub or dock sits between your Mac and the screen, try the display directly on the Mac with a compatible cable. Apple also recommends disconnecting the external display from the Mac and its power source, then reconnecting it. Follow the [external display checklist](https://support.apple.com/en-us/102501) for your particular setup."
-      ),
-      p(
-        "A built-in display that works while the external one remains blank gives you a useful place to check **System Settings → Displays**. See whether macOS recognizes the second panel. Wallpaper assignments only become useful once you have a visible picture there. If the whole Mac stays dark and unresponsive, seek help with waking the Mac itself."
       ),
       h2("When only the desktop is black"),
       steps(
@@ -412,6 +406,13 @@ export const performanceArticles: BlogArticleInput[] = [
       p(
         "If the restored scene shows a recognizable picture that stays perfectly still, use the [frozen wallpaper checklist](/blog/live-wallpaper-freezing-mac). A battery pause can be easy to miss when moving a laptop away from a dock that supplies power."
       ),
+      h2("When the entire monitor is dark"),
+      p(
+        "Check its power and input source. If a hub or dock sits between your Mac and the screen, try the display directly on the Mac with a compatible cable. Apple also recommends disconnecting the external display from the Mac and its power source, then reconnecting it. Follow the [external display checklist](https://support.apple.com/en-us/102501) for your particular setup."
+      ),
+      p(
+        "A built-in display that works while the external one remains blank gives you a useful place to check **System Settings → Displays**. See whether macOS recognizes the second panel. Wallpaper assignments only become useful once you have a visible picture there. If the whole Mac stays dark and unresponsive, seek help with waking the Mac itself."
+      ),
       h2("Reproduce the wake without changing the setup"),
       p(
         "Keep the Mac plugged in and leave the same monitors attached. Put the Mac to sleep using the Apple menu, wake it and sign back in. Does the picture disappear with all the cables untouched? Repeat once after the change you suspect, such as docking the laptop again. Record which display fails and whether the windows on it return."
@@ -420,7 +421,7 @@ export const performanceArticles: BlogArticleInput[] = [
         "With **MacWall App** playback, check that MacWall is running. After a restart you may need [Open MacWall at login](/blog/wallpaper-launch-at-login-mac). On macOS 26 or later, **System Wallpaper** can continue with the app closed. Compare the two modes with the same downloaded scene if the issue persists after updating MacWall."
       ),
       p(
-        "For support, describe a sequence someone else can repeat, such as “External screen only, Finder visible, bright clip works, previous clip goes black after lid close.” Include the Mac model, macOS version and whether the cable runs through a dock. See [MacWall troubleshooting](/docs/troubleshooting) for the remaining checks."
+        "For support, describe a sequence someone else can repeat, such as “External screen only, Finder visible, bright clip works, previous clip goes black after lid close.” Include the Mac model, macOS version and whether the cable runs through a dock. If the trouble began with a macOS update, start with the [macOS 27 fixes](/blog/macos-27-lock-screen-live-wallpaper#beta-issues). See [MacWall troubleshooting](/docs/troubleshooting) for the remaining checks."
       ),
       ...sourcesBlocks([
         reference(
@@ -608,7 +609,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "A 100% download can still be preparing to play. Find the stage that stalled and test it without changing your desktop.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "MacWall download stuck",
@@ -617,7 +618,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "Read the button on the wallpaper page first. **Waiting…** means the transfer is waiting for a connection. **Downloading** measures the video arriving on your Mac. **Applying** means the app is setting the wallpaper. If the number reaches 100% and that last word appears, a second download is unlikely to help."
+        "**Read the button on the wallpaper page first: it tells you which step has stopped.** **Waiting…** means the transfer is waiting for a connection. **Downloading** measures the video arriving on your Mac. **Applying** means the app is setting the wallpaper. If the number reaches 100% and that last word appears, a second download is unlikely to help."
       ),
       h2("Match the message to a next step"),
       {
@@ -690,7 +691,7 @@ export const performanceArticles: BlogArticleInput[] = [
     excerpt:
       "One full-screen film and two ordinary windows can hide the same amount of wallpaper. MacWall treats them differently.",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     category: "guides",
     keywords: [
       "pause wallpaper full screen Mac",
@@ -699,7 +700,7 @@ export const performanceArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "In **MacWall → Settings → Battery**, leave **Pause behind full-screen apps** on for games and video. It is enabled by default. If you work in several ordinary windows that cover most of the screen, turn on **Pause when windows cover the desktop** as well. The second rule is off initially."
+        "In **MacWall → Settings → Battery**, leave **Pause behind full-screen apps** on for games and video. It is enabled by default and works while MacWall is open. If you work in several ordinary windows that cover most of the screen, turn on **Pause when windows cover the desktop** as well. The second rule is off initially."
       ),
       h2("A full-screen movie and a tiled desktop"),
       p(

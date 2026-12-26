@@ -8,6 +8,7 @@ import {
 import {
   livelyWallpaperMacPage,
   macwallVsBackdropPage,
+  macwallVsWallperPage,
   macwallVsWallspacePage,
   wallpaperEngineAlternativePage,
 } from "@/lib/seo/landing-pages"
@@ -31,12 +32,11 @@ import type {
 } from "@/lib/content/types"
 
 /**
- * Competitor facts in this file were read on COMPARISONS_CHECKED_ISO, or on
- * COMPARISONS_RECHECKED_ISO where a Sources entry says so (US prices).
- * Re-check every source before changing a figure.
+ * Competitor facts in this file were read on COMPARISONS_RECHECKED_ISO (US
+ * prices); Apple's guides on COMPARISONS_CHECKED_ISO, as their Sources entries
+ * say. Re-check every source before changing a figure.
  */
 export const COMPARE_CHECKED_ISO = COMPARISONS_RECHECKED_ISO
-const CHECKED = accessedLabel(COMPARISONS_CHECKED_ISO)
 const RECHECKED = accessedLabel(COMPARISONS_RECHECKED_ISO)
 
 const S = COMPARISON_SOURCES
@@ -60,7 +60,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
     "24 hour wallpaper vs macwall",
   ],
   publishedAt: "2026-10-27",
-  updatedAt: COMPARISONS_CHECKED_ISO,
+  updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
@@ -113,7 +113,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
           "Different loop per display, or the same on all",
         ],
       ],
-      caption: `24 Hour Wallpaper facts from its US Mac App Store page, accessed ${CHECKED}.`,
+      caption: `24 Hour Wallpaper facts from its US Mac App Store page, accessed ${RECHECKED}.`,
     },
     { type: "h2", text: "How they differ" },
     {
@@ -163,11 +163,13 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         sourceItem("24 Hour Wallpaper on the Mac App Store", S.twentyFourHour),
         sourceItem(
           "Apple Support: Change your wallpaper on Mac",
-          S.appleChangeWallpaper
+          S.appleChangeWallpaper,
+          COMPARISONS_CHECKED_ISO
         ),
         sourceItem(
           "Apple Support: Wallpaper settings on Mac",
-          S.appleWallpaperSettings
+          S.appleWallpaperSettings,
+          COMPARISONS_CHECKED_ISO
         ),
       ],
     },
@@ -221,7 +223,7 @@ export const plashAlternativePage = salePricedPage((price) => ({
     "plash vs macwall",
   ],
   publishedAt: "2026-10-27",
-  updatedAt: COMPARISONS_CHECKED_ISO,
+  updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
@@ -261,7 +263,7 @@ export const plashAlternativePage = salePricedPage((price) => ({
           "Pauses behind full-screen apps; optional Pause on battery",
         ],
       ],
-      caption: `Plash facts from sindresorhus.com/plash and its US Mac App Store page, accessed ${CHECKED}.`,
+      caption: `Plash facts from sindresorhus.com/plash and its US Mac App Store page, accessed ${RECHECKED}.`,
     },
     { type: "h2", text: "What Plash is good at" },
     {
@@ -364,7 +366,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     "dynamic wallpaper club alternative",
   ],
   publishedAt: "2026-10-27",
-  updatedAt: COMPARISONS_CHECKED_ISO,
+  updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
@@ -375,8 +377,8 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
       columns: ["", "Dynamic Wallpaper Club", "MacWall"],
       rows: [
         ["What it is", "Website", "Mac app"],
-        ["Developer", "Not named on the site", "MacWall"],
-        ["Price model", "Free; supported by ads and donations", price.summary],
+        ["Developer", "Named in the site's imprint", "MacWall"],
+        ["Price model", "Free; supported by ads", price.summary],
         [
           "Platforms",
           "Web; makes wallpapers for macOS (minimum macOS not stated)",
@@ -399,7 +401,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
           `Video, ${macwallLockScreenMacOSVersion} or later`,
         ],
       ],
-      caption: `Dynamic Wallpaper Club facts from dynamicwallpaper.club, accessed ${CHECKED}.`,
+      caption: `Dynamic Wallpaper Club facts from dynamicwallpaper.club, accessed ${RECHECKED}.`,
     },
     { type: "h2", text: "How a dynamic wallpaper works on a Mac" },
     {
@@ -413,7 +415,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     { type: "h2", text: "How a live wallpaper differs" },
     {
       type: "p",
-      text: `A live wallpaper is a video loop that keeps moving whenever the desktop is visible. MacWall plays ${macwallCatalog.liveCountLabel} curated loops (most in 4K), decodes them in hardware, pauses behind full-screen apps, and on ${macwallLockScreenMacOSVersion} or later can play on the Lock Screen and as the Screen Saver. A video costs more energy than a still image, so a dynamic wallpaper is the lighter choice on battery. More detail: [dynamic vs live wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).`,
+      text: `A live wallpaper is a video loop that keeps moving whenever the desktop is visible. MacWall plays ${macwallCatalog.liveCountLabel} curated loops (most in 4K), decodes them in hardware, pauses behind full-screen apps while it is open, and on ${macwallLockScreenMacOSVersion} or later can play on the Lock Screen and as the Screen Saver. A video costs more energy than a still image, so a dynamic wallpaper is the lighter choice on battery. More detail: [dynamic vs live wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).`,
     },
     { type: "h2", text: "Pick Dynamic Wallpaper Club if" },
     {
@@ -456,15 +458,18 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
         ),
         sourceItem(
           "Apple Newsroom: Apple introduces macOS Mojave",
-          S.appleMojave
+          S.appleMojave,
+          COMPARISONS_CHECKED_ISO
         ),
         sourceItem(
           "Apple Support: Change your wallpaper on Mac",
-          S.appleChangeWallpaper
+          S.appleChangeWallpaper,
+          COMPARISONS_CHECKED_ISO
         ),
         sourceItem(
           "Apple Support: Wallpaper settings on Mac",
-          S.appleWallpaperSettings
+          S.appleWallpaperSettings,
+          COMPARISONS_CHECKED_ISO
         ),
       ],
     },
@@ -474,7 +479,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     {
       question: "Is Dynamic Wallpaper Club free?",
       answer:
-        "Yes. The site is free and is supported by ads and donations. Its Dynamic Wallpaper Creator is free too.",
+        "Yes. The site is free and is supported by ads. Its Dynamic Wallpaper Creator is free too.",
     },
     {
       question: "Is Dynamic Wallpaper Club an app?",
@@ -496,7 +501,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     {
       question: "Who runs Dynamic Wallpaper Club?",
       answer:
-        "The site does not name a company or developer. MacWall is an independent Mac app and is not affiliated with it.",
+        "The site's imprint page names its operator. MacWall is an independent Mac app and is not affiliated with it.",
     },
   ],
 }))
@@ -506,7 +511,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
 // ---------------------------------------------------------------------------
 
 /** iWallpaper's one in-app purchase on the US Mac App Store. */
-const IWALLPAPER_UNLOCK_CENTS = 699
+const IWALLPAPER_UNLOCK_CENTS = 499
 
 export const iwallpaperAlternativePage = salePricedPage((price) => ({
   slug: "iwallpaper",
@@ -523,12 +528,12 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
     "iwallpaper vs macwall",
     "iwallpaper watermark",
   ],
-  publishedAt: COMPARISONS_RECHECKED_ISO,
+  publishedAt: "2026-11-06",
   updatedAt: COMPARISONS_RECHECKED_ISO,
   sections: [
     {
       type: "p",
-      text: `**iWallpaper and MacWall both play live wallpapers on a Mac; they differ most on price, the macOS versions they support and the Lock Screen.** iWallpaper is a free download on the Mac App Store whose one in-app purchase, Remove watermark, costs $6.99, and it runs on macOS 10.15 Catalina or later, per its [App Store listing](${S.iwallpaper}). MacWall is a direct download for macOS 15 or later with a 24-hour trial, then a one-time Pro license (${price.proText} for ${price.proMacs} Macs), and it also plays wallpapers on the Lock Screen and as the screen saver on macOS 26.`,
+      text: `**iWallpaper and MacWall both play live wallpapers on a Mac; they differ most on price, the macOS versions they support and the Lock Screen.** iWallpaper is a free download on the Mac App Store whose one in-app purchase, Remove watermark, costs $4.99, and it runs on macOS 10.15 Catalina or later, per its [App Store listing](${S.iwallpaper}). MacWall is a direct download for macOS 15 or later with a 24-hour trial, then a one-time Pro license (${price.proText} for ${price.proMacs} Macs), and it also plays wallpapers on the Lock Screen and as the screen saver on macOS 26.`,
     },
     {
       type: "table",
@@ -537,7 +542,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
         ["Developer", "晓栋 周 (as listed on the App Store)", "MacWall"],
         [
           "Price model",
-          "Free download; Remove watermark $6.99 (in-app purchase)",
+          "Free download; Remove watermark $4.99 (in-app purchase)",
           price.summary,
         ],
         [
@@ -560,7 +565,11 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
           "Wallpapers shared by its users, ranked by popularity and date; new ones every day, per the listing",
           `${macwallCatalog.liveCountLabel} curated loops, most in 4K, in 9 categories`,
         ],
-        ["Your own videos", "Not stated", "MP4, MOV and M4V during the trial or with Pro"],
+        [
+          "Your own videos",
+          "You can add your own, shared or private, per its version notes; file formats not stated",
+          "MP4, MOV and M4V during the trial or with Pro",
+        ],
         [
           "Multiple displays",
           "Separate settings for each monitor; standard, vertical, 21:9 and 32:9 ratios",
@@ -590,7 +599,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
       items: [
         "You are on macOS 10.15 Catalina to macOS 14 Sonoma; MacWall needs macOS 15.",
         price.proCurrentCents > IWALLPAPER_UNLOCK_CENTS
-          ? `You want the smallest one-time cost: $6.99 removes iWallpaper's watermark, against ${price.proText} for MacWall Pro.`
+          ? `You want a lower one-time cost: $4.99 removes iWallpaper's watermark, against ${price.proText} for MacWall Pro.`
           : "You want to try an app free with no time limit, and a watermark is fine until you pay.",
         "You use a vertical or 32:9 super-ultrawide monitor; its listing names both ratios.",
         "You prefer to buy through the Mac App Store and sign in with iCloud only.",
@@ -603,7 +612,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
       items: [
         `You want a live Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later; iWallpaper's listing doesn't mention the Lock Screen. See [live video screen savers](/screen-saver-mac).`,
         "You want a curated catalog you can preview on the web first: the [MacWall gallery](/wallpapers) shows every loop by category.",
-        "You want to import your own videos; iWallpaper's listing doesn't mention it.",
+        "You want to import your own MP4, MOV and M4V clips; iWallpaper's listing doesn't say which formats it takes.",
         `You want one license for up to ${price.proMacs} Macs, Bend on an Apple silicon MacBook, music scenes with synced lyrics, or Playlists by time of day.`,
         `Recent updates matter to you: MacWall ${macwall.currentVersion} shipped on ${macwall.currentVersionReleasedLabel}, while iWallpaper's latest listed version, 1.1.3, is from June 12, 2025.`,
       ],
@@ -611,22 +620,16 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
     { type: "h2", text: "Performance" },
     {
       type: "p",
-      text: "Both apps say they stop the wallpaper when you can't see it: iWallpaper's listing describes an occlusion check that keeps a hidden wallpaper static, and MacWall pauses behind full-screen apps. Neither of us publishes an independent test, so compare them in Activity Monitor on your own Mac; the [performance guide](/docs/performance-and-battery) shows how.",
+      text: "Both apps say they stop the wallpaper when you can't see it: iWallpaper's listing describes an occlusion check that keeps a hidden wallpaper static, and MacWall, while it is open, pauses behind full-screen apps. Neither of us publishes an independent test, so compare them in Activity Monitor on your own Mac; the [performance guide](/docs/performance-and-battery) shows how.",
     },
     {
       type: "p",
-      text: "More comparisons: [MacWall vs Backdrop](/alternatives/macwall-vs-backdrop), [MacWall vs Wallspace](/alternatives/macwall-vs-wallspace) and [the best live wallpaper apps for Mac](/compare#live-wallpaper-apps).",
+      text: "More comparisons: [MacWall vs Backdrop](/alternatives/macwall-vs-backdrop), [MacWall vs Wallspace](/alternatives/macwall-vs-wallspace), [MacWall vs Wallper](/alternatives/macwall-vs-wallper) and [the best live wallpaper apps for Mac](/compare#live-wallpaper-apps).",
     },
     { type: "h2", text: "Sources" },
     {
       type: "ul",
-      items: [
-        sourceItem(
-          "iWallpaper on the Mac App Store",
-          S.iwallpaper,
-          COMPARISONS_RECHECKED_ISO
-        ),
-      ],
+      items: [sourceItem("iWallpaper on the Mac App Store", S.iwallpaper)],
     },
     { type: "p", text: MACWALL_FACTS_NOTE },
   ],
@@ -634,7 +637,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
     {
       question: "Is iWallpaper free?",
       answer:
-        "iWallpaper is free to download. Its one in-app purchase on the US Mac App Store, Remove watermark, is $6.99, so the free version shows a watermark.",
+        "iWallpaper is free to download. Its one in-app purchase on the US Mac App Store, Remove watermark, is $4.99, so the free version shows a watermark.",
     },
     {
       question: "Does iWallpaper work on the Lock Screen?",
@@ -678,8 +681,6 @@ export type MacWallpaperAppEntry = {
   /** The developer's site or store listing (also the price source). */
   siteUrl: string
   sourceLabel: string
-  /** When `siteUrl` was read; COMPARISONS_CHECKED_ISO unless set. */
-  accessedIso?: string
 }
 
 /** Every app on /compare, with MacWall's price as checkout charges it at `now`. */
@@ -702,8 +703,8 @@ export function macWallpaperApps(
       type: "Live video",
       developer: "Cindori AB",
       priceModel:
-        "Free tier (3 watermarked wallpapers); $1.99/month, $14.99/year or $29.99 lifetime",
-      platforms: "macOS 15+",
+        "Free version with a watermark; $1.99/month, $14.99/year or $29.99 lifetime",
+      platforms: "macOS 15+, Apple silicon only",
       comparePath: macwallVsBackdropPage.pathname,
       siteUrl: S.backdrop,
       sourceLabel: "Backdrop by Cindori",
@@ -712,7 +713,7 @@ export function macWallpaperApps(
       name: "Wallspace",
       type: "Live video",
       developer: "Tangent Labs LLP",
-      priceModel: "Free; Pro $12.99 one-time",
+      priceModel: "Free plan; Pro $12.99 one-time for one Mac",
       platforms: "macOS 15+ (Lock Screen needs macOS 26)",
       comparePath: macwallVsWallspacePage.pathname,
       siteUrl: S.wallspace,
@@ -722,19 +723,19 @@ export function macWallpaperApps(
       name: "iWallpaper",
       type: "Live video",
       developer: "晓栋 周",
-      priceModel: "Free; Remove watermark $6.99 (in-app purchase)",
+      priceModel: "Free; Remove watermark $4.99 (in-app purchase)",
       platforms: "macOS 10.15+",
       comparePath: "/alternatives/iwallpaper",
       siteUrl: S.iwallpaper,
       sourceLabel: "iWallpaper on the Mac App Store",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "Wallper",
       type: "Live video",
       developer: "Sandimax LLC",
-      priceModel: "One-time license from $14.99; 7-day free trial",
+      priceModel: "7-day free trial; Pro $14.99 one-time for 3 Macs",
       platforms: "macOS 14.6+ (Intel and Apple silicon)",
+      comparePath: macwallVsWallperPage.pathname,
       siteUrl: S.wallper,
       sourceLabel: "Wallper",
     },
@@ -742,7 +743,7 @@ export function macWallpaperApps(
       name: "Wallux",
       type: "Live video",
       developer: "Not stated",
-      priceModel: "Has a free plan",
+      priceModel: "7-day free trial, then $2.99/month or $9.99 lifetime",
       platforms: "macOS 15+ (Lock Screen needs macOS 26)",
       siteUrl: S.wallux,
       sourceLabel: "Wallux",
@@ -776,7 +777,6 @@ export function macWallpaperApps(
       platforms: "macOS 10.13+",
       siteUrl: S.liveWallpaperEngineHd,
       sourceLabel: "Live Wallpaper Engine HD on the Mac App Store",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "Paper - 4k Live Wallpapers",
@@ -806,6 +806,17 @@ export function macWallpaperApps(
       sourceLabel: "Wallnetic on the Mac App Store",
     },
     {
+      name: "LiveWall Wallpaper for Mac",
+      type: "Live video",
+      developer: "DiscoRoflan",
+      priceModel:
+        "$5.99 one-time on Steam; plays Wallpaper Engine wallpapers you import",
+      platforms: "macOS 14+ (Intel and Apple silicon)",
+      comparePath: wallpaperEngineAlternativePage.pathname,
+      siteUrl: S.liveWall,
+      sourceLabel: "LiveWall Wallpaper for Mac on Steam",
+    },
+    {
       name: "WallpaperMachine",
       type: "Live video",
       developer: "MMFoundation",
@@ -815,7 +826,6 @@ export function macWallpaperApps(
       comparePath: wallpaperEngineAlternativePage.pathname,
       siteUrl: S.wallpaperMachine,
       sourceLabel: "WallpaperMachine on GitHub",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "Irvue",
@@ -826,7 +836,6 @@ export function macWallpaperApps(
       platforms: "macOS 14+",
       siteUrl: S.irvue,
       sourceLabel: "Irvue on the Mac App Store",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "Unsplash Wallpapers",
@@ -836,7 +845,6 @@ export function macWallpaperApps(
       platforms: "macOS 13+",
       siteUrl: S.unsplashWallpapers,
       sourceLabel: "Unsplash Wallpapers on the Mac App Store",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "24 Hour Wallpaper",
@@ -852,8 +860,8 @@ export function macWallpaperApps(
     {
       name: "Dynamic Wallpaper Club",
       type: "Time of day",
-      developer: "Not named on the site",
-      priceModel: "Free website (ads and donations)",
+      developer: "Not named on the home page",
+      priceModel: "Free website (ads)",
       platforms: "Web; makes macOS dynamic wallpapers",
       comparePath: dynamicWallpaperClubPage.pathname,
       siteUrl: S.dynamicWallpaperClub,
@@ -878,7 +886,6 @@ export function macWallpaperApps(
       comparePath: wallpaperEngineAlternativePage.pathname,
       siteUrl: S.wallpaperEngineSteam,
       sourceLabel: "Wallpaper Engine on Steam",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
     {
       name: "Lively Wallpaper",
@@ -889,7 +896,6 @@ export function macWallpaperApps(
       comparePath: livelyWallpaperMacPage.pathname,
       siteUrl: S.lively,
       sourceLabel: "Lively Wallpaper on GitHub",
-      accessedIso: COMPARISONS_RECHECKED_ISO,
     },
   ]
 }
@@ -899,6 +905,7 @@ export const comparisonPages: readonly SeoContentPage[] = [
   wallpaperEngineAlternativePage,
   macwallVsBackdropPage,
   macwallVsWallspacePage,
+  macwallVsWallperPage,
   iwallpaperAlternativePage,
   livelyWallpaperMacPage,
   twentyFourHourWallpaperPage,
@@ -941,7 +948,7 @@ export function compareAppTable(
       app.developer,
       compareDetailsCell(app),
     ]),
-    caption: `US prices as listed on each developer's site, the US Mac App Store, Steam or GitHub, read on ${CHECKED} or, where the Sources list says so, ${RECHECKED}. Some sites show local prices by region.`,
+    caption: `Regular US prices as listed on each developer's site, the US Mac App Store, Steam or GitHub, read on ${RECHECKED}. Wallspace Pro and Wallpaper Engine were discounted that day. Some sites show local prices by region.`,
   }
 }
 
@@ -954,7 +961,15 @@ const LIVE_COUNT = macWallpaperApps().filter(
 export const compareIntroSections: ContentBlock[] = [
   {
     type: "p",
-    text: `**The best wallpaper app for a Mac depends on what you want on screen: moving video, a new photo every day, a scene that follows the time of day, or a web page.** This table lists ${APP_COUNT} apps and tools people use or search for on a Mac, ${LIVE_COUNT} of them for live video wallpapers, with each one's developer, price model, exact US price and platforms, read from the developer's page, the Mac App Store, Steam or GitHub. Two of them, Wallpaper Engine and Lively Wallpaper, do not run on macOS. Under the table, the live wallpaper apps get their own comparison: Lock Screen support, library sizes, which one fits you, and where MacWall is stronger and weaker. The MacWall team wrote this page, so every row has a source and our comparison pages say where another app is the better fit.`,
+    text: `**The best wallpaper app for a Mac depends on what you want on screen: moving video, a new photo every day, a scene that follows the time of day, or a web page.** This table lists ${APP_COUNT} apps and tools people use or search for on a Mac, ${LIVE_COUNT} of them for live video wallpapers, with each one's developer, price, platforms and source, read from the developer's page, the Mac App Store, Steam or GitHub. Two of them, Wallpaper Engine and Lively Wallpaper, do not run on macOS. Under the table, the live wallpaper apps get their own comparison: Lock Screen support, library sizes, which one fits you, and where MacWall is stronger and weaker. The MacWall team wrote this page, so every row has a source and our comparison pages say where another app is the better fit.`,
+  },
+  {
+    type: "ul",
+    items: [
+      "**Free video wallpapers**: Wallspace's free plan or Wallnetic. Neither lists a time limit.",
+      "**Pay once for a video catalog**: MacWall, Wallspace Pro or Wallper.",
+      "**A web page as the wallpaper, free**: [Plash](/alternatives/plash).",
+    ],
   },
   { type: "h2", text: "All apps at a glance" },
 ]
@@ -973,39 +988,98 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
     },
     {
       type: "p",
-      text: `**There is no single best live wallpaper app for Mac; the right one depends on your macOS version, your budget and what you want on screen.** The ${LIVE_COUNT} live video apps in the table above all play moving wallpapers behind your windows, several can also animate the Lock Screen, and prices run from free to $29.99 for a lifetime license. What each one needs and does on the Lock Screen:`,
+      text: `**There is no single best live wallpaper app for Mac; the right one depends on your macOS version, your budget and what you want on screen.** The ${LIVE_COUNT} live video apps in the table above all play moving wallpapers behind your windows, several can also animate the Lock Screen, and prices run from free to $29.99 for a lifetime license. What each one needs, what it does on the Lock Screen and what you get before you pay:`,
     },
     {
       type: "table",
-      columns: ["App", "Desktop needs", "Lock Screen or screen saver"],
+      columns: [
+        "App",
+        "Desktop needs",
+        "Lock Screen or screen saver",
+        "Free use and watermark",
+      ],
       rows: [
         [
           "**MacWall**",
           MACWALL_PLATFORMS,
           `Live Lock Screen and Screen Saver, ${macwallLockScreenMacOSVersion}+`,
+          "24-hour trial, then Pro",
         ],
-        ["Backdrop", "macOS 15+", "Lock Screen video"],
-        ["Wallspace", "macOS 15+", "Lock Screen with Pro, macOS 26+"],
+        [
+          "Backdrop",
+          "macOS 15+, Apple silicon only",
+          "Lock Screen video",
+          "Free version; watermark until you buy",
+        ],
+        [
+          "Wallspace",
+          "macOS 15+",
+          "Lock Screen with Pro, macOS 26+",
+          "Free plan with the curated library; no watermark mentioned",
+        ],
         [
           "Wallper",
           "macOS 14.6+ (Intel and Apple silicon)",
-          "Lock Screen support; macOS version not stated",
+          "Lock Screen video and screen saver, macOS 26+",
+          "7-day trial; no watermark mentioned",
         ],
-        ["iWallpaper", "macOS 10.15+", "Not stated"],
-        ["Wallux", "macOS 15+", "Video Lock Screen, macOS 26+"],
-        ["Hanami", "macOS 13+", "Can run as the screen saver"],
-        ["4K Live Wallpaper", "macOS 13+", "Live lock screen screensaver"],
-        ["Live Wallpaper Engine HD", "macOS 10.13+", "Screensaver mode"],
-        ["Paper", "macOS 12+", "Not stated"],
-        ["Dynamic Wallpaper Studio", "macOS 12+", "Not stated"],
-        ["Wallnetic", "macOS 13+", "Not stated"],
+        [
+          "iWallpaper",
+          "macOS 10.15+",
+          "Not stated",
+          "Free with a watermark; $4.99 removes it",
+        ],
+        [
+          "Wallux",
+          "macOS 15+",
+          "Video Lock Screen, macOS 26+",
+          "7-day trial with up to 3 downloads; no watermark mentioned",
+        ],
+        [
+          "Hanami",
+          "macOS 13+",
+          "Can run as the screen saver",
+          "Free download; the full library needs Pro",
+        ],
+        [
+          "4K Live Wallpaper",
+          "macOS 13+",
+          "Live lock screen screensaver",
+          "Free download; the full library needs Pro",
+        ],
+        [
+          "Live Wallpaper Engine HD",
+          "macOS 10.13+",
+          "Screensaver mode",
+          "Free with ads; $5.99 removes them",
+        ],
+        ["Paper", "macOS 12+", "Not stated", "None; $7.99 upfront"],
+        [
+          "Dynamic Wallpaper Studio",
+          "macOS 12+",
+          "Not stated",
+          "Free download; premium features by subscription",
+        ],
+        [
+          "Wallnetic",
+          "macOS 13+",
+          "A still frame of the video",
+          "Free; no watermark mentioned",
+        ],
+        [
+          "LiveWall",
+          "macOS 14+ (Intel and Apple silicon)",
+          "Not stated",
+          "None listed; $5.99 on Steam",
+        ],
         [
           "WallpaperMachine",
           "macOS 15+, Apple silicon only",
           "Experimental lock screen and screen saver",
+          "Free and open source",
         ],
       ],
-      caption: `As listed on each developer's site, GitHub or the US Mac App Store: iWallpaper, Live Wallpaper Engine HD and WallpaperMachine read on ${RECHECKED}, the rest on ${CHECKED}. "Not stated" means the source page does not say.`,
+      caption: `As listed on each developer's site, GitHub or the US Mac App Store, read on ${RECHECKED}. "Not stated" and "no watermark mentioned" mean the source page does not say.`,
     },
     { type: "h2", text: "Library sizes, as each developer states them" },
     {
@@ -1014,10 +1088,11 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
         `**MacWall**: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K.`,
         "**Hanami**: 6,000+ live wallpapers.",
         "**Dynamic Wallpaper Studio**: 5,000+ live wallpapers, plus 700+ exclusive ones.",
+        "**4K Live Wallpaper**: 5,000+ live wallpapers, plus 700+ exclusive ones.",
         "**Paper**: 4,000+ wallpapers.",
         "**Backdrop**: “thousands of community-created live wallpapers”.",
-        "**Wallper**: “thousands of 4K live wallpapers”.",
-        "**Wallspace**: 1,000+ wallpapers.",
+        "**Wallper**: 3,300+ wallpapers.",
+        "**Wallspace**: 5,000+ curated wallpapers.",
         "**iWallpaper**: wallpapers shared by its users, with new ones every day per its listing; no total stated.",
       ],
     },
@@ -1040,9 +1115,9 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
         "There is no free version: when the 24-hour trial ends, the whole app needs Pro.",
         "It needs macOS 15 Sequoia or later, while several apps above run on macOS 10.13 to 14.",
         macwallTrial.imports,
-        "Its library is smaller than the figures Hanami, Dynamic Wallpaper Studio, Paper, Backdrop and Wallper publish.",
+        "Its library is smaller than the figures Hanami, Dynamic Wallpaper Studio, 4K Live Wallpaper, Wallspace, Paper, Backdrop and Wallper publish.",
         "MacWall shows the time, weather and timers in the [Notch Hub](/blog/macbook-notch-external-monitor). It has no interactive clock widget built into the wallpaper.",
-        "It can't play Wallpaper Engine scenes; WallpaperMachine can.",
+        "It can't open Wallpaper Engine projects; WallpaperMachine plays many of them, LiveWall lists support for web, video and scene wallpapers, and Wallux lists imports in beta.",
       ],
     },
     {
@@ -1058,16 +1133,16 @@ export const compareOutroSections: ContentBlock[] = [
   {
     type: "ul",
     items: [
-      "**Pay once for a video catalog**: MacWall, Wallspace Pro ($12.99), Wallper (from $14.99), Paper ($7.99 upfront), or iWallpaper's $6.99 watermark removal, the smallest one-time cost. Wallper's 7-day trial is longer than MacWall's 24 hours.",
-      "**Use it free for as long as you like**: Wallspace, Wallnetic, WallpaperMachine, or Backdrop's free tier, which has no time limit but caps you at 3 watermarked wallpapers.",
+      "**Pay once for a video catalog**: MacWall, Wallspace Pro ($12.99 for one Mac), Wallper (from $14.99), Paper ($7.99 upfront), iWallpaper's $4.99 watermark removal, or Hanami's lifetime upgrade ($3.99 or $4.99). Wallper's 7-day trial is longer than MacWall's 24 hours.",
+      "**Use it free for as long as you like**: Wallspace's free plan, Wallnetic or WallpaperMachine. Backdrop and iWallpaper are free to download and show a watermark until you pay.",
       "**Pay by the month or week**: Backdrop ($1.99/month), 4K Live Wallpaper ($1.99/month), Hanami (from $0.99/week) and Dynamic Wallpaper Studio ($2.99/week). MacWall has no monthly plan.",
       "**A new still photo on a schedule**: Unsplash Wallpapers (free) or Irvue (free, with optional subscriptions).",
-      "**Older macOS**: Live Wallpaper Engine HD lists macOS 10.13 and iWallpaper macOS 10.15; Paper and Dynamic Wallpaper Studio list macOS 12; Hanami, 4K Live Wallpaper, Wallnetic and Unsplash Wallpapers list macOS 13; Wallper lists macOS 14.6. MacWall, Backdrop, Wallspace, Wallux and WallpaperMachine need macOS 15.",
+      "**Older macOS**: Live Wallpaper Engine HD lists macOS 10.13 and iWallpaper macOS 10.15; Paper and Dynamic Wallpaper Studio list macOS 12; Hanami, 4K Live Wallpaper, Wallnetic and Unsplash Wallpapers list macOS 13; LiveWall lists macOS 14 and Wallper macOS 14.6. MacWall, Backdrop, Wallspace, Wallux and WallpaperMachine need macOS 15.",
       "**Clocks, weather or interactive effects**: Live Wallpaper Engine HD lists clock and weather widgets and a screensaver mode; Wallux lists desktop pets and interactive effects.",
       "**A website as wallpaper**: [Plash](/alternatives/plash); its App Store version needs macOS 26.4.",
       "**A wallpaper that follows the time of day**: [24 Hour Wallpaper](/alternatives/24-hour-wallpaper), [Dynamic Wallpaper Club](/alternatives/dynamic-wallpaper-club), or Apple's built-in dynamic wallpapers.",
       "**A moving screen saver**: [live video screen savers for Mac](/screen-saver-mac).",
-      "**Coming from Windows**: [Wallpaper Engine](/alternatives/wallpaper-engine) and [Lively](/alternatives/lively-wallpaper-mac) have no Mac version. If you already own Wallpaper Engine, WallpaperMachine plays many of its wallpapers on Apple silicon Macs; otherwise pick one of the Mac apps.",
+      "**Coming from Windows**: [Wallpaper Engine](/alternatives/wallpaper-engine) and [Lively](/alternatives/lively-wallpaper-mac) have no Mac version. If you already own Wallpaper Engine, WallpaperMachine plays many of its wallpapers on Apple silicon Macs, and LiveWall lists Intel Macs too; otherwise pick one of the Mac apps.",
     ],
   },
 ]
@@ -1083,13 +1158,9 @@ export function compareSourcesSections(
       items: [
         ...apps
           .filter((app) => app.name !== "MacWall")
-          .map((app) =>
-            sourceItem(
-              app.sourceLabel,
-              app.siteUrl,
-              app.accessedIso ?? COMPARISONS_CHECKED_ISO
-            )
-          ),
+          .map((app) => sourceItem(app.sourceLabel, app.siteUrl)),
+        sourceItem("Wallper pricing", S.wallperPricing),
+        sourceItem("Wallper performance", S.wallperPerformance),
         sourceItem("Plash by Sindre Sorhus", S.plashSite),
         sourceItem("Wallpaper Engine official site", S.wallpaperEngineSite),
       ],
@@ -1103,9 +1174,9 @@ export const compareIndexPage = salePricedPage((price) => {
   return {
     slug: "compare",
     pathname: "/compare",
-    title: `Best Live Wallpaper Apps for Mac in ${comparisonTitleYear(COMPARE_CHECKED_ISO)}, Compared`,
-    headline: "Best live wallpaper apps for Mac, compared",
-    description: `The best live wallpaper apps for Mac and every other wallpaper app, ${apps.length} side by side: price, macOS, Lock Screen and library size, with dated sources.`,
+    title: `Best Mac Wallpaper Apps in ${comparisonTitleYear(COMPARE_CHECKED_ISO)}: ${apps.length} Compared`,
+    headline: "Best Mac wallpaper apps, compared",
+    description: `${apps.length} Mac wallpaper apps side by side: live video, Lock Screen, price, free plans and watermarks, with dated sources and where MacWall is weaker.`,
     keywords: [
       "best live wallpaper app for mac",
       "best live wallpaper mac",
@@ -1138,12 +1209,12 @@ export const compareIndexPage = salePricedPage((price) => {
       {
         question: "What is the best live wallpaper app for Mac?",
         answer:
-          "It depends on what you need. MacWall, Wallspace Pro and Wallper suit people who want a curated catalog and a one-time price. iWallpaper is the cheapest one-time unlock and runs on older macOS. Wallspace, Wallnetic and Backdrop's free tier let you use an app free for as long as you like, and WallpaperMachine plays Wallpaper Engine wallpapers you own.",
+          "It depends on what you need. MacWall, Wallspace Pro and Wallper suit people who want a curated catalog and a one-time price. iWallpaper has one of the cheapest one-time unlocks and runs on older macOS. Wallspace's free plan and Wallnetic cost nothing, and WallpaperMachine plays Wallpaper Engine wallpapers you own.",
       },
       {
         question: "Is there a free live wallpaper app for Mac?",
         answer:
-          "Yes. Wallspace is free to download and use, Wallnetic is free on the Mac App Store with no in-app purchases listed, WallpaperMachine is free and open source, Backdrop has a free tier with 3 watermarked wallpapers, and iWallpaper is free with a watermark until you buy its $6.99 upgrade. MacWall is free to try for 24 hours, then needs a one-time Pro license.",
+          "Yes. Wallspace is free to download and use, Wallnetic is free on the Mac App Store with no in-app purchases listed, WallpaperMachine is free and open source, Backdrop has a free version with a watermark, and iWallpaper is free with a watermark until you buy its $4.99 upgrade. MacWall is free to try for 24 hours, then needs a one-time Pro license.",
       },
       {
         question: "Do live wallpapers slow down a Mac?",
@@ -1153,7 +1224,7 @@ export const compareIndexPage = salePricedPage((price) => {
       {
         question: "What is the best wallpaper app for Mac?",
         answer:
-          "It depends on your macOS version, budget and what you want on screen. For video wallpapers with a one-time price, MacWall, Wallspace Pro and Wallper are options; for free use, Wallspace, Wallnetic or Backdrop's free tier; for a new photo every day, Unsplash Wallpapers or Irvue; for a website, Plash; for time-of-day wallpapers, 24 Hour Wallpaper or Dynamic Wallpaper Club.",
+          "It depends on your macOS version, budget and what you want on screen. For video wallpapers with a one-time price, MacWall, Wallspace Pro and Wallper are options; for free use, Wallspace or Wallnetic; for a new photo every day, Unsplash Wallpapers or Irvue; for a website, Plash; for time-of-day wallpapers, 24 Hour Wallpaper or Dynamic Wallpaper Club.",
       },
       {
         question: "Which Mac wallpaper apps are free?",
@@ -1168,11 +1239,11 @@ export const compareIndexPage = salePricedPage((price) => {
       {
         question: "Which apps work on older versions of macOS?",
         answer:
-          "Live Wallpaper Engine HD lists macOS 10.13 and iWallpaper macOS 10.15; Paper and Dynamic Wallpaper Studio list macOS 12; Hanami, 4K Live Wallpaper, Wallnetic and Unsplash Wallpapers list macOS 13; Irvue lists macOS 14 and Wallper macOS 14.6. MacWall, Backdrop, Wallspace, Wallux, WallpaperMachine and 24 Hour Wallpaper need macOS 15, and the current Plash needs macOS 26.4.",
+          "Live Wallpaper Engine HD lists macOS 10.13 and iWallpaper macOS 10.15; Paper and Dynamic Wallpaper Studio list macOS 12; Hanami, 4K Live Wallpaper, Wallnetic and Unsplash Wallpapers list macOS 13; Irvue and LiveWall list macOS 14, and Wallper lists macOS 14.6. MacWall, Backdrop, Wallspace, Wallux, WallpaperMachine and 24 Hour Wallpaper need macOS 15, and the current Plash needs macOS 26.4.",
       },
       {
         question: "How were these prices checked?",
-        answer: `We read each developer's page, Mac App Store listing, Steam page or GitHub README on ${CHECKED}, or on ${RECHECKED} for the rows the Sources list marks, using US prices. Prices change and some stores show local prices, so follow the source link before you buy.`,
+        answer: `We read each developer's page, Mac App Store listing, Steam page or GitHub README on ${RECHECKED}, using regular US prices. Prices change and some stores show local prices, so follow the source link before you buy.`,
       },
     ],
   }

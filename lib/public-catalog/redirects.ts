@@ -82,27 +82,34 @@ export const REMOVED_WALLPAPER_ID_RULES: Readonly<
  * to the kept one). Deleted id → kept id. Any old URL carrying a deleted id,
  * under any category or earlier name, 308s to the kept copy's live page.
  */
-export const MERGED_DUPLICATE_WALLPAPER_IDS: Readonly<Record<string, string>> = {
-  "yuji-itadori-crimson-strike": "yuji-itadori-crimson-strike-live-wallpaper",
-  "ef903b5c-5162-43e2-8139-6e8ef8b2225d":
-    "gojo-sunglasses-monochrome-jujutsu-kaisen-moewalls-com",
-  "627836a4-9d35-4849-ad0e-7b461da8864f":
-    "6d1044ca-61e0-4220-9c86-bf0b6ce41fd0",
-  "levi-ackerman": "8a230a7b-dc9b-4f75-9248-1854aea85dd1",
-  "ea003bd4-7152-4a0d-b816-f359ff89c4ea": "vegeta-ultra-ego",
-  "7b76a066-5811-44ae-8b1c-8ae573bac3da":
-    "fe0b35d9-42d0-471e-aabe-7c85f1e20677",
-  "a33b50db-50f9-4937-89fd-b539a74fc3e9":
-    "c505a2f2-7f9e-4119-ba1d-7b62c54039d4",
-  "9fd4d7db-dd3a-4a95-ab57-2b626f3ff001":
-    "fa7dd6c1-27d1-4cbc-9880-f080069d2872",
-  "mario-pixel-room": "736a8550-14bf-400c-8c4d-08bfae111080",
-  "0c2360ca-40e0-4344-b944-73ec4eff1671":
-    "88a68bfc-64ff-475a-9263-e87c791d2204",
-  "columbina-genshin-impact-live-wallpaper": "columbina-moongoddess",
-}
+export const MERGED_DUPLICATE_WALLPAPER_IDS: Readonly<Record<string, string>> =
+  {
+    "yuji-itadori-crimson-strike": "yuji-itadori-crimson-strike-live-wallpaper",
+    "ef903b5c-5162-43e2-8139-6e8ef8b2225d":
+      "gojo-sunglasses-monochrome-jujutsu-kaisen-moewalls-com",
+    "627836a4-9d35-4849-ad0e-7b461da8864f":
+      "6d1044ca-61e0-4220-9c86-bf0b6ce41fd0",
+    "levi-ackerman": "8a230a7b-dc9b-4f75-9248-1854aea85dd1",
+    "ea003bd4-7152-4a0d-b816-f359ff89c4ea": "vegeta-ultra-ego",
+    "7b76a066-5811-44ae-8b1c-8ae573bac3da":
+      "fe0b35d9-42d0-471e-aabe-7c85f1e20677",
+    "a33b50db-50f9-4937-89fd-b539a74fc3e9":
+      "c505a2f2-7f9e-4119-ba1d-7b62c54039d4",
+    "9fd4d7db-dd3a-4a95-ab57-2b626f3ff001":
+      "fa7dd6c1-27d1-4cbc-9880-f080069d2872",
+    "mario-pixel-room": "736a8550-14bf-400c-8c4d-08bfae111080",
+    "0c2360ca-40e0-4344-b944-73ec4eff1671":
+      "88a68bfc-64ff-475a-9263-e87c791d2204",
+    "columbina-genshin-impact-live-wallpaper": "columbina-moongoddess",
+  }
 
 const DETAIL_PATH_RE = /^\/wallpaper\/([^/]+)\/([^/.]+)\/?$/
+const DETAIL_TWIN_RE = /^(\/wallpaper\/[^/]+\/[^/.]+)\.md$/
+
+/** True for the Markdown twin of a detail page, `/wallpaper/{c}/{slug}.md`. */
+export function isWallpaperTwinPath(pathname: string): boolean {
+  return DETAIL_TWIN_RE.test(pathname)
+}
 
 /** `{ category, slug }` of a detail path, or null for any other path. */
 export function parseWallpaperDetailPath(
@@ -162,6 +169,12 @@ export function buildCatalogPathsPayload(
   }
 
   const removedIds: Record<string, WallpaperRedirect> = {}
+  // A removed wallpaper was reachable under every category and earlier name,
+  // so its rule follows the id too; the exact path above still wins.
+  for (const [path, rule] of Object.entries(redirects)) {
+    const slug = path.slice(path.lastIndexOf("/") + 1)
+    removedIds[wallpaperIdFromDetailSlug(slug)] = rule
+  }
   for (const [id, rule] of Object.entries(REMOVED_WALLPAPER_ID_RULES)) {
     if (!(id in byId)) removedIds[id] = rule
   }
@@ -241,6 +254,16 @@ export function resolveWallpaperDetailRequest(
   pathname: string,
   paths: CatalogPathsPayload
 ): WallpaperDetailEdgeDecision | null {
+  // The Markdown twin moves with its page, so an old twin URL doesn't 404.
+  const page = DETAIL_TWIN_RE.exec(pathname)?.[1]
+  if (page) {
+    const decision = resolveWallpaperDetailRequest(page, paths)
+    return decision?.kind === "redirect" &&
+      parseWallpaperDetailPath(decision.location)
+      ? { kind: "redirect", location: `${decision.location}.md` }
+      : decision
+  }
+
   const parsed = parseWallpaperDetailPath(pathname)
   if (!parsed) return null
 

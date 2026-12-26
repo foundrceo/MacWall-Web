@@ -104,7 +104,7 @@ export const docsPages: DocsPage[] = [
       "macwall macos 27",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -139,7 +139,7 @@ export const docsPages: DocsPage[] = [
         type: "ul",
         items: [
           `**Setting a wallpaper** requires no ${macwallPermissions.never.join(", no ")}. Review optional access in **Settings → Privacy & Permissions**.`,
-          "**Music** uses Automation to read and control Apple Music or Spotify. System Audio Recording lets the [music visualizer](/blog/music-visualizer-mac) react to sound. It does not save audio or capture your screen.",
+          "**Music** uses Automation to read and control Apple Music or Spotify. System Audio Recording lets the [music visualizer](/blog/music-visualizer-mac) react to sound. It does not save audio or capture your screen. Music can also follow other apps that report what they play to macOS, such as a browser.",
           "The [Notch Hub](/blog/macbook-notch-external-monitor) uses Accessibility for system popups. Mirror uses the camera, and download alerts use Downloads Folder access. Calendars, Focus and Location Services power their respective features. Typing a weather location avoids a location prompt. To-Do uses Reminders, and Copy Text uses Screen Recording to read the words in the area you select. Everything is read on your Mac.",
           "**Notifications and Open MacWall at login (optional)**: change them any time in MacWall → **Settings → General**.",
         ],
@@ -153,7 +153,7 @@ export const docsPages: DocsPage[] = [
     faq: [
       {
         question: "Does MacWall work on Intel Macs?",
-        answer: `Yes. MacWall ships a universal binary for Apple silicon and Intel and needs ${macwallMinimumMacOSVersionLabel}. macOS 27 itself runs only on Apple silicon, so Intel Macs use MacWall on macOS 15 or 26. Hardware video decoding is used on both.`,
+        answer: `Yes. MacWall ships a universal binary for Apple silicon and Intel and needs ${macwallMinimumMacOSVersionLabel}. macOS 27 itself runs only on Apple silicon, so Intel Macs use MacWall on macOS 15 or 26. On an Intel Mac, Lock Screen video needs macOS 26 and ${systemPlayback.setting} playback. Hardware video decoding is used on both.`,
       },
       {
         question: "Does MacWall work on macOS 27 Golden Gate?",
@@ -161,8 +161,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Do I need an account to use MacWall?",
-        answer:
-          `No. There is no account or password. The ${macwallTrial.name} asks for your email address but never a card, and a Pro license is a key you activate.`,
+        answer: `No. There is no account or password. The ${macwallTrial.name} asks for your email address but never a card, and a Pro license is a key you activate.`,
       },
       {
         question: "Where does MacWall store downloaded wallpapers?",
@@ -254,10 +253,10 @@ export const docsPages: DocsPage[] = [
     navLabel: "Set a live wallpaper",
     slug: "set-a-live-wallpaper",
     pathname: "/docs/set-a-live-wallpaper",
-    title: "Set a Live Wallpaper on Mac",
-    headline: "Set a live wallpaper on your desktop",
+    title: "Set a Wallpaper in the MacWall App: Displays, Modes",
+    headline: "Set a live wallpaper in the MacWall app",
     description:
-      "Pick a wallpaper in MacWall, set it on one display or all of them, and choose between System Wallpaper and MacWall App playback on macOS 26 and later.",
+      "Pick a wallpaper in the MacWall app, set it on one display or all of them, choose a playback mode, and schedule or shuffle your favorites. Works on macOS 15+.",
     keywords: [
       "set live wallpaper mac",
       "macwall wallpaper",
@@ -265,11 +264,11 @@ export const docsPages: DocsPage[] = [
       "macwall system wallpaper",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
-        text: `MacWall wallpapers are video loops, most in 4K. Setting one replaces your desktop picture with hardware-decoded playback; your icons and windows sit on top as usual. The catalog spans ${macwall.categories.length} categories: ${macwall.categories.join(", ")}.`,
+        text: `New to live wallpapers? Start with [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac). This page covers the MacWall app. MacWall wallpapers are video loops, most in 4K. Setting one replaces your desktop picture with hardware-decoded playback; your icons and windows sit on top as usual. The catalog spans ${macwall.categories.length} categories: ${macwall.categories.join(", ")}.`,
       },
       { type: "h2", text: "From the app" },
       {
@@ -334,7 +333,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Does the loop keep playing in full screen apps?",
-        answer: `No. By default MacWall pauses a display that a full-screen app covers, because nothing there is visible. Turn off ${power.pauseBehindFullScreen.label} in ${power.settingsPath} to change that.`,
+        answer: `No. While MacWall is open, it pauses a display that a full-screen app covers, because nothing there is visible. This is on by default. Turn off ${power.pauseBehindFullScreen.label} in ${power.settingsPath} to change that.`,
       },
       {
         question: "How many wallpapers are in the catalog?",
@@ -342,7 +341,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Which playback mode should I use?",
-        answer: `Choose ${systemPlayback.setting} on macOS 26 or later to keep the desktop moving when MacWall closes. Both modes support a separate Lock Screen wallpaper on those systems. On macOS 15, desktop playback uses ${appPlayback.setting}.`,
+        answer: `Choose ${systemPlayback.setting} on macOS 26 or later to keep the desktop moving when MacWall closes. Both modes support a separate Lock Screen wallpaper on those systems, but Lock Screen video on an Intel Mac needs ${systemPlayback.setting}. On macOS 15, desktop playback uses ${appPlayback.setting}.`,
       },
     ],
     sources: [appleSources.wallpaperSettings],
@@ -363,7 +362,7 @@ export const docsPages: DocsPage[] = [
       "mov wallpaper mac",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -384,8 +383,12 @@ export const docsPages: DocsPage[] = [
         items: [
           `**${macwallImportFormatsLabel}** with H.264 or HEVC inside, the best choice: both decode on Apple's media hardware.`,
           "**ProRes, AV1 or VP9 inside**: MacWall converts these when you set them, and the wallpaper can look black until that finishes. Export H.264 or HEVC instead.",
-          "**JPG, PNG and HEIC** pictures work under Private. MacWall turns each into a three-second loop of the same frame. To preserve motion in an animated GIF, convert it to MP4 first.",
+          "**JPG, PNG and HEIC** pictures work under Private. MacWall turns each into a three-second loop of the same frame. To keep an animated GIF moving, [convert the GIF to MP4](/tools/gif-to-video-wallpaper) first.",
         ],
+      },
+      {
+        type: "p",
+        text: "Not sure what is inside a file? The [wallpaper file checker](/tools/wallpaper-checker) reads its codec, size and frame rate in your browser. The file is not uploaded.",
       },
       { type: "h2", text: "Encoding settings that look and run best" },
       {
@@ -426,7 +429,8 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Can I use a GIF as a live wallpaper?",
-        answer: `Convert the animated GIF to an H.264 or HEVC MP4 to keep its motion. Adding an image as a picture produces a still loop.`,
+        answer:
+          "Yes, after you turn it into a video. The [GIF to video converter](/tools/gif-to-video-wallpaper) makes an MP4 in your browser, which you can then add under Private. A GIF added as it is becomes a still picture.",
       },
     ],
   }),
@@ -436,9 +440,10 @@ export const docsPages: DocsPage[] = [
     navLabel: "Live Lock Screen",
     slug: "live-lock-screen-and-screen-saver",
     pathname: "/docs/live-lock-screen-and-screen-saver",
-    title: "Live Lock Screen & Screen Saver on macOS",
+    title: "Set Up MacWall's Live Lock Screen and Screen Saver",
     headline: "Enable live Lock Screen and Screen Saver motion",
-    description: `Turn on MacWall's live Lock Screen and Screen Saver playback on ${macwallLockScreenMacOSVersion} and later, including macOS 27, in either playback mode.`,
+    description:
+      "Turn on MacWall's live Lock Screen and screen saver on macOS 26 Tahoe or macOS 27, pick a separate Lock Screen wallpaper, and fix a screen that stays still.",
     keywords: [
       "live lock screen mac",
       "macos live screen saver",
@@ -447,11 +452,11 @@ export const docsPages: DocsPage[] = [
       "macwall lock screen",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
-        text: `Live Lock Screen and Screen Saver playback needs Pro (or the free trial) and ${macwallLockScreenMacOSVersion} or later, including macOS 27. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How the Lock Screen works depends on the playback mode in **${playbackPath}**.`,
+        text: `Live Lock Screen and Screen Saver playback needs Pro (or the free trial) and ${macwallLockScreenMacOSVersion} or later, including macOS 27. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How the Lock Screen works depends on the playback mode in **${playbackPath}**. On an Intel Mac, choose **${systemPlayback.setting}**: Lock Screen video doesn't work there with ${appPlayback.setting} playback.`,
       },
       { type: "h2", text: `With ${systemPlayback.setting} playback` },
       {
@@ -459,18 +464,20 @@ export const docsPages: DocsPage[] = [
         items: [
           "Set a desktop wallpaper first. By default the Lock Screen and screen saver share it, even when MacWall is closed.",
           "In **Settings → Lock Screen → Wallpaper moves**, choose **Everywhere**, **Only when locked** to keep the desktop still, or **Desktop only** to hold a still frame when locked.",
-          "For a separate loop, open a second wallpaper and choose **Lock Screen Only** from the menu beside **Set Wallpaper**. Choosing **Desktop & Lock Screen** replaces both.",
           "To rotate the Lock Screen, turn on **A different wallpaper each lock**. It needs at least two wallpapers in your Shuffle collection.",
         ],
       },
       { type: "h2", text: `With ${appPlayback.setting} playback` },
+      {
+        type: "p",
+        text: "This needs an Apple silicon Mac.",
+      },
       {
         type: "ol",
         items: [
           "Start the trial or [activate Pro](/docs/license-and-activation).",
           "Open MacWall → **Settings** → **Lock Screen** and turn on **Show on Lock Screen and screen saver**.",
           "Set a wallpaper as usual. The menu next to **Set Wallpaper** picks Desktop & Lock Screen, Desktop Only or Lock Screen Only.",
-          "For a different Lock Screen wallpaper, open it, click the arrow next to **Set Wallpaper** and choose **Lock Screen Only**.",
           "Lock your Mac (**Control-Command-Q**) to check it.",
         ],
       },
@@ -478,10 +485,51 @@ export const docsPages: DocsPage[] = [
         type: "p",
         text: "**Lock Screen only** in Settings → Lock Screen makes Set Wallpaper change only the Lock Screen. macOS then shows a still of that wallpaper on the desktop, because it uses one picture for both.",
       },
+      {
+        type: "h2",
+        id: "separate-lock-screen-wallpaper",
+        text: "Use a separate Lock Screen wallpaper",
+      },
+      {
+        type: "ol",
+        items: [
+          "Set your desktop wallpaper first.",
+          "Open the wallpaper you want on the Lock Screen.",
+          "Click the arrow next to **Set Wallpaper** and choose **Lock Screen Only**.",
+          "Lock your Mac (**Control-Command-Q**) to check it.",
+        ],
+      },
+      {
+        type: "p",
+        text: `The steps are the same in both playback modes. With ${appPlayback.setting} playback, turn on **Show on Lock Screen and screen saver** first. To go back to one wallpaper, choose **Desktop & Lock Screen**, which replaces both.`,
+      },
+      {
+        type: "h2",
+        id: "depth-effect",
+        text: "Put the clock behind your wallpaper's subject",
+      },
+      {
+        type: "p",
+        text: `**Depth Effect** shows MacWall's own clock on the Lock Screen, with the subject of your wallpaper in front of it. It works with live wallpapers and stills. It needs ${macwallLockScreenMacOSVersion} or later, ${systemPlayback.setting} playback, and Pro or the trial. It is off until you turn it on.`,
+      },
+      {
+        type: "ol",
+        items: [
+          "Set a wallpaper with one clear subject, such as a person or a car.",
+          "In MacWall, open **Settings → Lock Screen** and turn on **Depth Effect**.",
+          "Next to **Your Mac's own clock**, click **Open Settings…**. In System Settings → Wallpaper, open **Clock Appearance** and set **Show large clock** to **Never**. Until you do, only the Mac's own clock shows.",
+          "Back in MacWall, click **Customize…** next to **Clock** to move and resize it, or to change its font, color and date. **Place for Me** finds a spot beside the subject.",
+          "Lock your Mac (**Control-Command-Q**) to check it.",
+        ],
+      },
+      {
+        type: "p",
+        text: "MacWall looks for the subject on your Mac, and nothing is sent anywhere. If a wallpaper has no clear subject, the clock stays in front of it. If you turn Depth Effect off later, set **Show large clock** back on, or the Lock Screen has no clock.",
+      },
       { type: "h2", text: "Music on the Lock Screen" },
       {
         type: "p",
-        text: "While a song plays, MacWall can show the scene and lyrics you picked in Music [between the clock and the password field](/blog/mac-lock-screen-music-player). Turn it on with the lock button on the Music page, or with **Music on the Lock Screen** in **Settings → Lock Screen**. It has no playback buttons. MacWall has to be open.",
+        text: "While a song plays, your [music scene and its lyrics](/blog/mac-lock-screen-music-player) can fill the Lock Screen behind the password field. With System Wallpaper playback, the scene sits behind the Mac's own clock. With MacWall App playback, MacWall shows the time, and turning off **Fill the whole screen** keeps the scene between the clock and the password field. Turn it on with the lock button on the Music page, or with **Music on the Lock Screen** in **Settings → Lock Screen**. There are no playback buttons, and MacWall has to be open.",
       },
       { type: "h2", text: "Keep the screen on" },
       {
@@ -530,11 +578,11 @@ export const docsPages: DocsPage[] = [
       {
         question: "Does live Lock Screen work on macOS 27?",
         answer:
-          "Yes. Live Lock Screen and Screen Saver video works on macOS 26 Tahoe and macOS 27 Golden Gate, in both playback modes.",
+          "Yes. Live Lock Screen and Screen Saver video works on macOS 26 Tahoe and macOS 27 Golden Gate. Apple silicon Macs can use either playback mode. An Intel Mac on macOS 26 needs System Wallpaper playback.",
       },
       {
         question: "Can the Lock Screen and desktop use different wallpapers?",
-        answer: `Yes. On macOS 26 or later, set the desktop first. Open a second wallpaper, click the arrow beside Set Wallpaper and choose Lock Screen Only. This works with both ${systemPlayback.setting} and ${appPlayback.setting} playback.`,
+        answer: `Yes. On macOS 26 or later, set the desktop first. Open a second wallpaper, click the arrow beside Set Wallpaper and choose Lock Screen Only. This works with ${systemPlayback.setting} and ${appPlayback.setting} playback. On an Intel Mac, use ${systemPlayback.setting}.`,
       },
     ],
     sources: [
@@ -646,24 +694,28 @@ export const docsPages: DocsPage[] = [
       "pause on battery",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
-        text: "MacWall pauses behind full-screen apps by default. If you usually work in several overlapping windows, there is a separate setting for that. Both options are in **Settings → Battery**.",
+        text: "While MacWall is open, it pauses behind full-screen apps by default. If you usually work in several overlapping windows, there is a separate setting for that. Both options are in **Settings → Battery**.",
       },
       { type: "h2", text: "Pause rules" },
       {
         type: "ul",
         items: [
-          `**${power.pauseBehindFullScreen.label}** is on by default. A full-screen app pauses the wallpaper on the display it covers.`,
+          `**${power.pauseBehindFullScreen.label}** is on by default. While MacWall is open, a full-screen app pauses the wallpaper on the display it covers.`,
           `**${power.pauseWhenDesktopCovered.label}** is off by default. Turn it on to pause a wallpaper when regular windows hide most of that display.`,
           "**Displays asleep**: always. Nothing decodes while the displays sleep.",
           `**Screen locked**: with ${appPlayback.setting} playback the desktop stops while the Mac is locked. With ${systemPlayback.setting} playback the Lock Screen plays the wallpaper unless you choose **Desktop only** in Settings → Lock Screen → Wallpaper moves.`,
           `**${power.pauseOnBattery.label}** (off by default): since 4.1.0 it ${power.pauseOnBattery.detail}, even while MacWall is closed. Pressing Play overrides it until you plug in or unplug again. Through 4.0.9 it acted only in Low Power Mode or at the low-battery warning.`,
-          `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}. With ${appPlayback.setting} playback it caps the wallpaper at 1920 pixels and 30 fps. It's not needed while ${power.pauseOnBattery.label} is on, since the wallpaper is already paused then.`,
+          `**${power.lowerQualityOnBattery.label}** (off by default): ${power.lowerQualityOnBattery.detail}. With ${systemPlayback.setting} playback the wallpaper shows at most 30 frames a second. With ${appPlayback.setting} playback the picture is scaled to at most 1,920 pixels on its long edge. It's not needed while ${power.pauseOnBattery.label} is on, since the wallpaper is already paused then.`,
           `**${power.pauseWhenBusy.label}** (off by default): ${power.pauseWhenBusy.detail}, then plays again when the load drops.`,
         ],
+      },
+      {
+        type: "p",
+        text: `If you quit MacWall with ${systemPlayback.setting} playback, the wallpaper keeps going and MacWall can no longer check for full-screen apps or a busy Mac. **${power.pauseOnBattery.label}** and **${power.pauseWhenDesktopCovered.label}** still work.`,
       },
       {
         type: "p",
@@ -698,7 +750,8 @@ export const docsPages: DocsPage[] = [
         items: [
           "**Check the source video.** A 60 fps 8K import costs far more to decode than a 4K 30 fps loop. Re-encode using the guidance in [Import your own videos](/docs/import-your-own-videos).",
           "**Check the codec.** H.264 and HEVC decode in hardware. AV1 needs a recent Apple silicon Mac, and ProRes or VP9 imports are converted first.",
-          "**Count displays.** Displays showing the same video share one player, so only a display with its own wallpaper adds decode work. Several 4K displays with different loops cost more than one.",
+          `**Count displays.** With ${systemPlayback.setting} playback, displays showing the same video share one player, so only a display with its own wallpaper adds decode work. With ${appPlayback.setting} playback, each display has its own player. Several 4K displays with different loops cost more than one.`,
+          "**Check memory too.** [How much RAM a live wallpaper uses](/blog/live-wallpaper-memory-mac) shows how to measure it on your Mac.",
           "**Quit other wallpaper apps.** On macOS 26 there is one system wallpaper, and another app setting its own replaces MacWall's.",
         ],
       },
@@ -719,7 +772,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Does MacWall affect gaming performance?",
-        answer: `Games usually run full screen, and ${power.pauseBehindFullScreen.label} (on by default) stops the wallpaper there. Turn on ${power.pauseWhenBusy.label} for heavy work in a window.`,
+        answer: `Games usually run full screen, and ${power.pauseBehindFullScreen.label} (on by default) stops the wallpaper there while MacWall is open. Turn on ${power.pauseWhenBusy.label} for heavy work in a window.`,
       },
     ],
     sources: [
@@ -745,7 +798,7 @@ export const docsPages: DocsPage[] = [
       "mac wallpaper black screen",
     ],
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     sections: [
       {
         type: "p",
@@ -766,7 +819,7 @@ export const docsPages: DocsPage[] = [
       { type: "h2", text: "Playback is frozen on one frame" },
       {
         type: "p",
-        text: `A frozen frame is what a paused wallpaper looks like. That is deliberate, not a crash. Press Play in the menu bar. If it pauses again right away, a rule is firing: a full-screen app, ${power.pauseOnBattery.label} while unplugged, or ${power.pauseWhenBusy.label}. Review them in [Performance and battery](/docs/performance-and-battery).`,
+        text: `A frozen frame is what a paused wallpaper looks like. That is deliberate, not a crash. Press Play in the menu bar. If it pauses again right away, a rule is firing: a full-screen app, ${power.pauseOnBattery.label} while unplugged, or ${power.pauseWhenBusy.label}. Review them in [Performance and battery](/docs/performance-and-battery). If no rule explains it, [find out why a live wallpaper freezes](/blog/live-wallpaper-freezing-mac).`,
       },
       { type: "h2", text: "Downloads fail or stall" },
       {
@@ -775,6 +828,7 @@ export const docsPages: DocsPage[] = [
           "Catalog videos are served over HTTPS from a CDN. A VPN, corporate proxy, or content filter can block them, so try with it off.",
           "Confirm free disk space. 4K loops are large. Settings → Storage & Reset → Caches can free room.",
           "Retry from the wallpaper's page; MacWall resumes where the download stopped rather than starting from zero.",
+          "Still waiting? [Why a wallpaper download gets stuck](/blog/mac-wallpaper-download-stuck) explains each message on the button.",
         ],
       },
       { type: "h2", text: "Black desktop after a macOS update" },
@@ -786,6 +840,10 @@ export const docsPages: DocsPage[] = [
           "Your own ProRes, AV1 or VP9 video can stay black while MacWall converts it. Give it a moment, or re-export it as H.264 or HEVC.",
           "If the desktop stays black, restart your Mac and set the wallpaper again.",
         ],
+      },
+      {
+        type: "p",
+        text: "If it goes black only when your Mac wakes, follow [the steps for a black wallpaper after sleep](/blog/wallpaper-black-after-sleep-mac).",
       },
       { type: "h2", text: "Lock Screen motion missing" },
       {

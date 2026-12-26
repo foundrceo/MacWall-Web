@@ -48,16 +48,22 @@
     "alt": "Lively Wallpaper for Mac: Is There a Mac Version?, with the Rainy Petal Road live wallpaper"
   },
   "/alternatives/macwall-vs-backdrop": {
-    "file": "alternatives-macwall-vs-backdrop.ea78db0a9a.jpg",
+    "file": "alternatives-macwall-vs-backdrop.21a15863b0.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacWall vs Backdrop for Mac: Price and Features, with the Cliffside Coastline live wallpaper"
+    "alt": "Backdrop for Mac vs MacWall: Is Backdrop Free?, with the Cliffside Coastline live wallpaper"
+  },
+  "/alternatives/macwall-vs-wallper": {
+    "file": "alternatives-macwall-vs-wallper.9001fee2e2.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wallper vs MacWall: Price, Trial and Lock Screen, with the Cliffside Coastline live wallpaper"
   },
   "/alternatives/macwall-vs-wallspace": {
-    "file": "alternatives-macwall-vs-wallspace.8a6140dbc5.jpg",
+    "file": "alternatives-macwall-vs-wallspace.c166a3f4ca.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacWall vs Wallspace: Price, Trial and Features, with the Shadow Hooded Wraith live wallpaper"
+    "alt": "Wallspace for Mac vs MacWall: Free Plan and Price, with the Shadow Hooded Wraith live wallpaper"
   },
   "/alternatives/plash": {
     "file": "alternatives-plash.c7dc188888.jpg",
@@ -66,10 +72,10 @@
     "alt": "Plash for Mac vs MacWall: Web or Video Wallpaper, with the Shadow Hooded Wraith live wallpaper"
   },
   "/alternatives/wallpaper-engine": {
-    "file": "alternatives-wallpaper-engine.5a7f889c04.jpg",
+    "file": "alternatives-wallpaper-engine.58d5429c4e.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Wallpaper Engine for Mac (2026): Every Option, with the Zen Bamboo Forest Path live wallpaper"
+    "alt": "Does Wallpaper Engine Work on Mac? Options (2026), with the Zen Bamboo Forest Path live wallpaper"
   },
   "/bend": {
     "file": "bend.1ce224eeb9.jpg",
@@ -83,84 +89,6 @@
     "height": 630,
     "alt": "MacWall Blog, with the Rainy Petal Road live wallpaper"
   },
-  "/blog/animated-desktop-background-mac-free": {
-    "file": "blog-animated-desktop-background-mac-free.3fbe23affb.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Free Animated Wallpapers for Mac: Every Option, with the Dark Mountain Citadel live wallpaper"
-  },
-  "/blog/dynamic-wallpaper-vs-live-wallpaper-mac": {
-    "file": "blog-dynamic-wallpaper-vs-live-wallpaper-mac.a7b813aa4d.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Live vs Dynamic vs Aerial Wallpapers on Mac, with the Rainy Petal Road live wallpaper"
-  },
-  "/blog/hardware-video-decode": {
-    "file": "blog-hardware-video-decode.26c043e419.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Hardware Video Decode Explained, with the Blue Mountain Lake Stag live wallpaper"
-  },
-  "/blog/how-macos-wallpapers-work": {
-    "file": "blog-how-macos-wallpapers-work.d778aaf8af.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "How macOS Wallpapers Work, with the Cliffside Coastline live wallpaper"
-  },
-  "/blog/how-to-change-lock-screen-on-mac": {
-    "file": "blog-how-to-change-lock-screen-on-mac.17b524c101.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "How to Change the Lock Screen and Screen Saver on Mac, with the Cliffside Coastline live wallpaper"
-  },
-  "/blog/how-to-set-live-wallpaper-mac": {
-    "file": "blog-how-to-set-live-wallpaper-mac.cba9ce4b6c.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "How to Change Wallpaper on Mac and Set a Live Wallpaper, with the Cliffside Coastline live wallpaper"
-  },
-  "/blog/how-to-use-video-as-wallpaper-mac": {
-    "file": "blog-how-to-use-video-as-wallpaper-mac.61ea3841b0.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "How to Use a Video or GIF as Your Mac Wallpaper, with the Night City Highway live wallpaper"
-  },
-  "/blog/live-wallpaper-cpu-usage-mac": {
-    "file": "blog-live-wallpaper-cpu-usage-mac.59dddedcbd.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Do Live Wallpapers Drain Battery on a Mac?, with the Mountain Star live wallpaper"
-  },
-  "/blog/macbook-wallpaper-size": {
-    "file": "blog-macbook-wallpaper-size.c2190f914a.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "MacBook Wallpaper Size: Resolution for Every Mac, with the Zen Bamboo Forest Path live wallpaper"
-  },
-  "/blog/macos-27-lock-screen-live-wallpaper": {
-    "file": "blog-macos-27-lock-screen-live-wallpaper.e5ec0e6c68.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "MacWall on macOS 27: Lock Screen Live Wallpaper and Beta Fixes, with the Night City Highway live wallpaper"
-  },
-  "/blog/macos-wallpapers": {
-    "file": "blog-macos-wallpapers.a96ed0a991.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "macOS Wallpapers: macOS 27, Tahoe, Sequoia and Sonoma, with the Blue Mountain Lake Stag live wallpaper"
-  },
-  "/blog/multi-monitor-wallpaper-mac": {
-    "file": "blog-multi-monitor-wallpaper-mac.556478f1ed.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Dual Monitor Wallpaper on Mac: One per Screen, with the Dark Mountain Citadel live wallpaper"
-  },
-  "/blog/video-formats-and-codecs": {
-    "file": "blog-video-formats-and-codecs.c633c88872.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Video Formats & Codecs for Wallpapers, with the Shadow Hooded Wraith live wallpaper"
-  },
   "/changelog": {
     "file": "changelog.b75b1f28c6.jpg",
     "width": 1200,
@@ -168,10 +96,10 @@
     "alt": "MacWall Changelog, with the Astronaut in Thunder Cloud live wallpaper"
   },
   "/compare": {
-    "file": "compare.3695a88e43.jpg",
+    "file": "compare.08d625ce79.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Best Live Wallpaper Apps for Mac in 2026, Compared, with the Dark Mountain Citadel live wallpaper"
+    "alt": "Best Mac Wallpaper Apps in 2026: 21 Compared, with the Dark Mountain Citadel live wallpaper"
   },
   "/contact": {
     "file": "contact.85b9c49e7d.jpg",
@@ -204,10 +132,10 @@
     "alt": "MacWall License & Activation, with the Mountain Star live wallpaper"
   },
   "/docs/live-lock-screen-and-screen-saver": {
-    "file": "docs-live-lock-screen-and-screen-saver.587f08bfa0.jpg",
+    "file": "docs-live-lock-screen-and-screen-saver.3e8b04be42.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Live Lock Screen & Screen Saver on macOS, with the Night City Highway live wallpaper"
+    "alt": "Set Up MacWall's Live Lock Screen and Screen Saver, with the Night City Highway live wallpaper"
   },
   "/docs/menu-bar-controls": {
     "file": "docs-menu-bar-controls.5be9b80808.jpg",
@@ -228,10 +156,10 @@
     "alt": "MacWall Public API & Machine-Readable Feeds, with the Mountain Star live wallpaper"
   },
   "/docs/set-a-live-wallpaper": {
-    "file": "docs-set-a-live-wallpaper.61871f9743.jpg",
+    "file": "docs-set-a-live-wallpaper.28b022987b.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Set a Live Wallpaper on Mac, with the Blue Mountain Lake Stag live wallpaper"
+    "alt": "Set a Wallpaper in the MacWall App: Displays, Modes, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/docs/troubleshooting": {
     "file": "docs-troubleshooting.1921a91ad2.jpg",
@@ -252,10 +180,10 @@
     "alt": "Download MacWall for Mac, Free 24-Hour Trial, with the Rainy Petal Road live wallpaper"
   },
   "/faq": {
-    "file": "faq.6f887717df.jpg",
+    "file": "faq.6a947f2c0e.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacWall FAQ: Price, Battery, Lock Screen and macOS, with the Blue Mountain Lake Stag live wallpaper"
+    "alt": "MacWall FAQ: Is It Free, Safe, and Which macOS?, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/legal": {
     "file": "legal.3a18c334f9.jpg",
@@ -330,10 +258,10 @@
     "alt": "MacWall Pricing, with the Mountain Star live wallpaper"
   },
   "/screen-saver-mac": {
-    "file": "screen-saver-mac.51a60ae59f.jpg",
+    "file": "screen-saver-mac.e7cb657573.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Live Video Screen Savers for Mac (macOS 26+), with the Mountain Star live wallpaper"
+    "alt": "Mac Screensaver App: Your Own Video, macOS 26+, with the Mountain Star live wallpaper"
   },
   "/tools": {
     "file": "tools.99ba38b652.jpg",
@@ -347,11 +275,41 @@
     "height": 630,
     "alt": "Color Palette From Image: Free Hex & RGB Extractor, with the Dark Mountain Citadel live wallpaper"
   },
-  "/tools/screen-resolution": {
-    "file": "tools-screen-resolution.aa96ae42ce.jpg",
+  "/tools/dual-monitor-wallpaper": {
+    "file": "tools-dual-monitor-wallpaper.7c8bc61270.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "What's My Screen Resolution? Mac Checker, with the Space Window Ambience live wallpaper"
+    "alt": "Dual Monitor Wallpaper Splitter for Mac, with the Cliffside Coastline live wallpaper"
+  },
+  "/tools/gif-to-video-wallpaper": {
+    "file": "tools-gif-to-video-wallpaper.57c7d05743.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "GIF Wallpaper on Mac: Free GIF to MP4 Converter, with the Zen Bamboo Forest Path live wallpaper"
+  },
+  "/tools/macbook-notch-wallpaper": {
+    "file": "tools-macbook-notch-wallpaper.f5c4b41302.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Hide the MacBook Notch: Free Wallpaper Maker, with the Dark Mountain Citadel live wallpaper"
+  },
+  "/tools/screen-resolution": {
+    "file": "tools-screen-resolution.9268bf55f4.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Mac Screen Resolution Checker: See Your Size, with the Space Window Ambience live wallpaper"
+  },
+  "/tools/wallpaper-checker": {
+    "file": "tools-wallpaper-checker.b40584087d.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wallpaper Checker: Will This File Work on a Mac?, with the Night City Highway live wallpaper"
+  },
+  "/tools/wallpaper-collage-maker": {
+    "file": "tools-wallpaper-collage-maker.dd57b25328.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "MacBook Wallpaper Collage Maker: Free, No Upload, with the Cliffside Coastline live wallpaper"
   },
   "/tools/wallpaper-resizer": {
     "file": "tools-wallpaper-resizer.92f01a3fc7.jpg",
@@ -360,10 +318,10 @@
     "alt": "Mac Wallpaper Resizer: Crop to Any Mac Screen, with the Rainy Petal Road live wallpaper"
   },
   "/wallpapers": {
-    "file": "wallpapers.a78e295543.jpg",
+    "file": "wallpapers.ab9202bd1c.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "4K Live Wallpapers for Mac, with the Blue Mountain Lake Stag live wallpaper"
+    "alt": "Mac Wallpapers: Browse 1,100+ Live Video Loops, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/wallpapers/abstract": {
     "file": "wallpapers-abstract.7540d90b1a.jpg",
@@ -420,16 +378,16 @@
     "alt": "Black and Monochrome Live Wallpapers for Mac, with the Zen Bamboo Forest Path live wallpaper"
   },
   "/wallpapers/collections/black-hole": {
-    "file": "wallpapers-collections-black-hole.5cf0ddaefe.jpg",
+    "file": "wallpapers-collections-black-hole.24c2b382e5.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Black Hole Live Wallpapers for Mac: Gargantua, with the Dark Mountain Citadel live wallpaper"
+    "alt": "Black Hole Live Wallpaper 4K: Gargantua for Mac, with the Dark Mountain Citadel live wallpaper"
   },
   "/wallpapers/collections/blue": {
-    "file": "wallpapers-collections-blue.22f199f420.jpg",
+    "file": "wallpapers-collections-blue.80c12e269f.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Blue Wallpapers for Mac: 4K Live & Aesthetic Loops, with the Zen Bamboo Forest Path live wallpaper"
+    "alt": "Blue MacBook Wallpapers: Live 4K Loops, with the Zen Bamboo Forest Path live wallpaper"
   },
   "/wallpapers/collections/bmw": {
     "file": "wallpapers-collections-bmw.98d206b047.jpg",
@@ -438,10 +396,10 @@
     "alt": "BMW Live Wallpapers for Mac: M3, M4 & M5 4K Loops, with the Cliffside Coastline live wallpaper"
   },
   "/wallpapers/collections/cat": {
-    "file": "wallpapers-collections-cat.576d5ee772.jpg",
+    "file": "wallpapers-collections-cat.1ceca90c25.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Cat Live Wallpapers for Mac: Cozy Cats in 4K, with the Dark Mountain Citadel live wallpaper"
+    "alt": "Cat Live Wallpapers for Mac: Cozy Cat Loops, with the Dark Mountain Citadel live wallpaper"
   },
   "/wallpapers/collections/cherry-blossom": {
     "file": "wallpapers-collections-cherry-blossom.4426511780.jpg",
@@ -552,10 +510,10 @@
     "alt": "Jujutsu Kaisen Wallpapers for Mac: 4K Live Loops, with the Cliffside Coastline live wallpaper"
   },
   "/wallpapers/collections/lamborghini": {
-    "file": "wallpapers-collections-lamborghini.08d9ce7ece.jpg",
+    "file": "wallpapers-collections-lamborghini.8ea92330a1.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Lamborghini Live Wallpapers for Mac in 4K, with the Rainy Petal Road live wallpaper"
+    "alt": "Lamborghini Live Wallpapers for Mac, up to 4K, with the Rainy Petal Road live wallpaper"
   },
   "/wallpapers/collections/lofi": {
     "file": "wallpapers-collections-lofi.a6f4cb241a.jpg",
@@ -672,10 +630,10 @@
     "alt": "Samurai Live Wallpapers for Mac: Katana & Ronin, with the Cliffside Coastline live wallpaper"
   },
   "/wallpapers/collections/snow": {
-    "file": "wallpapers-collections-snow.42b736ee8b.jpg",
+    "file": "wallpapers-collections-snow.0e23fb81f0.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Snow Live Wallpapers for Mac: Winter 4K Loops, with the Shadow Hooded Wraith live wallpaper"
+    "alt": "Snow Wallpapers for Mac: Live 4K Winter Loops, with the Shadow Hooded Wraith live wallpaper"
   },
   "/wallpapers/collections/spider-man": {
     "file": "wallpapers-collections-spider-man.4176e0b152.jpg",
@@ -726,22 +684,22 @@
     "alt": "Mac Wallpapers by Display and Screen Size, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/wallpapers/display/4k": {
-    "file": "wallpapers-display-4k.9e8f8626b9.jpg",
+    "file": "wallpapers-display-4k.8220b3b69d.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "4K Wallpapers for Mac: Live Loops in 4K and Up, with the Space Window Ambience live wallpaper"
+    "alt": "Mac Wallpaper 4K: Live Loops, 3840 x 2160 and Up, with the Space Window Ambience live wallpaper"
   },
   "/wallpapers/display/imac": {
-    "file": "wallpapers-display-imac.ef4ddfadbc.jpg",
+    "file": "wallpapers-display-imac.71be98119d.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "iMac 24-inch Live Wallpapers in 4.5K and 4K, with the Blue Mountain Lake Stag live wallpaper"
+    "alt": "iMac Wallpapers: Live 4K Loops for the 24-inch, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/wallpapers/display/macbook-air": {
-    "file": "wallpapers-display-macbook-air.486cd119a3.jpg",
+    "file": "wallpapers-display-macbook-air.b4087692b3.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacBook Air Wallpapers: Live, 4K, 13 and 15-inch, with the Rainy Petal Road live wallpaper"
+    "alt": "MacBook Air Live Wallpapers in 4K, 13 and 15-inch, with the Rainy Petal Road live wallpaper"
   },
   "/wallpapers/display/macbook-neo": {
     "file": "wallpapers-display-macbook-neo.f70bd2f27a.jpg",
@@ -750,16 +708,16 @@
     "alt": "MacBook Neo Wallpapers: Live 4K Loops That Fit, with the Space Window Ambience live wallpaper"
   },
   "/wallpapers/display/macbook-pro": {
-    "file": "wallpapers-display-macbook-pro.6a9a5edb87.jpg",
+    "file": "wallpapers-display-macbook-pro.d82637fd28.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacBook Pro Wallpapers (4K, Live), with the Zen Bamboo Forest Path live wallpaper"
+    "alt": "MacBook Pro Live Wallpapers in 4K, 14 and 16-inch, with the Zen Bamboo Forest Path live wallpaper"
   },
   "/wallpapers/display/studio-display": {
-    "file": "wallpapers-display-studio-display.33bf6916f0.jpg",
+    "file": "wallpapers-display-studio-display.528aa4e63f.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "4K and 5K Wallpapers for Mac and Studio Display, with the Shadow Hooded Wraith live wallpaper"
+    "alt": "Studio Display Wallpapers: Live 4K and 5K Loops, with the Shadow Hooded Wraith live wallpaper"
   },
   "/wallpapers/display/ultrawide": {
     "file": "wallpapers-display-ultrawide.a81c24aa4a.jpg",
@@ -780,10 +738,10 @@
     "alt": "Superhero Live Wallpapers for Mac, with the Blue Mountain Lake Stag live wallpaper"
   },
   "/wallpapers/macbook": {
-    "file": "wallpapers-macbook.4e0f000393.jpg",
+    "file": "wallpapers-macbook.57ec6e6caa.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "MacBook Wallpapers: Live 4K for Air, Pro and Neo, with the Night City Highway live wallpaper"
+    "alt": "MacBook Live Wallpapers in 4K: Air, Pro and Neo, with the Night City Highway live wallpaper"
   },
   "/wallpapers/nature": {
     "file": "wallpapers-nature.ee889dc84b.jpg",
@@ -798,9 +756,9 @@
     "alt": "More Live Wallpapers for Mac: Lofi, Cats and Code, with the Dark Mountain Citadel live wallpaper"
   },
   "/wallpapers/space": {
-    "file": "wallpapers-space.bc5c715001.jpg",
+    "file": "wallpapers-space.590e3a0ecc.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "Space and Black Hole Live Wallpapers for Mac, with the Rainy Petal Road live wallpaper"
+    "alt": "Space Live Wallpapers for Mac: Planets and Earth, with the Rainy Petal Road live wallpaper"
   }
 }

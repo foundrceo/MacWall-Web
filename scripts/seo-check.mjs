@@ -316,10 +316,17 @@ const catalogLabel = catalogLabelOverride ?? sourceLabel
 
 // ------------------------------------------------------------- site inputs
 
-async function loadSitemap() {
-  const res = await request("/sitemap.xml")
-  if (res.status !== 200) throw new Error(`sitemap.xml HTTP ${res.status}`)
+/** Every page URL, following a sitemap index one level down. */
+async function loadSitemap(path = "/sitemap.xml") {
+  const res = await request(path)
+  if (res.status !== 200) throw new Error(`${path} HTTP ${res.status}`)
   const xml = await res.text()
+  const files = [
+    ...xml.matchAll(/<sitemap>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<\/sitemap>/g),
+  ].map((m) => new URL(decode(m[1]).trim()).pathname)
+  if (files.length > 0) {
+    return (await Promise.all(files.map((file) => loadSitemap(file)))).flat()
+  }
   return [
     ...xml.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g),
   ].map((m) => decode(m[1]).trim())
@@ -437,8 +444,10 @@ async function checkMarkdownTwin(path, html, problems) {
     await fallback.body?.cancel()
     return
   }
-  if (!markdown) return problems.push("no rel=alternate text/markdown")
-  const mdPath = new URL(markdown, origin).pathname
+  // Wallpaper and numbered gallery pages have a twin but don't advertise it.
+  if (!markdown && !/^\/wallpaper\/|\/page\/\d+$/.test(path))
+    return problems.push("no rel=alternate text/markdown")
+  const mdPath = new URL(markdown ?? `${path}.md`, origin).pathname
   if (mdPath !== (path === "/" ? "/index.md" : `${path}.md`))
     problems.push(`wrong markdown twin ${mdPath}`)
   const md = await request(mdPath)
@@ -487,7 +496,9 @@ const offerRegion = (offer) =>
   JSON.stringify(offer.eligibleRegion ?? "").includes('"IN"') ? "IN" : "default"
 // The multi-Mac license uses AggregateOffer.lowPrice for its starting price.
 function offerPrice(offer) {
-  return typesOf(offer).includes("AggregateOffer") ? offer.lowPrice : offer.price
+  return typesOf(offer).includes("AggregateOffer")
+    ? offer.lowPrice
+    : offer.price
 }
 const dollars = (value) =>
   value === undefined || value === null || value === ""
@@ -838,7 +849,7 @@ if (enabled("redirects")) {
   const cases = [
     ["/live-wallpaper-mac", "/"],
     ["/alternatives", "/compare"],
-    ["/alternatives/macwall-vs-wallper", "/compare"],
+    ["/blog/macwall-vs-wallper", "/alternatives/macwall-vs-wallper"],
     ["/best-live-wallpaper-mac", "/compare"],
     ["/learn", "/blog"],
     ["/learn/hardware-video-decode", "/blog/hardware-video-decode"],

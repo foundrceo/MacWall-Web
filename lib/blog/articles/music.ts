@@ -32,7 +32,7 @@ export const musicArticles: BlogArticleInput[] = [
       "Keep a line of lyrics in view while you work and fix the timing when the words fall behind.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "floating lyrics mac",
       "Spotify lyrics overlay Mac",
@@ -47,7 +47,7 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work during the free 24-hour trial and with Pro. These steps use MacWall 4.3 or later.`,
+        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work during the free 24-hour trial and with Pro. Not every song has synced lyrics, and a song playing in a browser may not find a match. These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "How to see lyrics inside the player" },
       {
@@ -74,7 +74,10 @@ export const musicArticles: BlogArticleInput[] = [
         rows: [
           ["Over your open apps", "Settings → Music → Floating lyrics window"],
           ["On the desktop behind your windows", "Music → Show on Desktop"],
-          ["Next to MacWall’s icon", "Settings → Music → Lyric line in the menu bar"],
+          [
+            "Next to MacWall’s icon",
+            "Settings → Music → Lyric line in the menu bar",
+          ],
           ["On the Lock Screen", "The lock button on the Music page"],
         ],
       },

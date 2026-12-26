@@ -155,10 +155,10 @@ export const controlsArticles: BlogArticleInput[] = [
     description:
       "Put the album cover and synced lyrics of your Spotify or Apple Music song on the Mac Lock Screen, keep the display on, and fix a song that does not show.",
     excerpt:
-      "The cover, the title and the words as they are sung, between the clock and the password field.",
+      "The cover, the title and the words as they are sung, behind the clock and the password field.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Mac Lock Screen music",
       "Spotify on Mac Lock Screen",
@@ -169,7 +169,7 @@ export const controlsArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**Play a song in Spotify or Apple Music, open Music in MacWall and click the lock button beside Show on Desktop.** Press **Control-Command-Q** to lock your Mac. The song’s cover and its lyrics come up between the clock and the password field, and each word lights up as it is sung.",
+        text: "**Play a song in Spotify or Apple Music, open Music in MacWall and click the lock button beside Show on Desktop.** Press **Control-Command-Q** to lock your Mac. The song’s cover and its lyrics fill the Lock Screen behind the clock and the password field, and each word lights up as it is sung.",
       },
       {
         type: "p",
@@ -198,10 +198,7 @@ export const controlsArticles: BlogArticleInput[] = [
           ["Cover", "The cover on its own colors, with the words beside it."],
           ["Full Cover", "The cover fills the whole screen, edge to edge."],
           ["Colors", "Only the colors of the cover, drifting slowly."],
-          [
-            "My Wallpaper",
-            "Your wallpaper stays. Only the words are added.",
-          ],
+          ["My Wallpaper", "Your wallpaper stays. Only the words are added."],
         ],
         caption:
           "Melt, Turntable and Big Record work here too. Choose No Lyrics on the Music page for the picture and the song’s name alone.",

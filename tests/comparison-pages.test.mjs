@@ -52,7 +52,10 @@ test("category hubs: nine entries, short keyword-first intros, no prices", () =>
   }
   assert.match(categorySeo.categorySeo.Anime.intro, /for Mac and MacBook/)
   assert.equal(categorySeo.categoryDisplayLabel("Others"), "More")
-  assert.equal(categorySeo.galleryIndexSeo.title, "4K Live Wallpapers for Mac")
+  assert.match(
+    categorySeo.galleryIndexSeo.title,
+    /^Mac Wallpapers: Browse [\d,]+\+ Live Video Loops$/
+  )
 })
 
 test("category pages delegate to category-seo and drop the old template", () => {
@@ -86,6 +89,7 @@ test("comparison FAQs never quote a MacWall price; bodies follow the sale calend
     landing.wallpaperEngineAlternativePage,
     landing.macwallVsBackdropPage,
     landing.macwallVsWallspacePage,
+    landing.macwallVsWallperPage,
     landing.livelyWallpaperMacPage,
     landing.screenSaverMacPage,
     compare.twentyFourHourWallpaperPage,
@@ -144,8 +148,45 @@ test("comparison pages cite dated sources and carry real dates", () => {
   assert.equal(lively.platforms, "Windows 10 (1903+) and 11; no Mac version")
 })
 
-test("no Wallper comparison page is linked or listed", () => {
-  for (const page of [...compare.comparisonPages, landing.screenSaverMacPage]) {
-    assert.doesNotMatch(JSON.stringify(page), /macwall-vs-wallper/)
+test("the Wallper comparison is listed on /compare and says where Wallper is stronger", () => {
+  const page = landing.macwallVsWallperPage
+  assert.ok(compare.comparisonPages.includes(page))
+  assert.ok(page.description.length >= 110 && page.description.length <= 160)
+  const wallper = compare
+    .macWallpaperApps()
+    .find((app) => app.name === "Wallper")
+  assert.equal(wallper.comparePath, page.pathname)
+  const index = compare.compareIndexPage
+  assert.ok(JSON.stringify(index.sections).includes(`](${page.pathname})`))
+  assert.ok(index.title.includes(`${compare.macWallpaperApps().length} Compared`))
+
+  const body = JSON.stringify(page.sections)
+  assert.match(body, /Pick Wallper if/)
+  assert.match(body, /longer trial, the larger library/)
+  assert.match(body, /macOS 14\.6/)
+  // Wallper shows synced lyrics too, so they are not MacWall's alone.
+  assert.match(body, /Both apps can show synced lyrics/)
+})
+
+test("every comparison page is in the sitemap and has a Markdown version", async () => {
+  const { createJiti } = await import("jiti")
+  const { fileURLToPath } = await import("node:url")
+  const jiti = createJiti(import.meta.url, {
+    alias: {
+      "@": fileURLToPath(new URL("..", import.meta.url)),
+      "server-only": fileURLToPath(
+        new URL("../node_modules/server-only/empty.js", import.meta.url)
+      ),
+    },
+  })
+  const { indexableMarketingPaths } = await jiti.import("../lib/seo/routes.ts")
+  const { siteMarkdownDocuments } = await jiti.import(
+    "../lib/ai/site-content.ts"
+  )
+  const paths = indexableMarketingPaths()
+  const documents = new Set(siteMarkdownDocuments().map((doc) => doc.path))
+  for (const page of compare.comparisonPages) {
+    assert.ok(paths.includes(page.pathname), `${page.pathname}: sitemap`)
+    assert.ok(documents.has(page.pathname), `${page.pathname}: Markdown`)
   }
 })

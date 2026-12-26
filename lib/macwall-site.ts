@@ -127,8 +127,10 @@ function listPhrase(items: readonly string[], conjunction = "and"): string {
 /**
  * macOS versions MacWall runs on: the app's deployment target is macOS 15, it
  * ships as a universal binary (Apple silicon and Intel) and is tested on
- * macOS 27. Lock Screen video needs macOS 26 or later. macOS 27 itself runs
- * only on Apple silicon (Apple Support 127255, read 2026-11-05).
+ * macOS 27. Lock Screen video needs macOS 26 or later; on an Intel Mac it also
+ * needs System Wallpaper, because MacWall App playback converts a movie its
+ * encoder can't make (AerialVideoEncoder.swift). macOS 27 itself runs only on
+ * Apple silicon (Apple Support 127255, read 2026-11-05).
  */
 export const macwallSupportedMacOS = {
   versions: ["macOS 15 Sequoia", "macOS 26 Tahoe", "macOS 27 Golden Gate"],
@@ -138,7 +140,7 @@ export const macwallSupportedMacOS = {
   architectures: "Apple silicon and Intel Macs",
   /** One sentence for FAQs, docs and AI summaries. */
   summary:
-    "MacWall runs on macOS 15 Sequoia, macOS 26 Tahoe and macOS 27 Golden Gate, on Apple silicon and Intel Macs (macOS 27 itself needs Apple silicon). Live Lock Screen and Screen Saver video needs macOS 26 or later.",
+    "MacWall runs on macOS 15 Sequoia, macOS 26 Tahoe and macOS 27 Golden Gate, on Apple silicon and Intel Macs (macOS 27 itself needs Apple silicon). Live Lock Screen and Screen Saver video needs macOS 26 or later, and on Intel Macs also System Wallpaper playback.",
 } as const
 
 /**
@@ -167,7 +169,7 @@ export const macwallPlaybackModes = {
     minimumMacOS: "macOS 15",
     keepsPlayingAfterQuit: false,
     summary:
-      "MacWall plays the desktop while it's open. On macOS 26 or later, the Lock Screen can have its own video. After you quit, the desktop holds a still frame until MacWall opens again.",
+      "MacWall plays the desktop while it's open. On Apple silicon Macs with macOS 26 or later, the Lock Screen can have its own video. After you quit, the desktop holds a still frame until MacWall opens again.",
   },
 } as const
 
@@ -191,11 +193,13 @@ export const macwallTrial = {
   oncePerMac: true,
   short: "Try the catalog and private imports free for 24 hours",
   summary: `Each Mac gets one free 24-hour trial covering ${listPhrase(TRIAL_INCLUDES)}. You need an email address and an internet connection to start. No card is required. Submitting wallpapers to the public catalog from the Mac app requires Pro.`,
-  imports: "Private imports are included in the free 24-hour trial. After the trial, importing your own files requires Pro.",
+  imports:
+    "Private imports are included in the free 24-hour trial. After the trial, importing your own files requires Pro.",
 } as const
 
 // AutoChangeService.swift and AutoChangeMode.swift in the Mac app.
-const SHUFFLE_INTERVALS = "5, 15 or 30 minutes, 1, 4 or 12 hours, 1 day or 1 week"
+const SHUFFLE_INTERVALS =
+  "5, 15 or 30 minutes, 1, 4 or 12 hours, 1 day or 1 week"
 const SHUFFLE_SOURCES = "Favorites, Downloaded or All Saved"
 export const macwallRotation = {
   intervals: SHUFFLE_INTERVALS,
@@ -237,13 +241,13 @@ export const macwallBatteryPolicy = {
     detail: "gives games, exports and builds the full processor",
   },
   summary:
-    "MacWall pauses behind full-screen apps by default and stops while your displays sleep. In Settings → Battery you can also turn on Pause on battery, which holds the frame whenever your Mac is unplugged, Lower quality on battery, and Pause when your Mac is busy. A paused wallpaper keeps its last frame and starts again on its own.",
+    "While MacWall is open, it pauses behind full-screen apps by default. Playback also stops while your displays sleep. In Settings → Battery you can also turn on Pause on battery, which holds the frame whenever your Mac is unplugged, Lower quality on battery, and Pause when your Mac is busy. A paused wallpaper keeps its last frame and starts again on its own.",
 } as const
 
 /** Depth Effect and self-installing updates, from the app's 4.5.0 release notes. */
 export const macwallDepthEffect = {
   summary:
-    "Depth Effect puts a Liquid Glass clock on the Lock Screen with the wallpaper's subject standing in front of it, for live wallpapers and stills. You place and size the clock and choose from six fonts, any color, and clear or frosted glass. Every wallpaper can have its own. It is in Settings → Lock Screen and needs macOS 26 or later and System Wallpaper.",
+    "Depth Effect puts a Liquid Glass clock on the Lock Screen with the wallpaper's subject standing in front of it, for live wallpapers and stills. You place and size the clock and choose from six fonts, any color, and clear or frosted glass. Every wallpaper can have its own. It is in Settings → Lock Screen and needs macOS 26 or later and System Wallpaper. The clock shows once the Mac's own large clock is set to Never: System Settings → Wallpaper → Clock Appearance → Show large clock.",
 } as const
 
 export const macwallUpdates = {
@@ -273,9 +277,16 @@ export const macwallPermissions = {
   never: ["Full Disk Access", "Accessibility", "Screen Recording"],
   musicSync: ["Automation", "System Audio Recording"],
   optional: [
-    "Notifications", "Calendars", "Focus", "Location Services",
-    "Camera", "Downloads Folder", "Accessibility", "Speech Recognition",
-    "Reminders", "Screen Recording",
+    "Notifications",
+    "Calendars",
+    "Focus",
+    "Location Services",
+    "Camera",
+    "Downloads Folder",
+    "Accessibility",
+    "Speech Recognition",
+    "Reminders",
+    "Screen Recording",
   ],
   summary:
     "Setting a wallpaper needs no Full Disk Access, Accessibility or Screen Recording permission. Optional features ask only when you turn them on. Automation lets MacWall follow Apple Music or Spotify, System Audio Recording lets Edge Glow follow the beat, and Accessibility enables volume popups in the Notch Hub. There, Mirror uses the camera, To-Do uses Reminders, and Copy Text uses Screen Recording to read only the area you select. Review access in MacWall → Settings → Privacy & Permissions.",
@@ -339,8 +350,8 @@ export const macwall = {
    * product facts above were last checked against the shipped app. Never
    * older than `currentVersionReleasedIso`; bump it with every release.
    */
-  productInfoLastReviewedIso: "2026-12-24",
-  productInfoLastReviewedLabel: "December 24, 2026",
+  productInfoLastReviewedIso: "2026-12-26",
+  productInfoLastReviewedLabel: "December 26, 2026",
   /**
    * Legal entity that owns and operates MacWall. Must match the payment
    * account's legal entity. Public pages show only this name, as plain text

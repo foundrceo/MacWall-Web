@@ -206,7 +206,7 @@ export function collectionSections(entry: WallpaperCollection): ContentBlock[] {
     {
       type: "ol",
       items: [
-        `[Download ${macwall.name}](/download) and drag it to Applications. It runs on Apple Silicon and Intel Macs with ${macwallMinimumMacOSVersion} or later (for Mac only, not Windows).`,
+        `[Download ${macwall.name}](/download) and drag it to Applications. It runs on Apple Silicon and Intel Macs with ${macwallMinimumMacOSVersion} or later.`,
         `Pick any ${topic} wallpaper above to preview the loop, its resolution, and its length.`,
         `Choose **Set on Mac**. ${macwall.name} opens that wallpaper and applies it to your desktop, on one display or all of them.`,
         `Optional: with Pro on ${macwallLockScreenMacOSVersion} or later, use the same loop on your Lock Screen and as a Screen Saver.`,

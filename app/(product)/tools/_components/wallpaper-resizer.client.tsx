@@ -8,6 +8,7 @@ import {
   macDisplayPagePath,
   macDisplays,
 } from "@/lib/seo/mac-displays"
+import { cropLoss } from "@/lib/tools/geometry"
 import { cn } from "@/lib/utils"
 
 import {
@@ -146,6 +147,13 @@ export function WallpaperResizer() {
       )
     : 1
 
+  const loss = image
+    ? cropLoss(
+        { width: image.naturalWidth, height: image.naturalHeight },
+        display
+      )
+    : null
+
   return (
     <section aria-label="Wallpaper resizer" className={toolPanel}>
       <div className="flex flex-col gap-2">
@@ -176,7 +184,7 @@ export function WallpaperResizer() {
           aria-label={`Preview of ${imageName} cropped to ${displayResolutionLabel(display)}`}
           tabIndex={mode === "fill" ? 0 : -1}
           className={cn(
-            "squircle block w-full rounded-media bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+            "block w-full rounded-media bg-black squircle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
             mode === "fill" && "cursor-grab touch-none active:cursor-grabbing"
           )}
           onPointerDown={(event) => {
@@ -229,12 +237,12 @@ export function WallpaperResizer() {
         {imageName}
         {image ? ` · ${image.naturalWidth} × ${image.naturalHeight}` : ""}
         {mode === "fill"
-          ? " · Drag the preview, or use the arrow keys, to frame it."
+          ? `${loss?.from ? ` · Filling this screen crops ${loss.percent}% off the ${loss.from}.` : " ·"} Drag the preview, or use the arrow keys, to frame it.`
           : ""}
       </p>
 
       {upscale > 1.05 ? (
-        <p className="squircle rounded-tile-sm bg-paper px-4 py-3 text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-strong">
+        <p className="rounded-tile-sm bg-paper px-4 py-3 text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-strong squircle">
           This image is smaller than the screen, so it&apos;s enlarged{" "}
           {upscale.toFixed(1)}× and will look softer. For a sharp wallpaper, use
           an image at least {displayResolutionLabel(display)}.

@@ -19,18 +19,21 @@ import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
  */
 
 /**
- * Most competitor facts were read on this date from the URLs each page lists
- * under "Sources" (US prices). Re-check a source before changing its figure.
+ * The first full read of every source. Apple's guides cited by these pages
+ * still carry this date; the competitor pages were read again on
+ * COMPARISONS_RECHECKED_ISO.
  */
 export const COMPARISONS_CHECKED_ISO = "2026-10-27"
 
 /**
- * Sources read on this date: Wallpaper Engine's Steam page and help center,
- * WallpaperMachine's README, Microsoft's Windows-on-Mac page, Apple's Screen
- * Saver guide, and the iWallpaper, Live Wallpaper Engine HD, Irvue and
- * Unsplash Wallpapers listings on the US Mac App Store.
+ * Every competitor's site, GitHub README, Steam page and US Mac App Store
+ * listing, plus Microsoft's Windows-on-Mac page, were read again on this date
+ * (US prices). Re-check a source before changing its figure.
  */
-export const COMPARISONS_RECHECKED_ISO = "2026-11-06"
+export const COMPARISONS_RECHECKED_ISO = "2026-12-26"
+
+/** Apple's Screen Saver settings guide, cited by /screen-saver-mac. */
+export const APPLE_SCREEN_SAVER_READ_ISO = "2026-11-06"
 
 /** Year for a page title, from the date its facts were checked: "2026". */
 export function comparisonTitleYear(iso: string): string {
@@ -47,11 +50,11 @@ export function accessedLabel(iso: string): string {
   })
 }
 
-/** One "Sources" list item: "[Page](url), accessed 27 October 2026". */
+/** One "Sources" list item: "[Page](url), accessed 26 December 2026". */
 export function sourceItem(
   label: string,
   url: string,
-  accessedIso: string = COMPARISONS_CHECKED_ISO
+  accessedIso: string = COMPARISONS_RECHECKED_ISO
 ): string {
   return `[${label}](${url}), accessed ${accessedLabel(accessedIso)}`
 }
@@ -83,8 +86,16 @@ export function pageCitations(
  */
 export const COMPARISON_SOURCES = {
   backdrop: "https://cindori.com/backdrop",
+  backdropStore: "https://cindori.com/store/backdrop",
   wallspace: "https://wallspace.app/",
+  wallspacePricing: "https://wallspace.app/pricing",
+  wallspaceCompare: "https://wallspace.app/compare",
   wallper: "https://www.wallper.app/",
+  wallperPricing: "https://www.wallper.app/pricing",
+  wallperFaq: "https://www.wallper.app/faq",
+  wallperPerformance: "https://www.wallper.app/performance",
+  wallperMusic: "https://www.wallper.app/blog/2026/10/music-wallpaper-mac",
+  wallperLyrics: "https://www.wallper.app/blog/2026/10/lyrics-wallpaper-mac",
   wallux: "https://wallux.app/",
   hanami:
     "https://apps.apple.com/us/app/hanami-live-wallpaper/id1456235760?mt=12",
@@ -113,6 +124,8 @@ export const COMPARISON_SOURCES = {
   wallpaperEngineSite: "https://www.wallpaperengine.io/en",
   wallpaperEngineHelpMac:
     "https://help.wallpaperengine.io/en/functionality/linuxmacos.html",
+  liveWall:
+    "https://store.steampowered.com/app/4681350/LiveWall_Wallpaper_for_Mac/",
   wallpaperMachine: "https://github.com/MMFoundation/WallpaperMachine",
   windowsOnAppleSilicon:
     "https://support.microsoft.com/en-us/windows/options-for-using-windows-11-with-mac-computers-with-apple-m1-m2-and-m3-chips-cd15fd62-9b34-4b78-b0bc-121baa3c568c",
@@ -163,7 +176,9 @@ export function macwallPriceFacts(now: number = Date.now()) {
     /** Most Macs one license is sold with: 99. */
     maxMacs,
     /** Price of a 99-Mac license, with the running sale applied. */
-    max: formatPriceCents(sale ? applySaleCents(maxCents, sale.percentOff) : maxCents),
+    max: formatPriceCents(
+      sale ? applySaleCents(maxCents, sale.percentOff) : maxCents
+    ),
     onSale: pro.saleCents !== null,
     /** One summary for every comparison table. */
     summary: `${proText} one-time for ${pro.macs} Macs; one license covers up to ${maxMacs} Macs; 24-hour free trial`,

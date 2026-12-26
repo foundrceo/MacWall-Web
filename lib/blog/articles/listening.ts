@@ -57,7 +57,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "Do you want to recognize a record, read the next verse or watch vinyl turn? Each calls for a different scene.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "music wallpaper Mac",
       "now playing desktop Mac",
@@ -121,6 +121,9 @@ export const listeningArticles: BlogArticleInput[] = [
       p(
         "There are 21 lyric styles: Flow, Drift, Icons, Lens, Big Word, Typewriter, Stars, Vine, Web, Chat, Receipts, Alerts, Map, Neon, Rise, Liquid, Decode, Hop, Glitch, Shine and Split Flap. Every one lights up the words as they are sung. Choose **No Lyrics** if you only want the picture and the song’s name. **Size**, **Font** and **Colors** are at the top of the page, and [a readable lyrics wallpaper](/blog/desktop-lyrics-wallpaper-mac) shows how to test them from your seat."
       ),
+      p(
+        "If you play from the Music app, [Apple Music album art on your desktop](/blog/apple-music-album-art-mac) compares the cover scenes and shows how to fix missing artwork."
+      ),
       h2("Set it up with two songs"),
       p(
         "Pick two songs from different albums, with covers that look nothing alike. A playlist of songs from one album makes it surprisingly hard to tell if the picture is updating."
@@ -167,7 +170,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "A playlist can play through a speaker while your Mac acts as a remote. Check where the song is playing before setting up your background.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Spotify wallpaper Mac",
       "Spotify album art desktop",
@@ -202,7 +205,7 @@ export const listeningArticles: BlogArticleInput[] = [
         "If the cover changes between albums, you have already proved that the desktop is receiving track information. The scenes follow the song, not the sound. For light that rises with the beat, turn on **Edge Glow** on the Music page and allow System Audio Recording when macOS asks. The [beat walkthrough](/blog/audio-reactive-wallpaper-mac) has a short test with local playback."
       ),
       p(
-        "If the cover is right but you keep bringing Spotify forward to skip songs, keep the wallpaper and add [compact playback controls](/blog/spotify-widget-mac). When the point is to sing along, [floating lyrics](/blog/spotify-apple-music-lyrics-mac) stay in sight even when another window covers the art."
+        "If the cover is right but you keep bringing Spotify forward to skip songs, keep the wallpaper and add [compact playback controls](/blog/spotify-widget-mac). When the point is to sing along, [floating lyrics](/blog/spotify-apple-music-lyrics-mac) stay in sight even when another window covers the art. For the same setup with the Music app, see [Apple Music album art as a wallpaper](/blog/apple-music-album-art-mac)."
       ),
       ...sourcesBlocks([connect, automation, releaseNotes]),
     ],
@@ -230,7 +233,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "The sleeve, the playlist image and the colors behind the song can all come from different places.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "Apple Music wallpaper Mac",
       "album artwork desktop",
@@ -239,7 +242,7 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**To see the current Apple Music cover as a Mac wallpaper, play a track in Music, open the Music page in MacWall, choose the Cover scene and click Show on Desktop.** You’ll see the cover over a background made from its own colors. It changes by itself as your queue moves between records."
+        "**To see the current Apple Music cover as a Mac wallpaper, play a track in Music, open the Music page in MacWall, choose the Cover scene and click Show on Desktop.** You’ll see the cover over a background made from its own colors. It changes by itself as your queue moves between records. The scene needs [MacWall](/download) with the 24-hour trial or Pro."
       ),
       h2("Check which picture belongs to the song"),
       p(
@@ -275,7 +278,7 @@ export const listeningArticles: BlogArticleInput[] = [
         ]
       ),
       p(
-        "Try **Colors** on two records with very different sleeves, then switch to **Cover** on the same two. **No Lyrics** leaves only the picture and the song’s name. To display the cover beside a spinning disc instead, try the [Sleeve scene](/blog/record-player-wallpaper-mac)."
+        "Try **Colors** on two records with very different sleeves, then switch to **Cover** on the same two. **No Lyrics** leaves only the picture and the song’s name. To display the cover beside a spinning disc instead, try the [Sleeve scene](/blog/record-player-wallpaper-mac). All eight scenes are in the [music wallpaper guide](/blog/music-wallpaper-mac), and Spotify has [its own setup steps](/blog/spotify-wallpaper-mac)."
       ),
       h2("Repair missing artwork on a local music file"),
       p(
@@ -301,8 +304,7 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     faq: [
       {
-        question:
-          "Can I use just the cover colors without the cover?",
+        question: "Can I use just the cover colors without the cover?",
         answer:
           "Yes. Choose the Colors scene. With No Lyrics, only the colors and the song’s name stay on screen. Check every display if you plan to share your screen.",
       },
@@ -691,14 +693,15 @@ export const listeningArticles: BlogArticleInput[] = [
     slug: "audio-reactive-wallpaper-mac",
     pathname: "/blog/audio-reactive-wallpaper-mac",
     title: "Set Up an Audio-Reactive Wallpaper on Mac",
-    headline: "How to Make Your Mac Desktop React to Bass, Beats and Quiet Passages",
+    headline:
+      "How to Make Your Mac Desktop React to Bass, Beats and Quiet Passages",
     description:
       "Make light run around your Mac screen on the beat of Spotify or Apple Music. Compare four Edge Glow looks, tune the reaction and fix a missing beat.",
     excerpt:
       "Try a drum entrance and a quiet break to find out what actually moves the light.",
     category: "features",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "audio reactive wallpaper Mac",
       "bass reactive desktop Mac",
@@ -707,10 +710,10 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open Music in MacWall and turn on Edge Glow.** Play a song with a clear kick drum and allow System Audio Recording when macOS asks. A band of light in the cover’s colors runs around your screen. It rises as the beat comes and is brightest the moment you hear it."
+        "**Open Music in MacWall and turn on Edge Glow. The light around your screen reacts to the sound; the wallpaper video does not.** Play a song with a clear kick drum and allow System Audio Recording when macOS asks. A band of light in the cover’s colors runs around your screen. It rises as the beat comes and is brightest the moment you hear it."
       ),
       p(
-        "In MacWall, the light follows the sound. The wallpaper behind it can be anything: your usual video, a still picture, or a [music scene with lyrics](/blog/music-wallpaper-mac). The scenes follow the song, the cover and the words, not the drums. This guide uses [MacWall](/download) 4.3.2 or later."
+        "The wallpaper behind the light can be anything: your usual video, a still picture, or a [music scene with lyrics](/blog/music-wallpaper-mac). The scenes follow the song, the cover and the words, not the drums. This guide uses [MacWall](/download) 4.3.2 or later."
       ),
       h2("Choose one of four looks"),
       p(
@@ -767,8 +770,7 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     faq: [
       {
-        question:
-          "Does a wallpaper video change tempo when the music changes?",
+        question: "Does a wallpaper video change tempo when the music changes?",
         answer:
           "No. A video wallpaper plays at the speed you set for it. Edge Glow adds light around it that follows the beat, and the video stays visible.",
       },
@@ -810,7 +812,11 @@ export const listeningArticles: BlogArticleInput[] = [
         "The Music page itself always plays a demo song, so don’t judge by its picture. The small pill with a player’s name at the top of the page opens **Music Sources**, a list of what MacWall can see from each app, and why not when it can’t."
       ),
       table(
-        ["Where the sound starts", "Switch in Settings → Music", "What to check"],
+        [
+          "Where the sound starts",
+          "Switch in Settings → Music",
+          "What to check",
+        ],
         [
           [
             "Music app on this Mac",
@@ -874,7 +880,7 @@ export const listeningArticles: BlogArticleInput[] = [
       "A hidden album cover can leave a lyric in the menu bar or a song on the Lock Screen. Check each place before presenting.",
     category: "guides",
     publishedAt,
-    updatedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "hide music screen sharing Mac",
       "hide song title Mac",
@@ -910,7 +916,7 @@ export const listeningArticles: BlogArticleInput[] = [
             "Turn the hub off for the presentation.",
           ],
           [
-            "Between the clock and the password field",
+            "On the Lock Screen, behind the clock",
             "Settings → Lock Screen → Music on the Lock Screen",
             "Turn it off before leaving your desk. The song and its words can be read without unlocking.",
           ],

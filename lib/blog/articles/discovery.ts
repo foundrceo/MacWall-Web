@@ -42,6 +42,7 @@ export const discoveryArticles: BlogArticleInput[] = [
       "The strip beside your editor matters more than the part of the picture hidden under it. Start with the space you actually see.",
     category: "wallpapers",
     publishedAt,
+    updatedAt: "2026-12-26",
     keywords: [
       "macOS 27 wallpaper ideas",
       "Golden Gate desktop backgrounds",
@@ -50,7 +51,7 @@ export const discoveryArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**Open the window you spend the most time in, then choose a wallpaper for the part of the screen you can still see.** On a MacBook with a writing app in the middle, that might be two narrow strips. On a second monitor, you may have room for an entire shoreline."
+        "**Open the window you spend the most time in, then choose a wallpaper for the part of the screen you can still see.** On a MacBook with a writing app in the middle, that might be two narrow strips. On a second monitor, you may have room for an entire shoreline. For Apple’s own pictures, see [the wallpapers built into macOS 27](/blog/macos-wallpapers#macos-27)."
       ),
       p(
         "For a built-in reference, open **System Settings → Wallpaper** in macOS 27 Golden Gate and try a Dynamic Wallpaper. Leave your normal windows open. For each of the following ideas, use a MacWall collection to compare a moving background with the built-in one. You can [set a live wallpaper](/blog/how-to-set-live-wallpaper-mac) once you have a favorite."
@@ -80,7 +81,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         "Browse the [lofi collection](/wallpapers/collections/lofi) for a lamp or window near the side of your real light source. A warm patch there can make the picture feel like an extension of the room. Compare two scenes using [their measured colors](/blog/find-wallpapers-by-color-mac), then try the same setup with the lamp off."
       ),
       p(
-        "For Apple’s own choices across versions, see [the macOS wallpaper catalog](/blog/macos-wallpapers). If one scene loses its detail when it fills your screen, [check the original resolution](/blog/blurry-wallpaper-mac) before replacing it."
+        "If one scene loses its detail when it fills your screen, [check the original resolution](/blog/blurry-wallpaper-mac) before replacing it."
       ),
       ...sourcesBlocks([
         collections,
@@ -208,21 +209,25 @@ export const discoveryArticles: BlogArticleInput[] = [
     title: "Why Is My Mac Wallpaper Blurry?",
     headline: "How to Fix a Blurry Wallpaper on a Mac or MacBook",
     description:
-      "Trace a soft Mac wallpaper to the original image, a crop, a preview or a playback limit. Use a simple example to check how much your Mac enlarges it.",
+      "A blurry or low-quality Mac wallpaper is usually smaller than your screen. Find the size you need, crop a sharper copy, and rule out scaling or battery limits.",
     excerpt:
       "If the menu bar looks sharp but the scene behind it looks soft, check one edge in the original file before changing your display.",
     category: "guides",
     publishedAt,
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-26",
     keywords: [
       "blurry wallpaper Mac",
+      "why is my macbook wallpaper low quality",
       "wallpaper pixelated MacBook",
       "4K wallpaper looks blurry Mac",
       "MacWall playback resolution",
     ],
     sections: [
       p(
-        "**If only your wallpaper looks blurry, compare the original file with the desktop at the same size.** A small image stretched across a Retina display, a soft frame in a video and a reduced playback resolution can look similar. Start with a stationary detail such as the edge of a roof."
+        "**A Mac wallpaper usually looks blurry or low quality because the image is smaller than your screen, so your Mac enlarges it.** Use a picture at least as large as the display: 2560 × 1664 pixels for a 13-inch M4 or M5 MacBook Air, for example. Find the number for your Mac in the [size guide](/blog/macbook-wallpaper-size), then crop the largest original you have with the [wallpaper resizer](/tools/wallpaper-resizer). Enlarging a small copy adds no detail."
+      ),
+      p(
+        "If the file is already large enough and still looks pixelated, compare the original with the desktop at the same size. A small image stretched across a Retina display, a soft frame in a video and a reduced playback resolution can look similar. Start with a stationary detail such as the edge of a roof."
       ),
       h2("Find the first place the image goes soft"),
       table(
@@ -258,7 +263,7 @@ export const discoveryArticles: BlogArticleInput[] = [
         "**Fill uses the larger factor.** Your Mac enlarges the entire image by about 54% and trims the excess width. That explains why a photo that looks crisp in a smaller window can lose detail as a background. A 3840 × 2160 original of the same shot can cover this display while shrinking in both directions."
       ),
       p(
-        "Look up the [panel size for your MacBook](/blog/macbook-wallpaper-size) and run the same calculation. For catalog videos, the **Fits these Macs** table on a wallpaper page shows when enlargement is needed. A [gallery preview](/blog/wallpaper-gallery-previews-mac) can use a smaller stream to load quickly."
+        "Run the same calculation with the size of your own display. For catalog videos, the **Fits these Macs** table on a wallpaper page shows when enlargement is needed. A [gallery preview](/blog/wallpaper-gallery-previews-mac) can use a smaller stream to load quickly."
       ),
       h2("Check the two playback limits in MacWall"),
       steps(

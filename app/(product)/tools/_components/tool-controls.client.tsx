@@ -109,19 +109,32 @@ export function Segmented<T extends string>({
   )
 }
 
+/** One picture, or several for tools that take them. */
+type FileHandler =
+  | { onFile: (file: File) => void; onFiles?: undefined }
+  | { onFiles: (files: File[]) => void; onFile?: undefined }
+
+function handOver(list: FileList | null, { onFile, onFiles }: FileHandler) {
+  const files = Array.from(list ?? [])
+  if (!files.length) return
+  if (onFiles) onFiles(files)
+  else onFile(files[0])
+}
+
 /**
  * Wraps a preview so a dropped image file replaces the current one, with a
  * visible state while a file is dragged over it.
  */
 export function ImageDropTarget({
-  onFile,
   children,
   className,
+  hint = "Drop to use this image",
+  ...handler
 }: {
-  onFile: (file: File) => void
   children: ReactNode
   className?: string
-}) {
+  hint?: string
+} & FileHandler) {
   const [over, setOver] = useState(false)
   return (
     <div
@@ -135,14 +148,13 @@ export function ImageDropTarget({
       onDrop={(event) => {
         event.preventDefault()
         setOver(false)
-        const file = event.dataTransfer.files[0]
-        if (file) onFile(file)
+        handOver(event.dataTransfer.files, handler)
       }}
     >
       {children}
       {over ? (
-        <div className="squircle pointer-events-none absolute inset-0 grid place-items-center rounded-media bg-action/75 text-[17px] font-semibold text-white ring-2 ring-white/80 ring-inset">
-          Drop to use this image
+        <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-media bg-action/75 text-[17px] font-semibold text-white ring-2 ring-white/80 ring-inset squircle">
+          {hint}
         </div>
       ) : null}
     </div>
@@ -151,12 +163,9 @@ export function ImageDropTarget({
 
 /** A button that opens the file picker for images. */
 export function ChooseImageButton({
-  onFile,
   label = "Choose image",
-}: {
-  onFile: (file: File) => void
-  label?: string
-}) {
+  ...handler
+}: { label?: string } & FileHandler) {
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
@@ -171,12 +180,12 @@ export function ChooseImageButton({
         ref={input}
         type="file"
         accept="image/*"
+        multiple={Boolean(handler.onFiles)}
         className="sr-only"
         tabIndex={-1}
         aria-hidden
         onChange={(event) => {
-          const file = event.target.files?.[0]
-          if (file) onFile(file)
+          handOver(event.target.files, handler)
           event.target.value = ""
         }}
       />

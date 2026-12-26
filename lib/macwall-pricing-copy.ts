@@ -131,7 +131,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Does Lock Screen video work on every macOS version?",
-      a: `Live Lock Screen and Screen Saver need ${macwallLockScreenMacOSVersion} or later. Live desktop wallpapers work on ${macwallMinimumMacOSVersion} and up.`,
+      a: `Live Lock Screen and Screen Saver need ${macwallLockScreenMacOSVersion} or later. Live desktop wallpapers work on ${macwallMinimumMacOSVersion} and up. On Intel Macs, Lock Screen video needs ${systemPlayback.setting} playback.`,
     },
     {
       q: "Which macOS versions are supported?",
@@ -159,7 +159,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Can the desktop and Lock Screen have different wallpapers?",
-      a: `Yes, in both playback modes: set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. That works with ${appPlayback.setting} playback (${appPlayback.marketing}) and, since ${macwall.name} 4.1.1, with ${systemPlayback.setting} playback (${systemPlayback.marketing}), where Shuffle on the Lock Screen can also show a different wallpaper each time you lock. Choose the mode in ${macwallPlaybackModes.settingsPath}.`,
+      a: `Yes. Set your desktop wallpaper, then open another one, click the arrow next to Set Wallpaper and choose Lock Screen Only. That works with ${appPlayback.setting} playback (${appPlayback.marketing}) and, since ${macwall.name} 4.1.1, with ${systemPlayback.setting} playback (${systemPlayback.marketing}), where Shuffle on the Lock Screen can also show a different wallpaper each time you lock. On an Intel Mac, Lock Screen video needs ${systemPlayback.setting} playback. Choose the mode in ${macwallPlaybackModes.settingsPath}.`,
     },
     {
       q: "Does the wallpaper keep playing if I quit MacWall or restart?",
