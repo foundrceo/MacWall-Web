@@ -59,7 +59,7 @@ test('old and trimmed URLs land on the page that owns them, with a 308', () => {
     const match = resolve(source)
     assert.ok(match, `${source} is not redirected`)
     assert.equal(match.destination, destination, source)
-    assert.equal(match.permanent, true, `${source} is not permanent`)
+    assert.equal(match.statusCode, 308, `${source} is not a 308`)
   }
 })
 
@@ -91,7 +91,7 @@ test('production enforces the part of the content policy the site never needs', 
 
 test('/lock-screen-wallpaper is a permanent redirect to a page', () => {
   const match = resolve('/lock-screen-wallpaper')
-  assert.ok(match?.permanent)
+  assert.equal(match?.statusCode, 308)
   assert.equal(resolve(match.destination), null)
 })
 
