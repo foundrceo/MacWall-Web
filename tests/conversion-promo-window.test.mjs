@@ -38,3 +38,19 @@ test("a Mac's own single-use offer code reaches checkout", () => {
   assert.equal(normalizeConversionPromo("MWK7Q2NP4X01", null), null)
   assert.equal(normalizeConversionPromo("MWK7Q2NP4XABC", null), null)
 })
+
+test("private codes come from the PRIVATE_PROMO_CODES secret only", () => {
+  const before = process.env.PRIVATE_PROMO_CODES
+  try {
+    delete process.env.PRIVATE_PROMO_CODES
+    assert.equal(normalizeConversionPromo("EXAMPLEFREE", null), null)
+    process.env.PRIVATE_PROMO_CODES = "ExampleFree, OTHERFREE"
+    assert.equal(normalizeConversionPromo("examplefree", null), "EXAMPLEFREE")
+    assert.equal(normalizeConversionPromo("OTHERFREE", null), "OTHERFREE")
+    assert.equal(normalizeConversionPromo("EXAMPLE", null), null)
+    assert.equal(normalizeConversionPromo("", null), null)
+  } finally {
+    if (before === undefined) delete process.env.PRIVATE_PROMO_CODES
+    else process.env.PRIVATE_PROMO_CODES = before
+  }
+})
