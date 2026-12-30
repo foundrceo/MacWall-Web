@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils"
 import { APPLE_LOGO_PATH } from "./apple-logo-path"
 
 /**
- * Apple's logo as a text glyph for "Made for Mac." and the hover state of
- * the hero's Mac download button. Keep the mark decorative in both uses.
+ * Apple's logo as a text glyph for "Made for Mac." and the Mac download
+ * buttons in the hero and the nav. Keep the mark decorative in every use.
  *
  * Sized in em so it follows the headline at every breakpoint, sitting on
  * the baseline like a capital; `currentColor`, so it takes the line's ink.

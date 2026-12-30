@@ -23,6 +23,12 @@ export const actionVariants = cva(
         "secondary-night":
           "rounded-full border border-link-night text-link-night hover:bg-link-night hover:text-black",
         ink: "rounded-full bg-ink-strong text-white hover:bg-black",
+        // The site's lead button: white on dark bands, near-black on light ones.
+        solid:
+          "rounded-full bg-ink-strong font-medium text-white transition-[background-color,scale] hover:bg-ink-strong/85 active:scale-[0.97] motion-reduce:active:scale-100 on-dark:bg-white on-dark:text-black on-dark:hover:bg-white/85",
+        // Its quiet partner: a soft grey fill on either ground.
+        quiet:
+          "rounded-full bg-ink-strong/[0.07] font-medium text-ink-strong transition-[background-color,scale] hover:bg-ink-strong/[0.12] active:scale-[0.97] motion-reduce:active:scale-100 on-dark:bg-[#1d1d1f] on-dark:text-night-ink on-dark:hover:bg-[#2c2c2e]",
         link: "text-link hover:underline",
         "link-night": "text-link-night hover:underline",
       },

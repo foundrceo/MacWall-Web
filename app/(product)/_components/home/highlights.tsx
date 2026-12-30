@@ -35,7 +35,7 @@ const HIGHLIGHTS: Highlight[] = [
 
 export function Highlights() {
   return (
-    <Section tone="dark" space="tight" aria-labelledby="home-highlights-title">
+    <Section id="features" tone="dark" space="tight" aria-labelledby="home-highlights-title">
       {/* No "Watch the film" link until a real MacWall film exists: it
           only scrolled back up to the hero loop. */}
       <Container width="wide" className="font-system">

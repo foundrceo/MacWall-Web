@@ -14,6 +14,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/product/icons"
 import { cn } from "@/lib/utils"
 
 import type { GlobalNavItem, GlobalNavLink } from "./global-nav.client"
+import { NavBadge } from "./nav-badge"
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -74,7 +75,8 @@ export function GlobalNavSheet({
       if (event.key === "Escape") {
         event.preventDefault()
         onClose()
-        menuButtonRef.current?.focus()
+        // No scroll: opened from the floating bar, the button is far above.
+        menuButtonRef.current?.focus({ preventScroll: true })
         return
       }
       if (event.key !== "Tab") return
@@ -216,7 +218,11 @@ export function GlobalNavSheet({
                     <ChevronRightIcon className="size-5 stroke-[1.75] text-ink-faint group-hover:text-ink-strong on-dark:text-night-faint on-dark:group-hover:text-night-ink" />
                   </button>
                 ) : (
-                  <SheetLink link={item} className={bigLink} />
+                  <SheetLink
+                    link={item}
+                    badge={item.badge}
+                    className={bigLink}
+                  />
                 )}
               </li>
             ))}
@@ -257,9 +263,11 @@ export function GlobalNavSheet({
 
 function SheetLink({
   link,
+  badge,
   className,
 }: {
   link: GlobalNavLink
+  badge?: string
   className: string
 }) {
   if (link.external) {
@@ -276,6 +284,11 @@ function SheetLink({
       className={cn(className, focusRing)}
     >
       {link.label}
+      {badge ? (
+        <NavBadge className="mr-auto ml-3 px-2.5 py-1.5 text-[13px]">
+          {badge}
+        </NavBadge>
+      ) : null}
     </Link>
   )
 }

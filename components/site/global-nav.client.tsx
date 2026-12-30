@@ -11,13 +11,14 @@ import {
 } from "react"
 
 import { ChevronDownIcon } from "@/components/product/icons"
-import { actionVariants } from "@/components/product/action"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { MacWallAppIcon } from "@/components/brand/app-icon"
-import { TrackedLink } from "@/components/analytics/tracked-link"
+import { AppleLogo } from "@/components/brand/apple-logo"
 import { cn } from "@/lib/utils"
 
 import { GlobalNavSheet } from "./global-nav-sheet.client"
+import { NavBadge } from "./nav-badge"
+import { OPEN_MENU_EVENT } from "./open-menu-event"
 
 export type GlobalNavLink = { label: string; href: string; external?: boolean }
 export type GlobalNavGroup = { title: string; links: GlobalNavLink[] }
@@ -27,6 +28,8 @@ export type GlobalNavItem = {
   href: string
   /** Flyout columns. The first one is the "Explore" column with big links. */
   groups?: GlobalNavGroup[]
+  /** Small tinted pill after the label, e.g. "Earn 35%". */
+  badge?: string
 }
 
 /** Hover intent: a pointer crossing the bar shouldn't flash a panel open. */
@@ -73,6 +76,13 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
 
   useEffect(() => clearTimer, [clearTimer])
 
+  // The floating bar's menu button opens the same sheet, wherever the page is.
+  useEffect(() => {
+    const onOpenMenu = () => setSheetOpen(true)
+    window.addEventListener(OPEN_MENU_EVENT, onOpenMenu)
+    return () => window.removeEventListener(OPEN_MENU_EVENT, onOpenMenu)
+  }, [])
+
   const hoverTo = (id: string | null) => {
     clearTimer()
     // Swapping between open panels is immediate; the first open waits a beat.
@@ -114,7 +124,9 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
   return (
     <header
       data-tone={darkTop ? "dark" : undefined}
-      className="relative z-50 h-11 font-system"
+      // The page behind is white: on a scaled display it shows as a hairline
+      // where the dark bar meets its neighbours, so the black runs 1px past.
+      className="relative z-50 h-11 font-system data-[tone=dark]:bg-night data-[tone=dark]:shadow-[0_1px_0_var(--color-night),0_-1px_0_var(--color-night)]"
     >
       {/* Dims and blurs the page behind an open flyout; pointing at it closes. */}
       <div
@@ -155,15 +167,16 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
         <div
           aria-hidden
           className={cn(
-            "absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-[1.8] transition-colors duration-300 ease-apple motion-reduce:transition-none",
+            "absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-[1.8] on-dark:backdrop-filter-none transition-colors duration-300 ease-apple motion-reduce:transition-none",
             // Over the page's white, so the dark bar is solid at rest too.
             solidBar ? "bg-paper on-dark:bg-night" : "bg-paper/80 on-dark:bg-night"
           )}
         />
 
         <div className="mx-auto box-content max-w-page px-4 md:px-[22px]">
-          <ul className="flex h-11 items-center md:justify-between">
-            <li className={cn(sheetOpen && "max-md:invisible")}>
+          <ul className="flex h-11 items-center md:gap-3 lg:gap-6">
+            {/* Equal sides, so the links sit in the true middle. */}
+            <li className={cn("md:flex-1", sheetOpen && "max-md:invisible")}>
               <Link
                 href="/"
                 prefetch={false}
@@ -173,7 +186,7 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                 }}
                 onFocus={() => closeFlyout()}
                 className={cn(
-                  "flex h-11 items-center px-2 opacity-90 transition-opacity hover:opacity-100",
+                  "flex h-11 w-fit items-center px-2 opacity-90 transition-opacity hover:opacity-100",
                   focusRing
                 )}
               >
@@ -195,16 +208,19 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
                         if (isMouse(event))
                           hoverTo(item.groups ? item.id : null)
                       }}
+                      // A link into the page it is on changes no path.
+                      onClick={() => closeFlyout()}
                       onFocus={() => {
                         if (openId && openId !== item.id) closeFlyout()
                       }}
                       className={cn(
-                        "flex h-11 items-center px-2 text-nav text-ink-strong/80 transition-colors duration-200 hover:text-ink-strong aria-[current=page]:text-ink-strong on-dark:text-night-ink/80 on-dark:hover:text-night-ink on-dark:aria-[current=page]:text-night-ink",
+                        "flex h-11 items-center gap-1.5 px-2 text-nav md:text-[13px] text-ink-strong/80 transition-colors duration-200 hover:text-ink-strong aria-[current=page]:text-ink-strong on-dark:text-night-ink/80 on-dark:hover:text-night-ink on-dark:aria-[current=page]:text-night-ink",
                         isOpen && "text-ink-strong on-dark:text-night-ink",
                         focusRing
                       )}
                     >
                       {item.label}
+                      {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
                     </Link>
                     {item.groups ? (
                       <button
@@ -244,39 +260,24 @@ export function GlobalNavBar({ items }: { items: GlobalNavItem[] }) {
               )
             })}
 
-            <li
-              className={cn("max-md:ml-auto", sheetOpen && "max-md:invisible")}
-            >
-              <GetMacWall
-                location="global_nav"
-                variant="link"
-                size="sm"
-                className="h-11 px-2 text-nav text-ink-strong/80 hover:text-ink-strong hover:no-underline on-dark:text-night-ink/80 on-dark:hover:text-night-ink"
-              >
-                {/* A word, not an icon (owner, 2026-12-09). */}
-                Download
-              </GetMacWall>
-            </li>
-
-            {/* Buy Pro straight to checkout (owner, 2026-12-09). */}
+            {/* Download is the one button here; buying lives on the page and
+                in Pricing (owner, 2026-12-30). */}
             <li
               className={cn(
-                "flex items-center",
+                "flex items-center max-md:ml-auto md:flex-1 md:justify-end",
                 sheetOpen && "max-md:invisible"
               )}
             >
-              <TrackedLink
-                href="/api/checkout/create-session?offer=permanent"
-                eventName="pricing_click"
-                metadata={{ location: "global_nav_buy" }}
-                external
-                className={cn(
-                  actionVariants({ variant: "primary", size: "sm" }),
-                  "ml-1 md:ml-2"
-                )}
+              {/* The ::after makes the whole bar height tappable. */}
+              <GetMacWall
+                location="global_nav"
+                variant="solid"
+                size="sm"
+                className="relative ml-1 h-8 px-3.5 text-[13px] after:absolute after:inset-x-0 after:-inset-y-1.5 md:ml-2"
               >
-                Buy Pro
-              </TrackedLink>
+                <AppleLogo className="h-3.5 shrink-0 -translate-y-px" />
+                Download
+              </GetMacWall>
             </li>
 
             <li className="md:hidden">

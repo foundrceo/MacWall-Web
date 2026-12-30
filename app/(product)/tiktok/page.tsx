@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { ProductNav } from "@/components/site/product-nav.client"
+import { ProductNav } from "@/components/site/product-nav"
 import { Ribbon } from "@/components/site/ribbon"
 import { macwall, macwallLockScreenMacOSVersion } from "@/lib/macwall-site"
 import { formatPriceCents, proPriceFor } from "@/lib/pricing/sale-aware-price"
@@ -68,6 +68,7 @@ export default function TikTokLandingPage() {
         restBefore="for"
         tryLocation="tiktok_landing"
         buyLocation="tiktok_landing"
+        checkoutLocation="tiktok_landing"
       />
       <LandingSections />
     </>

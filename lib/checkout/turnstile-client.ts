@@ -63,8 +63,9 @@ export async function solveTurnstile(siteKey: string): Promise<string | null> {
     overlay.setAttribute("aria-modal", "true")
     overlay.setAttribute("aria-label", "Confirm you're not a robot")
     overlay.tabIndex = -1
+    // pointer-events: an open license popup turns them off on <body>.
     overlay.style.cssText =
-      "outline:none;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px"
+      "pointer-events:auto;outline:none;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px"
     const card = document.createElement("div")
     card.style.cssText =
       "background:#fff;color:#1d1d1f;border-radius:14px;padding:20px;max-width:360px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);font:15px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center"

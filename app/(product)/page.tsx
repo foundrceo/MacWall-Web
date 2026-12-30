@@ -20,7 +20,7 @@ import {
 } from "@/lib/site-url"
 import type { Metadata } from "next"
 
-import { ProductNav } from "@/components/site/product-nav.client"
+import { ProductNav } from "@/components/site/product-nav"
 import { Ribbon } from "@/components/site/ribbon"
 
 import { Hero } from "./_components/home/hero"

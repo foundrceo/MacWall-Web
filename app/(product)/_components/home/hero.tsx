@@ -1,7 +1,6 @@
 import {
   Clock01Icon,
   CloudDownloadIcon,
-  CreditCardIcon,
   GridViewIcon,
   Infinity01Icon,
 } from "@hugeicons/core-free-icons"
@@ -10,6 +9,7 @@ import type { ReactNode } from "react"
 
 import { AppleLogo } from "@/components/brand/apple-logo"
 import { Film } from "@/components/product/film.client"
+import { GetLicenseButton } from "@/components/product/get-license.client"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { FloatingBuyPill } from "@/components/product/floating-buy-pill.client"
 import { Container, Section } from "@/components/product/layout"
@@ -71,6 +71,8 @@ export type HeroCopy = {
   /** Analytics locations for the two buttons. */
   tryLocation?: string
   buyLocation?: string
+  /** Analytics location for Get Pro inside the license popup. */
+  checkoutLocation?: string
 }
 
 export function Hero({
@@ -80,6 +82,7 @@ export function Hero({
   lede,
   tryLocation = "home_hero",
   buyLocation = "home_hero_buy",
+  checkoutLocation = "hero_pro_modal",
 }: HeroCopy = {}) {
   return (
     <Section
@@ -129,30 +132,29 @@ export function Hero({
 
           <div
             id="hero-cta"
-            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
             <GetMacWall
               location={tryLocation}
+              variant="solid"
               size="lg"
               sendLabel="Send to my Mac"
-              className="group/cta min-w-[11rem] max-sm:w-64 md:h-12 md:px-8"
+              className="h-12 min-w-[11rem] gap-2 px-7 max-sm:w-64"
             >
-              <HeroLabel icon={<AppleLogo className="h-5 w-auto" />}>
-                Try it free
-              </HeroLabel>
+              {/* The leaf adds height on top, so the fruit centres 1px up. */}
+              <AppleLogo className="h-[18px] shrink-0 -translate-y-px" />
+              Download
             </GetMacWall>
-            <PricingAction
-              href={licenseOfferCheckoutPath("permanent")}
+            {/* The popup first, then Stripe (owner, 2026-12-31). */}
+            <GetLicenseButton
               location={buyLocation}
+              checkoutLocation={checkoutLocation}
+              variant="quiet"
               size="lg"
-              className="group/cta min-w-[11rem] bg-night-ink text-action hover:bg-paper active:bg-night-ink max-sm:w-64 md:h-12 md:px-8"
-            >
-              <HeroLabel icon={<HugeiconsIcon icon={CreditCardIcon} size={24} strokeWidth={1.8} />}>
-                Buy · <Price offer="permanent" strike={false} />, once
-              </HeroLabel>
-            </PricingAction>
+              className="h-12 min-w-[11rem] px-7 max-sm:w-64"
+            />
           </div>
-          <p className="mt-5 text-[14px] leading-[1.43] tracking-[-0.016em] text-balance text-night-faint">
+          <p className="mt-3.5 text-[12px] leading-[1.4] tracking-[-0.01em] text-balance text-night-faint">
             Free {macwallTrial.hours}-hour trial
             {!macwallTrial.requiresCard && " · No card required"}
             <span className="block sm:inline">
@@ -200,23 +202,6 @@ export function Hero({
         </FloatingBuyPill>
       </Container>
     </Section>
-  )
-}
-
-/** Keep the accessible label and pill width while swapping the visible content. */
-function HeroLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <span className="relative">
-      <span className="transition-opacity duration-200 ease-apple group-hover/cta:opacity-0 group-focus-visible/cta:opacity-0 group-active/cta:opacity-0 motion-reduce:transition-none">
-        {children}
-      </span>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200 ease-apple group-hover/cta:opacity-100 group-focus-visible/cta:opacity-100 group-active/cta:opacity-100 motion-reduce:transition-none"
-      >
-        {icon}
-      </span>
-    </span>
   )
 }
 
