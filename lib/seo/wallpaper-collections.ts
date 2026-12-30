@@ -518,7 +518,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     category: "Others",
     faq: {
       question: "Are Ronaldo wallpapers free on MacWall?",
-      answer: `MacWall starts with a free 24-hour trial of the full catalog. After that, the full catalog, including every Ronaldo loop, stays unlocked with a one-time Pro license, with no subscription.`,
+      answer: `MacWall starts with a free 3-day trial of the full catalog. After that, the full catalog, including every Ronaldo loop, stays unlocked with a one-time Pro license, with no subscription.`,
     },
     related: ["football", "f1", "supercars", "bmw"],
   }),

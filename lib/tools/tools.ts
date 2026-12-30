@@ -214,7 +214,7 @@ const resizer: ToolPage = {
     },
     {
       question: "Can I make a live wallpaper with this?",
-      answer: `This tool makes still images. For moving wallpapers, ${macwall.name} plays video loops behind your windows. It is a paid Mac app with a 24-hour trial, and you can import your own clips during the trial or with Pro.`,
+      answer: `This tool makes still images. For moving wallpapers, ${macwall.name} plays video loops behind your windows. It is a paid Mac app with a 3-day trial, and you can import your own clips during the trial or with Pro.`,
     },
   ],
   sections: [],
@@ -468,7 +468,7 @@ const gifToVideo: ToolPage = {
     },
     {
       question: `Is importing a video into ${macwall.name} free?`,
-      answer: `This converter is free. ${macwall.name} is a paid app with a 24-hour trial, and you can import your own clips during the trial or with Pro.`,
+      answer: `This converter is free. ${macwall.name} is a paid app with a 3-day trial, and you can import your own clips during the trial or with Pro.`,
     },
     {
       question: "Can I use the MP4 in another app?",
@@ -660,7 +660,7 @@ const notchHider: ToolPage = {
     },
     {
       question: "Can I use the notch instead of hiding it?",
-      answer: `Yes. ${macwall.name} has a Notch Hub that puts music controls and small tools there. It's part of the paid app, with a 24-hour trial.`,
+      answer: `Yes. ${macwall.name} has a Notch Hub that puts music controls and small tools there. It's part of the paid app, with a 3-day trial.`,
     },
   ],
   sections: [],
@@ -744,7 +744,7 @@ const collageMaker: ToolPage = {
     },
     {
       question: "Can I make a moving collage?",
-      answer: `No, this makes a still picture. ${macwall.name} plays live wallpapers. It's a paid app with a 24-hour trial.`,
+      answer: `No, this makes a still picture. ${macwall.name} plays live wallpapers. It's a paid app with a 3-day trial.`,
     },
   ],
   sections: [],

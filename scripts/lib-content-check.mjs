@@ -695,7 +695,7 @@ const HONEST_FREE = [
   /\bfree\b(?:(?!\b(?:after|when|once)\b)[^.;]){0,40}\btrial\b/gi,
   /\btrial\b (?:is|are)\b[^.;,]{0,15}\bfree\b/gi,
   /\btry\b[^.;]{0,25}\bfree\b/gi,
-  /\bfree (?:to try )?for (?:the first )?(?:24|twenty-four) hours\b/gi,
+  /\bfree (?:to try )?for (?:the first )?(?:(?:24|twenty-four) hours|(?:3|three) days)\b/gi,
   /\bneither free\b/gi,
   /\bfree (?:24|day|for a day)\b[- ]?h?(?:ours?)?/gi,
   /\bfree (?:app |macwall )?updates?\b/gi,
@@ -738,7 +738,7 @@ const FREE_WALLPAPERS = [
 ]
 const FREE_DOWNLOAD =
   /\bfree downloads?\b|\bdownload MacWall (?:now |today )?(?:for )?free\b/i
-const SAYS_TRIAL = /\btrial\b|\b(?:24|twenty-four)[- ]hours?\b/i
+const SAYS_TRIAL = /\btrial\b|\b(?:24|twenty-four)[- ]hours?\b|\b(?:3|three)[- ]days?\b/i
 const SAYS_PAID = /\bPro\b|\bpaid\b|\bpay\b|\$\d/
 /** Words that make unnamed copy ours: "our wallpapers", "we offer". */
 const OURS =

@@ -101,7 +101,7 @@ const LIFECYCLE_META: Record<LifecycleEmailId, LifecycleMeta> = {
   trial_ended: {
     group: "automatic",
     label: "Trial 1: trial ended",
-    description: "When the 24-hour trial ends without a purchase. No discount.",
+    description: "When the 3-day trial ends without a purchase. No discount.",
     trigger: "process-trial-ended-emails cron, at trial end",
     edgeFunction: "process-trial-ended-emails",
   },

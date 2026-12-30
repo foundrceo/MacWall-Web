@@ -823,7 +823,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "Are music and lyrics included in the trial?",
-        answer: `Yes. The ${macwallTrial.hours}-hour trial opens music, lyrics and Edge Glow. After it, they need Pro.`,
+        answer: `Yes. The ${macwallTrial.days}-day trial opens music, lyrics and Edge Glow. After it, they need Pro.`,
       },
     ],
   }),

@@ -145,8 +145,8 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `Is ${name} free?`,
       navLabel: `Is ${name} free?`,
       title: `Is ${name} Free? Free Trial and One-Time Price`,
-      description: `No. ${name} has a free ${macwallTrial.hours}-hour trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
-      answer: `No. ${name} is a paid app with a free ${macwallTrial.hours}-hour trial. The trial needs an email address and no card. Afterward the whole app, synced lyrics and Notch Hub included, needs Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
+      description: `No. ${name} has a free ${macwallTrial.days}-day trial on every Mac, then Pro is a one-time payment for ${minMacs} Macs or more. There is no subscription.`,
+      answer: `No. ${name} is a paid app with a free ${macwallTrial.days}-day trial. The trial needs an email address and no card. Afterward the whole app, synced lyrics and Notch Hub included, needs Pro, a one-time purchase for ${minMacs} or more Macs. ${proCostSentence(pro)}`,
       details: [
         { type: "h2", text: "What the free trial covers" },
         {
@@ -155,7 +155,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         },
         {
           type: "p",
-          text: `When the ${macwallTrial.hours} hours are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Pro covers the whole app, synced lyrics and the Notch Hub included.`,
+          text: `When the ${macwallTrial.days} days are up, ${name} stops the desktop and Lock Screen wallpapers until you activate Pro. Nothing is charged. Pro covers the whole app, synced lyrics and the Notch Hub included.`,
         },
         { type: "h2", text: "What Pro costs" },
         {
@@ -444,7 +444,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       navLabel: "Live Lock Screen",
       title: "Live Lock Screen Wallpaper on Mac: Tahoe and 27",
       description: `Yes, on macOS 26 Tahoe and macOS 27. ${name} plays your wallpaper on the Lock Screen and as the screen saver, with Pro or during the free trial.`,
-      answer: `Yes, on macOS 26 Tahoe and macOS 27 Golden Gate. ${name} plays a moving wallpaper on the Lock Screen and as the screen saver, with Pro or during the free ${macwallTrial.hours}-hour trial. On macOS 15 Sequoia only the desktop moves and the Lock Screen shows a still. Without an app, macOS animates only Apple's own aerials there.`,
+      answer: `Yes, on macOS 26 Tahoe and macOS 27 Golden Gate. ${name} plays a moving wallpaper on the Lock Screen and as the screen saver, with Pro or during the free ${macwallTrial.days}-day trial. On macOS 15 Sequoia only the desktop moves and the Lock Screen shows a still. Without an app, macOS animates only Apple's own aerials there.`,
       details: [
         { type: "h2", text: "How it works in each playback mode" },
         {

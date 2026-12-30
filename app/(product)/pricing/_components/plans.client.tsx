@@ -440,7 +440,7 @@ export function PricingPlans() {
             size="text"
             className="text-[14px] tracking-[-0.016em]"
           >
-            Try it free for {macwallTrial.hours} hours
+            Try it free for {macwallTrial.days} days
           </GetMacWall>
           , no card.
         </p>

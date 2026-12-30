@@ -24,7 +24,7 @@ import { PricingAction } from "./tracked-action"
  *   pricing          { label?, href? } for the link (default "See pricing",
  *                    /pricing); false hides it
  *   note             replaces the requirements line; null hides it. Default:
- *                    "Free for 24 hours. Requires macOS 15 or later."
+ *                    "Free for 3 days. Requires macOS 15 or later."
  *   id               heading id (default "cta-title")
  *   backdrop         optional layer behind the content (the closing CTA's
  *                    AsciiWake); the words carry `data-wake-clear` so it
@@ -63,7 +63,7 @@ export function CtaBand({
   const dark = tone === "dark"
   const requirements =
     note === undefined
-      ? `Free for ${macwallTrial.hours} hours. Requires ${macwallMinimumMacOSVersion} or later.`
+      ? `Free for ${macwallTrial.days} days. Requires ${macwallMinimumMacOSVersion} or later.`
       : note
   return (
     <Section

@@ -137,7 +137,7 @@ export default async function DownloadPage() {
             </Action>
           </div>
           <p className="mt-6 text-fine text-ink-soft md:text-[14px] md:leading-[1.43] md:tracking-[-0.016em]">
-            Free for {macwallTrial.hours} hours. Requires{" "}
+            Free for {macwallTrial.days} days. Requires{" "}
             {macwallMinimumMacOSVersion} or later. Released{" "}
             {release.dateLabel}.
           </p>

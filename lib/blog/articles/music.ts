@@ -47,7 +47,7 @@ export const musicArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work during the free 24-hour trial and with Pro. Not every song has synced lyrics, and a song playing in a browser may not find a match. These steps use MacWall 4.3 or later.`,
+        text: `[MacWall](/download) runs on ${macwallMinimumMacOSVersion} or later. Synced lyrics work during the free 3-day trial and with Pro. Not every song has synced lyrics, and a song playing in a browser may not find a match. These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "How to see lyrics inside the player" },
       {

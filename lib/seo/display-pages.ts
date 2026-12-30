@@ -689,7 +689,7 @@ function howToSet(where: string): ContentBlock[] {
     {
       type: "ol",
       items: [
-        `[Download ${macwall.name}](/download) for ${macwallMinimumMacOSVersion} or later. Every Mac gets one free 24-hour trial of the full catalog.`,
+        `[Download ${macwall.name}](/download) for ${macwallMinimumMacOSVersion} or later. Every Mac gets one free 3-day trial of the full catalog.`,
         "Open a wallpaper above and choose **Set on Mac**, or find it by name in the app.",
         "Pick the display. On a Mac with several screens, each one can play its own loop.",
         `On ${macwallLockScreenMacOSVersion} or later, the same loop can also play on the Lock Screen and as the screen saver, with Pro or during the trial.`,

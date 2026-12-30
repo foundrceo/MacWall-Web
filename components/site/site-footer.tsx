@@ -115,7 +115,7 @@ const directory: FooterGroup[][] = [
       title: "Pricing and licenses",
       links: [
         { label: "Pricing", href: "/pricing" },
-        { label: `Free ${macwallTrial.hours}-hour trial`, href: "/download" },
+        { label: `Free ${macwallTrial.days}-day trial`, href: "/download" },
         {
           label: "License and activation",
           href: "/docs/license-and-activation",

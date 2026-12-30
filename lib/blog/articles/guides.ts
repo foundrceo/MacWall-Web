@@ -620,7 +620,7 @@ export const guideArticles: BlogArticleInput[] = [
     title: "Free Live and Animated Wallpaper for Mac: Options",
     headline: "Free Live and Animated Wallpapers for Mac",
     description:
-      "Free live wallpaper on a Mac: what macOS includes, which apps are free, and which add a watermark or limits. MacWall is paid after a 24-hour trial.",
+      "Free live wallpaper on a Mac: what macOS includes, which apps are free, and which add a watermark or limits. MacWall is paid after a 3-day trial.",
     excerpt:
       "Apple's aerials and Dynamic Wallpapers, free live wallpaper apps and their catches, and an honest note on MacWall, which is paid after a trial.",
     category: "guides",
@@ -636,7 +636,7 @@ export const guideArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**Yes, you can get an animated wallpaper on a Mac for free.** macOS includes aerials that animate as you lock or unlock and Dynamic Wallpapers that change with the time of day. For video that keeps playing on the desktop, the free options are apps such as Wallnetic, Muro and Wallspace's free plan. Backdrop and iWallpaper are free to try with a watermark, and Plash shows a web page as your wallpaper. MacWall, which publishes this blog, is not free: it has a free 24-hour trial, then Pro is a one-time purchase.",
+        text: "**Yes, you can get an animated wallpaper on a Mac for free.** macOS includes aerials that animate as you lock or unlock and Dynamic Wallpapers that change with the time of day. For video that keeps playing on the desktop, the free options are apps such as Wallnetic, Muro and Wallspace's free plan. Backdrop and iWallpaper are free to try with a watermark, and Plash shows a web page as your wallpaper. MacWall, which publishes this blog, is not free: it has a free 3-day trial, then Pro is a one-time purchase.",
       },
       {
         type: "p",
@@ -724,7 +724,7 @@ export const guideArticles: BlogArticleInput[] = [
           "**A desktop that changes through the day**: a Dynamic Wallpaper, or make your own with Dynamic Wallpaper Club.",
           "**A web page or dashboard as the wallpaper**: Plash.",
           "**Video on the desktop at no cost**: try a free app and check its limits against the list above.",
-          "**A large 4K catalog, your own clips and a moving Lock Screen**: try MacWall free for 24 hours and decide.",
+          "**A large 4K catalog, your own clips and a moving Lock Screen**: try MacWall free for 3 days and decide.",
         ],
       },
       { type: "h2", text: "Sources" },
@@ -748,7 +748,7 @@ export const guideArticles: BlogArticleInput[] = [
     faq: [
       {
         question: "Is MacWall free?",
-        answer: `Setting live wallpapers is free during the 24-hour trial. Afterward the whole app, synced lyrics and Notch Hub included, requires a one-time Pro purchase. You can browse every wallpaper on this website for free.`,
+        answer: `Setting live wallpapers is free during the 3-day trial. Afterward the whole app, synced lyrics and Notch Hub included, requires a one-time Pro purchase. You can browse every wallpaper on this website for free.`,
       },
       {
         question: "Can I get a live wallpaper on Mac for free?",
@@ -1280,7 +1280,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Apple’s Wallpaper settings use one picture for both. MacWall can set a separate one on macOS 26 or later, with Pro or the 24-hour trial. Set your desktop first. Open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**. This works in both playback modes on Apple silicon; an Intel Mac needs System Wallpaper. With System Wallpaper, skipping the first step can put the same clip on both screens.",
+        text: "Apple’s Wallpaper settings use one picture for both. MacWall can set a separate one on macOS 26 or later, with Pro or the 3-day trial. Set your desktop first. Open a second wallpaper, click the arrow beside **Set Wallpaper** and choose **Lock Screen Only**. This works in both playback modes on Apple silicon; an Intel Mac needs System Wallpaper. With System Wallpaper, skipping the first step can put the same clip on both screens.",
       },
       { type: "h2", text: "Change the clock on the Lock Screen" },
       {
@@ -1605,7 +1605,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         question: "Can a Mac Lock Screen or screen saver play a video?",
-        answer: `Apple's aerials animate as you lock or unlock. For your own video or a looping wallpaper on the Lock Screen and as the screen saver, use MacWall Pro (or its free 24-hour trial) on ${macwallLockScreenMacOSVersion} or later. On macOS 15 Sequoia, MacWall's Lock Screen shows a still from your wallpaper while the desktop keeps playing.`,
+        answer: `Apple's aerials animate as you lock or unlock. For your own video or a looping wallpaper on the Lock Screen and as the screen saver, use MacWall Pro (or its free 3-day trial) on ${macwallLockScreenMacOSVersion} or later. On macOS 15 Sequoia, MacWall's Lock Screen shows a still from your wallpaper while the desktop keeps playing.`,
       },
       {
         question:

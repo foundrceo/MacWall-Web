@@ -288,7 +288,7 @@ export const desktopArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "For what the app does as a whole, see [MacWall as a Mac screensaver app](/screen-saver-mac). Apple's own screen saver options are in the [Lock Screen and screen saver guide](/blog/how-to-change-lock-screen-on-mac#screen-saver). If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 24-hour trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
+        text: "For what the app does as a whole, see [MacWall as a Mac screensaver app](/screen-saver-mac). Apple's own screen saver options are in the [Lock Screen and screen saver guide](/blog/how-to-change-lock-screen-on-mac#screen-saver). If you only want a moving landscape, you can choose an Apple aerial in **System Settings → Wallpaper → Screen Saver**. Choose **Custom** if you see that option and browse the categories. For your own camera footage, the MacWall method below needs the free 3-day trial or Pro. Check [which macOS versions support video](/blog/wallpaper-macos-compatibility) before importing a large file.",
       },
       { type: "h2", text: "Choose what moves while you work" },
       {
@@ -891,7 +891,7 @@ export const desktopArticles: BlogArticleInput[] = [
           ],
         ],
         caption:
-          "MacWall, including wallpaper playback, synced lyrics and the Notch Hub, also requires the 24-hour trial or Pro.",
+          "MacWall, including wallpaper playback, synced lyrics and the Notch Hub, also requires the 3-day trial or Pro.",
       },
       {
         type: "p",

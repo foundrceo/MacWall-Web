@@ -26,7 +26,7 @@ const appPlayback = macwallPlaybackModes.app
  * Kept free of the page registry so it can be unit tested on its own.
  */
 export function llmsTxtSummary(now: number = Date.now()): string {
-  return `${macwall.name} is a native macOS app for live video wallpapers on the desktop, Lock Screen and screen saver. Choose from ${macwallCatalog.liveCountLabel} loops, most in 4K, or import your own ${macwallImportFormatsLabel} videos. ${macwallSupportedMacOS.summary} ${systemPlayback.setting} (${systemPlayback.marketing}, ${systemPlayback.minimumMacOS}+) keeps playing after you quit the app. In this mode ${systemPlayback.cpu}. ${appPlayback.setting} (${appPlayback.marketing}, ${appPlayback.minimumMacOS}+) needs MacWall open for desktop playback. Both modes allow a separate Lock Screen video on macOS 26 or later; on Intel Macs, Lock Screen video needs ${systemPlayback.setting}. ${macwallDepthEffect.summary} ${macwallBatteryPolicy.summary} ${macwall.name} is a paid app with a free 24-hour trial. ${macwallTrial.summary} ${licenseSummarySentence(now)} No subscription. ${CURRENCY_NOTE} MacWall is independent of Apple, Wallpaper Engine and the similarly named macwall.skin app.`
+  return `${macwall.name} is a native macOS app for live video wallpapers on the desktop, Lock Screen and screen saver. Choose from ${macwallCatalog.liveCountLabel} loops, most in 4K, or import your own ${macwallImportFormatsLabel} videos. ${macwallSupportedMacOS.summary} ${systemPlayback.setting} (${systemPlayback.marketing}, ${systemPlayback.minimumMacOS}+) keeps playing after you quit the app. In this mode ${systemPlayback.cpu}. ${appPlayback.setting} (${appPlayback.marketing}, ${appPlayback.minimumMacOS}+) needs MacWall open for desktop playback. Both modes allow a separate Lock Screen video on macOS 26 or later; on Intel Macs, Lock Screen video needs ${systemPlayback.setting}. ${macwallDepthEffect.summary} ${macwallBatteryPolicy.summary} ${macwall.name} is a paid app with a free 3-day trial. ${macwallTrial.summary} ${licenseSummarySentence(now)} No subscription. ${CURRENCY_NOTE} MacWall is independent of Apple, Wallpaper Engine and the similarly named macwall.skin app.`
 }
 
 /** Lines under the summary: who publishes it, when facts were reviewed, and any live sale. */
@@ -55,5 +55,5 @@ export function llmsTxtHeader(
   ].join("\n\n")
 }
 
-/** "38,000+ downloads (installer downloads from macwall.app, as of …)". */
+/** "63,000+ downloads (installer downloads from macwall.app, as of …)". */
 export const llmsTxtUsageFigure = `“${macwallSocialProof.downloadsLine}” (installer downloads from macwall.app, as of ${macwallSocialProof.verifiedOnIso}); it counts downloads, not users`

@@ -3,7 +3,7 @@ import {
   Key01Icon,
   LaptopIcon,
   MoneyReceiveCircleIcon,
-  TwentyFourHoursClockIcon,
+  Calendar03Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
@@ -74,24 +74,24 @@ const INCENTIVES: readonly Incentive[] = [
     eyebrow: "Free trial",
     title: (
       <>
-        Try it <Key>free for {macwallTrial.hours} hours</Key>.
+        Try it <Key>free for {macwallTrial.days} days</Key>.
       </>
     ),
-    icon: TwentyFourHoursClockIcon,
+    icon: Calendar03Icon,
     accent: "violet",
-    detailTitle: "A full day with every live wallpaper.",
+    detailTitle: "Three full days with every live wallpaper.",
     detail: (
       <>
         <p>
-          Every Mac gets one free {macwallTrial.hours}-hour trial. It covers{" "}
+          Every Mac gets one free {macwallTrial.days}-day trial. It covers{" "}
           <Strong>{macwallTrial.includesLabel}</Strong>, so you can set any of
           the {macwallCatalog.liveCountLabel} live wallpapers and live with it
-          for a day.
+          for three days.
         </p>
         <p>
           <Strong>Start it with your email address.</Strong> There is no card to
           enter and nothing to cancel. Starting it needs an internet
-          connection. When the day is over you can keep browsing the catalog.
+          connection. When the three days are over you can keep browsing the catalog.
           Setting wallpapers and importing your own files then require Pro.
         </p>
         <p>

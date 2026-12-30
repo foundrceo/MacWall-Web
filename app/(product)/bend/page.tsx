@@ -43,7 +43,7 @@ const BEND_FAQ: readonly ContentFaq[] = [
   },
   {
     question: "What does Bend cost?",
-    answer: `It is part of MacWall. You can try it during the ${macwallTrial.hours}-hour trial; after that it needs MacWall Pro, which you pay for once. The pricing page shows today's price.`,
+    answer: `It is part of MacWall. You can try it during the ${macwallTrial.days}-day trial; after that it needs MacWall Pro, which you pay for once. The pricing page shows today's price.`,
   },
   {
     question: "Does Bend record my screen?",

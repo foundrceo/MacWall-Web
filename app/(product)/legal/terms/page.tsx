@@ -230,7 +230,7 @@ export default function LegalTermsPage() {
 
         <LegalSection id="free-trial" title="Free Trial">
           <p>
-            New installs of the App include a free 24-hour Pro trial, once per
+            New installs of the App include a free 3-day Pro trial, once per
             Mac. We recognize the Mac by a one-way hash of its hardware
             identifier, so reinstalling the App doesn&apos;t start another
             trial. The trial is free: no payment details are collected for it

@@ -154,7 +154,7 @@ export function useSendToMacSheet({
             className="mx-auto mt-2 max-w-[30ch] text-[15px] leading-[1.4] tracking-[-0.016em] text-pretty text-ink-soft"
           >
             We&rsquo;ll email you the download link. Open it on your Mac to
-            install. Free for {macwallTrial.hours} hours.
+            install. Free for {macwallTrial.days} days.
           </p>
           <SendToMacForm {...form} location={location} className="mt-6" />
         </div>

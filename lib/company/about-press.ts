@@ -46,7 +46,7 @@ const appPlayback = macwallPlaybackModes.app
 
 /** One-paragraph description for articles, listings and directories. */
 export function macwallBoilerplate(now: number = Date.now()): string {
-  return `${macwall.name} is a native macOS app that plays live video wallpapers on the desktop, and on the Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later. It has a curated catalog of ${macwallCatalog.liveCountLabel} loops, most in 4K, plays your own videos, and decodes video in hardware. It also includes synced lyrics for the music you play and the Notch Hub. ${macwall.name} runs on ${macwallSupportedMacOS.label}. Every Mac gets a free 24-hour trial; Pro is a one-time ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, and one license can cover up to ${MAX_LICENSE_MACS} Macs, with no subscription. ${macwall.name} is made by ${macwall.legalCompanyName} and available at macwall.app.`
+  return `${macwall.name} is a native macOS app that plays live video wallpapers on the desktop, and on the Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later. It has a curated catalog of ${macwallCatalog.liveCountLabel} loops, most in 4K, plays your own videos, and decodes video in hardware. It also includes synced lyrics for the music you play and the Notch Hub. ${macwall.name} runs on ${macwallSupportedMacOS.label}. Every Mac gets a free 3-day trial; Pro is a one-time ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, and one license can cover up to ${MAX_LICENSE_MACS} Macs, with no subscription. ${macwall.name} is made by ${macwall.legalCompanyName} and available at macwall.app.`
 }
 
 export const ABOUT_TITLE = "About MacWall: Who Makes the Live Wallpaper App"
@@ -114,7 +114,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
           ["Lock Screen video", `${macwallLockScreenMacOSVersion} or later`],
           [
             "Price",
-            `Free 24-hour trial; Pro ${proPriceText("default", now)} one time for ${MACS_PER_KEY} Macs; one license covers ${MACS_PER_KEY} to ${MAX_LICENSE_MACS} Macs`,
+            `Free 3-day trial; Pro ${proPriceText("default", now)} one time for ${MACS_PER_KEY} Macs; one license covers ${MACS_PER_KEY} to ${MAX_LICENSE_MACS} Macs`,
           ],
           ["Subscription", "None"],
           [

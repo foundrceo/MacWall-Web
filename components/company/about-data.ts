@@ -99,7 +99,7 @@ export function getAboutData(now: number = Date.now()) {
         caption: `installer downloads from macwall.app, as of ${macwallSocialProof.verifiedOnIso}. Not users.`,
       },
       {
-        value: `${macwallTrial.hours} hours`,
+        value: `${macwallTrial.days} days`,
         caption: "free trial on every Mac, then a one-time Pro license",
       },
     ],

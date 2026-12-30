@@ -163,7 +163,7 @@ export function markdownPathFor(path: string): string {
   return `${path}.md`
 }
 
-const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for 4K live video wallpapers on the desktop, a Live Lock Screen and screen saver, synced lyrics and the Notch Hub, with a free ${macwallTrial.hours}-hour trial and a one-time Pro license.`
+const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for 4K live video wallpapers on the desktop, a Live Lock Screen and screen saver, synced lyrics and the Notch Hub, with a free ${macwallTrial.days}-day trial and a one-time Pro license.`
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -276,7 +276,7 @@ function homeMarkdownPage(now: number): SeoContentPage {
 }
 
 const PRICING_TITLE = `${macwall.name} Pricing`
-const PRICING_SUMMARY = `Free ${macwallTrial.hours}-hour trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the current sale and refund terms. No subscription.`
+const PRICING_SUMMARY = `Free ${macwallTrial.days}-day trial and one Pro license, paid once, for any number of Macs from ${LICENSE_MIN_MACS} to ${LICENSE_MAX_MACS}, with the current sale and refund terms. No subscription.`
 
 /**
  * The /pricing twin, built from the copy the HTML page uses

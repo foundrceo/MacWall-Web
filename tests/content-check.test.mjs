@@ -359,9 +359,9 @@ test("no paid part of MacWall is called free", () => {
   ])
     assert.equal(blocks(free(wrong)), 1, wrong)
   for (const fine of [
-    "MacWall starts with a free 24-hour trial.",
-    "MacWall is free to try for 24 hours, then needs Pro.",
-    "The download and the 24-hour trial are free.",
+    "MacWall starts with a free 3-day trial.",
+    "MacWall is free to try for 3 days, then needs Pro.",
+    "The download and the 3-day trial are free.",
     "MacWall is not free.",
     "Every MacWall update is included and updates are free.",
     "MacWall is free to download.",
@@ -370,13 +370,13 @@ test("no paid part of MacWall is called free", () => {
     "MacWall is not a free app.",
     "MacWall has no free plan.",
     "MacWall is a paid app with a free trial.",
-    "MacWall has a free 24-hour trial version.",
+    "MacWall has a free 3-day trial version.",
     "MacWall's free tools resize a picture.",
     "Plash is a free app; MacWall is paid.",
     "MacWall has no free wallpapers.",
     "MacWall is paid; Plash comes with free live wallpapers.",
     "Plash is a free download, unlike MacWall.",
-    "MacWall is a free download with a 24-hour trial, then $12.99 once.",
+    "MacWall is a free download with a 3-day trial, then $12.99 once.",
     "MacWall is a free download; setting wallpapers needs Pro after the trial.",
     "Download free wallpapers from Apple's website.",
     "Its store listing mentions 8 free wallpapers.",

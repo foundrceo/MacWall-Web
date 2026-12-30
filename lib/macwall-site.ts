@@ -1,4 +1,6 @@
 import currentRelease from "@/lib/release/current-release.json" with { type: "json" }
+import downloads from "@/lib/social-proof/downloads.json" with { type: "json" }
+import { downloadsLabel } from "@/lib/social-proof/downloads-label"
 
 /** Mirrors public brand strings from MacWall macOS app (`AppBrand` in Theme.swift). */
 
@@ -183,18 +185,19 @@ const TRIAL_INCLUDES = [
 ] as const
 
 export const macwallTrial = {
-  hours: 24,
-  name: "free 24-hour trial",
+  /** Set by TRIAL_SECONDS in the macwall-license-verify function. */
+  days: 3,
+  name: "free 3-day trial",
   includes: TRIAL_INCLUDES,
   includesLabel: listPhrase(TRIAL_INCLUDES),
   excludes: ["public submissions from the Mac app"],
   requiresEmail: true,
   requiresCard: false,
   oncePerMac: true,
-  short: "Try the catalog and private imports free for 24 hours",
-  summary: `Each Mac gets one free 24-hour trial covering ${listPhrase(TRIAL_INCLUDES)}. You need an email address and an internet connection to start. No card is required. Submitting wallpapers to the public catalog from the Mac app requires Pro.`,
+  short: "Try the catalog and private imports free for 3 days",
+  summary: `Each Mac gets one free 3-day trial covering ${listPhrase(TRIAL_INCLUDES)}. You need an email address and an internet connection to start. No card is required. Submitting wallpapers to the public catalog from the Mac app requires Pro.`,
   imports:
-    "Private imports are included in the free 24-hour trial. After the trial, importing your own files requires Pro.",
+    "Private imports are included in the free 3-day trial. After the trial, importing your own files requires Pro.",
 } as const
 
 // AutoChangeService.swift and AutoChangeMode.swift in the Mac app.
@@ -295,29 +298,29 @@ export const macwallPermissions = {
 /**
  * Catalog count used by every page, meta description, FAQ and llms.txt line.
  * A fixed label, not computed from the live catalog. The founder set it to
- * "1,100+" on 2026-12-12 (API total 1,198, 1,103 wallpaper pages in the
- * sitemap), matching the app. The seo-check catalog-claim check fails if the API
- * total or the sitemap's wallpaper pages drop below it, for example if
- * unreviewed imports are hidden.
+ * "1,500+" on 2026-12-31 (API total 1,457, 1,280 wallpaper pages in the
+ * sitemap). The seo-check catalog-claim check fails while the API total or the
+ * sitemap's wallpaper pages are below it.
  */
 export const macwallCatalog = {
-  liveCountLabel: "1,100+",
+  liveCountLabel: "1,500+",
   stillCount: 22,
 } as const
 
 /**
- * "38,000+ downloads": installer downloads from macwall.app (once per browser
- * session, Mac browsers, bots excluded), rounded down. Checked 2026-12-13 in
- * site_analytics_events (`download_redirect`): 39,631 unique sessions since
- * 2026-06-06, at most 860 of them from non-Mac browsers, so at least 38,771. It counts downloads,
+ * "63,000+ downloads": installer downloads from macwall.app, rounded down to
+ * the thousand: every `download_redirect` in site_analytics_events since
+ * 2026-06-06 (63,005 on 2026-12-31; once per browser session it was 43,697).
+ * This is the number at the last build; server pages that show it live use
+ * `getDownloadsLabel()` (lib/social-proof/downloads.ts). It counts downloads,
  * not people: never present it as users, customers or purchases.
  */
-const MACWALL_DOWNLOADS_LABEL = "38,000+" as const
+const MACWALL_DOWNLOADS_LABEL = downloadsLabel(downloads.total)
 
 export const macwallSocialProof = {
   downloadsLabel: MACWALL_DOWNLOADS_LABEL,
   downloadsLine: `${MACWALL_DOWNLOADS_LABEL} downloads`,
-  verifiedOnIso: "2026-12-13",
+  verifiedOnIso: downloads.asOf,
 } as const
 
 const MACWALL_NAME = "MacWall" as const
@@ -383,7 +386,7 @@ export const macwall = {
   legalTerms: "https://macwall.app/legal/terms",
   legalPrivacy: "https://macwall.app/legal/privacy",
   /** Shown at top of Terms / Privacy (update when policies change). */
-  legalEffectiveDate: "December 22, 2026",
+  legalEffectiveDate: "December 31, 2026",
   /** ISO form for JSON-LD `dateModified` (keep in sync with `legalEffectiveDate`). */
   legalEffectiveDateIso: "2026-12-22",
   /** Same buckets as Home → Categories in the Mac app */

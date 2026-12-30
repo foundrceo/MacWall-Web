@@ -134,7 +134,7 @@ export default function UploadWallpaperPage() {
             <li>
               <strong>Private instead</strong>: choose <strong>Private</strong>{" "}
               to keep a video on your Mac only. It skips review and has no
-              resolution or size limit. The 24-hour trial includes private
+              resolution or size limit. The 3-day trial includes private
               imports. After the trial, private imports require Pro. Public
               submissions from the Mac app always require Pro.
             </li>

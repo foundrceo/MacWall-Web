@@ -267,7 +267,7 @@ export const listeningArticles: BlogArticleInput[] = [
     ],
     sections: [
       p(
-        "**To see the current Apple Music cover as a Mac wallpaper, play a track in Music, open the Music page in MacWall, choose the Cover scene and click Show on Desktop.** You’ll see the cover over a background made from its own colors. It changes by itself as your queue moves between records. The scene needs [MacWall](/download) with the 24-hour trial or Pro."
+        "**To see the current Apple Music cover as a Mac wallpaper, play a track in Music, open the Music page in MacWall, choose the Cover scene and click Show on Desktop.** You’ll see the cover over a background made from its own colors. It changes by itself as your queue moves between records. The scene needs [MacWall](/download) with the 3-day trial or Pro."
       ),
       h2("Check which picture belongs to the song"),
       p(
@@ -450,7 +450,7 @@ export const listeningArticles: BlogArticleInput[] = [
           [
             "MacWall’s Notch Hub",
             "At the top of the display, around the camera or as a floating pill",
-            "MacWall’s 24-hour trial or Pro",
+            "MacWall’s 3-day trial or Pro",
           ],
         ]
       ),

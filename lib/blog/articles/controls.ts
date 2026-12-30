@@ -41,7 +41,7 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac, such as a Mac mini. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub works during the free 24-hour trial and with Pro, and new Macs start with it off. Every page and permission is listed in [Set up the Notch Hub](/docs/notch-hub). These steps use MacWall 4.3 or later.`,
+        text: `The floating pill puts music controls, files and timers in a Dynamic Island-style panel on any connected display. It also works on a desktop Mac, such as a Mac mini. [MacWall](/download) requires ${macwallMinimumMacOSVersion} or later. The Notch Hub works during the free 3-day trial and with Pro, and new Macs start with it off. Every page and permission is listed in [Set up the Notch Hub](/docs/notch-hub). These steps use MacWall 4.3 or later.`,
       },
       { type: "h2", text: "Which display should the hub follow?" },
       {
@@ -103,7 +103,7 @@ export const controlsArticles: BlogArticleInput[] = [
       { type: "h2", text: "Notch Hub or a dedicated notch app?" },
       {
         type: "p",
-        text: "The Notch Hub comes with MacWall, next to live wallpapers, lyrics and Lock Screen video. One license covers all of it. Choose it if you want the notch and a moving desktop in one app. If a notch panel is all you want, a dedicated notch app may suit you better, because you would not be paying for wallpapers you never use. The 24-hour trial includes the hub, so you can try it on your own monitor first.",
+        text: "The Notch Hub comes with MacWall, next to live wallpapers, lyrics and Lock Screen video. One license covers all of it. Choose it if you want the notch and a moving desktop in one app. If a notch panel is all you want, a dedicated notch app may suit you better, because you would not be paying for wallpapers you never use. The 3-day trial includes the hub, so you can try it on your own monitor first.",
       },
       { type: "h2", text: "Which Macs have a notch?" },
       {
@@ -215,7 +215,7 @@ export const controlsArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "It is for looking, not for controlling: there is nothing to play, pause or skip on the Lock Screen. Use your keyboard’s media keys, or unlock. This needs [MacWall](/download) 4.3 or later, with the app open, and the free 24-hour trial or Pro. A [video wallpaper on the Lock Screen](/docs/live-lock-screen-and-screen-saver) is a separate feature.",
+        text: "It is for looking, not for controlling: there is nothing to play, pause or skip on the Lock Screen. Use your keyboard’s media keys, or unlock. This needs [MacWall](/download) 4.3 or later, with the app open, and the free 3-day trial or Pro. A [video wallpaper on the Lock Screen](/docs/live-lock-screen-and-screen-saver) is a separate feature.",
       },
       { type: "h2", text: "Turn it on" },
       {

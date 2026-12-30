@@ -73,7 +73,7 @@ const TOOL_UI: Record<string, () => React.ReactNode> = {
 const LIVE_POINTS = [
   `${macwall.name} plays 4K video wallpapers behind your windows on macOS.`,
   "Every wallpaper page shows its resolution and the colors measured from it.",
-  "Every download starts with a free 24-hour trial.",
+  "Every download starts with a free 3-day trial.",
 ]
 
 export default async function ToolPage({ params }: PageProps) {

@@ -109,6 +109,22 @@ export function ProModal({
   const { price, regular, usdHint } = useOfferPrice("permanent")
   /** Checkout takes a moment to open; show that the click landed. */
   const [redirecting, setRedirecting] = useState(false)
+  const [downloads, setDownloads] = useState<string>(
+    macwall.pro.socialProofDownloads
+  )
+
+  // The build's number shows at once; the live one takes over if it moved on.
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch("/api/social-proof", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((feed: { downloadsLine?: string } | null) => {
+        const label = feed?.downloadsLine?.match(/^[\d,]+\+/)?.[0]
+        if (label) setDownloads(label)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     // Back from Stripe restores this page from bfcache, spinner and all.
@@ -164,7 +180,7 @@ export function ProModal({
                 </DialogTitle>
                 <p className="mt-0.5 text-[13px] leading-[1.4] text-night-soft">
                   <span className="font-medium text-night-ink">
-                    {macwall.pro.socialProofDownloads}
+                    {downloads}
                   </span>{" "}
                   downloads
                 </p>

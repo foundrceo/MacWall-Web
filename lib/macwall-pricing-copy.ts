@@ -158,7 +158,7 @@ export const macwallPricingCopy = {
   supportFaq: [
     {
       q: "Will I be charged when the free trial ends?",
-      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.hours} hours, once per Mac, and needs an internet connection to start. After it ends, the app needs Pro.`,
+      a: `No. The trial asks for your email address but never a card, so nothing is charged. It lasts ${macwallTrial.days} days, once per Mac, and needs an internet connection to start. After it ends, the app needs Pro.`,
     },
     {
       q: "Do I need an account to use my license?",

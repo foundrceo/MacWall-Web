@@ -342,7 +342,7 @@ export function InstallGuide({
               On the &ldquo;Pay Once&rdquo; screen, tap{" "}
               <span className="font-semibold text-ink-strong">Try Free</span> at
               the top right (it shows after a few seconds), then Start Free
-              Trial. {macwallTrial.hours} hours of the full catalog, once per
+              Trial. {macwallTrial.days} days of the full catalog, once per
               Mac, no card needed. Starting it needs an internet connection.
             </Step>
           </ol>

@@ -77,25 +77,25 @@ const ROWS: readonly Row[] = [
   {
     feature: `${macwallCatalog.liveCountLabel} live wallpapers`,
     detail: "Most in 4K",
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
     feature: "Live Lock Screen and Screen Saver",
     detail: `${macwallLockScreenMacOSVersion} or later`,
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
     feature: "Depth Effect on the Lock Screen",
     detail: `${macwallLockScreenMacOSVersion} or later, with ${macwallPlaybackModes.systemWallpaper.setting} playback and the Mac’s own large clock set to Never`,
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
     feature: "Import your own videos",
     detail: macwallImportFormatsLabel,
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
@@ -106,19 +106,19 @@ const ROWS: readonly Row[] = [
   {
     feature: "Synced lyrics and music scenes",
     detail: "Apple Music and Spotify",
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
     feature: "Notch Hub",
     detail: "Music, files, clipboard, timer and more",
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
     feature: "Bend",
     detail: "Apple silicon MacBooks",
-    trial: `For ${macwallTrial.hours} hours`,
+    trial: `For ${macwallTrial.days} days`,
     pro: <Yes />,
   },
   {
@@ -140,7 +140,7 @@ const ROWS: readonly Row[] = [
 ]
 
 const PLAN_COLUMNS = [
-  { key: "trial", name: "Free trial", note: `${macwallTrial.hours} hours` },
+  { key: "trial", name: "Free trial", note: `${macwallTrial.days} days` },
   { key: "pro", name: "Pro", note: `${minMacs} to ${maxMacs} Macs` },
 ] as const
 

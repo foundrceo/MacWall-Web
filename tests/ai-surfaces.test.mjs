@@ -43,7 +43,7 @@ test("llms.txt summary states the shipped behavior, not the old copy", () => {
     assert.match(summary, /MacWall Native/)
     assert.match(summary, /macOS 27/)
     assert.match(summary, /local currency/)
-    assert.match(summary, /paid app with a free 24-hour trial/)
+    assert.match(summary, /paid app with a free 3-day trial/)
   }
   assert.match(llmsTxtSummary(at("2026-12-03T00:00:00Z")), /\$12\.99/)
   assert.doesNotMatch(llmsTxtSummary(at("2026-12-03T00:00:00Z")), /India|\$4\.99/)
@@ -66,7 +66,7 @@ test("/ai-info answers 'Is MacWall free?' with No and quotes no stale facts", ()
   assert.ok(free)
   assert.match(
     free.answer,
-    /^No\. MacWall is a paid app with a free 24-hour trial/
+    /^No\. MacWall is a paid app with a free 3-day trial/
   )
 
   const text = JSON.stringify(page)
@@ -108,7 +108,7 @@ test("footer AI prompts use live URLs and current assistant endpoints", () => {
 test("/about (with the press kit) names the company and invents no people or figures", () => {
   const text = JSON.stringify(getAboutPage())
   assert.match(text, /OG APPS, LLC/)
-  assert.match(text, /38,000\+ downloads/)
+  assert.match(text, /\d{2,3},000\+ downloads/)
   assert.doesNotMatch(text, /customers|purchases|revenue|founded|founder/i)
   assert.doesNotMatch(text, /Wallper/i)
 })

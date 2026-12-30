@@ -94,7 +94,7 @@ export const comparisonArticles: BlogArticleInput[] = [
             "Price",
             "Included with macOS",
             "Included with macOS",
-            "24-hour trial, then a one-time [Pro purchase](/pricing)",
+            "3-day trial, then a one-time [Pro purchase](/pricing)",
           ],
         ],
         caption:

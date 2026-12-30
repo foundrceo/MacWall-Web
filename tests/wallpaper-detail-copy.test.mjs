@@ -204,7 +204,7 @@ test("meta descriptions are whole clauses within 155 characters", () => {
       colorNames: [],
       themes: [],
     }),
-    "Sunset Drive: a live wallpaper for Mac. Preview it free, then set it as your desktop with MacWall. MacWall starts with a free 24-hour trial."
+    "Sunset Drive: a live wallpaper for Mac. Preview it free, then set it as your desktop with MacWall. MacWall starts with a free 3-day trial."
   )
 })
 

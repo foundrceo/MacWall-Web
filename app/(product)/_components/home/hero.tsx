@@ -15,24 +15,29 @@ import { FloatingBuyPill } from "@/components/product/floating-buy-pill.client"
 import { Container, Section } from "@/components/product/layout"
 import { MacBookPro } from "@/components/product/macbook-pro"
 import { Price } from "@/components/product/price.client"
-import { PricingAction } from "@/components/product/tracked-action"
 import { WaveText } from "@/components/product/wave-text.client"
-import { licenseOfferCheckoutPath } from "@/lib/license/offers.shared"
 import { productFilms } from "@/lib/marketing-assets-urls"
 import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
-import { macwallCatalog, macwallSocialProof, macwallTrial } from "@/lib/macwall-site"
+import {
+  macwallCatalog,
+  macwallTrial,
+} from "@/lib/macwall-site"
 import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
+import { getDownloadsLabel } from "@/lib/social-proof/downloads"
 import { cn } from "@/lib/utils"
 
 import { Feedback } from "./feedback.client"
 
-const reviews = macwallPricingCopy.reviews.items.filter((review) => review.featured)
+const reviews = macwallPricingCopy.reviews.items.filter(
+  (review) => review.featured
+)
 /** The pricing page's feature cards, as night tiles (owner, 2026-12-25). */
 const facts = [
+  // No value: the live downloads count, read when the page renders.
   {
     icon: CloudDownloadIcon,
     accent: "text-link-night",
-    value: macwallSocialProof.downloadsLabel,
+    value: null,
     label: "downloads",
   },
   {
@@ -44,7 +49,7 @@ const facts = [
   {
     icon: Clock01Icon,
     accent: "text-accent-orange",
-    value: `${macwallTrial.hours} hours`,
+    value: `${macwallTrial.days} days`,
     label: macwallTrial.requiresCard ? "free trial" : "free, no card",
   },
   {
@@ -75,7 +80,7 @@ export type HeroCopy = {
   checkoutLocation?: string
 }
 
-export function Hero({
+export async function Hero({
   eyebrow,
   lead = "Live wallpaper.",
   restBefore = "Made for",
@@ -84,6 +89,7 @@ export function Hero({
   buyLocation = "home_hero_buy",
   checkoutLocation = "hero_pro_modal",
 }: HeroCopy = {}) {
+  const downloads = await getDownloadsLabel()
   return (
     <Section
       tone="dark"
@@ -118,7 +124,7 @@ export function Hero({
               </span>
             </span>
           </h1>
-          <p className="mx-auto mt-6 max-w-[40rem] text-[19px] md:max-w-[50rem] leading-[1.42] tracking-[0.012em] text-balance text-night-soft md:mt-8 md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
+          <p className="mx-auto mt-6 max-w-[40rem] text-[19px] leading-[1.42] tracking-[0.012em] text-balance text-night-soft md:mt-8 md:max-w-[50rem] md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
             {lede ?? (
               <>
                 {macwallCatalog.liveCountLabel} live wallpapers, most in 4K, on
@@ -155,7 +161,7 @@ export function Hero({
             />
           </div>
           <p className="mt-3.5 text-[12px] leading-[1.4] tracking-[-0.01em] text-balance text-night-faint">
-            Free {macwallTrial.hours}-hour trial
+            Free {macwallTrial.days}-day trial
             {!macwallTrial.requiresCard && " · No card required"}
             <span className="block sm:inline">
               <span className="hidden sm:inline"> · </span>
@@ -165,8 +171,18 @@ export function Hero({
         </header>
 
         <div id="film" className="mx-auto mt-8 max-w-page scroll-mt-24">
-          <MacBookPro priority className="max-md:left-1/2 max-md:w-[96vw] max-md:-translate-x-1/2">
-            <Film {...productFilms.hero} fill fit="contain" priority controls="none" tone="dark" />
+          <MacBookPro
+            priority
+            className="max-md:left-1/2 max-md:w-[96vw] max-md:-translate-x-1/2"
+          >
+            <Film
+              {...productFilms.hero}
+              fill
+              fit="contain"
+              priority
+              controls="none"
+              tone="dark"
+            />
           </MacBookPro>
         </div>
         <ul className="mx-auto mt-12 grid max-w-page grid-cols-2 gap-2.5 font-system sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5">
@@ -185,7 +201,9 @@ export function Hero({
                 )}
               />
               <p className="mt-4 text-[17px] leading-[1.4] font-semibold tracking-[-0.022em] sm:mt-5">
-                <span className="block text-night-ink">{value}</span>{" "}
+                <span className="block text-night-ink">
+                  {value ?? downloads}
+                </span>{" "}
                 <span className="block text-night-soft">{label}</span>
               </p>
             </li>
@@ -205,7 +223,10 @@ export function Hero({
   )
 }
 
-/** Trial and localized one-time price, shown once the hero actions scroll away. */
+/**
+ * Trial and localized one-time price, shown once the hero actions scroll away,
+ * with the hero's own two buttons in the floating nav's order.
+ */
 function BuyPill({
   tryLocation,
   buyLocation,
@@ -214,31 +235,37 @@ function BuyPill({
   buyLocation: string
 }) {
   return (
-    <div className="flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full bg-night-tile/85 py-1.5 pr-1.5 pl-4 font-system shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-2xl backdrop-saturate-[1.8] sm:py-2 sm:pr-2 sm:pl-6">
-      <p className="mr-1 text-left text-fine text-night-ink">
-        <span className="block leading-[1.29] font-semibold tracking-[-0.016em] min-[390px]:text-[14px] sm:text-[17px] sm:tracking-[-0.022em]">
-          From <Price offer="permanent" strike={false} />, once.
-        </span>
-        <span className="block whitespace-nowrap text-night-ink/80 sm:text-[14px]">
-          Try it free for {macwallTrial.hours} hrs.
-        </span>
-      </p>
-      <PricingAction
-        href={licenseOfferCheckoutPath("permanent")}
-        location={`${buyLocation}_pill`}
-        size="md"
-        className="h-9 px-3 text-[14px] min-[390px]:px-4 sm:h-11 sm:px-6 sm:text-[17px]"
-      >
-        Buy
-      </PricingAction>
-      <GetMacWall
-        location={`${tryLocation}_pill`}
-        size="md"
-        sendLabel="Send to Mac"
-        className="h-9 bg-night-ink px-3 text-[14px] text-action hover:bg-paper active:bg-night-ink min-[390px]:px-4 sm:h-11 sm:px-6 sm:text-[17px]"
-      >
-        Download
-      </GetMacWall>
+    <div data-tone="dark" className="contents">
+      <div className="flex w-max max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-full bg-night-tile/85 py-1.5 pr-1.5 pl-4 font-system shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-2xl backdrop-saturate-[1.8] sm:py-2 sm:pr-2 sm:pl-6">
+        <p className="mr-1 text-left text-fine text-night-ink">
+          <span className="block leading-[1.29] font-semibold tracking-[-0.016em] min-[390px]:text-[14px] sm:text-[17px] sm:tracking-[-0.022em]">
+            From <Price offer="permanent" strike={false} />, once.
+          </span>
+          <span className="block whitespace-nowrap text-night-ink/80 sm:text-[14px]">
+            Try it free for {macwallTrial.days} days.
+          </span>
+        </p>
+        <GetLicenseButton
+          location={`${buyLocation}_pill_open`}
+          checkoutLocation={`${buyLocation}_pill`}
+          variant="quiet"
+          size="md"
+          className="h-10 px-5 text-[14px] sm:h-11 sm:px-6 sm:text-[15px] on-dark:bg-white/[0.12] on-dark:hover:bg-white/[0.18]"
+        >
+          Buy
+        </GetLicenseButton>
+        {/* Phones have Download in the bar at the top; both don't fit here. */}
+        <GetMacWall
+          location={`${tryLocation}_pill`}
+          variant="solid"
+          size="md"
+          sendLabel="Send to Mac"
+          className="h-11 px-5 text-[15px] max-sm:hidden"
+        >
+          <AppleLogo className="h-4 shrink-0 -translate-y-px" />
+          Download
+        </GetMacWall>
+      </div>
     </div>
   )
 }

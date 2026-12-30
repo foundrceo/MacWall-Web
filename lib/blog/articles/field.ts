@@ -115,7 +115,7 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         question: "Do I need to publish my own movie?",
         answer:
-          "No. Private import keeps the file out of the public gallery. It is included in the 24-hour trial and requires Pro afterward.",
+          "No. Private import keeps the file out of the public gallery. It is included in the 3-day trial and requires Pro afterward.",
       },
     ],
   },
@@ -304,7 +304,7 @@ export const fieldArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "MacWall includes private video imports in the 24-hour trial. That makes a personal movie a useful test even if you have no interest in browsing a library. If your source is a project from Windows, first [check which Wallpaper Engine files can move to Mac](/blog/wallpaper-engine-files-mac). An interactive project changes what you can reasonably ask a video player to do.",
+        text: "MacWall includes private video imports in the 3-day trial. That makes a personal movie a useful test even if you have no interest in browsing a library. If your source is a project from Windows, first [check which Wallpaper Engine files can move to Mac](/blog/wallpaper-engine-files-mac). An interactive project changes what you can reasonably ask a video player to do.",
       },
       {
         type: "h2",
@@ -475,7 +475,7 @@ export const fieldArticles: BlogArticleInput[] = [
       {
         question: "Do the music scenes need Pro?",
         answer:
-          "Yes, after the free 24-hour trial. Pro covers the whole app: the music scenes, the lyrics, the Notch Hub and the live wallpapers.",
+          "Yes, after the free 3-day trial. Pro covers the whole app: the music scenes, the lyrics, the Notch Hub and the live wallpapers.",
       },
     ],
   },

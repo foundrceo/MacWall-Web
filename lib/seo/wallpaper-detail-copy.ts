@@ -267,7 +267,7 @@ export function wallpaperMetaDescription(input: {
   const cta = ctas.find((ending) => fits(clauses, ending)) ?? ""
   const text = compose(clauses, cta)
   // A loop with no known length or colours leaves a short line.
-  const trial = `${text} ${input.brand} starts with a free 24-hour trial.`
+  const trial = `${text} ${input.brand} starts with a free 3-day trial.`
   return text.length < WALLPAPER_DESCRIPTION_MIN &&
     trial.length <= WALLPAPER_DESCRIPTION_MAX
     ? trial

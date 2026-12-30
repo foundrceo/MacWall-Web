@@ -6,7 +6,7 @@
 Writes reports/meta-ads/reels/new/*.mp4. Needs ffmpeg and Pillow.
 
 Rules these videos follow (see reports/meta-ads/REVIEW-2026-12-19.md):
-- The offer is on screen from the first frame: free for 24 hours, $12.99 once.
+- The offer is on screen from the first frame: free for 3 days, $12.99 once.
 - No "comment ..." prompt: the ad is paid per click, so it asks for the visit.
 - No car, film, game or team brands, and no real people.
 - Text and the Mac stay inside the Reels safe area (clear of the top 14% and
@@ -89,7 +89,7 @@ def end_card(w, h, top):
     img.alpha_composite(icon, ((w - 190) // 2, top))
     d = ImageDraw.Draw(img)
     centered(d, w, top + 235, "Try it free", font(96, "Bold"), WHITE)
-    centered(d, w, top + 340, "for 24 hours.", font(96, "Bold"), WHITE)
+    centered(d, w, top + 340, "for 3 days.", font(96, "Bold"), WHITE)
     centered(d, w, top + 480, "Then $12.99 once. No subscription.",
              font(44, "Semibold"), SOFT)
     label, f = "macwall.app", font(48, "Semibold")
@@ -143,7 +143,7 @@ REEL = dict(size=(1080, 1920), screen=(90, 650, 900, 562), text_top=290,
             head_size=86, card_top=360)
 FEED = dict(size=(1080, 1350), screen=(90, 480, 900, 562), text_top=110,
             head_size=86, card_top=250)
-OFFER = "Free for 24 hours. Then $12.99 once."
+OFFER = "Free for 3 days. Then $12.99 once."
 
 MONTAGE = [
     ("hero-train-screen.mp4", 2, 2.0),
@@ -156,9 +156,9 @@ MONTAGE = [
 LOCK = [("lock-screen-snow.mp4", 0, 9.3)]
 
 if __name__ == "__main__":
-    montage = dict(clips=MONTAGE, headline=["1,100+ live", "wallpapers for Mac"], sub=OFFER)
+    montage = dict(clips=MONTAGE, headline=["1,500+ live", "wallpapers for Mac"], sub=OFFER)
     build("12-catalog-montage-9x16", **REEL, **montage)
     build("12-catalog-montage-4x5", **FEED, **montage)
     build("13-lock-screen-9x16", **REEL, clips=LOCK,
           headline=["Your Mac Lock Screen", "can move"],
-          sub="On macOS 26. Free for 24 hours, then $12.99 once.")
+          sub="On macOS 26. Free for 3 days, then $12.99 once.")

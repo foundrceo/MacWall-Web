@@ -563,7 +563,7 @@ export const performanceArticles: BlogArticleInput[] = [
       ),
       h2("Plan for license checks on a longer trip"),
       p(
-        "Starting the free trial and activating Pro require a connection. Downloading movies ahead of time does not extend the 24-hour trial. The offline allowance for Pro is seven days from the last successful license check. The clock may already be running when you disconnect."
+        "Starting the free trial and activating Pro require a connection. Downloading movies ahead of time does not extend the 3-day trial. The offline allowance for Pro is seven days from the last successful license check. The clock may already be running when you disconnect."
       ),
       p(
         "For a long trip, open the app online before leaving and plan an opportunity to reconnect. If a license check is overdue, reconnect to verify your existing [MacWall license](/docs/license-and-activation). If just one scene is missing while the rest play, use the [download troubleshooting guide](/blog/mac-wallpaper-download-stuck) instead."

@@ -427,7 +427,7 @@ export function categoryHubSections(name: string): ContentBlock[] {
     {
       type: "ol",
       items: [
-        "[Download MacWall](/download) for macOS 15 or later and start the free 24-hour trial; it asks for an email address, never a card.",
+        "[Download MacWall](/download) for macOS 15 or later and start the free 3-day trial; it asks for an email address, never a card.",
         `Open ${oneItem} on this page and click **Set on Mac**, or find it under ${name} in the app.`,
         "Click **Set Wallpaper**. To give another display its own loop, open the menu next to Set Wallpaper and choose the display.",
         "On macOS 26 Tahoe or later, the same loop also plays on the Lock Screen and as the screen saver. The [Lock Screen guide](/docs/live-lock-screen-and-screen-saver) covers the options.",
@@ -475,7 +475,7 @@ export const galleryIndexSeo: GalleryIndexSeo = {
   faq: [
     {
       question: "Are these live wallpapers free?",
-      answer: `Previewing them here is free. Setting them on your Mac needs MacWall, which starts with a free 24-hour trial of the full catalog and then needs a one-time Pro license. The pricing page shows today's price.`,
+      answer: `Previewing them here is free. Setting them on your Mac needs MacWall, which starts with a free 3-day trial of the full catalog and then needs a one-time Pro license. The pricing page shows today's price.`,
     },
     {
       question: "Can I download these wallpapers as video files?",

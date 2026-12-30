@@ -153,7 +153,7 @@ export function GalleryCta({
           <PlatformPill location={location} size="md" />
         </div>
         <p className="text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft">
-          Free for {macwallTrial.hours} hours, then{" "}
+          Free for {macwallTrial.days} days, then{" "}
           <Price offer="permanent" className="text-ink-strong" /> once.
         </p>
       </div>

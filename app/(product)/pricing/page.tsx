@@ -18,6 +18,7 @@ import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { canonicalSiteOrigin } from "@/lib/site-url"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
+import { getDownloadsLabel } from "@/lib/social-proof/downloads"
 
 import { AffiliateCallout } from "./_components/affiliate-callout"
 import { AllFeatures } from "./_components/all-features"
@@ -31,7 +32,7 @@ const MAX_MACS = MACS_PER_KEY + maxExtraSeats(1)
 /** "MacWall pricing:" and "pay once, keep it": one heading, two tones. */
 const [H1_NAME, H1_PROMISE] = macwallPricingCopy.heroH1.split(/(?<=:) /)
 
-const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try ${macwallCatalog.liveCountLabel} live wallpapers and your own videos free for ${macwallTrial.hours} hours. All updates are included.`
+const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try ${macwallCatalog.liveCountLabel} live wallpapers and your own videos free for ${macwallTrial.days} days. All updates are included.`
 
 export const metadata: Metadata = createSimplePageMetadata({
   title: macwallPricingCopy.pageTitle,
@@ -45,7 +46,11 @@ export const metadata: Metadata = createSimplePageMetadata({
  * buying. Then every feature on a card of its own, the trial and Pro side by side, the
  * pricing FAQ, the affiliate row and the closing call to action.
  */
-export default function PricingPage() {
+/** The downloads count moves on by itself (lib/social-proof/downloads.ts). */
+export const revalidate = 3600
+
+export default async function PricingPage() {
+  const downloads = await getDownloadsLabel()
   const origin = canonicalSiteOrigin()
   const jsonLd = webPageWithBreadcrumbsJsonLd({
     origin,
@@ -89,7 +94,7 @@ export default function PricingPage() {
                 {MACS_PER_KEY} to {MAX_MACS} Macs.
               </span>{" "}
               <span className="font-semibold text-ink-strong">
-                {macwall.pro.socialProofDownloads} downloads.
+                {downloads} downloads.
               </span>
             </p>
           </header>

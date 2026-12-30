@@ -47,7 +47,7 @@ export const featureArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "[Download MacWall](/download), install it, and start the free 24-hour trial.",
+          "[Download MacWall](/download), install it, and start the free 3-day trial.",
           "Connect your displays.",
           "To use one loop everywhere, open a wallpaper and click **Set Wallpaper**, or choose **All Displays** from the menu beside it.",
           "For a different loop on each screen, open a wallpaper, click the arrow next to **Set Wallpaper** and pick a display by name. Repeat with another wallpaper for the next display.",

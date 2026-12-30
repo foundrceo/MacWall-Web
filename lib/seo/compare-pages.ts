@@ -94,7 +94,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         [
           "Free wallpapers",
           "8 free, 165 more by in-app purchase",
-          "Full catalog for 24 hours, then Pro",
+          "Full catalog for 3 days, then Pro",
         ],
         [
           "Lock Screen",
@@ -313,7 +313,7 @@ export const plashAlternativePage = salePricedPage((price) => ({
         "You want a library of video loops to choose from, or your own video files.",
         `You want motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
         "You want a different wallpaper on each display; Plash shows one website at a time.",
-        `You are fine paying once: ${price.proText} for up to ${price.proMacs} Macs, after a free 24-hour trial.`,
+        `You are fine paying once: ${price.proText} for up to ${price.proMacs} Macs, after a free 3-day trial.`,
       ],
     },
     { type: "h2", text: "Check your macOS version first" },
@@ -450,7 +450,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
         "You want moving video on the desktop.",
         `You want motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later.`,
         "You want a different loop on each display, Shuffle, or Playlists that switch between loops by time of day.",
-        `You are fine paying once: ${price.proText} for up to ${price.proMacs} Macs, after a free 24-hour trial.`,
+        `You are fine paying once: ${price.proText} for up to ${price.proMacs} Macs, after a free 3-day trial.`,
       ],
     },
     { type: "h2", text: "A note on similar names" },
@@ -553,7 +553,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
   sections: [
     {
       type: "p",
-      text: `**iWallpaper and MacWall both play live wallpapers on a Mac; they differ most on price, the macOS versions they support and the Lock Screen.** iWallpaper is a free download on the Mac App Store whose one in-app purchase, Remove watermark, costs $4.99, and it runs on macOS 10.15 Catalina or later, per its [App Store listing](${S.iwallpaper}). MacWall is a direct download for macOS 15 or later with a 24-hour trial, then a one-time Pro license (${price.proText} for ${price.proMacs} Macs), and it also plays wallpapers on the Lock Screen and as the screen saver on macOS 26.`,
+      text: `**iWallpaper and MacWall both play live wallpapers on a Mac; they differ most on price, the macOS versions they support and the Lock Screen.** iWallpaper is a free download on the Mac App Store whose one in-app purchase, Remove watermark, costs $4.99, and it runs on macOS 10.15 Catalina or later, per its [App Store listing](${S.iwallpaper}). MacWall is a direct download for macOS 15 or later with a 3-day trial, then a one-time Pro license (${price.proText} for ${price.proMacs} Macs), and it also plays wallpapers on the Lock Screen and as the screen saver on macOS 26.`,
     },
     {
       type: "table",
@@ -1037,7 +1037,7 @@ export const compareIntroSections: ContentBlock[] = [
     items: [
       "**Free, with a large library**: Wallspace. Its free plan has no time limit, watermark or download cap. Lock Screen video and your own videos need Pro.",
       "**Free Lock Screen video**: Muro, on macOS 26 or later. It has no paid tier. It isn't signed through Apple's developer program, so macOS blocks the first launch until you allow it. Phosphene and Aerial 4 play on the Lock Screen for free too.",
-      `**One payment, several Macs**: MacWall. The base license covers ${macwall.maxLicensedMacs} Macs, on Apple silicon or Intel. There is no free plan after the 24-hour trial.`,
+      `**One payment, several Macs**: MacWall. The base license covers ${macwall.maxLicensedMacs} Macs, on Apple silicon or Intel. There is no free plan after the 3-day trial.`,
       "**An Intel Mac on macOS 14**: Muro. On macOS 10.15 to 13, look at iWallpaper.",
       "**Your own videos in System Settings**: Phosphene, free on macOS 26 or later. They keep playing after you quit the app.",
       "**Live wallpaper, synced lyrics and a notch panel in one app**: MacWall.",
@@ -1084,7 +1084,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
           "macOS 15",
           "Yes",
           `Video on the Lock Screen and Screen Saver, macOS 26+. Intel Macs need System Wallpaper playback`,
-          "24-hour trial, then Pro",
+          "3-day trial, then Pro",
         ],
         [
           "Backdrop",
@@ -1329,7 +1329,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
     {
       type: "ul",
       items: [
-        "There is no free version: when the 24-hour trial ends, the whole app needs Pro. Wallper and Wallux give you 7 days.",
+        "There is no free version: when the 3-day trial ends, the whole app needs Pro. Wallper and Wallux give you 7 days.",
         "Muro lists Lock Screen video, your own videos, playlists and song lyrics at no cost. MacWall charges for all of them after the trial.",
         "It needs macOS 15 Sequoia or later, while ten apps above run on something older.",
         macwallTrial.imports,
@@ -1444,7 +1444,7 @@ export const compareIndexPage = salePricedPage((price) => {
       {
         question: "Is there a free live wallpaper app for Mac?",
         answer:
-          "Yes. Muro, Phosphene, Aerial 4, Wallnetic and WallpaperMachine are free, and Wallspace has a free plan. Backdrop and iWallpaper are free to download and show a watermark until you pay. MacWall is free to try for 24 hours, then the whole app needs a one-time Pro license.",
+          "Yes. Muro, Phosphene, Aerial 4, Wallnetic and WallpaperMachine are free, and Wallspace has a free plan. Backdrop and iWallpaper are free to download and show a watermark until you pay. MacWall is free to try for 3 days, then the whole app needs a one-time Pro license.",
       },
       {
         question: "How many Macs does one license cover?",

@@ -229,8 +229,8 @@ function contentFor(
         lead: `${app} Pro and Pro+ are ${b.percent} off until ${b.deadline.split(",")[0]}.`,
         paragraphs: [
           ctx.checkoutOnly
-            ? "Pro unlocks 1,000+ live wallpapers, the live Lock Screen on macOS 26, and your own videos as wallpapers."
-            : `You tried ${app} on your Mac. Pro turns your live wallpapers back on and unlocks 1,000+ more.`,
+            ? "Pro unlocks 1,500+ live wallpapers, the live Lock Screen on macOS 26, and your own videos as wallpapers."
+            : `You tried ${app} on your Mac. Pro turns your live wallpapers back on and unlocks 1,500+ more.`,
         ],
         image: {
           src: `${ctx.siteUrl}/email/black-friday-hero.jpg`,
@@ -283,8 +283,8 @@ function contentFor(
           : `Every ${app} Pro license is ${w.percent} off. The Christmas Sale ends at midnight on ${w.christmasLastDay}.`,
         paragraphs: [
           ctx.checkoutOnly
-            ? "Pro unlocks 1,100+ live wallpapers, the live Lock Screen on macOS 26, and your own videos as wallpapers."
-            : `You tried ${app} on your Mac. Pro turns your live wallpapers back on and unlocks all 1,100+, this snowy one included.`,
+            ? "Pro unlocks 1,500+ live wallpapers, the live Lock Screen on macOS 26, and your own videos as wallpapers."
+            : `You tried ${app} on your Mac. Pro turns your live wallpapers back on and unlocks all 1,500+, this snowy one included.`,
         ],
         // Real wallpapers from the catalog ("Winter Wonderland Christmas Tree",
         // "Winter Snow Street") in the site's drawn Mac.
@@ -319,7 +319,7 @@ function contentFor(
         ...base,
         subject: `Your ${app} download link`,
         preheader:
-          "Open this on your Mac to install. Every feature is free for 24 hours.",
+          "Open this on your Mac to install. Every feature is free for 3 days.",
         headline: `${app} for your Mac`,
         paragraphs: [
           "Here's your download link. Installing takes about a minute.",
@@ -327,7 +327,7 @@ function contentFor(
         steps: installSteps,
         button: { label: `Download ${app}`, href: ctx.checkoutHref },
         secondaryLink: wallpaperLink,
-        note: "Every feature is free for 24 hours. No card needed.",
+        note: "Every feature is free for 3 days. No card needed.",
         reason: sendToMacReason,
       }
     case "send_to_mac_reminder":
@@ -342,7 +342,7 @@ function contentFor(
         steps: installSteps,
         button: { label: `Download ${app}`, href: ctx.checkoutHref },
         secondaryLink: wallpaperLink,
-        note: "Free for 24 hours, no card needed. This is the only reminder.",
+        note: "Free for 3 days, no card needed. This is the only reminder.",
         reason: sendToMacReason,
       }
     case "trial_ended":
@@ -359,7 +359,7 @@ function contentFor(
         steps: [
           {
             icon: `${ctx.siteUrl}/email/icon-images.png`,
-            title: "1,000+ live wallpapers",
+            title: "1,500+ live wallpapers",
           },
           {
             icon: `${ctx.siteUrl}/email/icon-lock-keyhole.png`,
@@ -408,7 +408,7 @@ function contentFor(
         steps: [
           {
             icon: icon("images"),
-            title: "1,000+ live wallpapers, back on your desktop.",
+            title: "1,500+ live wallpapers, back on your desktop.",
           },
           {
             icon: icon("lock-keyhole"),
@@ -540,7 +540,7 @@ function contentFor(
         steps: [
           {
             icon: icon("images"),
-            title: "1,000+ live wallpapers for your desktop.",
+            title: "1,500+ live wallpapers for your desktop.",
           },
           {
             icon: icon("lock-keyhole"),

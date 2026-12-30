@@ -56,7 +56,7 @@ const MAX_SOLD_EXTRA_MACS = maxExtraSeats(1)
 const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
 
 /**
- * What the app does, checked against the 4.5.0 app: the trial (24 hours, once
+ * What the app does, checked against the 4.5.0 app: the trial (3 days, once
  * per Mac, no card), Live Lock Screen (macOS 26), the Music page's scenes and
  * lyrics, the Notch Hub, and private video and picture imports.
  */
@@ -70,7 +70,7 @@ const MACWALL_FEATURE_LIST = [
   "Optional Notch Hub with music controls, file shelf, clipboard, timer, to-dos and a teleprompter, also on displays without a notch",
   `Private imports of ${macwallImportFormatsLabel} videos and JPG, PNG or HEIC pictures`,
   "Wallpaper rotation with Shuffle or a daily schedule in Playlists",
-  "Free 24-hour trial with private imports, once per Mac, no card required",
+  "Free 3-day trial with private imports, once per Mac, no card required",
   "Multi-display playback: the same wallpaper on every display, or a different one on each",
   "Menu bar control to pause, resume and switch wallpapers",
   "Pauses behind full-screen apps by default; optional pause on battery and when the Mac is busy",
@@ -197,7 +197,7 @@ export function macwallSchemaGraph(
         offers: [
           {
             "@type": "Offer",
-            name: `${macwall.name} 24-hour free trial`,
+            name: `${macwall.name} 3-day free trial`,
             description: macwallTrial.summary,
             price: "0",
             priceCurrency: "USD",

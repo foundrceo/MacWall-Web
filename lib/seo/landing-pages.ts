@@ -45,7 +45,7 @@ const PRO_REGULAR_CENTS = LICENSE_OFFERS.permanent.usdCents
  * prices beside it are regular ones too, so a sale never skews the comparison.
  */
 function regularPriceSummary(price: MacwallPriceFacts): string {
-  return `${price.proRegular} one-time for ${price.proMacs} Macs; extra Macs cost more, up to ${price.maxMacs} on one license; 24-hour free trial`
+  return `${price.proRegular} one-time for ${price.proMacs} Macs; extra Macs cost more, up to ${price.maxMacs} on one license; 3-day free trial`
 }
 
 /** The shared Lock Screen cell, plus the screen saver. */
@@ -62,9 +62,9 @@ const BACKDROP_UTILITY_URL =
 export const downloadPage: SeoContentPage = {
   slug: "download",
   pathname: "/download",
-  title: "Download MacWall for Mac, Free 24-Hour Trial",
+  title: "Download MacWall for Mac, Free 3-Day Trial",
   headline: "Download MacWall for Mac",
-  description: `Live wallpapers for macOS 15 or later. Free 24-hour trial with no card, then a one-time Pro license; see pricing for today's price. ${macwallSocialProof.downloadsLine}.`,
+  description: `Live wallpapers for macOS 15 or later. Free 3-day trial with no card, then a one-time Pro license; see pricing for today's price. ${macwallSocialProof.downloadsLine}.`,
   keywords: [
     "macwall download",
     "download live wallpaper mac",
@@ -79,7 +79,7 @@ export const downloadPage: SeoContentPage = {
     },
     {
       type: "p",
-      text: `The download is free and starts with a 24-hour trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K. The trial asks for an email address, never a card, needs internet to start, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for today's price. ${macwallSocialProof.downloadsLine}.`,
+      text: `The download is free and starts with a 3-day trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K. The trial asks for an email address, never a card, needs internet to start, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for today's price. ${macwallSocialProof.downloadsLine}.`,
     },
     { type: "h2", text: "Install MacWall" },
     {
@@ -88,7 +88,7 @@ export const downloadPage: SeoContentPage = {
         "Click **Download for Mac** on this page to get the latest DMG.",
         "Open the disk image and drag MacWall to Applications.",
         "Open MacWall from Applications. macOS asks you to confirm an app downloaded from the internet; click Open.",
-        "Follow the short setup, then choose **Try Free · 24h** on the last screen, or enter the license key from your purchase email.",
+        "Follow the short setup, then choose **Try Free · 24h** on the last screen, or enter the license key from your purchase email. The button says 24h in current versions; the trial runs 3 days.",
         "Pick a wallpaper and click Set Wallpaper. Your desktop stays as it is until you do.",
       ],
     },
@@ -135,7 +135,7 @@ export const downloadPage: SeoContentPage = {
     },
     {
       question: "How much does MacWall cost?",
-      answer: `The download and the 24-hour trial are free. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with free updates and no subscription; each extra Mac costs less. The pricing page shows today's price, including any running sale. Every license has a ${macwall.refundWindowDays}-day money-back guarantee.`,
+      answer: `The download and the 3-day trial are free. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with free updates and no subscription; each extra Mac costs less. The pricing page shows today's price, including any running sale. Every license has a ${macwall.refundWindowDays}-day money-back guarantee.`,
     },
     {
       question: "What happens when the trial ends?",
@@ -330,7 +330,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
       rows: [
         [
           "**MacWall**",
-          `${price.proRegular} one-time for ${price.proMacs} Macs; 24-hour free trial`,
+          `${price.proRegular} one-time for ${price.proMacs} Macs; 3-day free trial`,
           MACWALL_PLATFORMS,
           "Curated catalog; Lock Screen and screen saver on macOS 26+",
         ],
@@ -434,7 +434,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
       type: "ol",
       items: [
         `Copy the video files you made yourself or have the rights to use. Wallpaper Engine's Steam page lists MP4, WebM, AVI, M4V, MOV and WMV for local video wallpapers; MacWall imports ${macwallImportFormatsLabel}. Only move files you own: Workshop wallpapers from other people stay under their terms.`,
-        "[Download MacWall](/download) and start the 24-hour trial to test the catalog on your displays.",
+        "[Download MacWall](/download) and start the 3-day trial to test the catalog on your displays.",
         "During the trial or with Pro, import your clips into the Library and assign a different one to each display if you like. The [import guide](/docs/import-your-own-videos) covers formats and encoding.",
       ],
     },
@@ -524,7 +524,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     },
     {
       question: "How much does Wallpaper Engine cost compared with MacWall?",
-      answer: `Wallpaper Engine is $4.99 one-time on Steam in the US, for Windows. MacWall Pro, for Mac, is a one-time license for ${PRO_MACS} to ${MAX_MACS} Macs after a free 24-hour trial; the pricing page shows today's price, including any running sale.`,
+      answer: `Wallpaper Engine is $4.99 one-time on Steam in the US, for Windows. MacWall Pro, for Mac, is a one-time license for ${PRO_MACS} to ${MAX_MACS} Macs after a free 3-day trial; the pricing page shows today's price, including any running sale.`,
     },
     {
       question: "Is MacWall made by the Wallpaper Engine team?",
@@ -558,7 +558,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: `MacWall has no free version. After a 24-hour trial it is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. It needs macOS 15 and also runs on Intel Macs. Both apps play video on the desktop and the Lock Screen.`,
+      text: `MacWall has no free version. After a 3-day trial it is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. It needs macOS 15 and also runs on Intel Macs. Both apps play video on the desktop and the Lock Screen.`,
     },
     {
       type: "p",
@@ -576,7 +576,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         ],
         [
           "Free use",
-          "24 hours of the full catalog, no card",
+          "3 days of the full catalog, no card",
           "Free version with a watermark and a limited number of wallpapers",
         ],
         [
@@ -744,7 +744,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: `MacWall has no free plan. After a 24-hour trial, Pro is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. Both are native Mac apps that need macOS 15, and macOS 26 for Lock Screen video. If a free library on the desktop is all you want, Wallspace is the better pick.`,
+      text: `MacWall has no free plan. After a 3-day trial, Pro is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. Both are native Mac apps that need macOS 15, and macOS 26 for Lock Screen video. If a free library on the desktop is all you want, Wallspace is the better pick.`,
     },
     {
       type: "table",
@@ -758,7 +758,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         ],
         [
           "Free use",
-          "24-hour trial, then Pro",
+          "3-day trial, then Pro",
           "The curated library, with no time limit, watermark or download cap",
         ],
         [
@@ -879,7 +879,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
           : PRO_REGULAR_CENTS < WALLSPACE_PRO_CENTS
             ? "lower"
             : "higher"
-      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}). Check both pricing pages for today's price. Wallspace has a free plan; MacWall has a 24-hour trial.`,
+      } for ${PRO_MACS} Macs (one license can cover up to ${MAX_MACS}). Check both pricing pages for today's price. Wallspace has a free plan; MacWall has a 3-day trial.`,
     },
     {
       question: "Can I use Wallspace Pro on more than one Mac?",
@@ -924,7 +924,7 @@ export const macwallVsWallperPage = salePricedPage((price) => ({
   sections: [
     {
       type: "p",
-      text: `**Wallper has the longer trial, the larger library and support for macOS 14.6. MacWall's one-time license can cover more Macs than Wallper's personal plans, and it shows synced lyrics on the Lock Screen.** Wallper Pro is $14.99 one-time for 3 Macs after a 7-day trial, per its [pricing page](${S.wallperPricing}). MacWall Pro is ${price.proRegular} one-time for ${price.proMacs} Macs after a 24-hour trial; extra Macs cost more, up to ${price.maxMacs} on one license. Neither app has a free plan, and both need macOS 26 for Lock Screen video.`,
+      text: `**Wallper has the longer trial, the larger library and support for macOS 14.6. MacWall's one-time license can cover more Macs than Wallper's personal plans, and it shows synced lyrics on the Lock Screen.** Wallper Pro is $14.99 one-time for 3 Macs after a 7-day trial, per its [pricing page](${S.wallperPricing}). MacWall Pro is ${price.proRegular} one-time for ${price.proMacs} Macs after a 3-day trial; extra Macs cost more, up to ${price.maxMacs} on one license. Neither app has a free plan, and both need macOS 26 for Lock Screen video.`,
     },
     {
       type: "table",
@@ -938,7 +938,7 @@ export const macwallVsWallperPage = salePricedPage((price) => ({
         ],
         [
           "Trial",
-          "24 hours, no card; asks for an email",
+          "3 days, no card; asks for an email",
           "7 days, no card and no login; then the app locks until you buy",
         ],
         ["Refunds", MACWALL_REFUND, "14-day money-back guarantee"],
@@ -1039,7 +1039,7 @@ export const macwallVsWallperPage = salePricedPage((price) => ({
     {
       question: "Is Wallper free?",
       answer:
-        "Not after the trial. Wallper is free for 7 days with no card, then the app locks until you buy a license: Pro is $14.99 one-time for 3 Macs, per its pricing page. MacWall works the same way with a shorter, 24-hour trial.",
+        "Not after the trial. Wallper is free for 7 days with no card, then the app locks until you buy a license: Pro is $14.99 one-time for 3 Macs, per its pricing page. MacWall works the same way with a shorter, 3-day trial.",
     },
     {
       question: "Which is cheaper, MacWall or Wallper?",
@@ -1094,7 +1094,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
   sections: [
     {
       type: "p",
-      text: `**There is no Mac version of Lively Wallpaper; it runs only on Windows.** The closest free picks on a Mac are Muro or Wallspace for video and Plash for web pages. MacWall is a paid Mac app with a 24-hour trial. Lively's [GitHub README](${S.lively}) lists a Microsoft Store version (Windows 10 version 1809 or newer) and an installer (version 1903 or newer), and doesn't mention macOS.`,
+      text: `**There is no Mac version of Lively Wallpaper; it runs only on Windows.** The closest free picks on a Mac are Muro or Wallspace for video and Plash for web pages. MacWall is a paid Mac app with a 3-day trial. Lively's [GitHub README](${S.lively}) lists a Microsoft Store version (Windows 10 version 1809 or newer) and an installer (version 1903 or newer), and doesn't mention macOS.`,
     },
     { type: "h2", text: "Free options on a Mac" },
     {
@@ -1154,7 +1154,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
       type: "ol",
       items: [
         "Copy the video wallpapers you made or have the rights to use from your Windows PC.",
-        "[Download MacWall](/download) and start the free 24-hour trial.",
+        "[Download MacWall](/download) and start the free 3-day trial.",
         "Choose Add Wallpaper → Private and add the videos to your MacWall Library.",
         "Click **Set Wallpaper** on one, or browse the [catalog](/wallpapers) for more loops.",
       ],
@@ -1194,7 +1194,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
     },
     {
       question: "How much does MacWall cost?",
-      answer: `MacWall is free to try for 24 hours. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with no subscription. The pricing page shows today's price.`,
+      answer: `MacWall is free to try for 3 days. Pro is one license, paid once, for any number of Macs from ${PRO_MACS} to ${MAX_MACS}, with no subscription. The pricing page shows today's price.`,
     },
   ],
 }))
@@ -1206,7 +1206,7 @@ export const screenSaverMacPage: SeoContentPage = {
   title: "Mac Screensaver App: Your Own Video, macOS 26+",
   headline: "Live video screen savers for Mac",
   description:
-    "Turn a video into your Mac screensaver on macOS 26 Tahoe or later. Use your own clip or a 4K loop, on the Lock Screen too. 24-hour trial, then pay once.",
+    "Turn a video into your Mac screensaver on macOS 26 Tahoe or later. Use your own clip or a 4K loop, on the Lock Screen too. 3-day trial, then pay once.",
   keywords: [
     "mac screensaver app",
     "mac screensaver",
@@ -1228,7 +1228,7 @@ export const screenSaverMacPage: SeoContentPage = {
       type: "ol",
       items: [
         "Check your version in Apple menu > About This Mac: you need macOS 26 Tahoe or later.",
-        "[Download MacWall](/download) and start the free 24-hour trial, which includes the Lock Screen and screen saver.",
+        "[Download MacWall](/download) and start the free 3-day trial, which includes the Lock Screen and screen saver.",
         "Open a wallpaper and click **Set Wallpaper**. With System Wallpaper playback, the default for new installs on macOS 26, the same loop now plays on the desktop, the Lock Screen and the screen saver.",
         `To choose when the screen saver starts, open System Settings > Wallpaper > Screen Saver and set **Start Screen Saver** to how long your Mac can be inactive ([Apple Support](${S.appleScreenSaverSettings})).`,
       ],
@@ -1272,7 +1272,7 @@ export const screenSaverMacPage: SeoContentPage = {
         [
           "One loop on the desktop, the Lock Screen and the screen saver, from a catalog or your own video",
           "MacWall",
-          "24-hour trial, then a [one-time license](/pricing)",
+          "3-day trial, then a [one-time license](/pricing)",
           `${macwallLockScreenMacOSVersion} or later; Intel Macs also need System Wallpaper playback`,
         ],
       ],
@@ -1299,7 +1299,7 @@ export const screenSaverMacPage: SeoContentPage = {
       items: [
         `${macwallLockScreenMacOSVersion} or later for the Lock Screen and screen saver; macOS 15 Sequoia for the desktop`,
         "Apple silicon or Intel Mac; on Intel, the Lock Screen and screen saver need System Wallpaper playback",
-        "MacWall Pro or the free 24-hour trial, both of which include private imports",
+        "MacWall Pro or the free 3-day trial, both of which include private imports",
       ],
     },
     {
@@ -1353,7 +1353,7 @@ export const screenSaverMacPage: SeoContentPage = {
     {
       question: "Is the live screen saver part of the free trial?",
       answer:
-        "Yes. The 24-hour trial includes the full catalog, private imports and video on the Lock Screen and screen saver. Those features need Pro when the trial ends.",
+        "Yes. The 3-day trial includes the full catalog, private imports and video on the Lock Screen and screen saver. Those features need Pro when the trial ends.",
     },
   ],
 }

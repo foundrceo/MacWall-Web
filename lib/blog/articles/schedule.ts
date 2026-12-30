@@ -71,7 +71,7 @@ export const scheduleArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "[Install MacWall](/download) on macOS 15 or later. Setting wallpapers is included in the free 24-hour trial and requires Pro afterward.",
+          "[Install MacWall](/download) on macOS 15 or later. Setting wallpapers is included in the free 3-day trial and requires Pro afterward.",
           "Open **Playlists** with Command-6. Start with the four existing times. Click each thumbnail to choose a wallpaper. You can also [add your own clips](/docs/import-your-own-videos) to the Library first.",
           "Click a time to change it and choose **Save**. To add a fifth scene, click **+**, choose a wallpaper, then use **Pick a Time** and **Add Time**.",
           "Check that **Change on schedule** is on. Keep MacWall running so it can make the next change. A video can keep playing in System Wallpaper mode after you quit, but the app runs the schedule.",

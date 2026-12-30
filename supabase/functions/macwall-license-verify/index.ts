@@ -802,10 +802,13 @@ async function sendKey(args: {
 }
 
 // --- Per-Mac free trial -----------------------------------------------------
-// One 24 h trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
+// One 3-day trial per Mac (hash of IOPlatformUUID). Deleting the app's settings or
 // reinstalling no longer starts a new trial: the first start is kept here.
 
-const TRIAL_SECONDS = 24 * 60 * 60
+// The app takes the end from the signed receipt. The table's insert trigger
+// keeps a trial at 3 days or more (20261231090000_three_day_trial.sql).
+// Keep in step: that trigger, the trial-ended email rule and macwallTrial.
+const TRIAL_SECONDS = 3 * 24 * 60 * 60
 const MAX_CLIENT_BACKDATE_SECONDS = 30 * 24 * 60 * 60
 
 async function startDeviceTrial(args: {

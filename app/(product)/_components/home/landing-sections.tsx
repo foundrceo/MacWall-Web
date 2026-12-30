@@ -97,7 +97,7 @@ function LandingCta() {
           Ready to bring your desktop to life?
         </h2>
         <p className="mt-4 text-lede text-balance text-ink-soft md:text-[19px] md:leading-[1.42] md:tracking-[0.012em]">
-          Try MacWall free for {macwallTrial.hours}&nbsp;hours.{" "}
+          Try MacWall free for {macwallTrial.days}&nbsp;days.{" "}
           <span className="max-sm:block">Pay once to keep it.</span>
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3 font-semibold">

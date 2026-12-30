@@ -198,7 +198,7 @@ export function macwallPriceFacts(now: number = Date.now()) {
     ),
     onSale: pro.saleCents !== null,
     /** One summary for every comparison table. */
-    summary: `${proText} one-time for ${pro.macs} Macs; more Macs cost extra, up to ${maxMacs}; 24-hour free trial`,
+    summary: `${proText} one-time for ${pro.macs} Macs; more Macs cost extra, up to ${maxMacs}; 3-day free trial`,
   }
 }
 

@@ -257,7 +257,7 @@ export const softwareArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `Choose open source if you want to read the code, build it yourself or pay nothing. [MacWall](/download) suits you if you want a [ready library of loops, most in 4K](/blog/live-wallpaper-data), song scenes with lyrics, and someone to email when it goes wrong. It needs ${macwallMinimumMacOSRequirementOrLater} and is a [one-time purchase](/pricing) after a 24-hour trial. The [table of Mac wallpaper apps](/compare) lists more paid and free options.`,
+        text: `Choose open source if you want to read the code, build it yourself or pay nothing. [MacWall](/download) suits you if you want a [ready library of loops, most in 4K](/blog/live-wallpaper-data), song scenes with lyrics, and someone to email when it goes wrong. It needs ${macwallMinimumMacOSRequirementOrLater} and is a [one-time purchase](/pricing) after a 3-day trial. The [table of Mac wallpaper apps](/compare) lists more paid and free options.`,
       },
       ...sourcesBlocks([
         source("WallpaperMachine", "GitHub", URLS.wallpaperMachine),
@@ -295,7 +295,7 @@ export const softwareArticles: BlogArticleInput[] = [
       {
         question: "Is MacWall open source?",
         answer:
-          "No. MacWall is a paid Mac app with a 24-hour trial, and its code isn't public.",
+          "No. MacWall is a paid Mac app with a 3-day trial, and its code isn't public.",
       },
     ],
   },
@@ -613,7 +613,7 @@ export const softwareArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Many Rainmeter desktops pair widgets with an animated wallpaper. That is a separate job on a Mac. [MacWall](/download) plays video wallpapers and doesn't run skins or custom widgets. It is paid after a 24-hour trial; [how to set a live wallpaper](/blog/how-to-set-live-wallpaper-mac) has the steps. If you'd rather have public code, see the [open-source live wallpaper apps](/blog/open-source-live-wallpaper-mac). If you want a wallpaper that answers the mouse, see [interactive wallpapers on a Mac](/blog/interactive-wallpaper-mac).",
+        text: "Many Rainmeter desktops pair widgets with an animated wallpaper. That is a separate job on a Mac. [MacWall](/download) plays video wallpapers and doesn't run skins or custom widgets. It is paid after a 3-day trial; [how to set a live wallpaper](/blog/how-to-set-live-wallpaper-mac) has the steps. If you'd rather have public code, see the [open-source live wallpaper apps](/blog/open-source-live-wallpaper-mac). If you want a wallpaper that answers the mouse, see [interactive wallpapers on a Mac](/blog/interactive-wallpaper-mac).",
       },
       {
         type: "p",

@@ -53,7 +53,7 @@ export function ArticleCta({
       <p className="mx-auto mt-3 max-w-[30rem] text-[17px] leading-[1.47] tracking-[-0.022em] text-pretty text-ink-soft">
         MacWall plays {macwallCatalog.liveCountLabel} live wallpapers, most in
         4K, on your desktop, and on the Lock Screen from macOS 26, with synced
-        lyrics and the Notch Hub included. Free for {macwallTrial.hours} hours, then{" "}
+        lyrics and the Notch Hub included. Free for {macwallTrial.days} days, then{" "}
         <Price offer="permanent" className="text-ink-strong" /> once for{" "}
         {LICENSE_MIN_MACS} Macs.
       </p>

@@ -6,7 +6,7 @@ import {
   LaptopIcon,
   LockComputerIcon,
   SystemUpdate01Icon,
-  TwentyFourHoursClockIcon,
+  Calendar03Icon,
   WallpaperIcon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -34,7 +34,7 @@ import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { ComparePrice } from "./compare-price.client"
 
 /**
- * "Free for a day. Yours for good.": Apple's "Keep exploring" compare tile
+ * "Free for 3 days. Yours for good.": Apple's "Keep exploring" compare tile
  * (layout kept; words rewritten on the owner's ask, 2026-12-13).
  * The free trial and Pro for 3 Macs, side by side at every width; the
  * pricing page's slider sells any count from 3 to 99. Only the starting
@@ -98,11 +98,11 @@ const PLANS: readonly Plan[] = [
   {
     id: "trial",
     name: "Free trial",
-    tagline: "Try your own videos for a day.",
+    tagline: "Try your own videos for 3 days.",
     price: (
       <>
         <span className="block text-ink-strong">
-          Free for {macwallTrial.hours} hours
+          Free for {macwallTrial.days} days
         </span>
         <span className="block text-ink-soft">Email only, no card</span>
       </>
@@ -117,7 +117,7 @@ const PLANS: readonly Plan[] = [
       macs: { title: "Every Mac", detail: "gets one free trial" },
       catalog: {
         title: `${macwallCatalog.liveCountLabel} live wallpapers`,
-        detail: `for ${macwallTrial.hours} hours`,
+        detail: `for ${macwallTrial.days} days`,
       },
       lock: {
         title: "Live Lock Screen",
@@ -163,7 +163,7 @@ type IconData = typeof Key01Icon
 const SPEC_ICONS: Record<Plan["id"], Record<SpecId, IconData>> = {
   trial: {
     macs: LaptopIcon,
-    catalog: TwentyFourHoursClockIcon,
+    catalog: Calendar03Icon,
     lock: LockComputerIcon,
     import: FolderVideoIcon,
     updates: Key01Icon,
@@ -279,7 +279,7 @@ export function Compare() {
           id="compare-title"
           className="font-system text-[32px] leading-[1.125] font-semibold tracking-[0.004em] text-balance md:text-[48px] md:leading-[1.08] md:tracking-[-0.003em] lg:text-headline"
         >
-          Free for a day. Yours for good.
+          Free for {macwallTrial.days} days. Yours for good.
         </h2>
         <PricingAction
           location="home_compare"

@@ -23,7 +23,7 @@ import {
 /**
  * Trial sequence for people who tried MacWall and did not buy.
  *
- *   ended      trial end (24h after start)   no discount
+ *   ended      trial end (3d after start)    no discount
  *   offer      +6 hours                      10% code, link valid 24 hours
  *   last_call  +6 days                       20% for 24 hours, final email
  *

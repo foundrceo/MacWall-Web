@@ -111,7 +111,7 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 24-hour trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and both MacWall playback modes support a [separate Lock Screen video](/blog/how-to-change-lock-screen-on-mac#different-lock-screen-wallpaper) (on an Intel Mac, use System Wallpaper). Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
+        text: "Tahoe is also where a live Lock Screen became possible for apps. The Lock Screen is drawn by the system before you log in, so an app can't simply paint over it. MacWall's Lock Screen video uses the system wallpaper support in macOS 26 and later: macOS plays the video itself, on the Lock Screen and as the screen saver, the way it plays Apple's aerials. That is why it needs Tahoe or later, with Pro or the free 3-day trial. Apple's settings have no separate Lock Screen picture on Tahoe; the Lock Screen shows your wallpaper, and both MacWall playback modes support a [separate Lock Screen video](/blog/how-to-change-lock-screen-on-mac#different-lock-screen-wallpaper) (on an Intel Mac, use System Wallpaper). Setup is in [live Lock Screen and Screen Saver](/docs/live-lock-screen-and-screen-saver).",
       },
       { type: "h3", text: "Wallpapers that suit Liquid Glass on macOS 26" },
       {
@@ -143,7 +143,7 @@ export const macosArticles: BlogArticleInput[] = [
         items: [
           "**Dynamic Wallpapers** brighten and darken with the time of day where you are. They are still images; [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains how they work and how to make your own.",
           "**Aerials** are Apple's slow-motion footage: on macOS 26 and 27 they move as you lock or unlock, not while you work.",
-          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too. It is paid after a 24-hour trial; [free options for a moving wallpaper](/blog/animated-desktop-background-mac-free) lists apps that cost nothing.`,
+          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too. It is paid after a 3-day trial; [free options for a moving wallpaper](/blog/animated-desktop-background-mac-free) lists apps that cost nothing.`,
         ],
       },
       {
@@ -195,7 +195,7 @@ export const macosArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: "To check whether your Mac can move past Sonoma, open Apple menu > About This Mac for your version, then System Settings > General > Software Update: if macOS Sequoia or later is offered, your Mac supports it. Back up with Time Machine, update, then [download MacWall](/download), which starts with a free 24-hour trial. Sequoia is enough for the desktop; the Lock Screen needs Tahoe or later, and macOS 27 runs only on Apple silicon, so an Intel Mac that can update stops at Tahoe. Some older Macs stop at Sonoma; on those, stay with Apple's aerials and Dynamic Wallpapers.",
+        text: "To check whether your Mac can move past Sonoma, open Apple menu > About This Mac for your version, then System Settings > General > Software Update: if macOS Sequoia or later is offered, your Mac supports it. Back up with Time Machine, update, then [download MacWall](/download), which starts with a free 3-day trial. Sequoia is enough for the desktop; the Lock Screen needs Tahoe or later, and macOS 27 runs only on Apple silicon, so an Intel Mac that can update stops at Tahoe. Some older Macs stop at Sonoma; on those, stay with Apple's aerials and Dynamic Wallpapers.",
       },
       ...sourcesBlocks([
         reread(blogSources.appleCustomizeWallpaper),
@@ -444,7 +444,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         question: "Can I set a live wallpaper on the macOS 27 Lock Screen?",
         answer:
-          "Apple's aerials animate as you lock or unlock. For your own video or a looping catalog wallpaper on the Lock Screen and screen saver, use MacWall Pro or its free 24-hour trial.",
+          "Apple's aerials animate as you lock or unlock. For your own video or a looping catalog wallpaper on the Lock Screen and screen saver, use MacWall Pro or its free 3-day trial.",
       },
       {
         question: "Does MacWall's Lock Screen video work on macOS 27?",
