@@ -33,6 +33,8 @@ export type AdminWallpaper = {
   likeCount: number
   createdAt: string
   updatedAt: string
+  /** False once removed: hidden from the public catalog, kept here. */
+  isListed: boolean
 }
 
 export type AdminWallpaperUpdate = {
@@ -60,6 +62,7 @@ type WallpaperRow = {
   like_count: number
   created_at: string
   updated_at: string
+  is_publicly_listed: boolean
 }
 
 function mapWallpaper(row: WallpaperRow): AdminWallpaper {
@@ -81,11 +84,12 @@ function mapWallpaper(row: WallpaperRow): AdminWallpaper {
     likeCount: row.like_count,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    isListed: row.is_publicly_listed,
   }
 }
 
 const SELECT_COLUMNS =
-  "id,name,category,tags,resolution,duration_seconds,file_size_bytes,video_key,thumb_key,is_pro,is_featured,is_curated_pick,like_count,created_at,updated_at"
+  "id,name,category,tags,resolution,duration_seconds,file_size_bytes,video_key,thumb_key,is_pro,is_featured,is_curated_pick,like_count,created_at,updated_at,is_publicly_listed"
 
 function sortColumn(sort: WallpaperSort): {
   column: string
@@ -232,6 +236,37 @@ export async function updateAdminWallpaper(
 
   if (error) throw new Error(error.message)
   return mapWallpaper(data as WallpaperRow)
+}
+
+/** Longest note kept with a removal. */
+export const REMOVAL_REASON_MAX = 500
+
+/**
+ * Hides a wallpaper from the catalog the site and the app read, for example
+ * when its rights holder asks. The database unlists it, marks its rights as
+ * rejected (so it can't be listed again by accident) and logs who removed it
+ * and why. The record stays, and so do the video and picture files.
+ */
+export async function removeAdminWallpaper(
+  wallpaperId: string,
+  reason: string
+): Promise<void> {
+  const notes = reason.trim().slice(0, REMOVAL_REASON_MAX)
+  if (!notes) throw new Error("Write the reason for hiding it first.")
+  const { error } = await getSupabaseAdmin().rpc("set_wallpaper_rights_status", {
+    p_wallpaper_id: wallpaperId,
+    p_rights_status: "rejected",
+    p_listed: false,
+    p_notes: notes,
+    p_actor: "admin",
+  })
+  if (error) {
+    throw new Error(
+      error.message.includes("wallpaper_not_found")
+        ? "This wallpaper no longer exists. Refresh the list."
+        : error.message
+    )
+  }
 }
 
 export async function fetchWallpaperCategoryCounts(): Promise<

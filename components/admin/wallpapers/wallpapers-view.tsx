@@ -84,6 +84,8 @@ export function WallpapersView({
       error={catalog.saveError}
       onChange={catalog.updateDraft}
       onSave={() => void catalog.save()}
+      removing={catalog.removing}
+      onRemove={catalog.remove}
       onDiscard={catalog.discardDraft}
       onClose={catalog.close}
     />

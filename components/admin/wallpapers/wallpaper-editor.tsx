@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { formatBytes, formatDuration } from "@/lib/admin/format"
 import { WALLPAPER_CATEGORIES } from "@/lib/wallpaper-categories"
 
+import { RemoveWallpaperDialog } from "./remove-wallpaper-dialog"
 import {
   NAME_MAX,
   TAG_LIMIT,
@@ -81,6 +82,8 @@ export function WallpaperEditor({
   error,
   onChange,
   onSave,
+  removing,
+  onRemove,
   onDiscard,
   onClose,
 }: Readonly<{
@@ -93,6 +96,9 @@ export function WallpaperEditor({
   error: string | null
   onChange: (patch: Partial<WallpaperDraft>) => void
   onSave: () => void
+  removing: boolean
+  /** Rejects when the removal failed, so the question stays open. */
+  onRemove: (reason: string) => Promise<void>
   onDiscard: () => void
   onClose: () => void
 }>) {
@@ -260,6 +266,23 @@ export function WallpaperEditor({
             ]}
             className="tabular-nums"
           />
+        </div>
+
+        <div className="p-5">
+          {wallpaper.isListed ? (
+            <RemoveWallpaperDialog
+              name={wallpaper.name}
+              disabled={dirty || saving}
+              removing={removing}
+              onRemove={onRemove}
+            />
+          ) : (
+            <Notice title="Hidden from the catalog" tone="info">
+              It’s off the list the site and the app load from. Saved pages and
+              lists and old links can still show it, and its video and picture
+              are still online at their direct addresses.
+            </Notice>
+          )}
         </div>
       </div>
 

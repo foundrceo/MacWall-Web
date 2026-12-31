@@ -13,8 +13,13 @@ export type CronJob = string | { path: string; utcHours: readonly number[] }
  */
 export const CRON_ROUTES: Record<string, CronJob | readonly CronJob[]> = {
   // The Discord welcome DM (new members' personal code) rides the 5-minute
-  // trigger checkout-recovery already uses: one Discord request a run.
-  "*/5 * * * *": ["/api/cron/checkout-recovery", "/api/cron/discord-welcome"],
+  // trigger checkout-recovery already uses: one Discord request a run. Last,
+  // so it can't hold up the others: a removed wallpaper's pages, once more.
+  "*/5 * * * *": [
+    "/api/cron/checkout-recovery",
+    "/api/cron/discord-welcome",
+    "/api/cron/removed-wallpapers",
+  ],
   // The Discord post of a new app version rides the same 10-minute trigger,
   // and so does refreshing the pages that name the released version.
   "*/10 * * * *": [

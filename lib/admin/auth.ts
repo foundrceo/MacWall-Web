@@ -45,3 +45,22 @@ export async function requireAdminApi(): Promise<NextResponse | null> {
   }
   return null
 }
+
+/**
+ * True when the browser says this page of the site sent the request. The
+ * session cookie is SameSite=Strict, which stops other sites but not another
+ * subdomain, so actions that take something down check this as well. A request
+ * that carries neither header is refused.
+ */
+export function isSameOriginRequest(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site")
+  if (site) return site === "same-origin"
+  const origin = request.headers.get("origin")
+  const host = request.headers.get("host")
+  if (!origin || !host) return false
+  try {
+    return new URL(origin).host === host
+  } catch {
+    return false
+  }
+}

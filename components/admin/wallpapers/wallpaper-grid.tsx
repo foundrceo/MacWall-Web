@@ -113,6 +113,7 @@ function WallpaperCard({
         {facts}
       </span>
       <span className="mt-2 flex flex-wrap gap-1">
+        {wallpaper.isListed ? null : <Badge tone="red">Hidden</Badge>}
         <Badge tone={wallpaper.isPro ? "violet" : "neutral"}>
           {wallpaper.isPro ? "Pro" : "Free"}
         </Badge>

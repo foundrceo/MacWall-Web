@@ -70,6 +70,7 @@ export function useWallpaperCatalog(initialQuery: string) {
   } | null>(null)
   /** The wallpaper whose last save went through, until it is edited again. */
   const [savedId, setSavedId] = useState<string | null>(null)
+  const [removing, setRemoving] = useState(false)
   /** A select or close that is waiting for "discard changes?" to be answered. */
   const [pendingSwitch, setPendingSwitch] = useState<{
     item: Wallpaper | null
@@ -229,6 +230,49 @@ export function useWallpaperCatalog(initialQuery: string) {
     }
   }
 
+  /** Hide the open wallpaper from the catalog the site and the app read. */
+  async function remove(reason: string) {
+    if (!editing || removing) return
+    const { item } = editing
+    setRemoving(true)
+    try {
+      const res = await fetch(
+        `/api/admin/wallpapers/${encodeURIComponent(item.id)}/remove`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ reason }),
+        }
+      )
+      const json = await readJson<{ ok?: boolean; refreshRequested?: boolean }>(
+        res
+      )
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error ?? "The wallpaper could not be hidden.")
+      }
+      setEditing((current) =>
+        current?.item.id === item.id
+          ? { ...current, item: { ...current.item, isListed: false } }
+          : current
+      )
+      setReloadToken((token) => token + 1)
+      toast.success(`“${item.name}” is hidden from the catalog`, {
+        description:
+          json.refreshRequested === false
+            ? "Its saved pages couldn’t be refreshed, so they may still open."
+            : "Saved pages and lists and old links may still show it.",
+      })
+    } catch (error) {
+      toast.error("The wallpaper wasn’t hidden", {
+        description: error instanceof Error ? error.message : undefined,
+      })
+      throw error
+    } finally {
+      setRemoving(false)
+    }
+  }
+
   return {
     /** Search box text; `filters.q` follows it after the debounce. */
     query,
@@ -284,6 +328,8 @@ export function useWallpaperCatalog(initialQuery: string) {
       setSaveError(null)
     },
     save,
+    removing,
+    remove,
 
     /** The "discard unsaved changes?" question is open. */
     confirmingDiscard: pendingSwitch !== null,
