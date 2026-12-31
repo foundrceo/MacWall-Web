@@ -91,10 +91,20 @@ test("the privacy page tells keyed, missing and older ids apart", () => {
     .replace(/\s+/g, " ")
   assert.match(page, /made with a secret key, or no ID at all/)
   assert.match(page, /Before we added the key we stored a plain hash/)
-  // Replaced in the database on 2026-12-31.
-  assert.match(page, /We have since replaced those with random IDs/)
-  assert.match(page, /a backup made before then could still hold them/)
-  assert.doesNotMatch(page, /We still keep those/)
+  // Done in the database on 2026-12-31, by event, date and format. That is no
+  // proof of where each id came from, nor that no copy is left anywhere.
+  assert.match(
+    page,
+    /In the download records from that time, we have replaced the IDs in that hash&apos;s format with random ones/
+  )
+  assert.match(
+    page,
+    /can remain for a while in our database&apos;s storage, and in any backups or logs made before then/
+  )
+  assert.doesNotMatch(
+    page,
+    /We still keep those|replaced (?:those|all|every)|no longer (?:hold|keep|store)|(?:deleted|removed) (?:the|all|every) (?:old )?hash/i
+  )
   assert.match(page, /Community submissions from the website\./)
   // The checkout reference is stored with a purchase, so the page says so.
   assert.match(page, /\{macwall\.paymentProcessor\} checkout reference/)

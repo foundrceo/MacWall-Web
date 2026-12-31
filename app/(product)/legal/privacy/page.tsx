@@ -92,9 +92,11 @@ export default function LegalPrivacyPage() {
               ID is available, we store a hash of your IP address and browser
               made with a secret key, or no ID at all if we can&apos;t make
               one. Before we added the key we stored a plain hash, from which
-              the IP address could be worked out. We have since replaced those
-              with random IDs, but a backup made before then could still hold
-              them. When you come back to the Site after paying, we record the
+              an IP address could be worked out. In the download records from
+              that time, we have replaced the IDs in that hash&apos;s format
+              with random ones. The old values can remain for a while in our
+              database&apos;s storage, and in any backups or logs made before
+              then. When you come back to the Site after paying, we record the
               purchase the same way, with the amount, the currency and the{" "}
               {macwall.paymentProcessor} checkout reference.
             </li>
