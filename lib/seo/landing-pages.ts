@@ -123,7 +123,7 @@ export const downloadPage: SeoContentPage = {
         `Lock Screen & Screen Saver video: ${macwallLockScreenMacOSVersion} or later. Intel Macs also need System Wallpaper playback`,
         "Apple silicon or Intel Mac; macOS 27 itself needs Apple silicon. There is no Windows, iPhone, iPad or Android version",
         "Internet to start the trial, activate a license and download wallpapers. Downloaded ones play offline. Pro pauses after 7 days without an online license check and comes back when you reconnect",
-        "About 50 MB for the download (version 4.5.0), plus your wallpapers. In December 2026 half of the catalog's files were under 30 MB, and 8 in 10 were between 9 and 92 MB",
+        "About 50 MB for the download (version 4.5.1), plus your wallpapers. In December 2026 half of the catalog's files were under 30 MB, and 8 in 10 were between 9 and 92 MB",
       ],
     },
   ],
