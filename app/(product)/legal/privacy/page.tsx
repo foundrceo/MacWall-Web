@@ -91,12 +91,12 @@ export default function LegalPrivacyPage() {
               ). Installer downloads are recorded the same way. When no session
               ID is available, we store a hash of your IP address and browser
               made with a secret key, or no ID at all if we can&apos;t make
-              one. Records from before we added the key hold a plain hash
-              instead. We still keep those, and anyone with access to them
-              could work out the IP address. When you come back to the Site
-              after paying, we record the purchase the same way, with the
-              amount, the currency and the {macwall.paymentProcessor} checkout
-              reference.
+              one. Before we added the key we stored a plain hash, from which
+              the IP address could be worked out. We have since replaced those
+              with random IDs, but a backup made before then could still hold
+              them. When you come back to the Site after paying, we record the
+              purchase the same way, with the amount, the currency and the{" "}
+              {macwall.paymentProcessor} checkout reference.
             </li>
             <li>
               <strong>Ahrefs Web Analytics</strong> runs on marketing pages for

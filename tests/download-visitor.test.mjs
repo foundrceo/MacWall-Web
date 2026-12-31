@@ -90,8 +90,11 @@ test("the privacy page tells keyed, missing and older ids apart", () => {
     .readFileSync("app/(product)/legal/privacy/page.tsx", "utf8")
     .replace(/\s+/g, " ")
   assert.match(page, /made with a secret key, or no ID at all/)
-  assert.match(page, /Records from before we added the key hold a plain hash/)
-  assert.match(page, /could work out the IP address/)
+  assert.match(page, /Before we added the key we stored a plain hash/)
+  // Replaced in the database on 2026-12-31.
+  assert.match(page, /We have since replaced those with random IDs/)
+  assert.match(page, /a backup made before then could still hold them/)
+  assert.doesNotMatch(page, /We still keep those/)
   assert.match(page, /Community submissions from the website\./)
   // The checkout reference is stored with a purchase, so the page says so.
   assert.match(page, /\{macwall\.paymentProcessor\} checkout reference/)
