@@ -49,6 +49,12 @@ function fakeDatabase(tables, { failing = [] } = {}) {
       } else if (key === "or" && value.startsWith("(metadata->>source.is.null,")) {
         const skipped = /not\.in\.\((.+)\)\)$/.exec(value)[1].split(",")
         rows = rows.filter((row) => !skipped.includes(row.metadata?.source))
+      } else if (
+        key === "or" &&
+        value.startsWith("(metadata->>location.is.null,")
+      ) {
+        const skipped = /location\.neq\.(\w+)\)$/.exec(value)[1]
+        rows = rows.filter((row) => row.metadata?.location !== skipped)
       } else if (key === "or") {
         const after =
           /^\(created_at\.gt\."(.+)",and\(created_at\.eq\."\1",id\.gt\.(.+)\)\)$/.exec(
@@ -412,4 +418,24 @@ test("seeing or closing the purchase banner is not a CTA click", async () => {
   })
   const counts = await metrics.fetchEventNameCounts(client, stamp(0))
   assert.equal(counts.find((row) => row.event_name === "cta_click").count, 2)
+})
+
+test("opening the app is not counted as a download click", async () => {
+  const click = (location) => ({
+    event_name: "download_click",
+    created_at: stamp(1),
+    metadata: location ? { location } : null,
+  })
+  const { client } = fakeDatabase({
+    site_analytics_events: [
+      click("hero"),
+      click(null),
+      click("wallpaper_detail_set_on_mac"),
+    ],
+  })
+  const counts = await metrics.fetchEventNameCounts(client, stamp(0))
+  assert.equal(
+    counts.find((row) => row.event_name === "download_click").count,
+    2
+  )
 })

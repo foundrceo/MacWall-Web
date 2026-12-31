@@ -37,6 +37,19 @@ export type IndiaAudienceMetrics = {
   announcementClicks: number
 }
 
+/** "Set on Mac" is stored as a download_click, but it opens the app. */
+const OPENS_APP_LOCATION = "wallpaper_detail_set_on_mac"
+
+/** A click that fetches the installer. */
+export function isInstallerClick(
+  row: Pick<AnalyticsEventRow, "event_name" | "metadata">
+): boolean {
+  return (
+    row.event_name === "download_click" &&
+    row.metadata?.location !== OPENS_APP_LOCATION
+  )
+}
+
 const PAGE_SIZE = 1000
 
 /**
@@ -125,6 +138,11 @@ async function countEvents(
       "metadata->>source.is.null,metadata->>source.not.in.(wallpaper_purchase_banner_shown,wallpaper_purchase_banner_dismiss)"
     )
   }
+  if (eventName === "download_click") {
+    query = query.or(
+      `metadata->>location.is.null,metadata->>location.neq.${OPENS_APP_LOCATION}`
+    )
+  }
   const { count, error } = await query
   if (error) throw new Error(error.message)
   return count ?? 0
@@ -211,17 +229,29 @@ export function buildTopPageViews(
 export function buildDownloadFunnel(rows: AnalyticsEventRow[]) {
   let clicks = 0
   let redirects = 0
+  const clickSessions = new Set<string>()
   const uniqueRedirectSessions = new Set<string>()
 
   for (const row of rows) {
-    if (row.event_name === "download_click") clicks += 1
+    if (isInstallerClick(row)) {
+      clicks += 1
+      if (row.session_id) clickSessions.add(row.session_id)
+    }
     if (row.event_name === "download_redirect") {
       redirects += 1
       if (row.session_id) uniqueRedirectSessions.add(row.session_id)
     }
   }
 
-  const completionRate = clicks > 0 ? Math.round((redirects / clicks) * 100) : 0
+  // By session: direct links to the installer have no click, so redirects
+  // divided by clicks can pass 100%.
+  const reached = [...clickSessions].filter((id) =>
+    uniqueRedirectSessions.has(id)
+  ).length
+  const completionRate =
+    clickSessions.size > 0
+      ? Math.round((reached / clickSessions.size) * 100)
+      : 0
 
   return {
     clicks,
@@ -239,6 +269,7 @@ export function buildClicksByLocation(
 
   for (const row of rows) {
     if (row.event_name !== eventName) continue
+    if (eventName === "download_click" && !isInstallerClick(row)) continue
     const location =
       typeof row.metadata?.location === "string" && row.metadata.location.trim()
         ? row.metadata.location.trim()
@@ -249,6 +280,58 @@ export function buildClicksByLocation(
   return [...totals.entries()]
     .map(([location, count]) => ({ location, count }))
     .sort((a, b) => b.count - a.count)
+}
+
+/** Fewer sessions than this and no share is given. */
+const MIN_PURCHASE_SESSIONS = 10
+
+/**
+ * Of the site sessions with a purchase event, how many had a download click
+ * before it. Two totals, nothing else is returned.
+ *
+ * sessions    distinct session ids with a purchase_complete in the range
+ * afterClick  those whose first download click in the range is strictly before
+ *             their first purchase_complete; the same time proves no order
+ *
+ * A row without a usable time or session id is left out of both.
+ *
+ * A click is not a finished download, and the order proves no cause. Not all
+ * buyers: the event is sent when a buyer comes back to /activate within 48
+ * hours of paying, and a click in another browser or before the range isn't
+ * seen. Not a consent group either: the site's own analytics store this id
+ * for every visitor.
+ *
+ * A purchase row also carries its Stripe checkout reference in `metadata`.
+ * This doesn't read it.
+ */
+export function countPurchaseSessionsAfterClick(
+  rows: readonly AnalyticsEventRow[],
+  purchases: readonly AnalyticsEventRow[]
+): { sessions: number; afterClick: number } | null {
+  const firstClick = firstSeen(rows.filter(isInstallerClick))
+  const firstPurchase = firstSeen(
+    purchases.filter((row) => row.event_name === "purchase_complete")
+  )
+  if (firstPurchase.size < MIN_PURCHASE_SESSIONS) return null
+
+  let afterClick = 0
+  for (const [id, purchasedAt] of firstPurchase) {
+    const at = firstClick.get(id)
+    if (at !== undefined && at < purchasedAt) afterClick += 1
+  }
+  return { sessions: firstPurchase.size, afterClick }
+}
+
+/** The earliest time each session id appears. */
+function firstSeen(rows: readonly AnalyticsEventRow[]): Map<string, number> {
+  const first = new Map<string, number>()
+  for (const row of rows) {
+    const at = Date.parse(row.created_at ?? "")
+    if (!row.session_id || Number.isNaN(at)) continue
+    const earlier = first.get(row.session_id)
+    if (earlier === undefined || at < earlier) first.set(row.session_id, at)
+  }
+  return first
 }
 
 export type WebFunnelRow = {
@@ -301,7 +384,7 @@ export function buildWebFunnel(
   for (const row of rows) {
     const visit = row.session_id ? visits.get(row.session_id) : undefined
     if (!visit) continue
-    if (row.event_name === "download_click") visit.downloaded = true
+    if (isInstallerClick(row)) visit.downloaded = true
     if (row.event_name === "checkout_started") visit.checkout = true
   }
 
@@ -428,6 +511,23 @@ export function buildDailyCountsFallback(
     const [day, event_name] = key.split("|")
     return { day, event_name, count }
   })
+}
+
+/**
+ * The daily counts with app opens taken out of the download_click line. The
+ * database counts every download_click, so that line is made again from rows
+ * that are loaded anyway. All other lines, installer requests included, stay
+ * exactly as they were.
+ */
+export function withInstallerClicks(
+  daily: readonly DailyRow[],
+  rows: readonly AnalyticsEventRow[],
+  sinceIso: string
+): DailyRow[] {
+  return [
+    ...daily.filter((row) => row.event_name !== "download_click"),
+    ...buildDailyCountsFallback(rows.filter(isInstallerClick), sinceIso),
+  ].sort((a, b) => a.day.localeCompare(b.day))
 }
 
 export type LiveActivityMetrics = {

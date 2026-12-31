@@ -41,6 +41,8 @@ export type AnalyticsResponse = {
     completionRate: number
   }
   webFunnel: WebFunnel
+  /** Not all buyers: see countPurchaseSessionsAfterClick. Null when too few. */
+  purchaseSessions: { sessions: number; afterClick: number } | null
   downloadClicksByLocation: LocationCountRow[]
   pricingClicksByLocation: LocationCountRow[]
   downloadDaily: DailyRow[]

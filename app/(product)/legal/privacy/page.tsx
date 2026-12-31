@@ -84,12 +84,19 @@ export default function LegalPrivacyPage() {
               sample of page views on marketing pages (about 1 in 10) and
               events such as download,
               pricing and checkout clicks in our database (Supabase). Each
-              record holds the page path, the referring page, your browser user
-              agent, your country and a random session ID kept in your
+              record holds the page path, what you clicked, the referring page
+              and type of source, your browser user agent and type of device,
+              your country and a random session ID kept in your
               browser&apos;s local storage (<code>macwall_analytics_session</code>
-              ). Installer downloads are recorded the same way; when no session
-              ID is available we use a one-way hash of your IP address and
-              browser instead.
+              ). Installer downloads are recorded the same way. When no session
+              ID is available, we store a hash of your IP address and browser
+              made with a secret key, or no ID at all if we can&apos;t make
+              one. Records from before we added the key hold a plain hash
+              instead. We still keep those, and anyone with access to them
+              could work out the IP address. When you come back to the Site
+              after paying, we record the purchase the same way, with the
+              amount, the currency and the {macwall.paymentProcessor} checkout
+              reference.
             </li>
             <li>
               <strong>Ahrefs Web Analytics</strong> runs on marketing pages for
@@ -264,8 +271,8 @@ export default function LegalPrivacyPage() {
               the server stores a hash of the identifier to count your Macs.
             </li>
             <li>
-              <strong>Community submissions.</strong> If you submit a
-              wallpaper, we receive the video or image, its thumbnail, title
+              <strong>Community submissions from the App.</strong> If you submit
+              a wallpaper, we receive the video or image, its thumbnail, title
               and category, the time you agreed to our terms by uploading it,
               and the install ID and device token of the Mac that sent it. Your
               creator profile, a name (shown publicly with the wallpaper) and an
@@ -276,6 +283,17 @@ export default function LegalPrivacyPage() {
               a title and category, our server sends OpenAI the thumbnail (not
               the video), the file name and any draft title; see the{" "}
               <Link href="/legal/terms#ai">Terms</Link>.
+            </li>
+            <li>
+              <strong>Community submissions from the website.</strong> The
+              upload form sends us the video, a preview picture, the title,
+              category and tags, your email, and the creator name and credit
+              link if you add them. We also record when you confirmed your
+              rights and the wording you agreed to. We use your email only for
+              questions about the submission and to limit how many are sent,
+              and never show it publicly. If we approve the wallpaper, the
+              creator name is shown with it. To enforce the limits we also store
+              hashes of your email and IP address, made with a secret key.
             </li>
             <li>
               <strong>Download counts.</strong> When a catalog wallpaper
@@ -520,8 +538,10 @@ export default function LegalPrivacyPage() {
                 Support chats, wallpaper reports, site analytics and App
                 analytics:
               </strong>{" "}
-              we don&apos;t yet delete these on a fixed schedule. You can ask
-              us to delete yours.
+              we don&apos;t promise a fixed period for these. We may keep them
+              until you ask us to delete yours. Some, such as App analytics
+              held by PostHog, may be deleted sooner under the provider&apos;s
+              own settings.
             </li>
           </ul>
           <p>

@@ -2,7 +2,10 @@ import "server-only"
 
 import { createHash } from "node:crypto"
 
-import type { AnalyticsEventRow } from "@/lib/analytics/admin-metrics"
+import {
+  isInstallerClick,
+  type AnalyticsEventRow,
+} from "@/lib/analytics/admin-metrics"
 import { netRevenueForAmount } from "@/lib/admin/sales-math"
 import type {
   StripeLivePayload,
@@ -849,7 +852,7 @@ export function buildConversionFunnel(
     if (row.event_name === "page_view") {
       pageViews += pageViewWeight(row.created_at)
       if (row.session_id) visitorSessions.add(row.session_id)
-    } else if (row.event_name === "download_click") {
+    } else if (isInstallerClick(row)) {
       downloadClicks += 1
       if (row.session_id) downloadClickSessions.add(row.session_id)
     } else if (row.event_name === "download_redirect") {

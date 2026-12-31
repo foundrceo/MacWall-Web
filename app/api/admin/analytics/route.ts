@@ -27,10 +27,12 @@ import {
   buildSessionEngagement,
   buildTopPageViews,
   buildVisitorsByCountry,
+  countPurchaseSessionsAfterClick,
   fetchDailyCounts,
   fetchEventNameCounts,
   fetchEventsInRange,
   fetchLatestEventAt,
+  withInstallerClicks,
 } from "@/lib/analytics/admin-metrics"
 import {
   fetchTopLikedWallpapers,
@@ -134,7 +136,7 @@ async function loadAnalytics(days: number, sinceIso: string) {
     ])
 
     const allSales = salesResult.rows
-    const [recoveryStats, paidLicensesWithoutMac] = await Promise.all([
+    const [recoveryStats, paidLicensesWithoutMac, purchaseRows] = await Promise.all([
       fetchCheckoutRecoveryStats(sinceIso, stripeLive.charges),
       // A dashboard figure, not worth failing the dashboard for.
       fetchPaidLicensesWithoutMac().catch((error) => {
@@ -144,6 +146,15 @@ async function loadAnalytics(days: number, sinceIso: string) {
         )
         return null
       }),
+      fetchEventsInRange(supabase, sinceIso, ["purchase_complete"]).catch(
+        (error) => {
+          console.warn(
+            "[analytics] purchase_sessions",
+            error instanceof Error ? error.message : "failed"
+          )
+          return []
+        }
+      ),
     ])
 
     if (uploadsResult.error) throw new Error(uploadsResult.error.message)
@@ -168,10 +179,13 @@ async function loadAnalytics(days: number, sinceIso: string) {
       .map(([event_name, count]) => ({ event_name, count }))
       .sort((a, b) => b.count - a.count)
 
-    const dailyCounts =
+    const dailyCounts = withInstallerClicks(
       dailyCountsRpc.length > 0
         ? dailyCountsRpc
-        : buildDailyCountsFallback(eventRows, sinceIso)
+        : buildDailyCountsFallback(eventRows, sinceIso),
+      eventRows,
+      sinceIso
+    )
 
     // Upload moderation totals
     const uploadTotals = { pending: 0, approved: 0, rejected: 0 }
@@ -186,6 +200,10 @@ async function loadAnalytics(days: number, sinceIso: string) {
 
     const downloadFunnel = buildDownloadFunnel(eventRows)
     const webFunnel = buildWebFunnel(eventRows)
+    const purchaseSessions = countPurchaseSessionsAfterClick(
+      eventRows,
+      purchaseRows
+    )
     const downloadClicksByLocation = buildClicksByLocation(
       eventRows,
       "download_click"
@@ -256,6 +274,7 @@ async function loadAnalytics(days: number, sinceIso: string) {
       dailyCounts,
       downloadFunnel,
       webFunnel,
+      purchaseSessions,
       downloadClicksByLocation,
       pricingClicksByLocation,
       downloadDaily,

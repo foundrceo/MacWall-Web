@@ -107,6 +107,9 @@ export function SalesSection({ snapshot }: SectionProps) {
               steps={steps}
               empty="No visits or purchases in this range."
             />
+            {data.purchaseSessions ? (
+              <PurchaseSessionsNote {...data.purchaseSessions} />
+            ) : null}
           </PanelBody>
         </Panel>
 
@@ -178,6 +181,23 @@ export function SalesSection({ snapshot }: SectionProps) {
   )
 }
 
+function PurchaseSessionsNote({
+  sessions,
+  afterClick,
+}: Readonly<NonNullable<AnalyticsResponse["purchaseSessions"]>>) {
+  return (
+    <p className="mt-3 text-[12px] leading-[1.5] text-ink-soft">
+      <span className="font-medium text-ink-strong">
+        {formatPercent(percentOf(afterClick, sessions))} of observed purchase
+        sessions had an earlier download click
+      </span>{" "}
+      ({formatCount(afterClick)} of {formatCount(sessions)}). These are site
+      sessions with a purchase event, not all buyers. A click isn’t a finished
+      download, and this doesn’t show that it led to the purchase.
+    </p>
+  )
+}
+
 function funnelSteps(
   funnel: AnalyticsResponse["conversionFunnel"]
 ): FunnelStep[] {
@@ -192,7 +212,11 @@ function funnelSteps(
       value: funnel.downloadClicks,
       hint: `${formatCount(funnel.uniqueDownloadClickSessions)} sessions`,
     },
-    { label: "Installer redirects", value: funnel.installerRedirects },
+    {
+      label: "Installer redirects",
+      value: funnel.installerRedirects,
+      hint: "Direct links included",
+    },
     { label: "Macs activated", value: funnel.activatedDevices },
     { label: "Purchases", value: funnel.sales },
   ]

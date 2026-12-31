@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server"
 
 import { isBotUserAgent } from "@/lib/analytics/bot-user-agent"
+import { downloadVisitorId } from "@/lib/analytics/download-visitor"
 import { trackSiteEvent } from "@/lib/analytics/track-server"
 import {
   cannotOpenInstaller,
@@ -11,18 +12,6 @@ import { MACWALL_DEFAULT_INSTALLER_REDIRECT_URL } from "@/lib/macwall-installer-
 export const runtime = "nodejs"
 /** Per-visitor redirect + download analytics; never cache (vinext's page cache would follow the redirect). */
 export const dynamic = "force-dynamic"
-
-async function visitorFingerprint(request: Request): Promise<string> {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-  const ua = request.headers.get("user-agent") || "unknown"
-  const bytes = new TextEncoder().encode(`${ip}|${ua}`)
-  const digest = await crypto.subtle.digest("SHA-256", bytes)
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
-    .slice(0, 32)
-}
 
 /** Server-only override; empty string (after trim) = disable redirect intentionally. */
 const ENV_INSTALLER_REDIRECT = "MACWALL_INSTALLER_REDIRECT_URL"
@@ -72,7 +61,7 @@ export async function GET(request: Request) {
     const sessionId =
       querySessionId && querySessionId.length <= 64
         ? querySessionId
-        : await visitorFingerprint(request)
+        : downloadVisitorId(request, process.env.SUPABASE_SERVICE_ROLE_KEY)
 
     const referrer = request.headers.get("referer")
     const userAgent = request.headers.get("user-agent")

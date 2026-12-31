@@ -17,17 +17,18 @@ class NextResponse extends Response {
   }
 }
 
-function route(){
-  const tracked=[]
-  const {GET}=loadFunctions('app/download/latest/route.ts',['visitorFingerprint','resolveInstallerRedirectDestination','isHttpsProductionUrl','GET'],{
+function route(env={},downloadVisitorId=()=>null){
+  const tracked=[],events=[]
+  const {GET}=loadFunctions('app/download/latest/route.ts',['resolveInstallerRedirectDestination','isHttpsProductionUrl','GET'],{
     NextResponse,isBotUserAgent,installerPlatformFromUserAgent,cannotOpenInstaller,
     after:callback=>callback(),
-    trackSiteEvent:event=>{tracked.push(event.eventName)},
+    downloadVisitorId,
+    trackSiteEvent:event=>{tracked.push(event.eventName);events.push(event)},
     ENV_INSTALLER_REDIRECT:'MACWALL_INSTALLER_REDIRECT_URL',
     MACWALL_DEFAULT_INSTALLER_REDIRECT_URL:'https://example.test/api/installers/releases/MacWall.dmg',
-    process:{env:{NODE_ENV:'production'}},
+    process:{env:{NODE_ENV:'production',...env}},
   })
-  return {GET,tracked}
+  return {GET,tracked,events}
 }
 const get=(GET,ua)=>GET(new Request('https://example.test/download/latest',{headers:{'user-agent':ua}}))
 
@@ -65,4 +66,22 @@ test('crawlers get the same redirect but no analytics row',async()=>{
     assert.deepEqual(tracked,[],ua)
   }
   for(const ua of [MAC_SAFARI,IPHONE,null,''])assert.equal(isBotUserAgent(ua),false)
+})
+
+test('a download without a session id gets the keyed id, and one with a session id keeps it',async()=>{
+  const calls=[]
+  const keyed=(request,secret)=>{calls.push(secret);return secret?'k1_fake':null}
+  const send=(GET,query='')=>GET(new Request(`https://example.test/download/latest${query}`,{headers:{'user-agent':MAC_SAFARI,'x-forwarded-for':'203.0.113.7'}}))
+  const {GET,events}=route({SUPABASE_SERVICE_ROLE_KEY:'fake-key-one'},keyed)
+  await send(GET)
+  await send(GET,'?sid=fake-session')
+  assert.deepEqual(events.map(event=>event.sessionId),['k1_fake','fake-session'])
+  assert.deepEqual(calls,['fake-key-one'])
+
+  // No key: the download still works and is still counted, with no id.
+  const bare=route({},keyed)
+  const response=await send(bare.GET)
+  assert.equal(response.status,302)
+  assert.deepEqual(bare.tracked,['download_redirect'])
+  assert.equal(bare.events[0].sessionId,null)
 })
