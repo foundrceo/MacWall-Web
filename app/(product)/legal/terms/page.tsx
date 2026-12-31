@@ -81,9 +81,11 @@ export default function LegalTermsPage() {
               (&ldquo;we,&rdquo; &ldquo;us&rdquo;).
             </p>
             <p>
-              We are the seller of every {macwall.name} license;{" "}
-              {macwall.paymentProcessor} processes the payment for us and is not
-              the seller. Contact: {support}.
+              Checkout runs on {macwall.paymentProcessor} Managed Payments:{" "}
+              {macwall.paymentProcessor}, through its Link service, is the
+              merchant of record that takes your payment and handles sales tax.
+              We make {macwall.name}, license it to you and support it. Contact:{" "}
+              {support}.
             </p>
           </>
         }
@@ -215,16 +217,23 @@ export default function LegalTermsPage() {
             <strong>Currency.</strong> Our prices are set in US dollars.{" "}
             {macwall.paymentProcessor} Checkout may show the price in your local
             currency and charge you in it, converted at{" "}
-            {macwall.paymentProcessor}&apos;s exchange rate; the amount and
+            {macwall.paymentProcessor}&apos;s exchange rate, which includes its
+            conversion fee; the amount and
             currency you will pay are shown before you confirm. Local-currency
             prices on our Site are estimates at a recent exchange rate. Your
             bank may add its own foreign-transaction fees.
           </p>
           <p>
-            <strong>Taxes.</strong> We don&apos;t currently add sales tax, VAT
-            or GST at checkout: the total shown before you confirm is the full
-            amount we charge. If we start collecting tax where the law requires
-            it, it will be shown at checkout before you pay.
+            <strong>Taxes.</strong> Prices on our Site don&apos;t include tax.
+            Sales tax, VAT or GST is added at checkout where it applies, based on
+            your billing location. The total shown before you confirm includes it
+            and is the full amount you are charged.
+          </p>
+          <p>
+            <strong>Receipts and statements.</strong> Because{" "}
+            {macwall.paymentProcessor} is the merchant of record, your receipt
+            comes from Link, and your card statement can show a name that starts
+            with LINK.COM.
           </p>
         </LegalSection>
 

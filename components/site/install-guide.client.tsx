@@ -95,7 +95,7 @@ function Scene({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div
       aria-hidden
-      className="relative isolate flex h-36 items-center justify-center overflow-hidden rounded-tile-sm bg-night-alt squircle sm:h-44"
+      className="relative isolate flex h-44 items-center justify-center overflow-hidden rounded-[24px] bg-night-alt squircle md:h-48"
     >
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_50%_45%,rgb(255_255_255/0.08),transparent_70%)]" />
       {children}
@@ -115,13 +115,12 @@ function Step({
   children: ReactNode
 }>) {
   return (
-    <li className="flex flex-col">
+    <li>
       {scene}
-      <p className="mt-5 text-fine font-semibold tracking-normal text-ink-faint uppercase">
-        Step {number}
-      </p>
-      <h3 className="mt-1.5 text-eyebrow text-ink-strong">{title}</h3>
-      <p className="mt-2 text-[15px] leading-[1.45] tracking-[-0.016em] text-pretty text-ink-soft">
+      <h3 className="mt-5 text-[19px] leading-[1.21] font-semibold tracking-[0.012em] text-ink-strong">
+        <span className="text-ink-faint">{number}.</span> {title}
+      </h3>
+      <p className="mt-1.5 text-[15px] leading-[1.4] tracking-[-0.016em] text-balance text-ink-soft">
         {children}
       </p>
     </li>
@@ -129,39 +128,10 @@ function Step({
 }
 
 /**
- * The app's first-run paywall ("Pay Once. Yours Forever.") with the small
- * Try Free pill it shows at the top right after a few seconds.
- */
-function PaywallScene() {
-  return (
-    <div className="relative w-[78%] max-w-[200px] rounded-xl bg-night-tile px-3 pt-3 pb-4 shadow-[0_10px_30px_rgb(0_0_0/0.45)] ring-1 ring-night-line">
-      <div className="flex items-center justify-between">
-        <span className="flex gap-1">
-          <span className="size-1.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-1.5 rounded-full bg-[#febc2e]" />
-          <span className="size-1.5 rounded-full bg-[#28c840]" />
-        </span>
-        <span className="relative rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-black ring-2 ring-[#0a84ff] ring-offset-1 ring-offset-night-tile motion-safe:animate-pulse">
-          Try Free
-        </span>
-      </div>
-      <p className="mt-3 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-night-ink">
-        Pay Once.
-        <br />
-        Yours Forever.
-      </p>
-      <span className="mt-2 block h-1.5 w-3/4 rounded-full bg-white/10" />
-      <span className="mt-1.5 block h-1.5 w-1/2 rounded-full bg-white/10" />
-      <Pointer className="top-6 right-2 z-10" />
-    </div>
-  )
-}
-
-/**
  * Opens when a Mac visitor starts the download (`announceDownloadStarted`
- * in lib/install-guide-event fires INSTALL_GUIDE_EVENT) and shows, as four
+ * in lib/install-guide-event fires INSTALL_GUIDE_EVENT) and shows, as three
  * small scenes, what they will actually see: the DMG in Downloads, the drag
- * onto Applications, the app in the Dock, the free-trial button. Most
+ * onto Applications, the app in the Dock (owner, 2026-12-31: three, not four). Most
  * downloaders never get to a running app; this walks them there.
  *
  * A native <dialog> opened with showModal(): the page goes inert, Esc and a
@@ -175,7 +145,7 @@ export function InstallGuide({
   openOnMount?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
   const descriptionId = useId()
 
@@ -186,7 +156,8 @@ export function InstallGuide({
       document.documentElement.style.overflow = "hidden"
       if (el.open) return
       el.showModal()
-      closeButton.current?.focus()
+      // The title, not Close: a ring on Close was the first thing people saw.
+      title.current?.focus()
     }
     const onClose = () => {
       document.documentElement.style.removeProperty("overflow")
@@ -221,9 +192,8 @@ export function InstallGuide({
         className="flex min-h-full items-center justify-center p-4 sm:p-8"
         onClick={onBackdropClick}
       >
-        <div className="relative w-full max-w-[880px] rounded-tile bg-paper px-6 pt-12 pb-8 font-system text-ink-strong transition-[opacity,translate] duration-500 ease-apple squircle motion-reduce:transition-none sm:px-10 sm:pt-14 sm:pb-10 starting:translate-y-6 starting:opacity-0">
+        <div className="relative w-full max-w-[860px] rounded-[32px] bg-paper px-6 pt-14 pb-8 font-system text-ink-strong transition-[opacity,translate] duration-500 ease-apple squircle motion-reduce:transition-none sm:rounded-tile sm:px-10 sm:pt-14 sm:pb-9 starting:translate-y-6 starting:opacity-0">
           <button
-            ref={closeButton}
             type="button"
             onClick={close}
             aria-label="Close"
@@ -232,31 +202,32 @@ export function InstallGuide({
             <CloseIcon className="size-3.5" />
           </button>
 
-          <header className="max-w-[36rem]">
+          <header className="text-center">
             <h2
+              ref={title}
               id={titleId}
-              className="text-title text-balance sm:text-headline-sm"
+              tabIndex={-1}
+              className="text-title text-balance outline-none sm:text-headline-sm"
             >
               Your Mac is about to come alive.
             </h2>
             <p
               id={descriptionId}
-              className="mt-3 text-lede text-pretty text-ink-soft"
+              className="mt-3 text-[17px] leading-[1.47] tracking-[-0.022em] text-balance text-ink-soft"
             >
-              {macwall.name} is downloading now. If it didn&rsquo;t start,{" "}
+              {macwall.name} is downloading. Didn&rsquo;t start?{" "}
               <DownloadAction
                 variant="link"
                 size="text"
                 location="install_guide"
-                className="text-lede"
+                className="text-[17px] tracking-[-0.022em]"
               >
-                download it again
+                Download again
               </DownloadAction>
-              .
             </p>
           </header>
 
-          <ol className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+          <ol className="mt-9 grid grid-cols-1 gap-8 text-center md:grid-cols-3 md:gap-5">
             <Step
               number={1}
               title="Open"
@@ -274,7 +245,7 @@ export function InstallGuide({
                 </Scene>
               }
             >
-              Open {macwall.name}.dmg from your Downloads.
+              Double-click {macwall.name}.dmg in your Downloads.
             </Step>
             <Step
               number={2}
@@ -305,7 +276,7 @@ export function InstallGuide({
                 </Scene>
               }
             >
-              Drag {macwall.name} into your Applications folder.
+              Drag {macwall.name} onto the Applications folder.
             </Step>
             <Step
               number={3}
@@ -328,27 +299,16 @@ export function InstallGuide({
                 </Scene>
               }
             >
-              Open {macwall.name} from Applications and take the short tour.
-            </Step>
-            <Step
-              number={4}
-              title="Start free"
-              scene={
-                <Scene>
-                  <PaywallScene />
-                </Scene>
-              }
-            >
-              On the &ldquo;Pay Once&rdquo; screen, tap{" "}
-              <span className="font-semibold text-ink-strong">Try Free</span> at
-              the top right (it shows after a few seconds), then Start Free
-              Trial. {macwallTrial.days} days of the full catalog, once per
-              Mac, no card needed. Starting it needs an internet connection.
+              Open {macwall.name} and click{" "}
+              <span className="font-semibold whitespace-nowrap text-ink-strong">
+                Try Free
+              </span>
+              . {macwallTrial.days}&nbsp;days, no&nbsp;card.
             </Step>
           </ol>
 
-          <p className="mt-10 border-t border-line pt-6 text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft">
-            Stuck, or want to see what others made?{" "}
+          <p className="mt-9 text-center text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft">
+            Need a hand?{" "}
             <Action
               href={macwall.discordInvite}
               target="_blank"

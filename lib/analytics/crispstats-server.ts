@@ -16,13 +16,18 @@ const LOOKUP_TIMEOUT_MS = 1200
  * anonymous daily id. For checkouts no page script can speak for (the App's
  * Buy button, email links) and for a browser that did not answer in time.
  *
- * It finds someone who was on the site the same day. The address is sent to
+ * `vid` is the browser's persistent id, when its page sent one: without it the
+ * collector would name another visitor than the one its visits are filed under.
+ *
+ * It finds someone who was on the site the same day. The collector answers
+ * for people it never saw as well, so an id here doesn't prove there was a visit. The address is sent to
  * the collector exactly as app/ne57in/[...path]/route.ts sends it for every
  * page view, and nothing is stored. Null on any trouble: the payment is then
  * recorded without a source, and checkout carries on.
  */
 export async function lookUpCrispstatsVisitorId(
-  request: Request
+  request: Request,
+  vid: string | null = null
 ): Promise<string | null> {
   const ip = clientIpFromRequest(request)
   const userAgent = request.headers.get("user-agent")
@@ -35,7 +40,7 @@ export async function lookUpCrispstatsVisitorId(
   if (secret) headers["x-crispstats-proxy-secret"] = secret
   try {
     const response = await fetch(
-      `${CRISPSTATS_COLLECTOR_ORIGIN}/p/id?k=${encodeURIComponent(CRISPSTATS_SITE_KEY)}`,
+      `${CRISPSTATS_COLLECTOR_ORIGIN}/p/id?k=${encodeURIComponent(CRISPSTATS_SITE_KEY)}${vid ? `&vid=${encodeURIComponent(vid)}` : ""}`,
       {
         headers,
         cache: "no-store",

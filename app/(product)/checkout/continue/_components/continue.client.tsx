@@ -10,6 +10,8 @@
 import { useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { trackSiteOutcome } from "@/lib/analytics/client"
+import { readCrispstatsVid } from "@/lib/analytics/crispstats"
 import { StatusPage } from "@/components/commerce/status-page"
 import { Spinner, StatusGlyph } from "@/components/commerce/status-marks"
 import { Action, actionVariants } from "@/components/product/action"
@@ -57,7 +59,10 @@ export function CheckoutContinue() {
     setBusy(true)
     setError(null)
     // The link's query rides along: the route reads offer, promo, until,
-    // email, visitor_id and utm_* from it.
+    // email, visitor_id and utm_* from it. The sale belongs to the visit that
+    // brought the download, so this page names no visitor of its own, only the
+    // persistent id the route's lookup needs.
+    const vid = readCrispstatsVid()
     const post = (token: string | null) =>
       fetch(`/api/checkout/create-session${query ? `?${query}` : ""}`, {
         method: "POST",
@@ -68,6 +73,7 @@ export function CheckoutContinue() {
         credentials: "same-origin",
         body: JSON.stringify({
           intent: "click",
+          ...(vid ? { crispstats_vid: vid } : {}),
           ...(token ? { turnstile_token: token } : {}),
         }),
       })
@@ -84,12 +90,14 @@ export function CheckoutContinue() {
         response = await post(token)
       }
       if (!response.ok) {
+        trackSiteOutcome("checkout_failed", { location: "checkout_continue" })
         setError(await parseCheckoutCreateError(response))
         setBusy(false)
         return
       }
       const data = (await response.json()) as { url?: string }
       if (!data.url) throw new Error("no_url")
+      trackSiteOutcome("checkout_opened", { location: "checkout_continue" })
       window.location.replace(data.url)
     } catch {
       setError(DEFAULT_CHECKOUT_ERROR)

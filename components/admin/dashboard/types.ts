@@ -24,6 +24,7 @@ import type {
   LocationCountRow,
   PromoDiscountAnalytics,
   UserSessionEngagement,
+  WebFunnel,
 } from "@/lib/analytics/admin-metrics"
 
 export type AnalyticsResponse = {
@@ -39,6 +40,7 @@ export type AnalyticsResponse = {
     uniqueRedirectSessions: number
     completionRate: number
   }
+  webFunnel: WebFunnel
   downloadClicksByLocation: LocationCountRow[]
   pricingClicksByLocation: LocationCountRow[]
   downloadDaily: DailyRow[]

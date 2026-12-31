@@ -19,6 +19,11 @@ export async function trackSiteEvent(
   input: TrackSiteEventInput
 ): Promise<void> {
   if (!isSiteAnalyticsEventName(input.eventName)) return
+  // `next dev` often runs with the live keys: never count our own testing.
+  if (process.env.NODE_ENV === "development") {
+    console.info("[analytics] dev, not stored:", input.eventName, input.metadata)
+    return
+  }
 
   try {
     const supabase = getSupabaseAdmin()

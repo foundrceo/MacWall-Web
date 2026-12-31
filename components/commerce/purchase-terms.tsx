@@ -1,12 +1,14 @@
 import Link from "next/link"
 
-import { macwall } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
+
+import { WordNote } from "./word-note.client"
 
 /**
  * The point-of-sale disclosure under Buy buttons (card networks expect the
  * refund policy and terms next to the button, not only in the footer). The
- * text must stay true of the checkout session.
+ * text must stay true of the checkout session. Kept to a line or two: tax and
+ * currency are behind the underlined words (owner, 2026-12-31).
  */
 export function PurchaseTerms({
   className,
@@ -20,15 +22,18 @@ export function PurchaseTerms({
   return (
     <p
       className={cn(
-        "font-system text-fine text-pretty text-ink-soft",
+        "relative font-system text-fine text-balance text-ink-soft",
         align === "center" ? "text-center" : "text-left",
         className
       )}
     >
-      One-time payment, no subscription. Prices are set in USD; checkout may
-      show and charge your local currency, and the total is shown before you
-      pay. {macwall.refundWindowDays}-day money-back guarantee. By purchasing
-      you agree to our{" "}
+      One-time payment, plus{" "}
+      <WordNote word="any tax">
+        Sales tax, VAT or GST is added where it applies. Prices are in US
+        dollars: your local price is an estimate, and Stripe&apos;s rate
+        includes its conversion fee. You see the full total before you pay.
+      </WordNote>
+      . By purchasing you agree to our{" "}
       <Link href="/legal/terms" prefetch={false} className={link}>
         Terms
       </Link>{" "}

@@ -45,7 +45,7 @@ const PRO_REGULAR_CENTS = LICENSE_OFFERS.permanent.usdCents
  * prices beside it are regular ones too, so a sale never skews the comparison.
  */
 function regularPriceSummary(price: MacwallPriceFacts): string {
-  return `${price.proRegular} one-time for ${price.proMacs} Macs; extra Macs cost more, up to ${price.maxMacs} on one license; 3-day free trial`
+  return `${price.proRegular} one-time in the US for ${price.proMacs} Macs; extra Macs cost more, up to ${price.maxMacs} on one license; 3-day free trial`
 }
 
 /** The shared Lock Screen cell, plus the screen saver. */
@@ -88,7 +88,7 @@ export const downloadPage: SeoContentPage = {
         "Click **Download for Mac** on this page to get the latest DMG.",
         "Open the disk image and drag MacWall to Applications.",
         "Open MacWall from Applications. macOS asks you to confirm an app downloaded from the internet; click Open.",
-        "Follow the short setup, then choose **Try Free · 24h** on the last screen, or enter the license key from your purchase email. The button says 24h in current versions; the trial runs 3 days.",
+        "Follow the short setup, then choose **Try Free · 3 Days** on the last screen, or enter the license key from your purchase email.",
         "Pick a wallpaper and click Set Wallpaper. Your desktop stays as it is until you do.",
       ],
     },
@@ -330,7 +330,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
       rows: [
         [
           "**MacWall**",
-          `${price.proRegular} one-time for ${price.proMacs} Macs; 3-day free trial`,
+          `${price.proRegular} one-time in the US for ${price.proMacs} Macs; 3-day free trial`,
           MACWALL_PLATFORMS,
           "Curated catalog; Lock Screen and screen saver on macOS 26+",
         ],
@@ -558,7 +558,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: `MacWall has no free version. After a 3-day trial it is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. It needs macOS 15 and also runs on Intel Macs. Both apps play video on the desktop and the Lock Screen.`,
+      text: `MacWall has no free version. After a 3-day trial it is ${price.proRegular} once in the US for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. It needs macOS 15 and also runs on Intel Macs. Both apps play video on the desktop and the Lock Screen.`,
     },
     {
       type: "p",
@@ -744,7 +744,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
     },
     {
       type: "p",
-      text: `MacWall has no free plan. After a 3-day trial, Pro is ${price.proRegular} once for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. Both are native Mac apps that need macOS 15, and macOS 26 for Lock Screen video. If a free library on the desktop is all you want, Wallspace is the better pick.`,
+      text: `MacWall has no free plan. After a 3-day trial, Pro is ${price.proRegular} once in the US for ${price.proMacs} Macs. Extra Macs cost more, up to ${price.maxMacs} on one license. Both are native Mac apps that need macOS 15, and macOS 26 for Lock Screen video. If a free library on the desktop is all you want, Wallspace is the better pick.`,
     },
     {
       type: "table",
@@ -1142,7 +1142,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
         `${macwallCatalog.liveCountLabel} curated loops, most in 4K, across Anime, Nature, Cars, Gaming and more`,
         "Pauses behind full-screen apps while it is open, with optional Pause on battery and Pause when your Mac is busy",
         `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later; Intel Macs need System Wallpaper playback for both`,
-        `One-time Pro license, ${price.proRegular} for ${price.proMacs} Macs, with lifetime updates`,
+        `One-time Pro license, ${price.proRegular} in the US for ${price.proMacs} Macs, with lifetime updates`,
       ],
     },
     {

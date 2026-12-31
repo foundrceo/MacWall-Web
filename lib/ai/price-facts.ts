@@ -1,4 +1,5 @@
 import type { PricingRegion } from "@/lib/license/offers.shared"
+import { TAX_SENTENCE } from "@/lib/pricing/checkout-facts"
 import {
   MACS_PER_KEY,
   maxExtraSeats,
@@ -21,7 +22,7 @@ import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
 
 /** How Stripe Checkout charges: Adaptive Pricing can bill in local currency, so never say USD-only. */
 export const CURRENCY_NOTE =
-  "Prices are set in USD; Stripe Checkout may show and charge your local currency, and the total is shown before you pay."
+  `Prices are set in USD, before tax; Stripe Checkout may show and charge your local currency at its own rate. ${TAX_SENTENCE} The total is shown before you pay.`
 
 /**
  * The running sales, one line per region, each only while it is live:
@@ -109,5 +110,5 @@ export function macsRegularPriceText(
  * sizes are never priced on SEO and AI surfaces (owner, 2026-12-13).
  */
 export function licenseSummarySentence(now: number = Date.now()): string {
-  return `One Pro license, paid once, starts at ${proPriceText("default", now)} for ${LICENSE_MIN_MACS} Macs and covers up to ${LICENSE_MAX_MACS} Macs; each extra Mac costs less. Every license has the same features.`
+  return `One Pro license, paid once, starts at ${proPriceText("default", now)} in the US for ${LICENSE_MIN_MACS} Macs and covers up to ${LICENSE_MAX_MACS} Macs; each extra Mac costs less. Every license has the same features.`
 }

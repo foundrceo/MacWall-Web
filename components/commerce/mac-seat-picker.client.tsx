@@ -14,6 +14,7 @@ import {
   licenseOfferPriceCents,
   LICENSE_OFFERS,
 } from "@/lib/license/offers.shared"
+import { localPriceHint } from "@/lib/pricing/checkout-facts"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   MACS_PER_KEY,
@@ -53,7 +54,7 @@ type Presented = {
   charge: string
   /** Price before the sitewide sale, in the display currency. */
   regular: string | null
-  /** "Set in USD: $19.99" when the big number is a local estimate. */
+  /** "Estimate of $19.99 USD" when the big number is a local estimate. */
   usdHint: string | null
   listMajor: number
   list: string
@@ -172,7 +173,7 @@ function usePresentedSeat(
               : null) ?? money(quote.chargeCents).formatted)
           : null,
       usdHint: localized
-        ? `Set in USD: $${(chargeCents / 100).toFixed(2)}`
+        ? localPriceHint(chargeCents)
         : null,
       listMajor: list.major,
       list: list.formatted,

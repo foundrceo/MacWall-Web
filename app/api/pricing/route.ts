@@ -171,7 +171,7 @@ const cachedPricingForSale = unstable_cache(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async (countryKey: string, _saleKey: string, _stepKey: string) =>
     resolvePricingForCountry(countryKey === "_" ? null : countryKey),
-  ["marketing-pricing-by-country-v15"],
+  ["marketing-pricing-by-country-v16"],
   // Display-only local prices (Stripe converts at checkout), so a 6h FX
   // refresh is plenty; each refresh is a KV write per active country.
   { revalidate: 6 * 60 * 60 }

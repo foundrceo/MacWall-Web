@@ -1,6 +1,7 @@
 "use client"
 
 import { Price, useOfferPrice } from "@/components/product/price.client"
+import { TAX_SHORT } from "@/lib/pricing/checkout-facts"
 import { priceSlot } from "@/lib/pricing/price-slots"
 
 /**
@@ -17,6 +18,7 @@ export function ComparePrice() {
       <span className="block text-ink-strong">
         <Price offer={offer} />, paid once
       </span>
+      <span className="block text-ink-soft">{TAX_SHORT}</span>
       {perMac ? (
         <span className="block text-ink-soft">
           <span {...priceSlot("permanentPerMacPrice")}>{perMac}</span> per Mac

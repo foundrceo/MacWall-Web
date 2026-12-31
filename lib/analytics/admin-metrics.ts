@@ -2,8 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 
 import {
   estimateSessions,
+  PAGE_VIEW_SAMPLE_RATE,
   PAGE_VIEW_SAMPLED_SINCE,
   pageViewWeight,
+  sessionIsSampled,
 } from "@/lib/analytics/sampling"
 
 export type AnalyticsEventRow = {
@@ -17,6 +19,8 @@ export type AnalyticsEventRow = {
     country?: string
     audience?: string
     promo_code?: string
+    device?: string
+    visit_source?: string
   } | null
   session_id?: string | null
 }
@@ -245,6 +249,94 @@ export function buildClicksByLocation(
   return [...totals.entries()]
     .map(([location, count]) => ({ location, count }))
     .sort((a, b) => b.count - a.count)
+}
+
+export type WebFunnelRow = {
+  key: string
+  /** Estimated sessions: the sampled ones, scaled up. */
+  visits: number
+  downloads: number
+  checkouts: number
+}
+
+export type WebFunnel = Record<"device" | "source" | "country", WebFunnelRow[]>
+
+/**
+ * The website's part of the funnel, visit → download click → checkout start,
+ * per session. Page views are kept for one session in ten, so only those
+ * sessions are followed (counting every click against a tenth of the visits
+ * would inflate each rate) and the counts are scaled back up. "source" and
+ * "country" count desktop Macs only: nobody else can install MacWall.
+ *
+ * Starts with the first page views that carry `device`. Installs, trials,
+ * purchases and refunds happen elsewhere and are not in here.
+ */
+export function buildWebFunnel(
+  rows: readonly AnalyticsEventRow[],
+  limit = 8
+): WebFunnel {
+  type Visit = {
+    device: string
+    source: string
+    country: string
+    downloaded: boolean
+    checkout: boolean
+  }
+  const visits = new Map<string, Visit>()
+  const text = (value: unknown) => (typeof value === "string" ? value : "")
+
+  for (const row of rows) {
+    if (row.event_name !== "page_view" || !row.session_id) continue
+    if (!sessionIsSampled(row.session_id) || visits.has(row.session_id)) continue
+    const device = text(row.metadata?.device)
+    if (!device) continue
+    visits.set(row.session_id, {
+      device,
+      source: text(row.metadata?.visit_source) || "unknown",
+      country: rowCountry(row) ?? "unknown",
+      downloaded: false,
+      checkout: false,
+    })
+  }
+  for (const row of rows) {
+    const visit = row.session_id ? visits.get(row.session_id) : undefined
+    if (!visit) continue
+    if (row.event_name === "download_click") visit.downloaded = true
+    if (row.event_name === "checkout_started") visit.checkout = true
+  }
+
+  const scale = (count: number) => Math.round(count / PAGE_VIEW_SAMPLE_RATE)
+  const group = (
+    list: readonly Visit[],
+    dimension: "device" | "source" | "country"
+  ): WebFunnelRow[] => {
+    const groups = new Map<string, WebFunnelRow>()
+    for (const visit of list) {
+      const key = visit[dimension]
+      const entry = groups.get(key) ?? { key, visits: 0, downloads: 0, checkouts: 0 }
+      entry.visits += 1
+      if (visit.downloaded) entry.downloads += 1
+      if (visit.checkout) entry.checkouts += 1
+      groups.set(key, entry)
+    }
+    return [...groups.values()]
+      .sort((a, b) => b.visits - a.visits)
+      .slice(0, limit)
+      .map((entry) => ({
+        key: entry.key,
+        visits: scale(entry.visits),
+        downloads: scale(entry.downloads),
+        checkouts: scale(entry.checkouts),
+      }))
+  }
+
+  const all = [...visits.values()]
+  const macs = all.filter((visit) => visit.device === "mac")
+  return {
+    device: group(all, "device"),
+    source: group(macs, "source"),
+    country: group(macs, "country"),
+  }
 }
 
 function rowCountry(row: AnalyticsEventRow): string | null {

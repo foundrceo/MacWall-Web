@@ -3,6 +3,12 @@ import {
   LICENSE_MIN_MACS,
   macsRegularPriceText,
 } from "@/lib/ai/price-facts"
+import {
+  CURRENCY_SENTENCE,
+  PAYMENT_METHODS_SENTENCE,
+  TAX_SENTENCE,
+  TOTAL_SENTENCE,
+} from "@/lib/pricing/checkout-facts"
 import { AFFONSO_COOKIE_DURATION_DAYS } from "@/lib/macwall-affiliate"
 import { AFFILIATE_COMMISSION_PERCENT } from "@/lib/macwall-affiliate-copy"
 import {
@@ -102,7 +108,7 @@ export const macwallPricingCopy = {
   faq: [
     {
       q: "How many Macs does one license cover?",
-      a: `As many as you choose, from ${minMacs} to ${maxMacs}. Pro starts at ${regular(minMacs)} for ${minMacs} Macs at the regular price, and each extra Mac costs less. Every license has the same features.`,
+      a: `As many as you choose, from ${minMacs} to ${maxMacs}. The regular US price is ${regular(minMacs)} for ${minMacs} Macs, before tax. It is lower in many countries, and the pricing page shows yours. Each extra Mac costs less. Every license has the same features.`,
     },
     {
       q: "Is it really a one-time payment?",
@@ -110,7 +116,15 @@ export const macwallPricingCopy = {
     },
     {
       q: "Is tax added at checkout?",
-      a: "No. We don't currently add sales tax, VAT or GST, so the total you see before you confirm is the full amount we charge. If you pay in another currency, your bank may add its own fee.",
+      a: `Yes, where it applies. ${TAX_SENTENCE} In the UK, the EU and India, for example, expect it on top of the price here. ${TOTAL_SENTENCE}`,
+    },
+    {
+      q: "Why is the price at checkout a little different?",
+      a: `${CURRENCY_SENTENCE} Tax is then added where it applies. Your bank may charge its own fee for a foreign payment.`,
+    },
+    {
+      q: "How can I pay?",
+      a: `${PAYMENT_METHODS_SENTENCE} Checkout runs on Stripe, which takes the payment as the merchant of record through its Link service, so your receipt and card statement can say Link.`,
     },
     {
       q: "Where is my license key?",
@@ -146,7 +160,7 @@ export const macwallPricingCopy = {
     },
     {
       q: "Can I get a refund?",
-      a: `Yes. Every license has a ${macwall.refundWindowDays}-day money-back guarantee, no reason needed. Email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase and we'll refund you in full. A refund turns the license key off.`,
+      a: `Yes. Every license has a ${macwall.refundWindowDays}-day money-back guarantee, no reason needed. Email ${macwall.supportEmail} within ${macwall.refundWindowDays} days of purchase and we'll refund you in full, tax included. A refund turns the license key off.`,
     },
     {
       q: "Where do I get help?",

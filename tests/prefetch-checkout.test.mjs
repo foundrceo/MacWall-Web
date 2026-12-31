@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { loadFunctions } from "./source-harness.mjs"
 
-function fixture({ answer, cookie = "", onFetch } = {}) {
+function fixture({ answer, cookie = "", onFetch, tracker = {} } = {}) {
   const state = { cookie, bodies: [] }
   const fns = loadFunctions(
     "lib/checkout/prefetch-checkout.ts",
@@ -29,7 +29,8 @@ function fixture({ answer, cookie = "", onFetch } = {}) {
       readAffonsoReferralCookie: () => state.cookie,
       readCheckoutLeadEmailCookie: () => "",
       readCheckoutVisitorIdCookie: () => "",
-      getCrispstatsVisitorId: async () => "",
+      getCrispstatsVisitorId: async () => tracker.id ?? null,
+      readCrispstatsVid: () => tracker.vid ?? null,
       waitForAffonsoReferralIfLanding: async () => state.cookie,
       parseCheckoutCreateError: async () => "error",
       solveTurnstile: async () => null,
@@ -94,4 +95,30 @@ test("a referral that arrives mid-request remakes the session", async () => {
   const result = await f.resolveCheckoutUrlForClick("permanent", {})
   assert.equal(result.ok, true)
   assert.equal(f.state.bodies.length, 2)
+})
+
+test("checkout names the visitor, or lets the server ask for this browser", async () => {
+  const id = "6e45bf97e3ca2824c05171e43ea352ce"
+  const sent = async (tracker) => {
+    const f = fixture({ tracker })
+    const result = await f.resolveCheckoutUrlForClick("permanent", {})
+    assert.equal(result.ok, true)
+    const { crispstats_visitor_id, crispstats_vid } = f.state.bodies[0]
+    return { crispstats_visitor_id, crispstats_vid }
+  }
+  const none = undefined
+  // One id is enough: the persistent one stays home when the visitor is known.
+  assert.deepEqual(await sent({ id, vid: "123456" }), {
+    crispstats_visitor_id: id,
+    crispstats_vid: none,
+  })
+  assert.deepEqual(await sent({ vid: "123456" }), {
+    crispstats_visitor_id: none,
+    crispstats_vid: "123456",
+  })
+  // Blocked script or no consent: the sale goes through, unnamed.
+  assert.deepEqual(await sent({}), {
+    crispstats_visitor_id: none,
+    crispstats_vid: none,
+  })
 })

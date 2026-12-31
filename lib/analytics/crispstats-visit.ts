@@ -1,5 +1,6 @@
 import {
   CRISPSTATS_VISIT_COOKIE,
+  forgetCrispstatsVid,
   loadCrispstatsVisitorId,
 } from "@/lib/analytics/crispstats"
 import { adPixelState } from "@/lib/consent/consent-client"
@@ -37,6 +38,8 @@ export async function rememberCrispstatsVisit(): Promise<void> {
 
 /** Forget the visit once consent is taken back. */
 export function syncCrispstatsVisitConsent(): void {
-  if (adPixelState() === "allowed" || !isRemembered()) return
+  if (adPixelState() === "allowed") return
+  forgetCrispstatsVid()
+  if (!isRemembered()) return
   document.cookie = `${CRISPSTATS_VISIT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
 }

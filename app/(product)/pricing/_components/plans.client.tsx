@@ -273,7 +273,7 @@ function StickyMobileCta({
             <span {...(first ? priceSlot("permanentPrice") : {})}>{price}</span>
           </span>
           <span className="block text-fine text-ink-soft tabular-nums">
-            Pro · {macsLabel(macs)} · paid once
+            {macsLabel(macs)} · paid once · plus tax
           </span>
         </span>
         <TrackedPricingButton
@@ -371,7 +371,7 @@ export function PricingPlans() {
         <div className="mt-5 flex items-start justify-between gap-4">
           <div className="pt-1">
             <p className="text-[17px] leading-[1.24] font-semibold tracking-[-0.022em]">
-              Total
+              Price
               {license.regular ? (
                 <s className="ml-2 font-normal text-ink-soft tabular-nums">
                   <span className="sr-only">Was </span>

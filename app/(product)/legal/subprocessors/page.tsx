@@ -46,8 +46,9 @@ export default function LegalSubprocessorsPage() {
         <LegalSection id="list" title="Service Providers">
           <ul>
             <li>
-              <strong>{macwall.paymentProcessor}</strong>: checkout, payments,
-              currency conversion, refunds and fraud checks.
+              <strong>{macwall.paymentProcessor}</strong>: checkout and payments as
+              merchant of record, sales tax, currency conversion, receipts,
+              refunds and fraud checks.
             </li>
             <li>
               <strong>Whop and Cashfree Payments</strong>: payment records and
@@ -112,6 +113,12 @@ export default function LegalSubprocessorsPage() {
             <li>
               <strong>Ahrefs</strong>: cookieless website analytics on
               marketing pages.
+            </li>
+            <li>
+              <strong>CrispStats</strong>: website analytics on every page,
+              without cookies unless you allow them. It also receives our sales
+              from {macwall.paymentProcessor}, matched to a visit by an
+              anonymous visitor ID where there is one.
             </li>
             <li>
               <strong>Affonso</strong>: affiliate referral tracking.

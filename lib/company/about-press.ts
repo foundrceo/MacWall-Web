@@ -88,7 +88,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
       { type: "h2", text: `Who makes ${macwall.name}` },
       {
         type: "p",
-        text: `${macwall.name} is made and sold by **${macwall.legalCompanyName}**, the company named in the [Terms of Service](/legal/terms). The [affiliate program](/affiliate) pays ${AFFILIATE_COMMISSION_PERCENT}% commission on every Pro sale referred, tracked for ${AFFONSO_COOKIE_DURATION_DAYS} days, and is free to join. Payments are processed by ${macwall.paymentProcessor}; ${macwall.name} never sees card details.`,
+        text: `${macwall.name} is made by **${macwall.legalCompanyName}**, the company named in the [Terms of Service](/legal/terms). The [affiliate program](/affiliate) pays ${AFFILIATE_COMMISSION_PERCENT}% commission on every Pro sale referred, tracked for ${AFFONSO_COOKIE_DURATION_DAYS} days, and is free to join. Payments are processed by ${macwall.paymentProcessor}; ${macwall.name} never sees card details.`,
       },
       {
         type: "p",

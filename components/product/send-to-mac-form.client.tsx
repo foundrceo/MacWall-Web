@@ -4,15 +4,21 @@ import { useId, useState, type FormEvent } from "react"
 
 import {
   getAnalyticsSessionId,
-  trackSiteEventAfterPaint,
   trackSiteEventClient,
+  trackSiteOutcome,
 } from "@/lib/analytics/client"
 import { readMarketingAttribution } from "@/lib/analytics/marketing-attribution"
 import { createMetaLeadEventId, trackMetaLead } from "@/lib/analytics/meta-client"
-import { macwall } from "@/lib/macwall-site"
 import { cn } from "@/lib/utils"
 
 import { actionVariants } from "./action"
+import { useMacLink } from "./mac-link.client"
+
+/** The sheet is white even when a dark band opened it, so `on-dark:` is undone. */
+const LINK_BUTTON = cn(
+  actionVariants({ variant: "quiet", size: "lg" }),
+  "flex-1 px-4 text-[15px] on-dark:bg-ink-strong/[0.07] on-dark:text-ink-strong on-dark:hover:bg-ink-strong/[0.12]"
+)
 
 type Status = "idle" | "sending" | "sent" | "error"
 
@@ -20,8 +26,8 @@ type Status = "idle" | "sending" | "sent" | "error"
  * "Email me the link" for visitors who can't install MacWall on this device
  * (phones, Windows): POST /api/send-to-mac
  * with the session id, Meta lead id and UTM attribution; `cta_click`
- * events "email_link" and "send_link"; Meta Lead only after a real send;
- * a share-sheet / copy-link fallback.
+ * events "email_link", "copy_link" and "send_link"; Meta Lead only after a
+ * real send. Copy link and Share need no email.
  *
  * Props: location (analytics string), shareUrl? (what the share fallback
  * sends, /download by default), wallpaperName?, wallpaperPath?, className?
@@ -42,7 +48,6 @@ export function SendToMacForm({
   const inputId = useId()
   const [email, setEmail] = useState("")
   const [status, setStatus] = useState<Status>("idle")
-  const [copied, setCopied] = useState(false)
   const [errorCode, setErrorCode] = useState("")
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -71,6 +76,7 @@ export function SendToMacForm({
       if (res.ok) {
         // Only after the email really sent, like the server copy.
         trackMetaLead(metaEventId)
+        trackSiteOutcome("mac_link_sent", { location })
         setStatus("sent")
       } else {
         const body = (await res.json().catch(() => null)) as {
@@ -85,34 +91,7 @@ export function SendToMacForm({
     }
   }
 
-  const onShare = async () => {
-    trackSiteEventAfterPaint("cta_click", { location, action: "send_link" })
-    const url = shareUrl ?? `${macwall.website}/download`
-    const shareData: ShareData = {
-      title: `${macwall.name} — ${macwall.tagline}`,
-      text: `Get ${macwall.name} for your Mac`,
-      url,
-    }
-    try {
-      if (
-        typeof navigator.share === "function" &&
-        (!navigator.canShare || navigator.canShare(shareData))
-      ) {
-        await navigator.share(shareData)
-        return
-      }
-      throw new Error("share-unavailable")
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return
-      try {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-        window.setTimeout(() => setCopied(false), 2000)
-      } catch {
-        // Clipboard blocked: nothing else to do inline.
-      }
-    }
-  }
+  const link = useMacLink({ location, url: shareUrl })
 
   if (status === "sent") {
     return (
@@ -178,16 +157,32 @@ export function SendToMacForm({
               : "Couldn’t send it. Check the address or try again."}
         </p>
       ) : null}
-      <button
-        type="button"
-        onClick={() => void onShare()}
-        className="mx-auto mt-3 block rounded-sm text-center text-[14px] tracking-[-0.016em] text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-        aria-live="polite"
-      >
-        {copied
-          ? "Link copied. Open it on your Mac"
-          : "Or share the link instead"}
-      </button>
+      <p className="mt-5 text-center text-[14px] leading-[1.43] tracking-[-0.016em] text-ink-soft">
+        No email? Save the link for later.
+      </p>
+      <div className="mt-2.5 flex gap-2.5">
+        <button
+          type="button"
+          onClick={() => void link.copy()}
+          className={LINK_BUTTON}
+        >
+          <span aria-live="polite">{link.copied ? "Copied" : "Copy link"}</span>
+        </button>
+        {link.canShare ? (
+          <button
+            type="button"
+            onClick={() => void link.share()}
+            className={LINK_BUTTON}
+          >
+            Share
+          </button>
+        ) : null}
+      </div>
+      {link.failed ? (
+        <p role="alert" className="mt-2.5 text-center text-[14px] leading-[1.43] break-all text-ink-soft select-all">
+          {link.url}
+        </p>
+      ) : null}
     </div>
   )
 }

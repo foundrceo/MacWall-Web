@@ -17,11 +17,13 @@ import {
 } from "@/components/ui/dialog"
 import { trackSiteEventClient } from "@/lib/analytics/client"
 import { MEMBER_CODE_PERCENT_OFF } from "@/lib/discord/bot/member-code"
-import { macwall, macwallCatalog } from "@/lib/macwall-site"
+import { macwall, macwallCatalog, macwallTrial } from "@/lib/macwall-site"
+import { TAX_SHORT, TOTAL_SENTENCE } from "@/lib/pricing/checkout-facts"
 import { formatMoney } from "@/lib/pricing/money"
 import { cn } from "@/lib/utils"
 
 import { actionVariants } from "./action"
+import { GetMacWall } from "./get-macwall"
 import { useOfferPrice } from "./price.client"
 
 /** What Pro adds, one fact per line; price terms live next to the price. */
@@ -205,7 +207,7 @@ export function ProModal({
                 ) : null}
               </p>
               <DialogDescription className="mt-1 text-night-soft">
-                One-time payment · No subscription
+                One-time payment · {TAX_SHORT}
               </DialogDescription>
               <ul className="mt-4 space-y-2.5">
                 {FEATURES.map((label) => (
@@ -247,11 +249,22 @@ export function ProModal({
               )}
             </TrackedPricingButton>
             <DiscordOffer />
+            <div className="mt-3 text-center text-[14px] leading-[1.4] tracking-[-0.016em] text-night-soft">
+              Not sure yet?{" "}
+              <GetMacWall
+                location="pro_modal_trial"
+                variant="link-night"
+                size="text"
+                sendLabel="Send the free trial to my Mac"
+                className="text-[14px] tracking-[-0.016em]"
+              >
+                Try it free for {macwallTrial.days} days
+              </GetMacWall>
+            </div>
             {/* Point-of-sale terms: what is charged and what you agree to. */}
             <p className="mt-3 text-center text-[11px] leading-4 text-balance text-night-soft">
-              {usdHint
-                ? `${usdHint}, may be charged in your currency. Total shown before you pay.`
-                : "Price in USD. Total shown before you pay."}{" "}
+              {usdHint ? `${usdHint}. ` : null}
+              {TOTAL_SENTENCE}{" "}
               By purchasing, you agree to our{" "}
               <Link
                 href="/legal/terms"

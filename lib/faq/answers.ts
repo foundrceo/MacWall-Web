@@ -1,4 +1,5 @@
 import { seoPageToMarkdown } from "@/lib/ai/markdown"
+import { TAX_SENTENCE } from "@/lib/pricing/checkout-facts"
 import type { ContentBlock, SeoContentPage } from "@/lib/content/types"
 import {
   macwall,
@@ -259,7 +260,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "Currency, tax and bank fees" },
         {
           type: "p",
-          text: `Prices are set in US dollars. [Pricing](/pricing) may show an estimate in your currency, and ${macwall.paymentProcessor} Checkout may charge you in it at its own exchange rate. We don't currently add sales tax, VAT or GST. Your bank may add a fee for a foreign payment ([Terms](/legal/terms#payment)).`,
+          text: `Prices are set in US dollars. [Pricing](/pricing) may show an estimate in your currency, and ${macwall.paymentProcessor} Checkout may charge you in it at its own exchange rate, which includes a conversion fee. ${TAX_SENTENCE} Your bank may add a fee for a foreign payment ([Terms](/legal/terms#payment)).`,
         },
       ],
       docLinks: [
@@ -289,7 +290,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
       question: `Can I get a refund for ${name}?`,
       navLabel: "Refunds",
       title: `${name} Refund Policy: ${refundDays}-Day Money-Back Guarantee`,
-      description: `Yes. Every ${name} license has a ${refundDays}-day money-back guarantee, no reason needed: email support within ${refundDays} days for a full refund to your card.`,
+      description: `Yes. Every ${name} license has a ${refundDays}-day money-back guarantee, no reason needed: email support within ${refundDays} days for a full refund to your original payment method.`,
       answer: `Yes. Every ${name} license, whatever its number of Macs, has a ${refundDays}-day money-back guarantee, and you don't need to give a reason. Email ${supportEmail} within ${refundDays} days of purchase and you get a full refund to your original payment method. A full refund deactivates the license key.`,
       details: [
         { type: "h2", text: "How to ask for a refund" },

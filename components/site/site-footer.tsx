@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { TAX_SENTENCE } from "@/lib/pricing/checkout-facts"
 import type { ReactNode } from "react"
 
 import { MacWallAppIcon } from "@/components/brand/app-icon"
@@ -202,9 +203,9 @@ const defaultFootnotes: ReactNode[] = [
   <>
     {macwall.name} {pro.name} is a one-time purchase. One license covers any number of
     Macs from {MACS_PER_KEY} to {MACS_PER_KEY + MAX_EXTRA_SEATS}, and each
-    extra Mac costs less. Prices are set in US dollars, vary by region and may be shown in your
-    local currency; the total shown at checkout before you confirm is what you
-    pay. Purchases can be refunded within {macwall.refundWindowDays} days; see
+    extra Mac costs less. Prices are set in US dollars, vary by country and may be shown as an
+    estimate in your currency. {TAX_SENTENCE} The total shown at checkout before
+    you confirm is what you pay. Purchases can be refunded within {macwall.refundWindowDays} days; see
     the{" "}
     <Link href="/legal/refund" prefetch={false} className={footnoteLink}>
       refund policy

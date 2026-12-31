@@ -17,6 +17,7 @@ import {
 import { fetchStripeLive } from "@/lib/admin/stripe-live"
 import {
   buildClicksByLocation,
+  buildWebFunnel,
   buildDailyCountsFallback,
   buildDownloadFunnel,
   buildHourlyActivityHeatmap,
@@ -184,6 +185,7 @@ async function loadAnalytics(days: number, sinceIso: string) {
     const topLiked = topLikedWallpapers
 
     const downloadFunnel = buildDownloadFunnel(eventRows)
+    const webFunnel = buildWebFunnel(eventRows)
     const downloadClicksByLocation = buildClicksByLocation(
       eventRows,
       "download_click"
@@ -253,6 +255,7 @@ async function loadAnalytics(days: number, sinceIso: string) {
       eventCounts,
       dailyCounts,
       downloadFunnel,
+      webFunnel,
       downloadClicksByLocation,
       pricingClicksByLocation,
       downloadDaily,

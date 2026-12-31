@@ -1,6 +1,9 @@
 "use client"
 
-import { getCrispstatsVisitorId } from "@/lib/analytics/crispstats"
+import {
+  getCrispstatsVisitorId,
+  readCrispstatsVid,
+} from "@/lib/analytics/crispstats"
 import { AFFONSO_REFERRAL_COOKIE } from "@/lib/macwall-affiliate"
 import {
   DEFAULT_CHECKOUT_ERROR,
@@ -244,7 +247,13 @@ export function prefetchCheckoutSession(
       if (timeZone) body.tz = timeZone
       // Lets CrispStats attribute the Stripe payment to this visit.
       const crispstatsVisitorId = await getCrispstatsVisitorId()
-      if (crispstatsVisitorId) body.crispstats_visitor_id = crispstatsVisitorId
+      if (crispstatsVisitorId) {
+        body.crispstats_visitor_id = crispstatsVisitorId
+      } else {
+        // No answer in time: the server asks again, for this same browser.
+        const vid = readCrispstatsVid()
+        if (vid) body.crispstats_vid = vid
+      }
 
       const post = (payload: Record<string, string>) =>
         fetch("/api/checkout/create-session", {

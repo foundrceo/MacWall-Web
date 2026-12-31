@@ -14,7 +14,6 @@ import {
   CpuIcon,
   DashboardCircleIcon,
   DashboardSpeed01Icon,
-  Download04Icon,
   FavouriteIcon,
   FlashIcon,
   Folder01Icon,
@@ -23,18 +22,18 @@ import {
   Globe02Icon,
   HardDriveIcon,
   Image01Icon,
-  Key01Icon,
   KeyboardIcon,
   LaptopIcon,
   Layers01Icon,
+  LicenseIcon,
   LockComputerIcon,
   MirrorRoundIcon,
+  MoneyReceiveCircleIcon,
   Moon02Icon,
   MusicNote03Icon,
   MusicNoteSquare01Icon,
   Note01Icon,
   Notification03Icon,
-  PauseCircleIcon,
   PencilEdit02Icon,
   QrCode01Icon,
   RectangularIcon,
@@ -49,21 +48,24 @@ import {
   SubtitleIcon,
   Sun03Icon,
   SunCloud01Icon,
-  SystemUpdate01Icon,
   TextAlignCenterIcon,
   Timer01Icon,
   VolumeHighIcon,
   Vynil02Icon,
   WallpaperIcon,
+  WifiOff01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 
 import { Container, Section } from "@/components/product/layout"
 import {
+  macwall,
   macwallCatalog,
   macwallImportFormatsLabel,
+  macwallMinimumMacOSVersion,
   macwallPlaybackModes,
 } from "@/lib/macwall-site"
+import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
 import { LYRIC_STYLE_COUNT } from "@/lib/macwall-pricing-copy"
 import { cn } from "@/lib/utils"
 
@@ -72,7 +74,7 @@ import { ShowAllOnPhones } from "./show-all.client"
 /**
  * Every feature of MacWall, a card each: an icon, its name and a few words
  * (owner, 2026-12-20, from a screenshot of another Mac app's feature grid).
- * Wallpapers first, then music, the Notch Hub and the rest. Each one is in the
+ * What to know before buying first, then wallpapers, music, the Notch Hub and the rest. Each one is in the
  * released app (lib/ai/macwall-ai-info.ts lists the same set); add a card when
  * a feature ships, not before. Phones show the first 16 and a button.
  */
@@ -90,6 +92,43 @@ type Feature = {
 }
 
 const FEATURES: readonly Feature[] = [
+  // What to know before buying (owner, 2026-12-31: in here, not a block apart)
+  {
+    icon: LaptopIcon,
+    name: "Works on Your Mac",
+    note: `${macwallMinimumMacOSVersion}+, Intel too`,
+    accent: "teal",
+  },
+  {
+    icon: LockComputerIcon,
+    name: "Live Lock Screen",
+    note: `Moves on ${system}+`,
+    accent: "blue",
+  },
+  {
+    icon: BatteryFullIcon,
+    name: "Easy on the Battery",
+    note: "Pauses to save power",
+    accent: "green",
+  },
+  {
+    icon: WifiOff01Icon,
+    name: "Works Offline",
+    note: "Download once",
+    accent: "violet",
+  },
+  {
+    icon: LicenseIcon,
+    name: "One License, Paid Once",
+    note: `${MACS_PER_KEY} to ${MACS_PER_KEY + maxExtraSeats(1)} Macs, all updates`,
+    accent: "orange",
+  },
+  {
+    icon: MoneyReceiveCircleIcon,
+    name: `${macwall.refundWindowDays}-Day Refund`,
+    note: "No reason needed",
+    accent: "green",
+  },
   // Wallpapers
   {
     icon: WallpaperIcon,
@@ -97,7 +136,6 @@ const FEATURES: readonly Feature[] = [
     note: "Most in 4K",
     accent: "blue",
   },
-  { icon: LockComputerIcon, name: "Live Lock Screen", note: `${system}+` },
   { icon: Moon02Icon, name: "Live Screen Saver", note: `${system}+` },
   {
     icon: Layers01Icon,
@@ -128,7 +166,6 @@ const FEATURES: readonly Feature[] = [
     name: "Lock Screen Only",
     note: "A different one there",
   },
-  { icon: Download04Icon, name: "Plays Offline", note: "Download once" },
   {
     icon: FavouriteIcon,
     name: "Favorites",
@@ -252,17 +289,6 @@ const FEATURES: readonly Feature[] = [
     note: "Switches you choose",
   },
   { icon: CommandIcon, name: "Global Shortcuts", note: "Play from any app" },
-  {
-    icon: PauseCircleIcon,
-    name: "Full-Screen Pause",
-    note: "While MacWall is open",
-  },
-  {
-    icon: BatteryFullIcon,
-    name: "Battery Pause",
-    note: "Saves power unplugged",
-    accent: "green",
-  },
   { icon: FlashIcon, name: "Busy Mac Pause", note: "Full speed for games" },
   { icon: QrCode01Icon, name: "Share Cards", note: "A link and a QR code" },
   {
@@ -272,17 +298,6 @@ const FEATURES: readonly Feature[] = [
     accent: "blue",
   },
   { icon: Globe02Icon, name: "Set from the Web", note: "Pick here, set there" },
-  {
-    icon: Key01Icon,
-    name: "3 to 99 Macs",
-    note: "On one license",
-  },
-  {
-    icon: SystemUpdate01Icon,
-    name: "Every Future Update",
-    note: "Always included",
-    accent: "green",
-  },
 ]
 
 const ACCENT: Record<Accent, string> = {

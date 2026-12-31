@@ -49,6 +49,15 @@ test("the App's Buy button is matched by the buyer's own address and browser", a
   assert.deepEqual(Object.keys(calls[0].init.headers).sort(), ["user-agent", "x-forwarded-for"])
 })
 
+test("a browser with a persistent id is asked for under that id", async () => {
+  const { run, calls } = lookup(async () => Response.json({ id: ID }))
+  assert.equal(await run(request(), "123456"), ID)
+  assert.equal(
+    calls[0].url,
+    "https://in.crispstats.com/p/id?k=cs_pk_test&vid=123456"
+  )
+})
+
 test("no answer, a bad answer or a slow one never stops a checkout", async () => {
   assert.equal(await lookup(async () => { throw new Error("offline") }).run(request()), null)
   assert.equal(await lookup(async () => new Response("no", { status: 500 })).run(request()), null)
@@ -83,7 +92,7 @@ function visit({ consent = "allowed", cookie = "", id = ID } = {}) {
       else this.jar.set(k, v)
     },
   }
-  const state = { consent, asked: 0 }
+  const state = { consent, asked: 0, forgotten: 0 }
   const fns = loadFunctions(
     "lib/analytics/crispstats-visit.ts",
     ["isRemembered", "rememberCrispstatsVisit", "syncCrispstatsVisitConsent"],
@@ -91,6 +100,9 @@ function visit({ consent = "allowed", cookie = "", id = ID } = {}) {
       CRISPSTATS_VISIT_COOKIE: "mw_cs_visit",
       MAX_AGE_SEC: 60 * 60 * 24 * 30,
       adPixelState: () => state.consent,
+      forgetCrispstatsVid: () => {
+        state.forgotten++
+      },
       loadCrispstatsVisitorId: async () => {
         state.asked++
         return typeof id === "function" ? id(state) : id
@@ -127,6 +139,7 @@ test("nothing is remembered without consent, and taking it back forgets it", asy
   const back = visit({ consent: "blocked", cookie: `mw_cs_visit=${ID}` })
   back.syncCrispstatsVisitConsent()
   assert.equal(back.document.jar.size, 0)
+  assert.equal(back.state.forgotten, 1)
   const still = visit({ cookie: `mw_cs_visit=${ID}` })
   still.syncCrispstatsVisitConsent()
   assert.equal(still.document.jar.size, 1)
@@ -139,7 +152,7 @@ test("checkout credits the page's visitor, then the download, then today's visit
   const order = route.slice(route.indexOf("const crispstatsVisitor = Promise.resolve("))
   const named = order.indexOf("lead.crispstatsVisitorId")
   const remembered = order.indexOf("CRISPSTATS_VISIT_COOKIE")
-  const looked = order.indexOf("lookUpCrispstatsVisitorId(request)")
+  const looked = order.indexOf("lookUpCrispstatsVisitorId(")
   assert.ok(named > 0 && named < remembered && remembered < looked)
   assert.match(route, /crispstatsVisitorId: await crispstatsVisitor,/)
   // The id stays off the PaymentIntent: it would be counted as a second sale.

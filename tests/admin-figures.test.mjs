@@ -131,6 +131,7 @@ test("a sampled visit keeps every page, and one in ten visits is sampled", () =>
       {
         ...sampling,
         getAnalyticsSessionId: () => sessionId,
+        visitContext: () => ({ device: "mac", visit_source: "direct" }),
         getVisitorCountry: () => null,
         isVisitorFromIndia: () => false,
         capturePostHogEvent() {},

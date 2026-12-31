@@ -7,7 +7,7 @@
 export const dynamic = "force-dynamic"
 
 const UPSTREAM = "https://in.crispstats.com/p/"
-const FORWARD = ["content-type", "user-agent", "accept-language", "referer", "origin", "if-none-match"]
+const FORWARD = ["content-type", "user-agent", "accept-language", "origin", "if-none-match"]
 const RETURN = ["content-type", "cache-control", "etag", "access-control-allow-origin"]
 
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -18,6 +18,12 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   for (const name of FORWARD) {
     const value = request.headers.get(name)
     if (value) headers.set(name, value)
+  }
+  // The page, without its query: that can hold an email or an unsubscribe token.
+  const referer = request.headers.get("referer")
+  if (referer && URL.canParse(referer)) {
+    const { origin, pathname } = new URL(referer)
+    headers.set("referer", origin + pathname)
   }
 
   // The visitor's address: Cloudflare, then most hosts, then the first hop.

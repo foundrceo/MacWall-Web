@@ -18,7 +18,6 @@ import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
 import { canonicalSiteOrigin } from "@/lib/site-url"
 import { createSimplePageMetadata } from "@/lib/seo/create-page-metadata"
 import { faqPageJsonLd } from "@/lib/seo/json-ld-helpers"
-import { getDownloadsLabel } from "@/lib/social-proof/downloads"
 
 import { AffiliateCallout } from "./_components/affiliate-callout"
 import { AllFeatures } from "./_components/all-features"
@@ -43,14 +42,11 @@ export const metadata: Metadata = createSimplePageMetadata({
 /**
  * /pricing, laid out like Droppy's purchase page (owner, 2026-12-20): a Mac on
  * black plays what the license brings, and the panel beside it does the
- * buying. Then every feature on a card of its own, the trial and Pro side by side, the
+ * buying (owner, 2026-12-31: keep this layout). Then every feature on
+ * a card of its own, the trial and Pro side by side, the
  * pricing FAQ, the affiliate row and the closing call to action.
  */
-/** The downloads count moves on by itself (lib/social-proof/downloads.ts). */
-export const revalidate = 3600
-
-export default async function PricingPage() {
-  const downloads = await getDownloadsLabel()
+export default function PricingPage() {
   const origin = canonicalSiteOrigin()
   const jsonLd = webPageWithBreadcrumbsJsonLd({
     origin,
@@ -92,9 +88,6 @@ export default async function PricingPage() {
               Every feature and every update, on{" "}
               <span className="whitespace-nowrap">
                 {MACS_PER_KEY} to {MAX_MACS} Macs.
-              </span>{" "}
-              <span className="font-semibold text-ink-strong">
-                {downloads} downloads.
               </span>
             </p>
           </header>

@@ -22,7 +22,10 @@ function buyButton({ href = HREF, eventName = "pricing_click" } = {}) {
   const session = loadClientModule("lib/checkout/checkout-session-client.ts")
   const checkout = loadClientModule("lib/checkout/prefetch-checkout.ts", {
     modules: {
-      "@/lib/analytics/crispstats": { getCrispstatsVisitorId: async () => "" },
+      "@/lib/analytics/crispstats": {
+        getCrispstatsVisitorId: async () => "",
+        readCrispstatsVid: () => null,
+      },
       "@/lib/macwall-affiliate": {
         AFFONSO_REFERRAL_COOKIE: "affonso_referral",
       },
@@ -48,6 +51,7 @@ function buyButton({ href = HREF, eventName = "pricing_click" } = {}) {
         "next/link": { __esModule: true, default: "next-link" },
         "@/lib/analytics/client": {
           trackSiteEventClient: (name) => events.push(name),
+          trackSiteOutcome: (name) => events.push(name),
           withAnalyticsSessionHref: (value) => value,
         },
         "@/lib/analytics/marketing-attribution": {
@@ -109,6 +113,8 @@ test("a click makes one session and lands on Stripe", async () => {
   assert.equal(f.posts[0].body.offer, "permanent")
   assert.deepEqual(f.went, ["https://checkout.stripe.com/c/pay/cs_test_1"])
   assert.equal(f.count("checkout_started"), 1)
+  assert.equal(f.count("checkout_opened"), 1)
+  assert.equal(f.count("checkout_failed"), 0)
   // Without JavaScript the same link opens Checkout from the server.
   assert.equal(f.props.href, HREF)
 })

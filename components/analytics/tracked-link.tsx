@@ -10,6 +10,7 @@ import {
 
 import {
   trackSiteEventClient,
+  trackSiteOutcome,
   withAnalyticsSessionHref,
 } from "@/lib/analytics/client"
 import type {
@@ -140,6 +141,10 @@ export function TrackedLink({
       trackNavigation()
       // POST → Stripe Checkout URL. Never GET create-session (429 → /pricing?checkout_error).
       event.preventDefault()
+      const outcome = {
+        offer: checkoutOffer,
+        ...(metadata?.location ? { location: metadata.location } : {}),
+      }
       const anchor = event.currentTarget
       anchor.setAttribute("aria-busy", "true")
       void waitForPrefetchedCheckoutUrl(checkoutOffer, {
@@ -150,10 +155,12 @@ export function TrackedLink({
       })
         .then((result) => {
           if (result.ok && result.url.startsWith("https://")) {
+            trackSiteOutcome("checkout_opened", outcome)
             window.location.assign(result.url)
             return
           }
           anchor.removeAttribute("aria-busy")
+          trackSiteOutcome("checkout_failed", outcome)
           const error = result.ok
             ? "Stripe did not return a checkout URL."
             : result.error
@@ -161,6 +168,7 @@ export function TrackedLink({
         })
         .catch(() => {
           anchor.removeAttribute("aria-busy")
+          trackSiteOutcome("checkout_failed", outcome)
           window.location.assign(pricingPathWithCheckoutError(""))
         })
       return

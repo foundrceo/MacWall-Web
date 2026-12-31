@@ -171,7 +171,7 @@ export function ContactBento() {
               <h2 className={cn(tileTitle, "mt-5")}>Company</h2>
               <span className="sr-only">: </span>
               <p className={cn(tileBody, "mt-3 max-w-[30rem]")}>
-                {macwall.name} is sold by {macwall.legalCompanyName}. Our terms
+                {macwall.name} is made by {macwall.legalCompanyName}. Our terms
                 and policies are in the legal center.
               </p>
               <TileAction href="/legal">Visit the legal center</TileAction>

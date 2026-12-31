@@ -4,4 +4,4 @@
  * MarketingPricingProvider (components/pricing/pricing-context.client.tsx).
  */
 /** v6: the 2026-12-13 price ladder; older entries carry retired tier names. */
-export const PRICING_CACHE_KEY = "macwall-marketing-pricing-v6"
+export const PRICING_CACHE_KEY = "macwall-marketing-pricing-v7"

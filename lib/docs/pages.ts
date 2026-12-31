@@ -1028,7 +1028,7 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: `MacWall Pro is a one-time purchase, not a subscription. One license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, and each extra Mac costs less. Pro starts at ${proRegularPrice} for ${minMacs} Macs at the regular price. [Pricing](/pricing) shows today's price. You get one license key and free updates, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
+        text: `MacWall Pro is a one-time purchase, not a subscription. One license covers as many of your Macs as you choose, from ${minMacs} to ${maxMacs}, and each extra Mac costs less. The regular US price is ${proRegularPrice} for ${minMacs} Macs, before tax, and it is lower in many countries. [Pricing](/pricing) shows today's price where you are. You get one license key and free updates, with no account and no recurring charge. Every Mac can try MacWall first with a ${macwallTrial.name}.`,
       },
       { type: "h2", text: "Activate after purchase" },
       {
@@ -1079,7 +1079,7 @@ export const docsPages: DocsPage[] = [
     faq: [
       {
         question: "Is MacWall Pro a subscription?",
-        answer: `No. Pro is a single payment with free updates: ${proRegularPrice} at the regular price for ${minMacs} Macs, and less per Mac on bigger licenses, up to ${maxMacs} Macs. The annual plan is retired for new purchases.`,
+        answer: `No. Pro is a single payment with free updates: ${proRegularPrice} at the regular US price for ${minMacs} Macs (lower in many countries, plus tax where it applies), and less per Mac on bigger licenses, up to ${maxMacs} Macs. The annual plan is retired for new purchases.`,
       },
       {
         question: "Does the license work offline?",

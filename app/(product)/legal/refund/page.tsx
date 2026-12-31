@@ -135,7 +135,7 @@ export default function LegalRefundPage() {
           <p>
             Approved refunds go back to the original payment method through our
             payment processor, {macwall.paymentProcessor}, in the currency you
-            paid in. Once we issue a refund, banks usually show it within 5 to
+            paid in, including any tax you paid. Once we issue a refund, banks usually show it within 5 to
             10 business days. A full refund deactivates the license key it paid
             for on every Mac it is on.
           </p>

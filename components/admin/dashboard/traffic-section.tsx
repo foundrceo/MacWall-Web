@@ -33,6 +33,7 @@ import {
 import { busiestCell, HourHeatmap, hourLabel } from "./heatmap"
 import { buildEventTrend, valuesOf } from "./series"
 import type { SectionProps } from "./types"
+import { WebFunnelPanel } from "./web-funnel-panel"
 
 export function TrafficSection({ snapshot }: SectionProps) {
   const [event, setEvent] = useState("page_view")
@@ -223,6 +224,8 @@ export function TrafficSection({ snapshot }: SectionProps) {
           </PanelBody>
         </Panel>
       </div>
+
+      <WebFunnelPanel funnel={data.webFunnel} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>

@@ -1,14 +1,20 @@
 import {
+  BatteryFullIcon,
   Clock01Icon,
   CloudDownloadIcon,
   GridViewIcon,
   Infinity01Icon,
+  LaptopIcon,
+  MoneyReceiveCircleIcon,
+  SquareLock02Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { ReactNode } from "react"
 
 import { AppleLogo } from "@/components/brand/apple-logo"
 import { Film } from "@/components/product/film.client"
+import { CopyMacLink } from "@/components/product/mac-link.client"
+import { platformHideClass } from "@/components/product/on-platform"
 import { GetLicenseButton } from "@/components/product/get-license.client"
 import { GetMacWall } from "@/components/product/get-macwall"
 import { FloatingBuyPill } from "@/components/product/floating-buy-pill.client"
@@ -19,7 +25,9 @@ import { WaveText } from "@/components/product/wave-text.client"
 import { productFilms } from "@/lib/marketing-assets-urls"
 import { macwallPricingCopy } from "@/lib/macwall-pricing-copy"
 import {
+  macwall,
   macwallCatalog,
+  macwallMinimumMacOSVersion,
   macwallTrial,
 } from "@/lib/macwall-site"
 import { MACS_PER_KEY } from "@/lib/pricing/mac-seats"
@@ -31,7 +39,11 @@ import { Feedback } from "./feedback.client"
 const reviews = macwallPricingCopy.reviews.items.filter(
   (review) => review.featured
 )
-/** The pricing page's feature cards, as night tiles (owner, 2026-12-25). */
+/**
+ * One set of night tiles, all built alike (owner, 2026-12-31). The first four
+ * say what you get, the last four why it is safe to try. /pricing has every
+ * feature the same way.
+ */
 const facts = [
   // No value: the live downloads count, read when the page renders.
   {
@@ -47,6 +59,24 @@ const facts = [
     label: "live wallpapers",
   },
   {
+    icon: SquareLock02Icon,
+    accent: "text-brand",
+    value: "Lock Screen",
+    label: "live on macOS 26+",
+  },
+  {
+    icon: BatteryFullIcon,
+    accent: "text-accent-green",
+    value: "Easy on battery",
+    label: "pauses in full screen",
+  },
+  {
+    icon: LaptopIcon,
+    accent: "text-accent-teal",
+    value: `${macwallMinimumMacOSVersion}+`,
+    label: "Apple silicon, Intel",
+  },
+  {
     icon: Clock01Icon,
     accent: "text-accent-orange",
     value: `${macwallTrial.days} days`,
@@ -56,7 +86,13 @@ const facts = [
     icon: Infinity01Icon,
     accent: "text-accent-yellow",
     value: "Pay once",
-    label: "no subscription",
+    label: `${MACS_PER_KEY} Macs, no renewals`,
+  },
+  {
+    icon: MoneyReceiveCircleIcon,
+    accent: "text-link-night",
+    value: `${macwall.refundWindowDays}-day refund`,
+    label: "no reason needed",
   },
 ]
 
@@ -127,10 +163,9 @@ export async function Hero({
           <p className="mx-auto mt-6 max-w-[40rem] text-[19px] leading-[1.42] tracking-[0.012em] text-balance text-night-soft md:mt-8 md:max-w-[50rem] md:text-[21px] md:leading-[1.38] md:tracking-[0.011em]">
             {lede ?? (
               <>
-                {macwallCatalog.liveCountLabel} live wallpapers, most in 4K, on
-                your desktop and Lock Screen.{" "}
+                Pick a wallpaper and your desktop and Lock Screen come alive.{" "}
                 <span className="md:block">
-                  Pay once for Pro. No subscription.
+                  {macwallCatalog.liveCountLabel} to choose from, most in 4K.
                 </span>
               </>
             )}
@@ -161,13 +196,18 @@ export async function Hero({
             />
           </div>
           <p className="mt-3.5 text-[12px] leading-[1.4] tracking-[-0.01em] text-balance text-night-faint">
+            {/* Three facts, in the order a visitor asks: what it costs to try,
+                what the catch is, will it run (owner, 2026-12-31). The rest
+                are in the tiles below. */}
             Free {macwallTrial.days}-day trial
-            {!macwallTrial.requiresCard && " · No card required"}
-            <span className="block sm:inline">
-              <span className="hidden sm:inline"> · </span>
-              One license for {MACS_PER_KEY} Macs
+            {!macwallTrial.requiresCard && " · No card required"} ·{" "}
+            <span className="whitespace-nowrap">
+              {macwallMinimumMacOSVersion} or later
             </span>
           </p>
+          <div className={cn("mt-3", platformHideClass("not-mac"))}>
+            <CopyMacLink location={tryLocation} />
+          </div>
         </header>
 
         <div id="film" className="mx-auto mt-8 max-w-page scroll-mt-24">
@@ -185,11 +225,14 @@ export async function Hero({
             />
           </MacBookPro>
         </div>
-        <ul className="mx-auto mt-12 grid max-w-page grid-cols-2 gap-2.5 font-system sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5">
+        <ul
+          aria-label="MacWall at a glance"
+          className="mx-auto mt-12 grid max-w-page grid-cols-2 gap-2.5 font-system sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5"
+        >
           {facts.map(({ icon, accent, value, label }) => (
             <li
               key={label}
-              className="rounded-tile-sm bg-night-tile p-5 squircle sm:rounded-tile sm:p-7"
+              className="rounded-tile-sm bg-night-tile p-4 squircle sm:rounded-tile sm:p-7 lg:p-6"
             >
               <HugeiconsIcon
                 icon={icon}
@@ -204,7 +247,9 @@ export async function Hero({
                 <span className="block text-night-ink">
                   {value ?? downloads}
                 </span>{" "}
-                <span className="block text-night-soft">{label}</span>
+                <span className="block text-[13px] tracking-[-0.02em] text-balance text-night-soft min-[350px]:whitespace-nowrap sm:text-[17px] sm:tracking-[-0.022em]">
+                  {label}
+                </span>
               </p>
             </li>
           ))}
@@ -242,7 +287,7 @@ function BuyPill({
             From <Price offer="permanent" strike={false} />, once.
           </span>
           <span className="block whitespace-nowrap text-night-ink/80 sm:text-[14px]">
-            Try it free for {macwallTrial.days} days.
+            Plus tax. {macwallTrial.days} days free first.
           </span>
         </p>
         <GetLicenseButton

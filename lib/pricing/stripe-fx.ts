@@ -1,5 +1,6 @@
 import "server-only"
 
+import { ADAPTIVE_PRICING_FEE } from "@/lib/pricing/checkout-facts"
 import { getStripe } from "@/lib/stripe/server"
 import {
   convertUsdCentsWithRate,
@@ -13,7 +14,7 @@ const FX_CACHE_TTL_MS = 60 * 60 * 1000
 const FX_QUOTES_PREVIEW_VERSION = "2025-07-30.preview"
 
 type FxRateEntry = {
-  /** USD per 1 unit of presentment currency (Stripe FX Quotes exchange_rate). */
+  /** USD per 1 unit of presentment currency, before any fee. */
   usdPerUnit: number
   expiresAt: number
 }
@@ -22,6 +23,7 @@ const rateCache = new Map<string, FxRateEntry>()
 
 type FxQuoteRate = {
   exchange_rate?: number
+  rate_details?: { base_rate?: number }
 }
 
 type FxQuoteResponse = {
@@ -82,7 +84,9 @@ async function fetchUsdPerPresentmentUnitFallback(
 }
 
 /**
- * Stripe FX Quotes (preview): presentment → USD rate including FX fee path.
+ * Stripe FX Quotes (preview): presentment → USD, before fees. The quote's own
+ * `exchange_rate` takes off the fee MacWall would pay to convert (1%), not the
+ * one buyers pay in Checkout, so `base_rate` is the number to start from.
  * localMajor = usdMajor / usdPerUnit
  */
 async function fetchUsdPerPresentmentUnit(
@@ -115,7 +119,8 @@ async function fetchUsdPerPresentmentUnit(
       }
     )) as FxQuoteResponse
 
-    const usdPerUnit = quote.rates?.[code]?.exchange_rate
+    const rate = quote.rates?.[code]
+    const usdPerUnit = rate?.rate_details?.base_rate ?? rate?.exchange_rate
     if (!usdPerUnit || !Number.isFinite(usdPerUnit) || usdPerUnit <= 0) {
       return fetchUsdPerPresentmentUnitFallback(code)
     }
@@ -133,7 +138,8 @@ async function fetchUsdPerPresentmentUnit(
 }
 
 /**
- * Resolve FX rate for a country (1 call per currency, cached 1h).
+ * The rate a buyer in this country gets in Checkout, so the site's estimate
+ * and Stripe's price before tax agree (1 call per currency, cached 1h).
  * Prefers Stripe FX Quotes; falls back to a public mid-market rate for display.
  * Returns null when localization isn't available → caller keeps USD.
  */
@@ -149,7 +155,11 @@ export async function getStripeUsdPerUnitForCountry(
   const usdPerUnit = await fetchUsdPerPresentmentUnit(currency)
   if (!usdPerUnit) return null
 
-  return { currency, locale, usdPerUnit }
+  return {
+    currency,
+    locale,
+    usdPerUnit: usdPerUnit / (1 + ADAPTIVE_PRICING_FEE),
+  }
 }
 
 export async function localizeUsdCents(

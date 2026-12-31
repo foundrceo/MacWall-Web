@@ -205,7 +205,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
         type: "ol",
         items: [
           "[Download MacWall](/download), open the DMG, and move the app to Applications.",
-          "Finish the short setup and choose **Try Free · 24h** on the last screen. The trial asks for an email address, never a card, needs an internet connection to start, and runs once per Mac. The button says 24h in current versions; the trial runs 3 days.",
+          "Finish the short setup and choose **Try Free · 3 Days** on the last screen. The trial asks for an email address, never a card, needs an internet connection to start, and runs once per Mac.",
           "Browse or search the catalog, then set a wallpaper on one display or all displays.",
           `For a clip of your own, choose **Add Wallpaper → Private** and add an ${macwallImportFormatsLabel} video to your Library. ${macwallTrial.imports}`,
           `Control playback from the menu bar, and choose playback mode and power behavior in ${macwallPlaybackModes.settingsPath} and ${macwallBatteryPolicy.settingsPath}.`,

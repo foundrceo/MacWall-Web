@@ -42,6 +42,7 @@ import {
 } from "@/lib/stripe/create-macwall-checkout-session"
 import {
   CRISPSTATS_VISIT_COOKIE,
+  normalizeCrispstatsVid,
   normalizeCrispstatsVisitorId,
 } from "@/lib/analytics/crispstats"
 import { lookUpCrispstatsVisitorId } from "@/lib/analytics/crispstats-server"
@@ -69,6 +70,8 @@ type CheckoutLeadInput = {
   visitorId: string | null
   /** CrispStats anonymous visitor id from the page itself, when it had one. */
   crispstatsVisitorId?: string | null
+  /** The browser's persistent CrispStats id (consent only), for the lookup. */
+  crispstatsVid?: string | null
 }
 
 function readLeadFromSearchParams(url: URL): CheckoutLeadInput {
@@ -166,7 +169,10 @@ async function startCheckout(
       normalizeCrispstatsVisitorId(
         cookieStore.get(CRISPSTATS_VISIT_COOKIE)?.value
       ) ||
-      lookUpCrispstatsVisitorId(request)
+      lookUpCrispstatsVisitorId(
+        request,
+        normalizeCrispstatsVid(lead.crispstatsVid)
+      )
   )
   const visitorId =
     lead.visitorId || cookieStore.get(CHECKOUT_VISITOR_ID_COOKIE)?.value || null
@@ -353,6 +359,7 @@ export async function POST(request: Request) {
   let email: string | null = null
   let visitorId: string | null = null
   let crispstatsVisitorId: string | null = null
+  let crispstatsVid: string | null = null
   // POST is how the site warms a session on hover; the real click is
   // reported separately, so default to "prefetch".
   let intent: "click" | "prefetch" = "prefetch"
@@ -368,6 +375,7 @@ export async function POST(request: Request) {
       visitor_id?: string
       visitorId?: string
       crispstats_visitor_id?: string
+      crispstats_vid?: string
       intent?: string
       turnstile_token?: string
     }>(request, MAX_BODY_BYTES)
@@ -379,6 +387,7 @@ export async function POST(request: Request) {
     email = body.email?.trim() || null
     visitorId = body.visitor_id?.trim() || body.visitorId?.trim() || null
     crispstatsVisitorId = body.crispstats_visitor_id?.trim() || null
+    crispstatsVid = body.crispstats_vid?.trim() || null
     intent = body.intent === "click" ? "click" : "prefetch"
     turnstileToken =
       typeof body.turnstile_token === "string"
@@ -412,7 +421,7 @@ export async function POST(request: Request) {
     planSlug,
     promoCode,
     offerUntil,
-    { email, visitorId, crispstatsVisitorId },
+    { email, visitorId, crispstatsVisitorId, crispstatsVid },
     intent,
     turnstileToken,
     binding.value,

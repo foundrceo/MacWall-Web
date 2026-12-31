@@ -36,6 +36,7 @@ import {
   checkoutSaleTimeZone,
   isSiteSaleCode,
 } from "@/lib/sale.shared"
+import { macwall, macwallFavicons } from "@/lib/macwall-site"
 import { getStripe } from "@/lib/stripe/server"
 import { checkoutTaxParams, inlineProductTaxCode } from "@/lib/stripe/tax"
 import { getSupabaseAdmin } from "@/lib/supabase/admin"
@@ -171,6 +172,71 @@ function discountCents(
   return 0
 }
 
+/** The app icon on the live site: Stripe has to fetch it. Under its 512 KB cap. */
+function checkoutIconUrl(): string {
+  return `${macwall.website.replace(/\/+$/, "")}${macwallFavicons.android512}`
+}
+
+/**
+ * The top of the Checkout page: the app icon with "MacWall" beside it. Given an
+ * icon and no logo, Checkout shows the icon in place of the logo set for the
+ * whole Stripe account, on our sessions only. Colours stay the account's.
+ * @see https://docs.stripe.com/payments/checkout/customization/appearance
+ */
+function checkoutBranding() {
+  return {
+    display_name: macwall.name,
+    icon: { type: "url" as const, url: checkoutIconUrl() },
+  }
+}
+
+/** Stripe turned down the branding, not the order. */
+function isBrandingRejection(error: unknown): boolean {
+  const { type, param, message } = (error ?? {}) as {
+    type?: string
+    param?: string
+    message?: string
+  }
+  return (
+    type === "StripeInvalidRequestError" &&
+    `${param ?? ""} ${message ?? ""}`.includes("branding_settings")
+  )
+}
+
+/** Opens Checkout with our branding, or without it rather than lose the sale. */
+async function createBrandedSession(
+  stripe: Stripe,
+  params: Stripe.Checkout.SessionCreateParams,
+  idempotencyKey: string
+): Promise<Stripe.Checkout.Session> {
+  try {
+    return await stripe.checkout.sessions.create(
+      { ...params, branding_settings: checkoutBranding() },
+      { idempotencyKey }
+    )
+  } catch (error) {
+    if (!isBrandingRejection(error)) throw error
+    console.error("[checkout] branding rejected, opening without it")
+    // Another key: Stripe refuses one key with two sets of parameters.
+    return stripe.checkout.sessions.create(params, {
+      idempotencyKey: `${idempotencyKey}_plain`,
+    })
+  }
+}
+
+/**
+ * What Checkout shows for a product made on the spot (every country outside
+ * the US and India price steps, and custom Mac counts). The same icon and words
+ * as the `macwall_pro` and `macwall_pro_plus` products in Stripe: change them
+ * together.
+ */
+function inlineProductDisplay(macs: number) {
+  return {
+    description: `One license for ${macs} Macs. Every live wallpaper, most in 4K, and every future update. Live Lock Screen needs macOS 26 or later. Pay once, no subscription.`,
+    images: [checkoutIconUrl()],
+  }
+}
+
 function buildLineItems(params: {
   quote: ReturnType<typeof quoteMacSeats> | null
   catalog: Awaited<ReturnType<typeof checkoutPricesForOffer>> | null
@@ -193,6 +259,7 @@ function buildLineItems(params: {
         unit_amount: unitAmount,
         product_data: {
           name: productName,
+          ...inlineProductDisplay(maxDevices),
           metadata: { max_devices: String(maxDevices) },
           // Needed for Stripe Tax / Managed Payments; omitted while tax is off.
           ...(inlineProductTaxCode()
@@ -367,7 +434,8 @@ export async function createMacWallCheckoutSession(
     // saved Link profile) to guess the buyer's country, which can hide the
     // local-currency option (e.g. an India buyer seeing USD only). It stays in
     // metadata.customer_email, which recovery reads when a session expires.
-    const session = await stripe.checkout.sessions.create(
+    const session = await createBrandedSession(
+      stripe,
       {
         mode: "payment",
         // Expire after 1 hour so abandonment (and recovery) is known quickly.
@@ -421,11 +489,9 @@ export async function createMacWallCheckoutSession(
         customer_creation: "always",
         payment_intent_data: { metadata },
       },
-      {
-        idempotencyKey: `mw_checkout_${offerSlug}_${region}_${licenseKey}${
-          promotionCodeId ? `_promo_${promotionCodeId}` : ""
-        }`,
-      }
+      `mw_checkout_${offerSlug}_${region}_${licenseKey}${
+        promotionCodeId ? `_promo_${promotionCodeId}` : ""
+      }`
     )
 
     if (!session.url) {

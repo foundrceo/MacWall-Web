@@ -8,6 +8,7 @@ import { capturePostHogEvent } from "@/components/analytics/posthog-analytics"
 import { trackCrispstatsEvent } from "@/lib/analytics/crispstats"
 import { rememberCrispstatsVisit } from "@/lib/analytics/crispstats-visit"
 import { sessionIsSampled } from "@/lib/analytics/sampling"
+import { visitContext } from "@/lib/analytics/visit-context"
 import { getVisitorCountry, isVisitorFromIndia } from "@/lib/geo/country-client"
 import { markInstallerDownloaded } from "@/lib/installer-seen"
 
@@ -54,6 +55,31 @@ export function trackSiteEventClient(
 ) {
   if (typeof window === "undefined") return
   sendSiteEvent(eventName, metadata, window.location.pathname)
+}
+
+/**
+ * Things that really happened on the site, as opposed to a press of a button.
+ * They go to CrispStats and (with consent) PostHog only: the server already
+ * stores its own record of each, so a second row would count them twice.
+ *
+ *   checkout_opened   Stripe made the Checkout page and the browser is going
+ *                     there. Not a payment: Stripe reports those.
+ *   checkout_failed   no Checkout page came back
+ *   mac_link_sent     the server accepted "Send to my Mac"
+ */
+export type SiteOutcome = "checkout_opened" | "checkout_failed" | "mac_link_sent"
+
+export function trackSiteOutcome(
+  name: SiteOutcome,
+  metadata: SiteAnalyticsMetadata = {}
+) {
+  if (typeof window === "undefined") return
+  try {
+    capturePostHogEvent(name, metadata)
+    trackCrispstatsEvent(name, metadata)
+  } catch {
+    // Called on the way to Checkout: nothing here may stop it.
+  }
 }
 
 type PendingSiteEvent = {
@@ -127,8 +153,12 @@ function sendSiteEvent(
   }
 
   const country = getVisitorCountry()
+  const context = visitContext()
   const enriched: SiteAnalyticsMetadata = {
     ...(metadata ?? {}),
+    ...context,
+    // A Mac can install MacWall; its macOS version isn't readable here.
+    ...(eventName === "page_view" ? { eligible: context.device === "mac" } : {}),
     ...(country ? { country } : {}),
     ...(isVisitorFromIndia() ? { audience: "india" } : {}),
   }

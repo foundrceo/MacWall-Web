@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils"
  *     format "per-mac" the price divided by its Macs ("$4.33"); renders
  *                      nothing when unknown
  *     format "regular" the full (non-sale) price
- *     format "usd-hint" "Set in USD: $12.99" when the visitor sees a local
+ *     format "usd-hint" "Estimate of $12.99 USD" when the visitor sees a local
  *                      currency; nothing otherwise
  */
 export type PriceOffer = "permanent" | "permanent_5" | "permanent_10"

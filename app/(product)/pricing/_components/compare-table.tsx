@@ -2,26 +2,29 @@ import type { ReactNode } from "react"
 
 import { CheckGlyph } from "@/components/commerce/glyphs"
 import { Container, Section } from "@/components/product/layout"
+import { TAX_SHORT } from "@/lib/pricing/checkout-facts"
 import { Price } from "@/components/product/price.client"
 import { SectionTitle } from "@/components/product/section-title"
+import { PricingAction } from "@/components/product/tracked-action"
 import {
   macwall,
   macwallCatalog,
   macwallImportFormatsLabel,
   macwallLockScreenMacOSVersion,
-  macwallPlaybackModes,
   macwallTrial,
 } from "@/lib/macwall-site"
 import { MACS_PER_KEY, maxExtraSeats } from "@/lib/pricing/mac-seats"
+import { MARKETING_GET_PRO_CTA } from "@/lib/pricing/marketing-pricing"
+import { cn } from "@/lib/utils"
+
+import { PLANS_ANCHOR_ID } from "./anchors"
 
 /**
  * "Compare plans": Apple's spec-compare table for the free trial and Pro
  * (one license, 3 to 99 Macs). A real <table> (caption, column and row
  * headers), so screen readers read each cell with its plan and feature.
- * On phones each row folds: the feature takes its own line above the two
- * plans, so both columns always show and nothing scrolls sideways. Folding
- * changes `display`, which drops table semantics in some browsers, so the
- * roles are written out.
+ * Three columns on every size, with Pro tinted. The ticks under the trial last
+ * as long as it does, which the "How long" row says once.
  *
  * Every cell is a fact from lib/ (offers, mac-seats, macwall-site,
  * friend-credit) or the app; nothing here is a promise the app doesn't
@@ -62,162 +65,136 @@ type Row = {
 const ROWS: readonly Row[] = [
   {
     feature: "Price",
-    trial: "Free",
+    detail: TAX_SHORT,
+    trial: "Free, no card",
     pro: (
       <>
-        From <Price offer="permanent" />, once
+        From <Price offer="permanent" strike={false} />
       </>
     ),
   },
-  {
-    feature: "Macs",
-    trial: "One trial per Mac",
-    pro: `${minMacs} to ${maxMacs} on one license`,
-  },
+  { feature: "How long", trial: `${macwallTrial.days} days`, pro: "Yours to keep" },
+  { feature: "Macs", trial: "One per trial", pro: `${minMacs} to ${maxMacs}` },
   {
     feature: `${macwallCatalog.liveCountLabel} live wallpapers`,
     detail: "Most in 4K",
-    trial: `For ${macwallTrial.days} days`,
+    trial: <Yes />,
     pro: <Yes />,
   },
   {
     feature: "Live Lock Screen and Screen Saver",
     detail: `${macwallLockScreenMacOSVersion} or later`,
-    trial: `For ${macwallTrial.days} days`,
+    trial: <Yes />,
     pro: <Yes />,
   },
   {
-    feature: "Depth Effect on the Lock Screen",
-    detail: `${macwallLockScreenMacOSVersion} or later, with ${macwallPlaybackModes.systemWallpaper.setting} playback and the Mac’s own large clock set to Never`,
-    trial: `For ${macwallTrial.days} days`,
-    pro: <Yes />,
-  },
-  {
-    feature: "Import your own videos",
+    feature: "Your own videos",
     detail: macwallImportFormatsLabel,
-    trial: `For ${macwallTrial.days} days`,
-    pro: <Yes />,
-  },
-  {
-    feature: "Share wallpapers with the community",
-    trial: <No />,
+    trial: <Yes />,
     pro: <Yes />,
   },
   {
     feature: "Synced lyrics and music scenes",
     detail: "Apple Music and Spotify",
-    trial: `For ${macwallTrial.days} days`,
+    trial: <Yes />,
     pro: <Yes />,
   },
   {
     feature: "Notch Hub",
     detail: "Music, files, clipboard, timer and more",
-    trial: `For ${macwallTrial.days} days`,
+    trial: <Yes />,
     pro: <Yes />,
   },
   {
     feature: "Bend",
     detail: "Apple silicon MacBooks",
-    trial: `For ${macwallTrial.days} days`,
-    pro: <Yes />,
-  },
-  {
-    feature: "Free updates",
-    detail: "Pro stays unlocked in every new version",
     trial: <Yes />,
     pro: <Yes />,
   },
   {
-    feature: "Payment",
-    trial: "No card",
-    pro: "One time, no subscription",
+    feature: "Share with the community",
+    trial: <No />,
+    pro: <Yes />,
   },
   {
-    feature: `${macwall.refundWindowDays}-day money-back guarantee`,
+    feature: `${macwall.refundWindowDays}-day refund`,
     trial: <No />,
     pro: <Yes />,
   },
 ]
 
 const PLAN_COLUMNS = [
-  { key: "trial", name: "Free trial", note: `${macwallTrial.days} days` },
-  { key: "pro", name: "Pro", note: `${minMacs} to ${maxMacs} Macs` },
+  { key: "trial", name: "Free trial" },
+  { key: "pro", name: "Pro" },
 ] as const
 
 export function PricingCompare() {
   return (
-    <Section tone="alt" aria-labelledby="compare-title" id="compare">
+    <Section tone="alt" space="tight" aria-labelledby="compare-title" id="compare">
       <SectionTitle
         id="compare-title"
-        title="Compare plans."
-        intro={`The trial and Pro run the same app. One Pro license covers any number of Macs from ${minMacs} to ${maxMacs}, paid once.`}
+        title="Try it, then keep it."
+        intro={`The trial runs the same app for ${macwallTrial.days} days. Pro keeps it, on ${minMacs} to ${maxMacs} Macs.`}
       />
-      <Container width="wide" className="mt-10 md:mt-14">
-        <div className="rounded-tile bg-paper squircle">
-          <table
-            role="table"
-            className="w-full border-collapse font-system text-[14px] leading-[1.43] tracking-[-0.016em] max-md:block md:text-[17px] md:leading-[1.47] md:tracking-[-0.022em]"
-          >
+      <Container width="wide" className="mt-8 md:mt-12">
+        <div className="overflow-hidden rounded-tile-sm bg-paper font-system squircle sm:rounded-tile">
+          <table className="w-full table-fixed border-collapse text-[14px] leading-[1.36] tracking-[-0.016em] md:text-[17px] md:leading-[1.4] md:tracking-[-0.022em]">
             <caption className="sr-only">
               What the free trial and Pro include
             </caption>
-            <thead role="rowgroup" className="max-md:block">
-              <tr role="row" className="max-md:grid max-md:grid-cols-2">
-                <td role="cell" className="w-[34%] max-md:hidden" />
+            <thead>
+              <tr>
+                <td className="w-[46%] md:w-1/2" />
                 {PLAN_COLUMNS.map((plan) => (
                   <th
                     key={plan.key}
                     scope="col"
-                    role="columnheader"
-                    className="px-4 pt-8 pb-6 text-center align-bottom md:pt-14"
+                    className={cn(
+                      "px-2 pt-6 pb-4 text-center text-[17px] leading-[1.24] font-semibold md:pt-9 md:pb-6 md:text-[24px] md:leading-[1.167] md:tracking-[0.009em]",
+                      plan.key === "pro" && "bg-wash text-link"
+                    )}
                   >
-                    <span className="block text-[21px] leading-[1.19] font-semibold tracking-[0.011em] md:text-[24px] md:leading-[1.167] md:tracking-[0.009em]">
-                      {plan.name}
-                    </span>
-                    <span className="mt-1 block text-[14px] font-normal tracking-[-0.016em] text-ink-soft">
-                      {plan.note}
-                    </span>
+                    {plan.name}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody role="rowgroup" className="max-md:block">
+            <tbody>
               {ROWS.map((row, index) => (
-                <tr
-                  key={index}
-                  role="row"
-                  className="border-t border-line-soft max-md:grid max-md:grid-cols-2 max-md:px-2"
-                >
+                <tr key={index} className="border-t border-line-soft">
                   <th
                     scope="row"
-                    role="rowheader"
-                    className="px-4 pt-5 pb-1 text-center align-middle font-semibold text-balance max-md:col-span-2 md:py-5 md:pr-4 md:pl-10 md:text-left"
+                    className="py-3.5 pr-2 pl-4 text-left align-middle font-semibold text-pretty md:py-4 md:pl-10"
                   >
                     {row.feature}
                     {row.detail ? (
-                      <span className="block text-[14px] leading-[1.43] font-normal tracking-[-0.016em] text-ink-soft">
+                      <span className="block text-[12px] leading-[1.33] font-normal tracking-[-0.01em] text-ink-soft md:text-[14px] md:leading-[1.43] md:tracking-[-0.016em]">
                         {row.detail}
                       </span>
                     ) : null}
                   </th>
-                  <td
-                    role="cell"
-                    className="px-3 pt-1 pb-5 text-center align-middle text-pretty md:px-4 md:py-5"
-                  >
+                  <td className="px-2 py-3.5 text-center align-middle text-balance text-ink-soft md:py-4">
                     {row.trial}
                   </td>
-                  <td
-                    role="cell"
-                    className="px-3 pt-1 pb-5 text-center align-middle text-pretty md:px-4 md:py-5 md:pr-10"
-                  >
+                  <td className="bg-wash px-2 py-3.5 text-center align-middle font-semibold text-balance md:py-4">
                     {row.pro}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div aria-hidden className="h-6 md:h-10" />
         </div>
+        {/* Phones have the bar at the foot of the window. */}
+        <p className="mt-10 text-center max-md:hidden">
+          <PricingAction
+            href={`#${PLANS_ANCHOR_ID}`}
+            location="pricing_compare"
+            variant="primary"
+            size="lg"
+          >
+            {MARKETING_GET_PRO_CTA}
+          </PricingAction>
+        </p>
       </Container>
     </Section>
   )

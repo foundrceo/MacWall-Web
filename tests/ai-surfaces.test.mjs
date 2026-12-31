@@ -57,7 +57,7 @@ test("SEO quotes only the starting price, up to 99 Macs", () => {
       assert.ok(!text.includes(price), `${iso}: ${price}`)
     }
   }
-  assert.match(licenseSummarySentence(at("2026-12-03T00:00:00Z")), /starts at \$12\.99 for 3 Macs/)
+  assert.match(licenseSummarySentence(at("2026-12-03T00:00:00Z")), /starts at \$12\.99 in the US for 3 Macs/)
 })
 
 test("/ai-info answers 'Is MacWall free?' with No and quotes no stale facts", () => {

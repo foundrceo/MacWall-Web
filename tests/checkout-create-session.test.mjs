@@ -6,7 +6,8 @@ const URL_ = "https://macwall.app/api/checkout/create-session"
 const bounded = loadClientModule("lib/http/bounded-json.ts")
 
 /** The route with Stripe replaced: it answers with a lead's stored email. */
-function route() {
+function route({ cookies = {}, lookup = async () => null } = {}) {
+  const lookups = []
   const sessions = []
   const response = (init) => {
     const set = {}
@@ -20,7 +21,10 @@ function route() {
     "app/api/checkout/create-session/route.ts",
     {
       modules: {
-        "next/headers": { cookies: async () => ({ get: () => undefined }) },
+        "next/headers": { cookies: async () => ({
+            get: (name) =>
+              name in cookies ? { value: cookies[name] } : undefined,
+          }) },
         "next/server": {
           NextResponse: {
             redirect: (url, status) => response({ url: String(url), status }),
@@ -76,16 +80,22 @@ function route() {
         },
         "@/lib/analytics/crispstats": {
           CRISPSTATS_VISIT_COOKIE: "mw_cs_visit",
-          normalizeCrispstatsVisitorId: () => null,
+          normalizeCrispstatsVisitorId: (value) =>
+            /^[0-9a-f]{32}$/.test(value ?? "") ? value : null,
+          normalizeCrispstatsVid: (value) =>
+            /^\d{4,64}$/.test(value ?? "") ? value : null,
         },
         "@/lib/analytics/crispstats-server": {
-          lookUpCrispstatsVisitorId: async () => null,
+          lookUpCrispstatsVisitorId: async (_request, vid) => {
+            lookups.push(vid)
+            return lookup()
+          },
         },
         "@/lib/sale.shared": inert,
       },
     }
   )
-  return { ...handlers, sessions }
+  return { ...handlers, sessions, lookups }
 }
 
 const post = (body, init = {}) =>
@@ -135,4 +145,37 @@ test("an oversized body with no declared length is dropped, not read whole", asy
   assert.equal(response.status, 200, "the link's own parameters still work")
   assert.equal(f.sessions[0].offerSlug, "permanent")
   assert.ok(sent < 10, `stopped after ${sent} chunks`)
+})
+
+test("the sale is credited to the page, then the download, then a lookup", async () => {
+  const page = "a".repeat(32)
+  const download = "b".repeat(32)
+  const today = "c".repeat(32)
+  const credited = async (body, options) => {
+    const f = route(options)
+    const response = await f.POST(post(JSON.stringify(body)))
+    assert.equal(response.status, 200)
+    return [f.sessions[0].crispstatsVisitorId, f.lookups]
+  }
+  const cookies = { mw_cs_visit: download }
+  const lookup = async () => today
+  assert.deepEqual(
+    await credited({ crispstats_visitor_id: page }, { cookies, lookup }),
+    [page, []]
+  )
+  assert.deepEqual(await credited({ crispstats_vid: "123456" }, { cookies, lookup }), [
+    download,
+    [],
+  ])
+  assert.deepEqual(await credited({ crispstats_vid: "123456" }, { lookup }), [
+    today,
+    ["123456"],
+  ])
+  // Not a number d.js makes: never passed on.
+  assert.deepEqual(await credited({ crispstats_vid: "1&k=x" }, { lookup }), [
+    today,
+    [null],
+  ])
+  // Analytics down: the sale still goes through, without a visitor.
+  assert.deepEqual(await credited({}, {}), [null, [null]])
 })

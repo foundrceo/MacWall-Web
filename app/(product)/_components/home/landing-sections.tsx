@@ -28,17 +28,22 @@ import { StoryBattery, StoryPerformance } from "./story-performance"
 export function LandingSections() {
   return (
     <>
-      <Highlights />
-      {/* Everything below the first screens renders as it nears the view. */}
-      <RenderWhenNear>
-        <StoryCatalog />
-      </RenderWhenNear>
-      <RenderWhenNear>
-        <StoryLockScreen />
-      </RenderWhenNear>
-      <RenderWhenNear>
-        <StoryDepth />
-      </RenderWhenNear>
+      {/* Bands end on part of a pixel and `RenderWhenNear` clips to whole ones,
+          so the white page showed as a line between two dark bands. Bands of
+          one colour share a backing of it. */}
+      <div className="bg-night">
+        <Highlights />
+        {/* Everything below the first screens renders as it nears the view. */}
+        <RenderWhenNear>
+          <StoryCatalog />
+        </RenderWhenNear>
+        <RenderWhenNear>
+          <StoryLockScreen />
+        </RenderWhenNear>
+        <RenderWhenNear>
+          <StoryDepth />
+        </RenderWhenNear>
+      </div>
       <RenderWhenNear>
         <StoryBend />
       </RenderWhenNear>
@@ -52,15 +57,17 @@ export function LandingSections() {
         <StoryPerformance />
         <StoryBattery />
       </RenderWhenNear>
-      <RenderWhenNear>
-        <Family />
-      </RenderWhenNear>
-      <RenderWhenNear>
-        <Incentives />
-      </RenderWhenNear>
-      <RenderWhenNear>
-        <Compare />
-      </RenderWhenNear>
+      <div className="bg-paper-alt">
+        <RenderWhenNear>
+          <Family />
+        </RenderWhenNear>
+        <RenderWhenNear>
+          <Incentives />
+        </RenderWhenNear>
+        <RenderWhenNear>
+          <Compare />
+        </RenderWhenNear>
+      </div>
       <RenderWhenNear>
         <Faq
           items={macwallHomeFaq}

@@ -24,8 +24,11 @@ export const CRISPSTATS_DOMAINS = "macwall.app"
 
 /**
  * Pages whose URL can carry a license key, checkout session, unsubscribe
- * token or auth code. The script sends the full URL (query string included),
- * so these send nothing at all. Same spirit as `isPrivateAnalyticsPath`.
+ * token or auth code. The script drops query parameters other than campaign
+ * tags, and these pages don't even send their path. The one thing it does send
+ * from /activate is the Stripe session number in `?session_id=`, which ties a
+ * payment to the visit when the buyer comes back.
+ * Same spirit as `isPrivateAnalyticsPath`.
  */
 export const CRISPSTATS_EXCLUDE = [
   "/admin*",
@@ -89,8 +92,10 @@ async function fetchVisitorId(): Promise<string | null> {
   }
   if (!window.crispstats?.v) return null // Script blocked or not tracking.
   try {
+    // With this browser's persistent id, or the answer names someone else.
+    const vid = readCrispstatsVid()
     const response = await fetch(
-      `${CRISPSTATS_COLLECTOR_ORIGIN}/id?k=${encodeURIComponent(CRISPSTATS_SITE_KEY)}`,
+      `${CRISPSTATS_COLLECTOR_ORIGIN}/id?k=${encodeURIComponent(CRISPSTATS_SITE_KEY)}${vid ? `&vid=${vid}` : ""}`,
       { credentials: "omit" }
     )
     if (!response.ok) return null
@@ -133,6 +138,41 @@ export function getCrispstatsVisitorId(): Promise<string | null> {
  * app/api/checkout/create-session.
  */
 export const CRISPSTATS_VISIT_COOKIE = "mw_cs_visit"
+
+/**
+ * Where d.js keeps its persistent visitor id. It exists only while the tag
+ * carries `data-persist` (components/analytics/crispstats-analytics.tsx),
+ * which needs consent. The collector gives a browser that sends it another id
+ * than one that doesn't, so a server lookup has to send it too.
+ */
+export const CRISPSTATS_VID_KEY = "crispstats_vid"
+
+/** The digits d.js makes; anything else is dropped. */
+export function normalizeCrispstatsVid(
+  value: string | null | undefined
+): string | null {
+  const trimmed = value?.trim() ?? ""
+  return /^\d{4,64}$/.test(trimmed) ? trimmed : null
+}
+
+/** This browser's persistent id, or null (no consent, storage blocked). */
+export function readCrispstatsVid(): string | null {
+  try {
+    return normalizeCrispstatsVid(
+      window.localStorage.getItem(CRISPSTATS_VID_KEY)
+    )
+  } catch {
+    return null
+  }
+}
+
+export function forgetCrispstatsVid(): void {
+  try {
+    window.localStorage.removeItem(CRISPSTATS_VID_KEY)
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+}
 
 /** Server side: accept only the 32-char lowercase hex id CrispStats issues. */
 export function normalizeCrispstatsVisitorId(

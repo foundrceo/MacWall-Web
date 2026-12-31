@@ -129,7 +129,10 @@ export default function LegalCookiesPage() {
               <strong>Local storage</strong>, kept until you clear it:{" "}
               <code>mw_cookie_consent</code> (your cookie choice),{" "}
               <code>macwall_analytics_session</code> (a random ID for our own
-              site analytics, set for every visitor), whether you have
+              site analytics, set for every visitor),{" "}
+              <code>crispstats_vid</code> (analytics, only with consent: a
+              random ID that lets CrispStats see that a later visit or purchase
+              comes from the same browser), whether you have
               downloaded the installer, cached prices and dismissed banners.
             </li>
             <li>

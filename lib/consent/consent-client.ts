@@ -88,10 +88,10 @@ function clearOptionalCookies(): void {
       document.cookie = `${name}=; Path=/; Max-Age=0${domain}`
     }
   }
-  // PostHog keeps the same visitor id in here as well.
+  // PostHog keeps the same visitor id in here as well, CrispStats its own.
   try {
     for (const key of Object.keys(window.localStorage)) {
-      if (/^ph_\w+_posthog$/.test(key)) window.localStorage.removeItem(key)
+      if (/^(?:ph_\w+_posthog|crispstats_vid)$/.test(key)) window.localStorage.removeItem(key)
     }
   } catch {
     // Storage blocked: nothing was kept.
