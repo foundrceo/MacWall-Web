@@ -66,10 +66,9 @@ export default function LegalSecurityPage() {
               authorized operators and protected by authentication controls.
             </li>
             <li>
-              Community submissions upload to a separate pending area. A
-              moderator reviews each one before it is copied into the public
-              catalog, and every moderation decision is recorded in an audit
-              log.
+              Community submissions upload to a separate pending area. A new
+              submission is copied into the public catalog only after a person
+              approves it.
             </li>
             <li>
               Hosting and storage providers apply their own infrastructure

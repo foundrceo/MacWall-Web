@@ -78,8 +78,11 @@ function trackMetaPixel(
 
 /** SPA route change: the pixel's own history PageView is off (see MetaPixel). */
 export function trackMetaPageView(): void {
-  // The pixel just loaded on this URL and already sent its PageView.
-  if (window.__mwMetaPageViewHref === window.location.href) return
+  // The pixel just loaded on this URL and already sent its PageView. That holds
+  // once: coming back to this page later is a new view.
+  const loadedOn = window.__mwMetaPageViewHref
+  window.__mwMetaPageViewHref = undefined
+  if (loadedOn === window.location.href) return
   trackMetaPixel("PageView", {}, createEventId())
 }
 
@@ -159,7 +162,9 @@ export function captureMetaClickIdFromUrl(): void {
   if (fbclid) {
     try {
       window.sessionStorage.setItem(FBCLID_STORAGE_KEY, fbclid)
-      if (!window.sessionStorage.getItem(FBC_STORAGE_KEY)) {
+      // A second ad click in the same tab replaces the first; the same click
+      // keeps the time it was first seen.
+      if (!readStoredFbc()?.endsWith(`.${fbclid}`)) {
         window.sessionStorage.setItem(
           FBC_STORAGE_KEY,
           `fb.1.${Date.now()}.${fbclid}`

@@ -6,26 +6,12 @@ type AttributionFields = Pick<
 >
 
 /**
- * Who a wallpaper is credited to on public pages. Every value comes from a
- * stored record; nothing is generated:
- * - a credit name typed on the submission (`author_display_name`)
- * - "MacWall" only for wallpapers MacWall made itself
- * - null otherwise: a community submission whose uploader left no name, and
- *   the legacy catalog, whose original creator was never recorded
- *
- * There is no "Community" placeholder: as a byline it reads like a person's
- * name, so an unnamed submission is described as community-submitted instead
- * (`isCommunitySubmission`, `wallpaperSourceLabel`).
+ * The author shown on public pages: the name on the wallpaper's record
+ * (`author_display_name`), or null when none was recorded. Nothing stands in
+ * for a missing name. MacWall is never the credit, whatever the record's
+ * origin (owner decision, 2026-12-31), and who uploaded a wallpaper says
+ * nothing about who made it.
  */
-export function wallpaperCreditName(
-  wallpaper: AttributionFields
-): string | null {
-  const author = wallpaperNamedAuthor(wallpaper)
-  if (author) return author
-  return wallpaper.originType === "macwall_original" ? "MacWall" : null
-}
-
-/** A named person or account from the attribution record, nothing else. */
 export function wallpaperNamedAuthor(
   wallpaper: Pick<PublicWallpaper, "authorDisplayName">
 ): string | null {
@@ -40,13 +26,14 @@ export function isCommunitySubmission(
 }
 
 /**
- * Short source line for the details panel: the credit when there is one,
- * "Community upload" for an unnamed submission, null for the legacy catalog.
+ * Short source line for the details panel: the author when one is recorded,
+ * "Community upload" for an unnamed submission (as a byline "Community" reads
+ * like a person's name), null otherwise.
  */
 export function wallpaperSourceLabel(
   wallpaper: AttributionFields
 ): string | null {
-  const credit = wallpaperCreditName(wallpaper)
-  if (credit) return credit
+  const author = wallpaperNamedAuthor(wallpaper)
+  if (author) return author
   return isCommunitySubmission(wallpaper) ? "Community upload" : null
 }

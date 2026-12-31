@@ -85,20 +85,28 @@ export default function LegalCcpaPage() {
           <p>
             We don&apos;t sell personal information for money. We do
             &ldquo;share&rdquo; it, as California law uses that word, with ad
-            platforms: the Site&apos;s ad pixels (Google, Meta, TikTok and X)
-            receive your visits and ad click IDs, and when you buy, our server
-            sends TikTok and X a SHA-256 hash of your email (and TikTok the
-            order value). We don&apos;t knowingly sell or share the personal
+            platforms. The Site&apos;s ad pixels (Google, Meta, TikTok, X and
+            OpenAI) receive your visits and ad click IDs. When you buy, our
+            server sends Meta, TikTok, X and OpenAI a SHA-256 hash of your
+            email; Meta, TikTok and OpenAI also get the order value, and OpenAI
+            your country. We don&apos;t knowingly sell or share the personal
             information of anyone under 16.
           </p>
           <p>
-            <strong>To opt out of sharing:</strong> turn on Global Privacy
-            Control in your browser; we honor it automatically and the
-            Site&apos;s ad pixels never load. Today Global Privacy Control does
-            not stop the server-side purchase messages; to opt out of those
-            too, email {support} with the subject{" "}
-            <strong>Do Not Sell or Share</strong> and the email you buy with.
-            Details of each partner are in our{" "}
+            <strong>To stop the ad pixels:</strong> turn on Global Privacy
+            Control in your browser, or turn them off in our{" "}
+            <Link href="/legal/cookies#consent">Cookie Policy</Link>. With
+            Global Privacy Control on, they never load.
+          </p>
+          <p>
+            <strong>Purchase messages are different.</strong> Our server sends
+            them for every purchase, at the moment you pay. Global Privacy
+            Control and your cookie choice do not stop them today, and there is
+            no setting that does. To ask us not to share your information, email{" "}
+            {support} with the subject <strong>Do Not Sell or Share</strong> and
+            the email you buy with. A person handles each request, but we
+            can&apos;t take back a message that was already sent. Details of
+            each partner are in our{" "}
             <Link href="/legal/cookies">Cookie Policy</Link> and{" "}
             <Link href="/legal/subprocessors">Subprocessors</Link> list.
           </p>

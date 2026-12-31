@@ -419,12 +419,21 @@ export default function LegalPrivacyPage() {
             <li>Send the emails described above.</li>
             <li>Keep tax and accounting records and comply with law.</li>
           </ul>
+        </LegalSection>
+
+        <LegalSection id="what-we-dont-do" title="What We Don&rsquo;t Do">
+          <ul>
+            <li>We don&apos;t sell personal information for money.</li>
+            <li>We don&apos;t show ads in the App.</li>
+            <li>We never receive your card details.</li>
+            <li>We don&apos;t upload videos you import for yourself.</li>
+          </ul>
           <p>
-            We don&apos;t sell personal information for money and we don&apos;t
-            show ads in the App. The Site&apos;s ad pixels and the server-side
-            purchase messages above do share information with ad platforms,
-            which California law can treat as &ldquo;sharing&rdquo;; see our{" "}
-            <Link href="/legal/ccpa">CCPA</Link> page.
+            We do advertise {macwall.name}. The Site&apos;s ad pixels and the
+            server-side purchase messages above share information with Meta and
+            other ad platforms, which California law can treat as
+            &ldquo;sharing&rdquo;; see our <Link href="/legal/ccpa">CCPA</Link>{" "}
+            page.
           </p>
         </LegalSection>
 
@@ -535,7 +544,9 @@ export default function LegalPrivacyPage() {
             <li>
               Change your cookie choice any time on the{" "}
               <Link href="/legal/cookies#consent">Cookie Policy</Link> page, or
-              turn on Global Privacy Control in your browser.
+              turn on Global Privacy Control in your browser. Neither stops the
+              purchase messages our server sends; see{" "}
+              <a href="#purchases">When You Buy</a>.
             </li>
             <li>Unsubscribe from any non-purchase email with one click.</li>
             <li>

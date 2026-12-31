@@ -72,6 +72,13 @@ export default function LegalCookiesPage() {
               it, they never load, wherever you are.
             </li>
             <li>
+              <strong>What this doesn&apos;t stop:</strong> when you buy, our
+              server sends a purchase message, with a hash of your email, to ad
+              platforms including Meta. It is sent whatever you choose here and
+              even with Global Privacy Control on. See{" "}
+              <Link href="/legal/privacy#purchases">When You Buy</Link>.
+            </li>
+            <li>
               <strong>Always on:</strong> essential cookies, our own site
               analytics (with its session ID in local storage) and Ahrefs Web
               Analytics run for every visitor, including before you choose.
@@ -177,9 +184,10 @@ export default function LegalCookiesPage() {
             </li>
           </ul>
           <p>
-            Legal, docs and learn pages never load the ad pixels. Our server
-            also sends purchase information to TikTok, X and PostHog whatever
-            your cookie choice; see{" "}
+            Legal and docs pages don&apos;t load the ad pixels. One that already
+            loaded on another page can stay active until you reload. Our server
+            also sends purchase information to TikTok, X, Meta, OpenAI and
+            PostHog whatever your cookie choice; see{" "}
             <Link href="/legal/privacy#purchases">When You Buy</Link>.
           </p>
         </LegalSection>

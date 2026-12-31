@@ -18,7 +18,8 @@ export const WEBSITE_MAX_DURATION_SECONDS = 120
 /** Long side of the video. 720p landscape qualifies. */
 export const WEBSITE_MIN_LONG_SIDE = 1280
 
-export const WEBSITE_RIGHTS_VERSION = "website-upload-2026-11-29"
+/** Stored with each upload. Change it whenever the checkbox wording changes. */
+export const WEBSITE_RIGHTS_VERSION = "website-upload-2026-12-31"
 
 export const WEBSITE_VIDEO_EXTENSIONS = ["mp4", "mov", "m4v"] as const
 export type WebsiteVideoExtension = (typeof WEBSITE_VIDEO_EXTENSIONS)[number]

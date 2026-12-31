@@ -127,7 +127,9 @@ export default function UploadWallpaperPage() {
             </li>
             <li>
               <strong>Review</strong>: a person on the {macwall.name} team
-              checks the loop, the quality and the rights. Follow each upload
+              looks at the loop, the quality and your declaration. Approval
+              isn&apos;t proof of rights; those stay your responsibility. Follow
+              each upload
               under <strong>Submissions</strong>, filtered by Pending, Approved
               or Rejected.
             </li>

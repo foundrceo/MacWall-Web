@@ -398,6 +398,10 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
         "**Motion with nothing to install**: macOS's own aerials, which animate as you lock or unlock, in System Settings > Wallpaper. [Live vs dynamic vs aerial wallpapers](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains the difference.",
       ],
     },
+    {
+      type: "p",
+      text: "Used Lively Wallpaper on Windows instead? It has no Mac version either. [Lively Wallpaper on a Mac](/alternatives/lively-wallpaper-mac) lists the free apps that come closest.",
+    },
     { type: "h2", text: "Wallpaper Engine vs MacWall" },
     {
       type: "table",

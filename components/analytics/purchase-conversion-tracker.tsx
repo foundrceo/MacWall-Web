@@ -140,14 +140,15 @@ export function PurchaseConversionTracker({
     }
 
     // Meta Purchase fires here (browser pixel). A verified Stripe session
-    // uses the same event id as the webhook, so Meta keeps one sale.
+    // uses the same event id as the webhook, so Meta keeps one sale. It waits
+    // for its own pixel, not for Google's tag below.
+    trackMetaPurchase({
+      value,
+      currency: curr,
+      eventId: metaPurchaseEventId(sessionId),
+    })
+
     const run = () => {
-      trackMetaPurchase({
-        value,
-        currency: curr,
-        eventId:
-          sessionId && verified ? metaPurchaseEventId(sessionId) : undefined,
-      })
       fireGoogleAdsConversion(value, curr, sessionId)
       fireGa4Purchase(value, curr, sessionId)
     }

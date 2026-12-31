@@ -163,9 +163,14 @@ export default async function BlogArticlePage({ params }: PageProps) {
         lead={<p>{article.description}</p>}
         meta={
           <>
-            <Link href="/about" className="hover:underline" prefetch={false}>
-              MacWall team
-            </Link>
+            {/* Who stands behind the blog, not who wrote this post: the
+                structured data keeps the company as author. */}
+            <span>
+              <Link href="/about" className="hover:underline" prefetch={false}>
+                MacWall team
+              </Link>
+              , led by founder and CEO foundrceo
+            </span>
             <MetaDot />
             <span>{article.readMinutes} min read</span>
             <MetaDot />

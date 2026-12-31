@@ -47,6 +47,7 @@ import {
   W,
   WELL,
 } from "./lock-mac-model"
+import { requestPicture } from "./lock-picture"
 
 /**
  * The OLED MacBook Pro for the Lock Screen story. Its display plays the page's
@@ -221,6 +222,7 @@ const screenShader = {
 type Slot = {
   spec: MacScreen
   still?: Texture
+  picture?: ReturnType<typeof requestPicture>
   film?: VideoTexture
   video?: HTMLVideoElement
   filmReady: boolean
@@ -237,26 +239,48 @@ export type MacStage = {
   play: (index: number, moving: boolean) => void
   /** Fetch a screen's picture and film ahead of its turn. */
   load: (index: number) => void
+  /** Ask again for the pictures and films that never came. */
+  retry: () => void
   dispose: () => void
 }
 
-export function createMacStage(
+/** Lets a waiting tap or scroll through before the next step. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+/**
+ * Built in steps with a breath between them: in one go it held up a phone for
+ * a few hundred milliseconds, right as the visitor scrolls towards it.
+ * Undefined when `isGone` says the section left the page meanwhile.
+ */
+export async function createMacStage(
   canvas: HTMLCanvasElement,
   screens: readonly MacScreen[],
   pose: MacPose,
-  onReady: () => void
-): MacStage {
+  onReady: () => void,
+  isGone: () => boolean
+): Promise<MacStage | undefined> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" })
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NeutralToneMapping
   renderer.setClearColor(0x000000, 0)
 
   const scene = new Scene()
-  scene.environment = studio(renderer)
-  const camera = new PerspectiveCamera(24, 1, 1, 400)
-
   // What the display shows, small, for the metal and keys to mirror.
   const echo = new WebGLRenderTarget(192, 126, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, depthBuffer: false })
+  /** True once the section is gone; frees what the graphics card holds so far. */
+  const abandoned = async () => {
+    await breathe()
+    if (!isGone()) return false
+    scene.environment?.dispose()
+    echo.dispose()
+    renderer.dispose()
+    return true
+  }
+  if (await abandoned()) return
+  scene.environment = studio(renderer)
+  if (await abandoned()) return
+  const camera = new PerspectiveCamera(24, 1, 1, 400)
+
   const light = {
     dMap: { value: echo.texture },
     dC: { value: new Vector3() },
@@ -294,7 +318,9 @@ export function createMacStage(
   }
   put(deck, new Mesh(baseGeometry(), metal), 0, 0, 0)
 
+  if (await abandoned()) return
   const { keys, legends, leak } = keyboard()
+  if (await abandoned()) return
   const wellY = WELL.y - WELL.h / 2
   put(deck, new Mesh(new PlaneGeometry(WELL.w, WELL.h), new MeshBasicMaterial({ map: leak, color: 0x8a8a8a })), 0, wellY, -WELL.depth + 0.002)
   deck.add(new Mesh(keys, keyCap))
@@ -371,6 +397,7 @@ export function createMacStage(
     }
   }
 
+  if (await abandoned()) return
   /* The lid, drawn facing you with the hinge at y = 0. */
   const hinge = new Group()
   hinge.position.set(0, -0.2, -D / 2 + 0.42)
@@ -469,28 +496,40 @@ export function createMacStage(
     return [1, sy, 0, (1 - sy) * (1 - hold)]
   }
 
+  // The shaders, ahead of the first draw, which would otherwise wait for them
+  // all. The display's is made twice: for the canvas, and for its small echo.
+  renderer.setRenderTarget(echo)
+  const echoShader = renderer.compileAsync(echoScene, echoCamera)
+  renderer.setRenderTarget(null)
+  if (await abandoned()) return
+  await Promise.all([echoShader, renderer.compileAsync(scene, camera)])
+  if (await abandoned()) return
+
   let disposed = false
   let ready = false
   function load(index: number) {
     const slot = slots[index]
     if (!slot || slot.still) return
-    const image = new Image()
-    const still = new Texture(image)
+    const still = new Texture()
     still.colorSpace = NoColorSpace
     still.minFilter = LinearMipmapLinearFilter
     still.anisotropy = 8
     slot.still = still
-    image.decoding = "async"
-    image.onload = () => {
-      if (disposed) return
-      still.needsUpdate = true
-      render()
-      if (!ready) {
-        ready = true
-        onReady()
+    slot.picture = requestPicture(
+      slot.spec.image,
+      (image) => {
+        still.image = image
+      },
+      () => {
+        if (disposed) return
+        still.needsUpdate = true
+        render()
+        if (!ready) {
+          ready = true
+          onReady()
+        }
       }
-    }
-    image.src = slot.spec.image
+    )
     if (!slot.spec.video) return
     const video = document.createElement("video")
     video.muted = true
@@ -598,10 +637,19 @@ export function createMacStage(
     resize,
     play,
     load,
+    retry() {
+      if (disposed) return
+      for (const slot of slots) {
+        slot.picture?.retry()
+        // A film cut off before its first frame stays empty the same way.
+        if (slot.video && slot.video.readyState === HTMLMediaElement.HAVE_NOTHING) slot.video.load()
+      }
+    },
     cue,
     dispose() {
       disposed = true
       for (const slot of slots) {
+        slot.picture?.drop()
         slot.still?.dispose()
         slot.film?.dispose()
         if (slot.video) {

@@ -55,14 +55,39 @@ export default function LegalAcceptableUsePage() {
             </li>
             <li>
               Submit wallpapers you created, or that you have permission or a
-              license to share, through the App&apos;s upload flow. Every
-              submission is reviewed by a person before it is published, and
-              uploading one confirms you may share it.
+              license to share.
             </li>
           </ul>
         </LegalSection>
 
-        <LegalSection id="prohibited" title="Prohibited Use">
+        <LegalSection id="prohibited-content" title="Prohibited Content">
+          <p>
+            Do not upload or import, or put in a title, tag or creator name:
+          </p>
+          <ul>
+            <li>
+              Content you do not have the rights to use, including film, TV and
+              game footage, characters, logos or brand assets without a license
+              or written permission.
+            </li>
+            <li>A recognizable real person who has not agreed to it.</li>
+            <li>
+              Illegal, hateful, harassing, pornographic/NSFW, or malware
+              content.
+            </li>
+            <li>
+              Anything that sexualizes minors, depicts graphic violence, gore,
+              self-harm or animal cruelty, or promotes terrorism, extremism or
+              discrimination.
+            </li>
+            <li>
+              Other people&apos;s personal data without consent, or content
+              designed to deceive, phish or impersonate.
+            </li>
+          </ul>
+        </LegalSection>
+
+        <LegalSection id="prohibited" title="Prohibited Conduct">
           <ul>
             <li>
               Probe, scrape, disrupt, or overload our systems or those of our
@@ -78,30 +103,34 @@ export default function LegalAcceptableUsePage() {
               models, or sell MacWall content as your own product.
             </li>
             <li>
-              Upload or import content you do not have rights to use, including
-              ripped films, games, TV, or trademarked brand assets without
-              permission.
-            </li>
-            <li>
-              Upload illegal, hateful, harassing, pornographic/NSFW, or malware
-              content.
-            </li>
-            <li>
-              Upload anything that sexualizes minors, depicts graphic violence,
-              gore, self-harm or animal cruelty, or promotes terrorism,
-              extremism or discrimination.
-            </li>
-            <li>
-              Share other people&apos;s personal data without consent, or post
-              content designed to deceive, phish or impersonate.
-            </li>
-            <li>
-              Misrepresent who made a submission or where it came from, or
-              publish under a name that impersonates someone.
-            </li>
-            <li>
               Share license keys beyond the Mac limit for your plan, or use
               stolen payment methods.
+            </li>
+          </ul>
+        </LegalSection>
+
+        <LegalSection id="submissions" title="Public Catalog Submissions">
+          <ul>
+            <li>
+              <strong>Rights.</strong> Submit only your own work, or work you
+              have permission or a license to publish. Uploading confirms it.
+            </li>
+            <li>
+              <strong>Honest credit.</strong> Do not misrepresent who made a
+              submission or where it came from, put your own name on someone
+              else&apos;s work, or publish under a name that impersonates
+              someone.
+            </li>
+            <li>
+              <strong>Review.</strong> A new submission waits until a person
+              approves or rejects it. Approval is not a check that the rights
+              are real.
+            </li>
+            <li>
+              <strong>Removal.</strong> We can remove a wallpaper after it is
+              approved, and we remove it when its rights holder asks. The full
+              rules are in our{" "}
+              <Link href="/legal/terms#submissions">Terms</Link>.
             </li>
           </ul>
         </LegalSection>

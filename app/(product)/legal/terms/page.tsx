@@ -335,35 +335,61 @@ export default function LegalTermsPage() {
 
         <LegalSection id="content" title="Catalog Content">
           <p>
-            <strong>Where it comes from.</strong> The catalog includes
-            wallpapers submitted by community creators, each reviewed by a
-            person before publication, and wallpapers {macwall.name} added
-            itself from free and community sources. We credit a creator wherever
-            one is recorded. We do not claim to own catalog wallpapers, and we
-            don&apos;t claim any license to a wallpaper beyond what its
-            submitter gave us.
+            What is in the wallpaper catalog, who owns it, and what you can do
+            with it.
           </p>
-          <p>
-            <strong>What your license covers.</strong> A {macwall.name} license
-            pays for the App&apos;s features and access to the catalog inside
-            the App. It gives you no ownership of, and no rights in, any
-            wallpaper. You may display catalog wallpapers only through the App,
-            on Macs you use, for personal, non-commercial purposes. You may not
-            download, extract, screen-record for reuse, copy, redistribute, sell
-            or sublicense them, use them in other products, or use them to train
-            AI models. Showing {macwall.name} itself in use, such as in a video
-            for the affiliate program above, is fine.
-          </p>
-          <p>
-            <strong>Removal.</strong> Rights holders can ask us to remove any
-            wallpaper through our{" "}
-            <Link href="/legal/dmca">DMCA / Copyright</Link> process or by
-            emailing {support}. We remove wallpapers when a rights holder asks
-            or when we can&apos;t establish the rights to them, and we may
-            remove or change any wallpaper at any time. The catalog changes over
-            time, and we don&apos;t promise that a particular wallpaper will
-            stay available.
-          </p>
+          <ul>
+            <li>
+              <strong>Where it comes from.</strong> Community submissions,
+              public collections such as NASA and the National Park Service, and
+              other free and community sources. Many older wallpapers have no
+              original source or creator on record.
+            </li>
+            <li>
+              <strong>Who owns it.</strong> Not us. {macwall.name} claims no
+              ownership of any wallpaper in the catalog. The rights stay with
+              the creator or whoever else holds them, and rights in the
+              characters, logos and brands shown stay with their owners. We
+              don&apos;t claim any license to a wallpaper beyond what its
+              submitter gave us.
+            </li>
+            <li>
+              <strong>People shown.</strong> A real person keeps the rights to
+              their name, image and likeness. Appearing in a wallpaper
+              doesn&apos;t mean they agreed to it or endorse {macwall.name}.
+            </li>
+            <li>
+              <strong>What a credit means.</strong> We show a creator&apos;s
+              name when one is recorded, and leave it out when none is. For a
+              community upload it is the name the uploader gave; for the rest it
+              comes from the catalog record. We don&apos;t confirm names
+              independently, so a credit is not proof of ownership or
+              permission. Uploading a wallpaper doesn&apos;t make someone its
+              creator or owner. If a credit is wrong or missing, email{" "}
+              {support}.
+            </li>
+            <li>
+              <strong>What your license covers.</strong> A {macwall.name}{" "}
+              license pays for the App&apos;s features and access to the catalog
+              inside the App. It gives you no ownership of, and no rights in,
+              any wallpaper. You may display catalog wallpapers only through the
+              App, on Macs you use, for personal, non-commercial purposes. You
+              may not download, extract, screen-record for reuse, copy,
+              redistribute, sell or sublicense them, use them in other products,
+              or use them to train AI models. Showing {macwall.name} itself in
+              use, such as in a video for the affiliate program above, is fine.
+            </li>
+            <li>
+              <strong>Removal.</strong> If you hold the rights to a wallpaper,
+              or you are the person shown in it, ask us to remove it and we
+              will. Use our <Link href="/legal/dmca">DMCA / Copyright</Link>{" "}
+              process or email {support}. A person handles each request; it is
+              not automatic. We may also remove, change or limit where we show
+              any wallpaper at any time, including when its rights are unclear,
+              and we don&apos;t promise that a particular wallpaper will stay
+              available.
+            </li>
+          </ul>
         </LegalSection>
 
         <LegalSection id="submissions" title="Community Submissions">
@@ -382,51 +408,77 @@ export default function LegalTermsPage() {
               distribute it through {macwall.name}.
             </li>
           </ul>
-          <p>
-            <strong>Uploading is your agreement.</strong> By uploading a
-            wallpaper you agree to these Terms and our{" "}
-            <Link href="/legal/acceptable-use">Acceptable Use Policy</Link>, and
-            you confirm that one of the two points above is true, that you can
-            show it if we ask, and that the name you publish under is yours to
-            use. Footage from films, TV, games, music videos, stock libraries or
-            other artists, and characters, logos or brands you don&apos;t have a
-            license for, are not allowed.
-          </p>
-          <p>
-            <strong>Your creator profile.</strong> To publish from the App you
-            need a paid license and a creator name; a picture is optional. The
-            name, picture and your uploads are kept with your license, so they
-            follow you to a new Mac. Your name is shown with the wallpapers you
-            publish. We may refuse or take back a name that impersonates someone
-            or breaks our policies. You can ask us to delete your profile by
-            emailing {support}.
-          </p>
-          <p>
-            <strong>Review before publication.</strong> Every submission starts
-            as pending and is reviewed by a person before it can appear in the
-            catalog. Nothing is published automatically. We may ask you for more
-            information, and we may reject or later remove a submission when its
-            rights, source, safety, quality or compliance with our policies
-            cannot be established.
-          </p>
-          <p>
-            <strong>Ownership and license.</strong> You keep ownership of your
-            submission. When you submit a wallpaper for the public catalog, you
-            grant us a non-exclusive, worldwide, royalty-free license to host,
-            store, reproduce, resize and transcode, display and distribute it
-            through {macwall.name} (the App and the Site), including in previews
-            used to show the catalog, for as long as it stays in the catalog. We
-            show your creator name with the wallpaper.
-          </p>
-          <p>
-            <strong>Removal and repeat infringers.</strong> You can ask us to
-            remove an approved submission at any time by emailing {support}; we
-            take it out of the catalog within a reasonable time. If we receive a
-            valid copyright notice about a submission we remove it, and we block
-            the Mac that repeatedly submits infringing material from submitting
-            again. See our{" "}
-            <Link href="/legal/dmca">DMCA / Copyright Policy</Link>.
-          </p>
+          <p>These rules apply to every submission:</p>
+          <ul>
+            <li>
+              <strong>Other people&apos;s work.</strong> Characters, logos and
+              brands, and footage from films, TV, games, music videos, stock
+              libraries or other artists, are allowed only with a license or
+              written permission that covers publishing them here.
+            </li>
+            <li>
+              <strong>Real people.</strong> If a real person can be recognized,
+              you need their permission too.
+            </li>
+            <li>
+              <strong>Say who made it.</strong> If someone else made the
+              wallpaper, name them as the creator and link to the original.
+              Never put your own name on another person&apos;s work.
+            </li>
+            <li>
+              <strong>Uploading is your agreement.</strong> By uploading you
+              agree to these Terms and our{" "}
+              <Link href="/legal/acceptable-use">Acceptable Use Policy</Link>,
+              and you confirm that you meet the rules above, that you can show
+              it if we ask, and that the name you publish under is yours to use.
+            </li>
+            <li>
+              <strong>Your creator profile.</strong> To publish from the App you
+              need a paid license and a creator name; a picture is optional. The
+              name, picture and your uploads are kept with your license, so they
+              follow you to a new Mac. Your name is shown with the wallpapers
+              you publish. We may refuse or take back a name that impersonates
+              someone or breaks our policies. You can ask us to delete your
+              profile by emailing {support}.
+            </li>
+            <li>
+              <strong>Review.</strong> A new submission starts as pending, and a
+              person approves or rejects it. Nothing is published automatically.
+              This is how submissions work today; some older catalog wallpapers
+              have no review on record. We may ask you for more information, and
+              we may reject or later remove a submission when its rights,
+              source, safety, quality or compliance with our policies cannot be
+              established.
+            </li>
+            <li>
+              <strong>Approval is not a legal check.</strong> We rely on what
+              you confirm. Approving a submission doesn&apos;t mean we have
+              verified the rights.
+            </li>
+            <li>
+              <strong>Ownership and license.</strong> You keep ownership of your
+              submission. You grant us a non-exclusive, worldwide, royalty-free
+              license to host, store, reproduce, resize and transcode, display
+              and distribute it through {macwall.name} (the App and the Site),
+              including in previews used to show the catalog, for as long as it
+              stays in the catalog. This is permission to run the catalog, not a
+              transfer of ownership, and it covers only rights you are able to
+              give. We show the creator name you gave with the wallpaper.
+            </li>
+            <li>
+              <strong>Removal.</strong> You can ask us to remove an approved
+              submission at any time by emailing {support}; we take it out of
+              the catalog within a reasonable time. If we receive a valid
+              copyright notice about a submission, we remove it.
+            </li>
+            <li>
+              <strong>Repeat infringers.</strong> We can block a Mac that
+              repeatedly submits infringing material from submitting again.
+              Website uploads aren&apos;t tied to a Mac, so we stop those at
+              review. See our{" "}
+              <Link href="/legal/dmca">DMCA / Copyright Policy</Link>.
+            </li>
+          </ul>
         </LegalSection>
 
         <LegalSection id="imports" title="Your Own Videos">

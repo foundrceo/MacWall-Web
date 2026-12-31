@@ -47,10 +47,9 @@ export default function LegalDmcaPage() {
           <p>
             We respond to valid notices under the U.S. Digital Millennium
             Copyright Act (DMCA) and similar laws elsewhere. This covers every
-            wallpaper in the App and on the Site: community submissions and
-            wallpapers {macwall.name} added itself from free and community
-            sources. We don&apos;t claim to own catalog wallpapers. If you hold the rights
-            to one, tell us and we will remove it.
+            wallpaper in the App and on the Site, wherever it came from. We claim no ownership of any of them; the rights stay with
+            their owners. If you hold the rights to one, tell us and we will
+            remove it.
           </p>
           <p>
             Trademark, likeness and other rights complaints (for example a
@@ -96,10 +95,14 @@ export default function LegalDmcaPage() {
 
         <LegalSection id="response" title="Our Response">
           <ul>
+            <li>A person reads each notice; the process is not automatic.</li>
             <li>
-              We review complete notices promptly. When a notice is valid we
-              remove the wallpaper from the App and the Site, whether it came
-              from a community submission or was added by us.
+              When a notice is valid we remove the wallpaper from the App and
+              the Site, wherever it came from.
+            </li>
+            <li>
+              If you hold the rights but can&apos;t send a full notice, or you
+              are the person shown, email us anyway and ask us to remove it.
             </li>
             <li>Incomplete or abusive notices may be rejected.</li>
           </ul>
@@ -111,17 +114,6 @@ export default function LegalDmcaPage() {
           </p>
         </LegalSection>
 
-        <LegalSection id="repeat-infringers" title="Repeat Infringers">
-          <p>
-            We keep a record of every removal. When an uploader has repeatedly
-            submitted infringing material, or has clearly done so on purpose, we
-            block the device they submit from: it can no longer send
-            submissions, and its other pending submissions are rejected. Because{" "}
-            {macwall.name} has no user accounts, blocks apply to the device that
-            submitted the material.
-          </p>
-        </LegalSection>
-
         <LegalSection id="counter" title="Counter-Notice">
           <p>
             If you believe material was removed by mistake, email{" "}
@@ -130,12 +122,25 @@ export default function LegalDmcaPage() {
             >
               {macwall.supportEmail}
             </a>{" "}
-            with subject <strong>DMCA Counter-Notice: MacWall</strong>,
-            including your contact details, identification of the material, a
-            good-faith statement under penalty of perjury that removal was a
-            mistake or misidentification, consent to relevant court
-            jurisdiction, and your signature.
+            with subject line <strong>DMCA Counter-Notice: MacWall</strong>.
+            Include:
           </p>
+          <ul>
+            <li>Your full legal name, address, telephone number and email.</li>
+            <li>
+              Identification of the material, and where it appeared before it
+              was removed.
+            </li>
+            <li>
+              A statement under penalty of perjury that you have a good-faith
+              belief it was removed by mistake or misidentification.
+            </li>
+            <li>
+              Your consent to the jurisdiction of the relevant court, and to
+              accept legal papers from the person who sent the notice.
+            </li>
+            <li>Your physical or electronic signature.</li>
+          </ul>
         </LegalSection>
 
         <LegalSection id="submitters" title="Submitter Responsibility">
@@ -153,7 +158,14 @@ export default function LegalDmcaPage() {
             </li>
             <li>
               Do not use copyrighted characters, logos, brand assets or
-              trademarks without a license to do so.
+              trademarks without a license or written permission.
+            </li>
+            <li>
+              Do not show a recognizable real person without their permission.
+            </li>
+            <li>
+              Name the person who made the wallpaper. Uploading it does not make
+              you its creator or owner.
             </li>
             <li>
               Keep a record of any license you rely on for as long as the
@@ -162,6 +174,25 @@ export default function LegalDmcaPage() {
             <li>
               If we receive a valid notice about your submission, we remove it
               and may stop accepting uploads from you.
+            </li>
+          </ul>
+        </LegalSection>
+
+        <LegalSection id="repeat-infringers" title="Repeat Infringers">
+          <p>
+            When an uploader has repeatedly submitted infringing material, or
+            has clearly done so on purpose, we stop accepting it:
+          </p>
+          <ul>
+            <li>
+              <strong>Uploads from the App.</strong> We can block the device
+              they come from. It can no longer send submissions, and its other
+              pending submissions are rejected.
+            </li>
+            <li>
+              <strong>Uploads from the website.</strong> These aren&apos;t tied
+              to a device, so we stop them at review, before anything is
+              published.
             </li>
           </ul>
         </LegalSection>

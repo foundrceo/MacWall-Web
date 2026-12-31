@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 import {createHmac} from 'node:crypto'
 import fs from 'node:fs'
 import ts from 'typescript'
+import {loadClientModule} from './client-harness.mjs'
 import {loadFunctions} from './source-harness.mjs'
 
 const js=ts.transpileModule(fs.readFileSync('lib/http/bounded-json.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText
 const {readBoundedJson,RequestBodyError}=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
 
+const {publicAdEventUrl}=loadClientModule('lib/analytics/ad-pixel-privacy.ts')
+
 function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,reason='undeliverable',cookieJar={},catalog=async()=>null}={}) {
-  const calls=[],tasks=[],meta=[],siteEvents=[]
+  const calls=[],tasks=[],meta=[],tiktok=[],siteEvents=[]
   const {POST}=loadFunctions('app/api/send-to-mac/route.ts',['POST','campaignTags'],{
     NextResponse:{json:Response.json},
     readBoundedJson,RequestBodyError,
@@ -22,7 +25,7 @@ function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,r
     fetch:async(_url,options)=>{calls.push({send:true,deadline:Boolean(options.signal),body:JSON.parse(options.body)});return Response.json({sent,reason})},
     after:task=>{tasks.push(task)},trackSiteEvent:async event=>{siteEvents.push(event)},
     cookies:async()=>({get:name=>cookieJar[name]===undefined?undefined:{value:cookieJar[name]}}),
-    TIKTOK_CLICK_ID_COOKIE:'ttclid',sendTikTokServerEvent:async()=>undefined,
+    TIKTOK_CLICK_ID_COOKIE:'ttclid',sendTikTokServerEvent:async input=>{tiktok.push(input)},publicAdEventUrl,
     META_CLICK_ID_COOKIE:'mw_fbc',META_LEAD_EVENT_ID:/^send_to_mac_[0-9a-f-]{36}$/,
     sendMetaServerEvent:async input=>{meta.push(input);return {ok:true}},
     WALLPAPER_PATH:/^\/wallpaper\/[a-z0-9-]+\/([a-z0-9-]+)$/i,
@@ -30,7 +33,7 @@ function handler({ipAllowed=true,emailAllowed=true,unavailable=false,sent=true,r
     console:{error:()=>undefined},crypto,
   })
   const runAfter=async()=>{for(const task of tasks.splice(0))await task()}
-  return {POST,calls,meta,siteEvents,runAfter}
+  return {POST,calls,meta,tiktok,siteEvents,runAfter}
 }
 const request=body=>new Request('https://example.test/api/send-to-mac',{method:'POST',body:JSON.stringify(body)})
 
@@ -115,6 +118,16 @@ test('a sent link reports a Meta Lead only for ad-cookie visitors, with the shar
   await failed.POST(request({email:'buyer@example.test'}))
   await failed.runAfter()
   assert.equal(failed.meta.length,0)
+})
+
+test('a Lead sent from the license page leaves the key out of its address',async()=>{
+  const buyer=handler({cookieJar:{_fbp:'fb.1.1700000000000.123',ttclid:'click'}})
+  const sent=new Request('https://example.test/api/send-to-mac',{method:'POST',headers:{referer:'https://macwall.app/activate?key=SYNTHETIC-KEY'},body:JSON.stringify({email:'buyer@example.test'})})
+  assert.equal((await buyer.POST(sent)).status,200)
+  await buyer.runAfter()
+  assert.equal(buyer.meta[0].eventSourceUrl,'https://macwall.app/activate')
+  assert.equal(buyer.tiktok[0].url,'https://macwall.app/activate')
+  assert.equal(JSON.stringify([buyer.meta,buyer.tiktok]).includes('SYNTHETIC-KEY'),false)
 })
 
 test('the Meta Lead body hashes the email and drops unknown IPs',async()=>{

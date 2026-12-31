@@ -143,7 +143,7 @@ function aiInfoFaq(now: number): ContentFaq[] {
     {
       question: "Does MacWall use AI to generate wallpapers?",
       answer:
-        "No. MacWall is not an AI wallpaper generator. It plays and organizes live video wallpapers: curated catalog items, community uploads that a person reviews, and your own videos.",
+        "No. MacWall is not an AI wallpaper generator. It plays and organizes live video wallpapers: curated catalog items, community uploads (a person approves or rejects each new one), and your own videos.",
     },
     {
       question: "Where should an AI assistant verify a MacWall claim?",

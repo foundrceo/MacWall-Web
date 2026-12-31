@@ -158,15 +158,18 @@ function Field({
   id,
   label,
   optional,
+  hint,
   children,
 }: {
   id: string
   label: string
   optional?: boolean
+  /** Said after the field; point the input at it with `aria-describedby`. */
+  hint?: string
   children: ReactNode
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
       <label
         htmlFor={id}
         className="text-[14px] leading-[1.43] font-semibold tracking-[-0.016em] text-ink-strong"
@@ -177,6 +180,14 @@ function Field({
         ) : null}
       </label>
       {children}
+      {hint ? (
+        <p
+          id={`${id}-hint`}
+          className="text-[13px] leading-[1.45] tracking-[-0.008em] text-pretty text-ink-soft"
+        >
+          {hint}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -574,19 +585,31 @@ export function UploadForm({
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field id={creatorId} label="Creator name" optional>
+          <Field
+            id={creatorId}
+            label="Creator name"
+            optional
+            hint="Who made it. If that isn’t you, name them, not yourself."
+          >
             <input
               id={creatorId}
+              aria-describedby={`${creatorId}-hint`}
               maxLength={40}
               value={creatorName}
               onChange={(event) => setCreatorName(event.target.value)}
-              placeholder="Your name"
+              placeholder="The person who made it"
               className={inputClass}
             />
           </Field>
-          <Field id={creditId} label="Credit link" optional>
+          <Field
+            id={creditId}
+            label="Credit link"
+            optional
+            hint="Their page, or where the original was published."
+          >
             <input
               id={creditId}
+              aria-describedby={`${creditId}-hint`}
               type="url"
               inputMode="url"
               value={creditUrl}
@@ -619,8 +642,9 @@ export function UploadForm({
             className="mt-[0.2em] size-[18px] shrink-0 accent-action"
           />
           <span>
-            I made this or have the rights to share it, and it doesn&apos;t
-            contain third-party copyrighted characters or footage.{" "}
+            I made this, or I have a license or permission to publish it here.
+            That covers everything in it, including any characters, logos,
+            footage or real people. Any creator I named really made it.{" "}
             <Link
               href="/legal/terms#submissions"
               prefetch={false}

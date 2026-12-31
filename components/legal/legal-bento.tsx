@@ -80,7 +80,7 @@ function LegalCard({
             dark ? "text-night-ink" : "text-ink-strong"
           )}
         />
-        <h3
+        <h2
           className={cn(
             "mt-5 font-semibold text-balance",
             feature
@@ -89,7 +89,7 @@ function LegalCard({
           )}
         >
           {d.title}
-        </h3>
+        </h2>
         <span className="sr-only">: </span>
         <p
           className={cn(

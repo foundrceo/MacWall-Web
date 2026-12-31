@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { after, NextResponse } from "next/server"
 
+import { publicAdEventUrl } from "@/lib/analytics/ad-pixel-privacy"
 import { sendMetaServerEvent } from "@/lib/analytics/meta-server"
 import { META_CLICK_ID_COOKIE } from "@/lib/analytics/meta-shared"
 import { sendTikTokServerEvent } from "@/lib/analytics/tiktok-server"
@@ -137,6 +138,9 @@ export async function POST(request: Request) {
     typeof body.metaEventId === "string" && META_LEAD_EVENT_ID.test(body.metaEventId)
       ? body.metaEventId
       : `send_to_mac_${crypto.randomUUID()}`
+  // The form is also on /activate and /thank-you, whose address can hold the
+  // buyer's license key.
+  const pageUrl = publicAdEventUrl(request.headers.get("referer"))
   after(async () => {
     await trackSiteEvent({
       eventName: "send_to_mac_email",
@@ -157,8 +161,7 @@ export async function POST(request: Request) {
       const result = await sendMetaServerEvent({
         event: "Lead",
         eventId: metaEventId,
-        eventSourceUrl:
-          request.headers.get("referer")?.slice(0, 2048) || "https://macwall.app/",
+        eventSourceUrl: pageUrl,
         email,
         fbc: fbc || null,
         fbp: fbp || null,
@@ -173,7 +176,7 @@ export async function POST(request: Request) {
       await sendTikTokServerEvent({
         event: "CompleteRegistration",
         eventId: `send_to_mac_${crypto.randomUUID()}`,
-        url: request.headers.get("referer")?.slice(0, 2048) || "https://macwall.app/",
+        url: pageUrl,
         ip: clientIpFromRequest(request),
         userAgent: request.headers.get("user-agent")?.slice(0, 512) ?? null,
         email,

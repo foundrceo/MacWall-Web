@@ -35,7 +35,10 @@ const TIKTOK_EVENTS_API_URL =
   "https://business-api.tiktok.com/open_api/v1.3/event/track/"
 const X_PIXEL_ID_FALLBACK = "qwcc0"
 const META_PIXEL_ID_FALLBACK = "1688865359614608"
-const META_GRAPH_VERSION = "v21.0"
+/** Same as lib/analytics/meta-server.ts. Meta removes v21.0 on 2027-01-21. */
+const META_GRAPH_VERSION = "v27.0"
+/** The Conversions API rejects events older than 7 days. */
+const META_MAX_EVENT_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const X_CONVERSIONS_API_BASE_URL =
   "https://ads-api.x.com/12/measurement/conversions/"
 
@@ -220,6 +223,8 @@ async function sendMetaPurchase(args: {
   checkoutSessionId: string
   amount?: number | null
   currency?: string | null
+  /** When Stripe says the sale happened; a retried webhook arrives later. */
+  occurredAtMs: number
   metadata?: Record<string, string> | null
 }): Promise<void> {
   const accessToken = Deno.env.get("META_CAPI_ACCESS_TOKEN")?.trim()
@@ -231,6 +236,10 @@ async function sendMetaPurchase(args: {
     console.warn(
       "[stripe-license-email] meta skipped: META_CAPI_ACCESS_TOKEN not set"
     )
+    return
+  }
+  if (Date.now() - args.occurredAtMs > META_MAX_EVENT_AGE_MS) {
+    console.warn("[stripe-license-email] meta skipped: sale older than 7 days")
     return
   }
 
@@ -260,7 +269,7 @@ async function sendMetaPurchase(args: {
     data: [
       {
         event_name: "Purchase",
-        event_time: Math.floor(Date.now() / 1000),
+        event_time: Math.floor(args.occurredAtMs / 1000),
         event_id: `${args.checkoutSessionId}_Purchase`,
         action_source: "website",
         event_source_url: `${siteUrl}/activate`,
@@ -1251,6 +1260,7 @@ async function handleCheckoutCompleted(args: {
         checkoutSessionId: session.id,
         amount,
         currency: session.currency,
+        occurredAtMs: args.event.created * 1000,
         metadata: session.metadata,
       })
     )

@@ -27,3 +27,22 @@ export function isPrivateAdPixelUrl(pathname: string, search: string): boolean {
   if (/^\/activate(\/|$)/.test(pathname)) return !params.has("session_id")
   return false
 }
+
+/**
+ * The page address for a server-side ad event. The same rule as the pixels:
+ * where the address can hold a license key, email or token, everything after
+ * the path is dropped before it goes to an ad network.
+ */
+export function publicAdEventUrl(pageUrl: string | null): string {
+  const fallback = "https://macwall.app/"
+  if (!pageUrl) return fallback
+  try {
+    const url = new URL(pageUrl)
+    if (!/^https?:$/.test(url.protocol)) return fallback
+    if (isPrivateAdPixelUrl(url.pathname, url.search)) url.search = ""
+    url.hash = ""
+    return url.href.slice(0, 2048)
+  } catch {
+    return fallback
+  }
+}

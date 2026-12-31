@@ -17,7 +17,7 @@ export function GET(): Response {
       summary:
         "Read-only public endpoints for the MacWall wallpaper catalog and release metadata.",
       description:
-        "Unauthenticated, read-only HTTP endpoints. There is no write API and no user data is exposed. Wallpaper metadata may be reused with attribution; wallpaper video files are licensed for use inside the MacWall app only. Version 2.0.0 removed the `isPro`, `isFeatured` and `isCuratedPick` fields from Wallpaper objects.",
+        "Unauthenticated, read-only HTTP endpoints. There is no write API and no user data is exposed. Wallpaper metadata may be reused with attribution; wallpaper video files may be used only inside the MacWall app, and the rights in them stay with their owners. Version 2.0.0 removed the `isPro`, `isFeatured` and `isCuratedPick` fields from Wallpaper objects.",
       termsOfService: `${origin}/terms`,
       contact: {
         name: `${macwall.name} support`,

@@ -221,7 +221,7 @@ export function buildWallpaperDetailContent(
   ].filter((part): part is string => Boolean(part))
 
   // An unnamed community submission is described, never credited to
-  // "Community"; MacWall's own loops say so.
+  // "Community". Without a recorded author the sentence names nobody.
   const kindWords = [
     isCommunitySubmission(wallpaper) && !namedAuthor
       ? "community-submitted"
@@ -234,11 +234,7 @@ export function buildWallpaperDetailContent(
   const kind = withIndefiniteArticle(
     `${kindWords ? `${kindWords} ` : ""}live wallpaper`
   )
-  const credit = namedAuthor
-    ? ` by ${namedAuthor}`
-    : wallpaper.originType === "macwall_original"
-      ? ` made by ${macwall.name}`
-      : ""
+  const credit = namedAuthor ? ` by ${namedAuthor}` : ""
   const lead = `${name} is ${kind} for Mac${credit}${
     primaryCollection
       ? `, part of the ${primaryCollection.name} collection`

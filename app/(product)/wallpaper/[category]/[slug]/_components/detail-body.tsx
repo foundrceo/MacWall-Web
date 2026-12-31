@@ -47,8 +47,8 @@ export function DetailBody({
   const categoryLabel = categoryDisplayLabel(wallpaper.category)
   const categoryHref = wallpapersGalleryHref(categorySlug)
   const shareUrl = wallpaperShareUrl(wallpaper, origin)
-  // A named author, MacWall for its own loops, or "Community upload": never
-  // a "Community" byline.
+  // The recorded author, or "Community upload": never a "Community" byline,
+  // and never MacWall.
   const source = wallpaperSourceLabel(wallpaper)
 
   return (

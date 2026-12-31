@@ -15,7 +15,7 @@ export function resolveMetaCapiTestEventCode(): string | undefined {
 }
 
 /** Same Graph version as the Stripe webhook's Purchase sender. */
-const META_GRAPH_VERSION = "v21.0"
+const META_GRAPH_VERSION = "v27.0"
 
 /**
  * Lead is server-sent from `/api/send-to-mac` (with a matching browser copy).

@@ -146,6 +146,10 @@ export const softwareArticles: BlogArticleInput[] = [
         type: "p",
         text: `Two different apps are called LiveWallpaper. Check the developer's name before you download one. [Aerial 4](${URLS.aerial}) is open source too (MIT, macOS 26 or later). It is left out of the table because its main job is Apple's aerial videos, as a screen saver and wallpaper.`,
       },
+      {
+        type: "p",
+        text: "Moving from Windows? Lively Wallpaper is open source too, but it has no Mac version. See [which free Mac apps can replace Lively](/alternatives/lively-wallpaper-mac), sorted by what you used it for.",
+      },
       { type: "h2", text: "What each app plays", id: "what-they-play" },
       {
         type: "table",

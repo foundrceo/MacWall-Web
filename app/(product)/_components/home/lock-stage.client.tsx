@@ -268,9 +268,7 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
           import("gsap"),
         ])
         if (gone) return
-        gsap = core.gsap
-        build()
-        stage = createMacStage(
+        const built = await createMacStage(
           canvas,
           ITEMS.map(({ media, hold, id }) => ({
             hold,
@@ -279,12 +277,20 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
             video: "video" in media ? media.video : undefined,
           })),
           pose,
-          () => setShown(true)
+          () => setShown(true),
+          () => gone
         )
+        if (!built) return
+        stage = built
+        gsap = core.gsap
+        // After the scene, so a pill chosen while it was built counts.
+        build()
         scrolled.at = position()
         line?.time(scrolled.at)
         stage.load(0)
         stage.load(1)
+        // A pill opened while the scene was built has no picture yet.
+        stage.load(next)
         stage.resize()
         run()
       } catch {
@@ -308,6 +314,11 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
     })
     resized.observe(canvas)
     document.addEventListener("visibilitychange", run)
+    // Back or Forward to this page: a picture cut off by leaving won't come.
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) stage?.retry()
+    }
+    window.addEventListener("pageshow", restored)
     const lost = () => failRef.current()
     canvas.addEventListener("webglcontextlost", lost)
 
@@ -316,6 +327,7 @@ function MovingStage({ header, onFail }: { header: ReactNode; onFail: () => void
       observer.disconnect()
       resized.disconnect()
       document.removeEventListener("visibilitychange", run)
+      window.removeEventListener("pageshow", restored)
       canvas.removeEventListener("webglcontextlost", lost)
       gsap?.ticker.remove(tick)
       line?.kill()

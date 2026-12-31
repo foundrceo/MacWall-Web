@@ -7,6 +7,7 @@ import { LegalReadingBar } from "@/components/legal/legal-reading-bar.client"
 import { Container, Section } from "@/components/product/layout"
 import { PageHeader } from "@/components/product/page-header"
 import { Prose } from "@/components/product/prose"
+import { LEGAL_DOCUMENTS } from "@/lib/legal/documents"
 import { macwall } from "@/lib/macwall-site"
 
 const BODY_ID = "legal-body"
@@ -48,7 +49,8 @@ function LegalCompanyNotice() {
 
 /**
  * Every /legal document in Apple's legal-page format: the "Legal" local nav,
- * the effective date over a centred title, then the document in a centred
+ * the effective date over a centred title and the document's one-line
+ * description, then the document in a centred
  * 692px reading column with numbered sections, and a thin reading-progress
  * line at the top of the window. No "On this page" contents list: big
  * companies' legal pages don't carry one (owner, 2026-12-09).
@@ -87,6 +89,9 @@ export function LegalPage({
           size="title"
           eyebrow={<LegalEffectiveDate />}
           title={title}
+          intro={
+            LEGAL_DOCUMENTS.find((doc) => doc.href === current)?.description
+          }
         />
         <Section space="none" className="pb-20 md:pb-28 lg:pb-32">
           <Container width="copy">

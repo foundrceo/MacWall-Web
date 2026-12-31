@@ -182,17 +182,13 @@ export function wallpaperDetailPageJsonLd(input: {
   const categoryUrl = absoluteUrl(origin, categoryPath)
   const wallpapersIndexUrl = absoluteUrl(origin, "/wallpapers")
 
-  // Credit only from a real attribution record (or MacWall's own loops),
-  // never the "Community" placeholder and never a licence claim: much of the
-  // catalog shows characters, brands and people MacWall doesn't own.
+  // Credit only from a real attribution record, never MacWall, never the
+  // "Community" placeholder and never a licence claim: MacWall doesn't own the
+  // wallpapers or the characters, brands and people they show.
   const namedAuthor = wallpaperNamedAuthor(wallpaper)
-  const isOriginal = wallpaper.originType === "macwall_original"
   const creator = namedAuthor
     ? { "@type": "Person", name: namedAuthor }
-    : isOriginal
-      ? organizationRef(origin)
-      : null
-  const creditText = namedAuthor ?? (isOriginal ? macwall.name : null)
+    : null
 
   // No preview (a file too big to shrink): the page shows only the poster, so
   // it must not describe a video.
@@ -208,7 +204,7 @@ export function wallpaperDetailPageJsonLd(input: {
     representativeOfPage: true,
   }
   if (creator) imageObject.creator = creator
-  if (creditText) imageObject.creditText = creditText
+  if (namedAuthor) imageObject.creditText = namedAuthor
 
   const videoObject: Record<string, unknown> = {
     "@type": "VideoObject",

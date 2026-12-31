@@ -111,7 +111,7 @@ export const creatorArticles: BlogArticleInput[] = [
           "Replace the suggested filename with a clear title such as **Rain Rings in a Stone Birdbath**. The web form allows 2 to 80 characters.",
           "Pick the closest category, here **Nature**. Use short, comma-separated tags such as rain, garden, ripples and stone. The form keeps up to eight distinct tags.",
           "If you want to supply credit, enter a creator name of 2 to 40 characters and a full web address in Credit link. Check [how to give accurate creator credit](/blog/wallpaper-creator-credit) before filling in a collaborator’s details.",
-          "Use an email where the reviewer can reach you. Read the declaration carefully. It asks about your ability to share the work and excludes third-party copyrighted characters or footage. Only continue if the statement fits your video.",
+          "Use an email where the reviewer can reach you. Read the declaration carefully. It asks you to confirm that you made the work or have permission to publish everything in it, including any characters, footage or people shown. Only continue if the statement fits your video.",
         ],
       },
       {
@@ -170,7 +170,6 @@ export const creatorArticles: BlogArticleInput[] = [
             "**by [name]** below the title",
             "The gallery credits this name for the wallpaper. Copy the spelling and capitalization.",
           ],
-          ["**Source: MacWall**", "MacWall made this loop."],
           [
             "**Source: Community upload**",
             "Someone shared it with the gallery without a recorded name. The label does not identify the artist.",
@@ -230,7 +229,7 @@ export const creatorArticles: BlogArticleInput[] = [
       {
         question: "Should I credit MacWall when a listing has no byline?",
         answer:
-          "Use MacWall as the place where you found the wallpaper. Credit it as the maker only when the page identifies the scene as a MacWall original.",
+          "Use MacWall as the place where you found the wallpaper. Don’t credit it as the maker: a listing without a name means the creator isn’t recorded.",
       },
       {
         question:
