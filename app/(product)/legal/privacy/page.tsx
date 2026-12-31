@@ -251,10 +251,17 @@ export default function LegalPrivacyPage() {
               shown, checkout started, errors and crash reports, together with
               your install ID, app and macOS version, Mac model, chip, memory,
               number of displays and plan. PostHog may estimate a rough
-              location from the connection&apos;s IP address. If you start a
-              trial, the email you enter is added to the same analytics
-              profile. Names of videos you import are never sent. The App does
-              not currently have a setting to turn analytics off.
+              location from the connection&apos;s IP address. Some versions
+              before 4.2 also added the email you start a trial with to the
+              same analytics profile; later versions don&apos;t. Names of
+              videos you import are never sent. From version 4.2 you can turn
+              this off in the App&apos;s Settings with &ldquo;Share anonymous
+              usage data&rdquo;; it is on unless you turn it off. With it off,
+              the App stops recording new usage events and crash reports.
+              Events already waiting may still be sent, and what was already
+              sent isn&apos;t deleted. Other requests, such as license checks,
+              downloads and support, carry on, and so does what our server
+              sends when you buy.
             </li>
             <li>
               <strong>Free trial.</strong> To start the trial, the App sends
