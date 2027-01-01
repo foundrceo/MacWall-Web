@@ -94,7 +94,9 @@ const HERO_VIDEO = {
   description: productFilms.hero.label,
   contentUrl: productFilms.hero.src,
   poster: "/hero/hero-video-poster.jpg",
-  uploadDate: "2026-10-16",
+  // When this file went onto the CDN (its Last-Modified). With a time zone:
+  // Google warns about a bare date. Change it when the film is replaced.
+  uploadDate: "2026-10-16T07:16:58Z",
   durationSeconds: 24,
   width: 1662,
   height: 1080,

@@ -154,13 +154,22 @@ export function wallpaperCategoryGalleryJsonLd(input: {
 }
 
 /**
+ * Absolute URL of a wallpaper's web preview, or null for anything else. Only
+ * the two preview shapes `catalogPreviewVideoUrlFromKey` makes pass, so the
+ * paid master (what a local dev catalog plays) can't be listed by mistake.
+ */
+function previewFileUrl(origin: string, videoUrl: string): string | null {
+  const url = new URL(videoUrl, origin)
+  return /^\/(?:cdn-cgi\/media|previews)\//.test(url.pathname) ? url.href : null
+}
+
+/**
  * Detail page structured data: breadcrumbs, WebPage, ImageObject, and a
  * VideoObject when the page has a playable preview.
  *
- * The VideoObject has no `contentUrl`: the only fetchable file today is the
- * full-resolution master, which is never published here. It has no
- * `embedUrl` either: that must be a player URL, and the page itself is not
- * one. Once a pre-rendered preview file exists, it becomes `contentUrl`.
+ * The VideoObject's `contentUrl` is the downscaled, silent preview the page
+ * plays, never the full-resolution master. It has no `embedUrl`: that must be
+ * a player URL, and the page itself is not one.
  */
 export function wallpaperDetailPageJsonLd(input: {
   origin: string
@@ -170,6 +179,8 @@ export function wallpaperDetailPageJsonLd(input: {
   /** H1 text; defaults to the wallpaper name. */
   headline?: string
   durationSeconds?: number
+  /** List the preview file as the video's `contentUrl`. Off by default. */
+  listVideoFile?: boolean
 }) {
   const origin = input.origin.replace(/\/+$/, "")
   const { wallpaper } = input
@@ -186,9 +197,7 @@ export function wallpaperDetailPageJsonLd(input: {
   // "Community" placeholder and never a licence claim: MacWall doesn't own the
   // wallpapers or the characters, brands and people they show.
   const namedAuthor = wallpaperNamedAuthor(wallpaper)
-  const creator = namedAuthor
-    ? { "@type": "Person", name: namedAuthor }
-    : null
+  const creator = namedAuthor ? { "@type": "Person", name: namedAuthor } : null
 
   // No preview (a file too big to shrink): the page shows only the poster, so
   // it must not describe a video.
@@ -217,6 +226,11 @@ export function wallpaperDetailPageJsonLd(input: {
     publisher: organizationRef(origin),
   }
   if (creator) videoObject.creator = creator
+  const previewFile =
+    hasVideo && input.listVideoFile
+      ? previewFileUrl(origin, wallpaper.videoUrl)
+      : null
+  if (previewFile) videoObject.contentUrl = previewFile
 
   if (input.durationSeconds && input.durationSeconds > 0) {
     videoObject.duration = isoDurationFromSeconds(input.durationSeconds)

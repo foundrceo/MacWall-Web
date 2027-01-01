@@ -90,6 +90,8 @@ export default async function WallpaperDetailPage({ params }: PageProps) {
           description: content.summary,
           headline: content.heading,
           durationSeconds: wallpaper.durationSeconds,
+          // A page held out of search doesn't hand out its video file either.
+          listVideoFile: content.indexable,
         })}
       />
       <JsonLd payload={faqPageJsonLd(content.faq)} />

@@ -44,7 +44,7 @@ export type ContentVideoBlock = {
   caption: string
   /** ISO 8601 duration, e.g. "PT32S". */
   durationIso: string
-  /** YYYY-MM-DD the recording was published. */
+  /** ISO date-time, with a time zone, the recording was published. */
   uploadDate: string
   width?: number
   height?: number

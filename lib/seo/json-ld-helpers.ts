@@ -434,7 +434,7 @@ export function videoObjectJsonLd(input: {
   name: string
   description: string
   thumbnailUrl: ImageInput
-  /** ISO date or date-time the video was first published. */
+  /** ISO date-time, with a time zone, the video was first published. */
   uploadDate: string
   contentUrl?: string
   embedUrl?: string
