@@ -56,7 +56,7 @@ const facts = [
     icon: GridViewIcon,
     accent: "text-accent-violet",
     value: macwallCatalog.liveCountLabel,
-    label: "live wallpapers",
+    label: "catalog entries",
   },
   {
     icon: SquareLock02Icon,
@@ -165,7 +165,8 @@ export async function Hero({
               <>
                 Pick a wallpaper and your desktop and Lock Screen come alive.{" "}
                 <span className="md:block">
-                  {macwallCatalog.liveCountLabel} to choose from, most in 4K.
+                  {macwallCatalog.liveCountLabel} catalog entries, most labeled
+                  4K.
                 </span>
               </>
             )}

@@ -319,7 +319,7 @@ export const docsPages: DocsPage[] = [
     sections: [
       {
         type: "p",
-        text: `New to live wallpapers? Start with [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac). This page covers the MacWall app. MacWall wallpapers are video loops, most in 4K. Setting one replaces your desktop picture with hardware-decoded playback; your icons and windows sit on top as usual. The catalog spans ${macwall.categories.length} categories: ${macwall.categories.join(", ")}.`,
+        text: `New to live wallpapers? Start with [how to set a live wallpaper on Mac](/blog/how-to-set-live-wallpaper-mac). This page covers the MacWall app. MacWall wallpapers are video loops, most labeled 4K. Setting one replaces your desktop picture with hardware-decoded playback; your icons and windows sit on top as usual. The catalog spans ${macwall.categories.length} categories: ${macwall.categories.join(", ")}.`,
       },
       { type: "h2", text: "From the app" },
       {
@@ -388,7 +388,7 @@ export const docsPages: DocsPage[] = [
       },
       {
         question: "How many wallpapers are in the catalog?",
-        answer: `${macwallCatalog.liveCountLabel} curated loops, most in 4K. You can set them during the ${macwallTrial.name} or with Pro.`,
+        answer: `The catalog has ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K. You can set them during the ${macwallTrial.name} or with Pro.`,
       },
       {
         question: "Which playback mode should I use?",
@@ -1060,7 +1060,7 @@ export const docsPages: DocsPage[] = [
       {
         type: "ul",
         items: [
-          `Setting any of the ${macwallCatalog.liveCountLabel} live wallpapers on your desktop`,
+          `Setting live wallpapers from the catalog of ${macwallCatalog.liveCountLabel} entries on your desktop`,
           `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
           "Importing your own videos and pictures after the trial",
           "Submitting your videos to the community from the Mac app",

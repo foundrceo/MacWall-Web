@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { retiredImageRedirects } from "./lib/seo/og-retired.mjs"
 
 /** @type {import('next').NextConfig} */
 
@@ -206,6 +208,9 @@ const blogMergeRedirects = Object.entries(BLOG_MERGES).flatMap(
   ]
 )
 
+const readJson = (file) =>
+  JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"))
+
 const nextConfig = {
   // Put title, description, robots and canonical in <head> for every visitor.
   // Streamed metadata lands at the end of <body>, and the shared page cache
@@ -260,6 +265,11 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Links shared earlier still ask for replaced share images.
+      ...retiredImageRedirects(
+        readJson("./lib/seo/og-retired.json"),
+        readJson("./lib/seo/og-manifest.json")
+      ),
       // Marketing videos live on the R2 CDN (lib/marketing-assets-urls.ts).
       // Old links and video indexes still point here.
       {

@@ -3,7 +3,9 @@
  * Renders one 1200×630 share image per public page and writes them to
  * public/og/{slug}.{hash}.jpg, plus lib/seo/og-manifest.json, which page
  * metadata reads. Nothing renders at request time, so sharing a link costs
- * nothing; the hashed names are served with a one-year immutable cache.
+ * nothing; the hashed names are served with a one-year immutable cache. A
+ * replaced image's old name is kept in lib/seo/og-retired.json and redirects
+ * to the page's current image: commit that file with the images.
  *
  * Design: full-bleed catalog wallpaper, dark scrim, Averia Serif Libre title,
  * Geist labels (design "B", chosen 2026-10-27).
@@ -30,6 +32,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createJiti } from "jiti"
 import sharp from "sharp"
+import { recordRetired } from "../lib/seo/og-retired.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const require = createRequire(import.meta.url)
@@ -40,6 +43,7 @@ const { ImageResponse } = await import(
 
 const OUT_DIR = join(root, "public/og")
 const MANIFEST = join(root, "lib/seo/og-manifest.json")
+const RETIRED = join(root, "lib/seo/og-retired.json")
 const TEMPLATE_VERSION = "b4"
 const W = 1200
 const H = 630
@@ -363,13 +367,14 @@ for (const doc of siteMarkdownDocuments()) {
   rendered += 1
 }
 
-// Remove share images that no page uses any more (only files this script names).
+// Remove share images that no page uses any more (only files this script names)
+// and record them: next.config.mjs sends their old addresses to the new image.
 const used = new Set(Object.values(manifest).map((entry) => entry.file))
-let removed = 0
+const removed = []
 for (const name of readdirSync(OUT_DIR)) {
   if (/^[a-z0-9-]+\.[a-f0-9]{10}\.jpg$/.test(name) && !used.has(name)) {
     unlinkSync(join(OUT_DIR, name))
-    removed += 1
+    removed.push(name)
   }
 }
 
@@ -379,7 +384,13 @@ const sorted = Object.fromEntries(
     .map((key) => [key, manifest[key]])
 )
 writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`)
+const retired = recordRetired(
+  JSON.parse(readFileSync(RETIRED, "utf8")),
+  removed,
+  sorted
+)
+writeFileSync(RETIRED, `${JSON.stringify(retired, null, 2)}\n`)
 const changed = JSON.stringify(previous) !== JSON.stringify(sorted)
 console.log(
-  `${rendered} rendered, ${kept} unchanged, ${removed} removed; manifest ${changed ? "updated" : "unchanged"}`
+  `${rendered} rendered, ${kept} unchanged, ${removed.length} removed; manifest ${changed ? "updated" : "unchanged"}`
 )

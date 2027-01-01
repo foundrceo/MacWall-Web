@@ -31,7 +31,7 @@ const MAX_MACS = MACS_PER_KEY + maxExtraSeats(1)
 /** "MacWall pricing:" and "pay once, keep it": one heading, two tones. */
 const [H1_NAME, H1_PROMISE] = macwallPricingCopy.heroH1.split(/(?<=:) /)
 
-const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try ${macwallCatalog.liveCountLabel} live wallpapers and your own videos free for ${macwallTrial.days} days. All updates are included.`
+const PAGE_DESCRIPTION = `Get ${macwall.name} Pro for ${MACS_PER_KEY} to ${MAX_MACS} Macs with one payment. Try a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries and your own videos free for ${macwallTrial.days} days. All updates are included.`
 
 export const metadata: Metadata = createSimplePageMetadata({
   title: macwallPricingCopy.pageTitle,

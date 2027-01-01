@@ -5,8 +5,8 @@ import { ShowcasePlayer, type ShowcaseSlide } from "./showcase.client"
 
 const SLIDES: readonly ShowcaseSlide[] = [
   {
-    title: `${macwallCatalog.liveCountLabel} live wallpapers.`,
-    body: "Most in 4K, and they play offline.",
+    title: `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries.`,
+    body: "Most labeled 4K, and they play offline.",
     seconds: 12.4,
     media: "catalog",
   },

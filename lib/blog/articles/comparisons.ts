@@ -214,7 +214,7 @@ export const comparisonArticles: BlogArticleInput[] = [
       { type: "h3", text: "Live wallpapers on macOS" },
       {
         type: "p",
-        text: `macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
+        text: `macOS does not offer this in System Settings, so it comes from an app. [MacWall](/download) is one: a native Mac app with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, across ${macwall.categories.length} categories, plus your own MP4 and MOV clips with Pro.`,
       },
       {
         type: "p",

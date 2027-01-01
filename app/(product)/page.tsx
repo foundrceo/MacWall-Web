@@ -26,7 +26,7 @@ import { Ribbon } from "@/components/site/ribbon"
 import { Hero } from "./_components/home/hero"
 import { LandingSections } from "./_components/home/landing-sections"
 
-const PAGE_DESCRIPTION = `Get ${macwallCatalog.liveCountLabel} live wallpapers for Mac, most in 4K, plus synced lyrics, Notch Hub and a live Lock Screen on macOS 26+. ${macwallSocialProof.downloadsLine}. Free 3-day trial.`
+const PAGE_DESCRIPTION = `Get a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries for Mac, most labeled 4K, plus synced lyrics, Notch Hub and a live Lock Screen on macOS 26+. ${macwallSocialProof.downloadsLine}. Free 3-day trial.`
 
 /**
  * "live wallpaper app for Mac" first (the query family the home page sits

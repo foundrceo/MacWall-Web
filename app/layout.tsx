@@ -48,7 +48,7 @@ import { CrispStatsAnalytics } from "@/components/analytics/crispstats-analytics
 import "./globals.css"
 import { cn } from "@/lib/utils"
 
-const SITE_DESCRIPTION_FALLBACK = `${macwall.tagline} Native Mac app with ${macwallCatalog.liveCountLabel} live loops (most in 4K), your own videos, every display, and Lock Screen on macOS 26. Free to try, then one payment. macOS 15+.`
+const SITE_DESCRIPTION_FALLBACK = `${macwall.tagline} Native Mac app with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries (most labeled 4K), your own videos, every display, and Lock Screen on macOS 26. Free to try, then one payment. macOS 15+.`
 
 const SITE_TITLE_DEFAULT = macwall.fullTagline
 

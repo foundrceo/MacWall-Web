@@ -28,7 +28,7 @@ import { useOfferPrice } from "./price.client"
 
 /** What Pro adds, one fact per line; price terms live next to the price. */
 const FEATURES = [
-  `${macwallCatalog.liveCountLabel} live wallpapers, most in 4K`,
+  `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K`,
   "Live Lock Screen and Screen Saver",
   "Synced lyrics, music scenes and Notch Hub",
   `Up to ${macwall.maxLicensedMacs} Macs, every future update`,

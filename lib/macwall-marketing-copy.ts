@@ -47,7 +47,7 @@ export const macwallMarketingCopy = {
     titleMuted: "in cinematic 4K.",
     /** The hero poster (the LCP image), also the home page's primaryImageOfPage. */
     heroPosterAlt: `${macwall.name} app playing a 4K live wallpaper on a MacBook desktop`,
-    heroLead: `${macwallCatalog.liveCountLabel} wallpapers that move, on your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and, while it's open, pauses behind full-screen apps.`,
+    heroLead: `A catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries for your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and, while it's open, pauses behind full-screen apps.`,
   },
   pricing: {
     buyCta: "Get Pro",
@@ -60,11 +60,11 @@ export const macwallMarketingCopy = {
   },
   landing: {
     catalogEyebrow: "Browse by genre",
-    browseTitle: `${macwallCatalog.liveCountLabel} live wallpapers`,
+    browseTitle: `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries`,
     browseLead:
       "Anime, nature, cars, gaming, space. Preview here. Set in the app.",
     browseLink: "Open the gallery",
-    categoriesLabel: `Browse ${macwallCatalog.liveCountLabel} wallpapers by category`,
+    categoriesLabel: `Browse the catalog of ${macwallCatalog.liveCountLabel} entries by category`,
     howEyebrow: "No account. No setup. About a minute.",
     howTitle: "Install, pick, and set",
     bend: {

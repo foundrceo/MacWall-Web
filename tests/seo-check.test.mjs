@@ -400,3 +400,66 @@ test("SEO check refuses a catalog list that is mostly missing", async () => {
   )
   await assert.rejects(recordsFrom(() => ({ wallpapers: [{ id: "a" }] })))
 })
+
+/** Runs `sitemapCoverage` on made-up wallpapers; `noindex` lists page paths. */
+function coverage(records, listed, noindex = []) {
+  const now = Date.parse("2027-01-02T00:00:00Z")
+  const asked = []
+  const { sitemapCoverage } = loadFunctions(checker, ["sitemapCoverage"], {
+    wallpaperHold,
+    SITEMAP_LAG_MS: 24 * 60 * 60 * 1000,
+    MAX_UNEXPLAINED: 3,
+    pool: (items, fn) => Promise.all(items.map(fn)),
+  })
+  const answersNoindex = async (path) => {
+    asked.push(path)
+    return noindex.includes(path)
+  }
+  return sitemapCoverage(
+    records.map(([slug, createdAt = "2026-10-01T00:00:00Z", tags = []]) => ({
+      path: `/wallpaper/nature/${slug}`,
+      name: "Rain",
+      category: "Nature",
+      tags,
+      createdAt,
+    })),
+    new Set(listed.map((slug) => `/wallpaper/nature/${slug}`)),
+    now,
+    answersNoindex
+  ).then((result) => ({ ...result, asked }))
+}
+
+test("SEO check accounts for every catalog wallpaper the sitemap leaves out", async () => {
+  const { counts, missing, asked } = await coverage(
+    [
+      ["rain"],
+      ["copied-rain-moewalls-com"],
+      ["tagged-rain", undefined, ["Messi"]],
+      ["plain"],
+      ["new-rain", "2027-01-01T12:00:00Z"],
+    ],
+    ["rain"],
+    ["/wallpaper/nature/plain"]
+  )
+  assert.deepEqual(counts, { listed: 1, held: 2, noindex: 1, recent: 1 })
+  assert.deepEqual(missing, [])
+  assert.deepEqual(asked, ["/wallpaper/nature/plain"])
+})
+
+test("SEO check fails for one indexable wallpaper missing from the sitemap", async () => {
+  const day = "2026-12-31T23:59:59Z"
+  for (const created of [undefined, day, "not a date", null]) {
+    const { missing } = await coverage([["rain"], ["lost", created]], ["rain"])
+    assert.deepEqual(missing, ["/wallpaper/nature/lost"], String(created))
+  }
+})
+
+test("SEO check reports an empty sitemap without fetching every page", async () => {
+  const { missing, asked } = await coverage(
+    [["a"], ["b"], ["c"], ["d"]],
+    [],
+    ["/wallpaper/nature/a"]
+  )
+  assert.equal(missing.length, 4)
+  assert.deepEqual(asked, [])
+})

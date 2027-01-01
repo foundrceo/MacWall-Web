@@ -261,7 +261,7 @@ export const softwareArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `Choose open source if you want to read the code, build it yourself or pay nothing. [MacWall](/download) suits you if you want a [ready library of loops, most in 4K](/blog/live-wallpaper-data), song scenes with lyrics, and someone to email when it goes wrong. It needs ${macwallMinimumMacOSRequirementOrLater} and is a [one-time purchase](/pricing) after a 3-day trial. The [table of Mac wallpaper apps](/compare) lists more paid and free options.`,
+        text: `Choose open source if you want to read the code, build it yourself or pay nothing. [MacWall](/download) suits you if you want a [ready library of loops, most labeled 4K](/blog/live-wallpaper-data), song scenes with lyrics, and someone to email when it goes wrong. It needs ${macwallMinimumMacOSRequirementOrLater} and is a [one-time purchase](/pricing) after a 3-day trial. The [table of Mac wallpaper apps](/compare) lists more paid and free options.`,
       },
       ...sourcesBlocks([
         source("WallpaperMachine", "GitHub", URLS.wallpaperMachine),

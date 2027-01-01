@@ -109,7 +109,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `Apple's help pages describe still images, Dynamic Wallpapers, and aerials that move when you lock or unlock. None of them describes a video that keeps playing on the desktop while you work. MacWall does: a native Mac app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
+        text: `Apple's help pages describe still images, Dynamic Wallpapers, and aerials that move when you lock or unlock. None of them describes a video that keeps playing on the desktop while you work. MacWall does: a native Mac app with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K.`,
       },
       { type: "h3", text: "Step 1: Install MacWall" },
       {
@@ -119,7 +119,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h3", text: "Step 2: Pick a wallpaper" },
       {
         type: "p",
-        text: `Browse **Home** and **Explore** in the app, or press Command-K to search. The catalog has ${macwallCatalog.liveCountLabel} loops, most in 4K, across ${macwall.categories.length} categories: ${macwall.categories.join(", ")}. Open one to preview it, then click **Set Wallpaper**. Your desktop stays as it is until you do. MacWall downloads the full file first, so the loop keeps playing offline afterwards. You can also start from the [web gallery](/wallpapers): every wallpaper page has a **Set on Mac** button that opens it in the app.`,
+        text: `Browse **Home** and **Explore** in the app, or press Command-K to search. The catalog has ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, across ${macwall.categories.length} categories: ${macwall.categories.join(", ")}. Open one to preview it, then click **Set Wallpaper**. Your desktop stays as it is until you do. MacWall downloads the full file first, so the loop keeps playing offline afterwards. You can also start from the [web gallery](/wallpapers): every wallpaper page has a **Set on Mac** button that opens it in the app.`,
       },
       { type: "h3", text: "Step 3: Choose how it plays" },
       {
@@ -714,7 +714,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Where MacWall fits" },
       {
         type: "p",
-        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription; the current price is on the [pricing page](/pricing). Pro covers the whole app, synced lyrics and Notch Hub included. It gives you a native app with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
+        text: `MacWall is a paid app with a free trial. Every Mac gets one ${macwallTrial.name} of ${macwallTrial.includesLabel}, with no card. After that, Pro is one license, paid once, for ${MACS_PER_KEY} Macs or any number up to ${MACS_PER_KEY + maxExtraSeats(1)}, with no subscription; the current price is on the [pricing page](/pricing). Pro covers the whole app, synced lyrics and Notch Hub included. It gives you a native app with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, your own ${macwallImportFormatsLabel} videos, Lock Screen and screen saver video on ${macwallLockScreenMacOSVersion} or later, and pause rules for battery and full-screen apps.`,
       },
       { type: "h2", text: "How to choose" },
       {
@@ -1069,7 +1069,7 @@ export const guideArticles: BlogArticleInput[] = [
       { type: "h2", text: "Live wallpaper sizes" },
       {
         type: "p",
-        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain. The MacWall catalog holds ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, with filters for ultrawide screens and for what fits your displays. For a laptop, start with [MacBook live wallpapers](/wallpapers/macbook). Browse them all in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
+        text: `Video wallpapers follow the same rule, but a bigger file is not free: it costs more to decode. MacWall's [import guide](/docs/import-your-own-videos) recommends matching your display, or 3840 × 2160 for a 4K panel, and 24 to 30 fps for ambient motion, because encoding above the panel's resolution adds decode work with no visible gain. The MacWall catalog holds ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, with filters for ultrawide screens and for what fits your displays. For a laptop, start with [MacBook live wallpapers](/wallpapers/macbook). Browse them all in the [wallpaper gallery](/wallpapers), [download MacWall](/download), or see [set a live wallpaper](/docs/set-a-live-wallpaper).`,
       },
       { type: "h2", text: "Sources" },
       {
@@ -1423,7 +1423,7 @@ export const guideArticles: BlogArticleInput[] = [
       },
       {
         type: "p",
-        text: `Apple's aerials move only as you lock or unlock, and System Settings only offers Apple's own footage as a moving screen saver. To have your own ${macwallImportFormatsLabel} video, or one of MacWall's ${macwallCatalog.liveCountLabel} catalog loops, play on the Lock Screen and as the screen saver, you need [MacWall](/download) on ${macwallLockScreenMacOSVersion} or later, macOS 27 included, with Pro or the ${macwallTrial.name}. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How it works depends on the playback mode in **${macwallPlaybackModes.settingsPath}**:`,
+        text: `Apple's aerials move only as you lock or unlock, and System Settings only offers Apple's own footage as a moving screen saver. To have your own ${macwallImportFormatsLabel} video, or one from MacWall's catalog of ${macwallCatalog.liveCountLabel} entries, play on the Lock Screen and as the screen saver, you need [MacWall](/download) on ${macwallLockScreenMacOSVersion} or later, macOS 27 included, with Pro or the ${macwallTrial.name}. On macOS 15 MacWall plays the desktop only, and the Lock Screen shows a still from your wallpaper. How it works depends on the playback mode in **${macwallPlaybackModes.settingsPath}**:`,
       },
       {
         type: "ul",

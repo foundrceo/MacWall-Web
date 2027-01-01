@@ -16,7 +16,7 @@ import { productFilms } from "@/lib/marketing-assets-urls"
  * sub-block. Every figure is a setting's own threshold in the shipped app: Lower quality on battery caps playback at 1080p; Pause when
  * windows cover the desktop waits at 75% covered and plays again under
  * 60%; Pause when your Mac is busy waits at 80% load and plays again under
- * 55%. The catalog's "most in 4K" is lib/macwall-site.ts. "0% after you
+ * 55%. The catalog's "most labeled 4K" is lib/macwall-site.ts. "0% after you
  * quit" belongs to the Lock Screen story and is not repeated here. No
  * measured-only-in-a-lab or target numbers belong here.
  */

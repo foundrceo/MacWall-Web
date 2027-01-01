@@ -6,7 +6,7 @@ import { HighlightsGallery, type Highlight } from "./highlights.client"
 /** Five feature films. Pricing has its own longer lineup. */
 const HIGHLIGHTS: Highlight[] = [
   {
-    caption: `Explore ${macwallCatalog.liveCountLabel} live wallpapers. Most in 4K.`,
+    caption: `Explore a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries. Most labeled 4K.`,
     seconds: 12.4,
     media: "catalog",
   },

@@ -79,7 +79,7 @@ export const downloadPage: SeoContentPage = {
     },
     {
       type: "p",
-      text: `The download is free and starts with a 3-day trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K. The trial asks for an email address, never a card, needs internet to start, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for today's price. ${macwallSocialProof.downloadsLine}.`,
+      text: `The download is free and starts with a 3-day trial of the full catalog: ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K. The trial asks for an email address, never a card, needs internet to start, and runs once per Mac. After it, a one-time Pro license keeps everything unlocked; see [pricing](/pricing) for today's price. ${macwallSocialProof.downloadsLine}.`,
     },
     { type: "h2", text: "Install MacWall" },
     {
@@ -322,7 +322,7 @@ export const wallpaperEngineAlternativePage = salePricedPage((price) => ({
     { type: "h2", text: "Option 3: a native Mac live wallpaper app" },
     {
       type: "p",
-      text: `If you mostly used Wallpaper Engine for video loops, a native app gives you the same look plus Mac features such as the Lock Screen, without Wallpaper Engine. [MacWall](/download) has ${macwallCatalog.liveCountLabel} curated live wallpapers (most in 4K), plays your own ${macwallImportFormatsLabel} files during the trial or with Pro, and puts motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later. The other native options, each with its own sourced price:`,
+      text: `If you mostly used Wallpaper Engine for video loops, a native app gives you the same look plus Mac features such as the Lock Screen, without Wallpaper Engine. [MacWall](/download) has a catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries (most labeled 4K), plays your own ${macwallImportFormatsLabel} files during the trial or with Pro, and puts motion on the Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later. The other native options, each with its own sourced price:`,
     },
     {
       type: "table",
@@ -596,7 +596,7 @@ export const macwallVsBackdropPage = salePricedPage((price) => ({
         ["Lock Screen", MACWALL_LOCK_AND_SAVER, "Video"],
         [
           "Library",
-          `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
+          `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K`,
           "“Thousands of community-created live wallpapers”",
         ],
         [
@@ -779,7 +779,7 @@ export const macwallVsWallspacePage = salePricedPage((price) => ({
         ],
         [
           "Library",
-          `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
+          `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K`,
           "5,000+ curated wallpapers",
         ],
         [
@@ -958,7 +958,7 @@ export const macwallVsWallperPage = salePricedPage((price) => ({
         ],
         [
           "Library",
-          `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
+          `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K`,
           "3,300+ wallpapers; its FAQ lists Full HD and 4K",
         ],
         [
@@ -1143,7 +1143,7 @@ export const livelyWallpaperMacPage = salePricedPage((price) => ({
       items: [
         "Native Swift app, built only for macOS",
         `Import the same video files you used in Lively (${macwallImportFormatsLabel}, trial or Pro)`,
-        `${macwallCatalog.liveCountLabel} curated loops, most in 4K, across Anime, Nature, Cars, Gaming and more`,
+        `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K, across Anime, Nature, Cars, Gaming and more`,
         "Pauses behind full-screen apps while it is open, with optional Pause on battery and Pause when your Mac is busy",
         `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later; Intel Macs need System Wallpaper playback for both`,
         `One-time Pro license, ${price.proRegular} in the US for ${price.proMacs} Macs, with lifetime updates`,
@@ -1225,7 +1225,7 @@ export const screenSaverMacPage: SeoContentPage = {
   sections: [
     {
       type: "p",
-      text: `**On macOS 26 Tahoe or later, MacWall plays the wallpaper you set on your desktop, on the Lock Screen and as the screen saver, so the screen saver is a moving video loop instead of a still or one of Apple's aerials.** Pick one of ${macwallCatalog.liveCountLabel} loops from the catalog, most in 4K, or use your own ${macwallImportFormatsOrLabel} video during the trial or with Pro. On macOS 15 Sequoia, MacWall plays on the desktop only.`,
+      text: `**On macOS 26 Tahoe or later, MacWall plays the wallpaper you set on your desktop, on the Lock Screen and as the screen saver, so the screen saver is a moving video loop instead of a still or one of Apple's aerials.** Pick one from the catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, or use your own ${macwallImportFormatsOrLabel} video during the trial or with Pro. On macOS 15 Sequoia, MacWall plays on the desktop only.`,
     },
     { type: "h2", text: "How to set a video screen saver on Mac" },
     {

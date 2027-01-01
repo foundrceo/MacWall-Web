@@ -67,8 +67,11 @@
  *                    with no `cf-resized: err=` header; an .mp4 on this site
  *                    must answer 206
  *   og-image         og:image answers 200 and is 1200x630
- *   catalog-claim    the API total and the sitemap's /wallpaper/ URL count
- *                    are both at least the number in liveCountLabel
+ *   catalog-claim    the API total (catalog entries) is at least the number
+ *                    in liveCountLabel, and llms.txt states that label
+ *   sitemap-coverage every wallpaper in the catalog is in the sitemap, or is
+ *                    out of it for a known reason: held by a review rule, a
+ *                    page that answers noindex, or added in the last day
  *   sitemap-hygiene  no -moewalls-com / -wallhaven-com slugs and no
  *                    real-person (likeness) detail URLs in the sitemap,
  *                    including people named only in the title or tags; those
@@ -1598,12 +1601,6 @@ if (enabled("catalog-claim")) {
         "/api/wallpapers",
         `total ${total ?? `HTTP ${res.status}`} is below the "${catalogLabel}" claim`
       )
-    if (detailPaths.length < claimed)
-      fail(
-        "catalog-claim",
-        "/sitemap.xml",
-        `${detailPaths.length} /wallpaper/ URLs, below the "${catalogLabel}" claim`
-      )
     if (!catalogLabelOverride) {
       const llms = await request("/llms.txt")
       const text = llms.status === 200 ? await llms.text() : ""
@@ -1646,6 +1643,76 @@ async function catalogRecords() {
   return records
 }
 
+let catalogRead
+/** The same list for every check that needs it, read once. */
+const readCatalog = () => (catalogRead ??= catalogRecords())
+
+/** The sitemap is rebuilt a few times a day, so a new upload may not be in it. */
+const SITEMAP_LAG_MS = 24 * 60 * 60 * 1000
+/** More than this many unexplained pages is a broken sitemap: don't fetch them. */
+const MAX_UNEXPLAINED = 400
+
+/**
+ * Accounts for every catalog wallpaper:
+ *
+ *   catalog = in the sitemap + held by a rule + answers noindex + new today
+ *
+ * Whatever is left over is `missing`: a page search engines may index that the
+ * sitemap doesn't list.
+ */
+async function sitemapCoverage(records, listed, now, answersNoindex) {
+  const counts = { listed: 0, held: 0, noindex: 0, recent: 0 }
+  const unexplained = []
+  for (const record of records) {
+    if (listed.has(record.path)) counts.listed += 1
+    else if (wallpaperHold(record.path.split("/").pop(), record))
+      counts.held += 1
+    else if (now - Date.parse(record.createdAt) < SITEMAP_LAG_MS)
+      counts.recent += 1
+    else unexplained.push(record.path)
+  }
+  if (unexplained.length > MAX_UNEXPLAINED)
+    return { counts, missing: unexplained }
+  const missing = []
+  await pool(unexplained, async (path) => {
+    if (await answersNoindex(path)) counts.noindex += 1
+    else missing.push(path)
+  })
+  return { counts, missing }
+}
+
+/** Whether a page that loads tells search engines to leave it out. */
+async function answersNoindex(path) {
+  const res = await request(path)
+  const html = await res.text()
+  return (
+    res.status === 200 &&
+    /noindex/i.test(
+      `${meta(html, "name", "robots")} ${res.headers.get("x-robots-tag")}`
+    )
+  )
+}
+
+if (enabled("sitemap-coverage")) {
+  try {
+    const records = await readCatalog()
+    const { counts, missing } = await sitemapCoverage(
+      records,
+      new Set(detailPaths),
+      CRAWL_STARTED,
+      answersNoindex
+    )
+    note(
+      "sitemap-coverage",
+      `${records.length} wallpapers = ${counts.listed} in the sitemap + ${counts.held} held + ${counts.noindex} noindex + ${counts.recent} new + ${missing.length} missing`
+    )
+    for (const path of missing)
+      fail("sitemap-coverage", path, "may be indexed but isn't in the sitemap")
+  } catch (error) {
+    fail("sitemap-coverage", "catalog", `not checked: ${error.message}`)
+  }
+}
+
 /** Holds by path; the record also shows people the URL doesn't name. */
 function heldPaths(paths, records) {
   const held = new Map()
@@ -1663,7 +1730,7 @@ function heldPaths(paths, records) {
 if (enabled("sitemap-hygiene")) {
   let records = []
   try {
-    records = await catalogRecords()
+    records = await readCatalog()
   } catch (error) {
     fail("sitemap-hygiene", "catalog", `titles not checked: ${error.message}`)
   }

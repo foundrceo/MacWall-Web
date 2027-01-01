@@ -143,7 +143,7 @@ export const macosArticles: BlogArticleInput[] = [
         items: [
           "**Dynamic Wallpapers** brighten and darken with the time of day where you are. They are still images; [dynamic wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac) explains how they work and how to make your own.",
           "**Aerials** are Apple's slow-motion footage: on macOS 26 and 27 they move as you lock or unlock, not while you work.",
-          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too. It is paid after a 3-day trial; [free options for a moving wallpaper](/blog/animated-desktop-background-mac-free) lists apps that cost nothing.`,
+          `**Live wallpapers** play a video on the desktop the whole time it is visible. macOS has no setting for that; [MacWall](/download) adds it with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, and on ${macwallLockScreenMacOSVersion} or later it puts the video on the Lock Screen and screen saver too. It is paid after a 3-day trial; [free options for a moving wallpaper](/blog/animated-desktop-background-mac-free) lists apps that cost nothing.`,
         ],
       },
       {
@@ -308,7 +308,7 @@ export const macosArticles: BlogArticleInput[] = [
       {
         type: "ul",
         items: [
-          `Any of the ${macwallCatalog.liveCountLabel} catalog loops, or your own ${macwallImportFormatsLabel} video during the trial or with Pro, on the Lock Screen.`,
+          `A live wallpaper from the catalog of ${macwallCatalog.liveCountLabel} entries, or your own ${macwallImportFormatsLabel} video during the trial or with Pro, on the Lock Screen.`,
           "The same video as the screen saver: one setting covers both.",
           "Playback by macOS itself, the way it plays Apple's aerials, not a window drawn over the Lock Screen.",
           "Sound on the Lock Screen with System Wallpaper playback, if the wallpaper has sound, you turned it on and MacWall is open.",

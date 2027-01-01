@@ -61,7 +61,7 @@ const MAX_LICENSE_MACS_SOLD = MIN_LICENSE_MACS + MAX_SOLD_EXTRA_MACS
  * lyrics, the Notch Hub, and private video and picture imports.
  */
 const MACWALL_FEATURE_LIST = [
-  `${macwallCatalog.liveCountLabel} live video wallpapers for the Mac desktop, most in 4K`,
+  `Catalog of ${macwallCatalog.liveCountLabel} live video wallpaper entries for the Mac desktop, most labeled 4K`,
   `Curated cloud catalog with search, filters and ${macwall.categories.length} categories`,
   `Live Lock Screen on ${macwallLockScreenMacOSVersion} or later`,
   "Depth Effect: a clock on the Lock Screen that the wallpaper's subject stands in front of, on macOS 26 or later",
@@ -158,7 +158,7 @@ export function macwallSchemaGraph(
         url: origin,
         name: macwall.name,
         alternateName: [...MACWALL_ALTERNATE_NAMES],
-        description: `Native macOS app with ${macwallCatalog.liveCountLabel} live wallpapers, a Live Lock Screen on ${macwallLockScreenMacOSVersion}, synced lyrics, the Notch Hub and your own videos. One Pro license, paid once, covers ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs.`,
+        description: `Native macOS app with a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, a Live Lock Screen on ${macwallLockScreenMacOSVersion}, synced lyrics, the Notch Hub and your own videos. One Pro license, paid once, covers ${MIN_LICENSE_MACS} to ${MAX_LICENSE_MACS_SOLD} Macs.`,
         publisher: { "@id": ids.organization },
         inLanguage: "en-US",
       },
@@ -172,7 +172,7 @@ export function macwallSchemaGraph(
         applicationSubCategory: "Desktop Wallpaper / Live Wallpaper",
         operatingSystem: "macOS",
         softwareRequirements: macwallMinimumMacOSRequirementOrLater,
-        description: `${macwall.name} is a native macOS app for Apple silicon and Intel Macs running ${macwallMinimumMacOSVersion} or later: ${macwallCatalog.liveCountLabel} live wallpapers, a Live Lock Screen on ${macwallLockScreenMacOSVersion}+, synced lyrics, the Notch Hub and your own videos, with free updates.`,
+        description: `${macwall.name} is a native macOS app for Apple silicon and Intel Macs running ${macwallMinimumMacOSVersion} or later: a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, a Live Lock Screen on ${macwallLockScreenMacOSVersion}+, synced lyrics, the Notch Hub and your own videos, with free updates.`,
         url: origin,
         image: logoUrl,
         screenshot: `${origin}${openGraphImagePath}`,

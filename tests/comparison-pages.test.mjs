@@ -54,7 +54,7 @@ test("category hubs: nine entries, short keyword-first intros, no prices", () =>
   assert.equal(categorySeo.categoryDisplayLabel("Others"), "More")
   assert.match(
     categorySeo.galleryIndexSeo.title,
-    /^Mac Wallpapers: Browse [\d,]+\+ Live Video Loops$/
+    /^Mac Wallpapers: Catalog of [\d,]+\+ Live Wallpaper Entries$/
   )
 })
 

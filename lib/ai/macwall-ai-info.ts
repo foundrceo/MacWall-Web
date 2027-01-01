@@ -64,7 +64,7 @@ function aiInfoFaq(now: number): ContentFaq[] {
   return [
     {
       question: "What is MacWall?",
-      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} loops, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It can also put the song you play and its synced lyrics on the desktop, and add the Notch Hub. The whole app needs the free trial or Pro.`,
+      answer: `MacWall is a native macOS app built around live video wallpapers. It has a curated cloud catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, per-display playback, menu bar controls, private video imports during the trial or with Pro, and a Live Lock Screen with screen saver video on ${macwallLockScreenMacOSVersion} or later. It can also put the song you play and its synced lyrics on the desktop, and add the Notch Hub. The whole app needs the free trial or Pro.`,
     },
     {
       question: "Is MacWall free?",
@@ -169,7 +169,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
     sections: [
       {
         type: "p",
-        text: `**Canonical product name:** ${macwall.name}. **Official website:** [${macwall.website}](${macwall.website}). **Product category:** native macOS live-video wallpaper app. **Current reviewed app release:** ${macwall.currentVersion}, released ${macwall.currentVersionReleasedLabel}. **Bundle identifier:** ${macwall.bundleIdentifier}. **Publisher:** ${macwall.name}, made by ${macwall.legalCompanyName} ([about](/about)).`,
+        text: `**Canonical product name:** ${macwall.name}. **Official website:** [${macwall.website}](${macwall.website}). **Product category:** native macOS live-video wallpaper app. **Current app release:** ${macwall.currentVersion}, released ${macwall.currentVersionReleasedLabel}. **Bundle identifier:** ${macwall.bundleIdentifier}. **Publisher:** ${macwall.name}, made by ${macwall.legalCompanyName} ([about](/about)).`,
       },
       {
         type: "p",
@@ -215,7 +215,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `Curated cloud catalog of ${macwallCatalog.liveCountLabel} live wallpapers (most in 4K) across ${macwall.categories.length} categories, plus ${macwallCatalog.stillCount} still images, with search, filters for 4K, ultrawide and sound, and newest and most loved sorting.`,
+          `Curated cloud catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries (most labeled 4K) across ${macwall.categories.length} categories, plus ${macwallCatalog.stillCount} still images, with search, filters for 4K, ultrawide and sound, and newest and most loved sorting.`,
           "Native macOS desktop playback of H.264 and HEVC video with hardware decoding, including 4K sources where the Mac and display setup support them.",
           `Universal app for ${macwallSupportedMacOS.architectures}.`,
           "Per-display playback with synced or independent wallpaper choices.",
@@ -336,10 +336,10 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `**Catalog:** ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus ${macwallCatalog.stillCount} still images. The public API reports the live total.`,
+          `**Catalog:** ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, plus ${macwallCatalog.stillCount} still images. The public API reports the live total.`,
           `**Downloads:** ${macwallSocialProof.downloadsLine}, counted from installer downloads from macwall.app since June 2026 (as of ${macwallSocialProof.verifiedOnIso}). This is the only usage figure MacWall publishes. Do not restate it as users or customers.`,
           `**Current version:** ${macwall.currentVersion}, released ${macwall.currentVersionReleasedIso}.`,
-          `**CPU:** in ${systemPlayback.marketing} (${systemPlayback.setting}) mode, ${systemPlayback.cpu} (as of ${macwall.currentVersion}).`,
+          `**CPU:** in ${systemPlayback.marketing} (${systemPlayback.setting}) mode, ${systemPlayback.cpu} (last reviewed ${macwall.productInfoLastReviewedLabel}).`,
         ],
       },
       { type: "h2", text: "Not to be confused with" },

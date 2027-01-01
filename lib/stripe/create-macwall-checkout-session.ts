@@ -232,7 +232,7 @@ async function createBrandedSession(
  */
 function inlineProductDisplay(macs: number) {
   return {
-    description: `One license for ${macs} Macs. Every live wallpaper, most in 4K, and every future update. Live Lock Screen needs macOS 26 or later. Pay once, no subscription.`,
+    description: `One license for ${macs} Macs. Every live wallpaper, most labeled 4K, and every future update. Live Lock Screen needs macOS 26 or later. Pay once, no subscription.`,
     images: [checkoutIconUrl()],
   }
 }

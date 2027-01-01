@@ -109,7 +109,7 @@ export const twentyFourHourWallpaperPage = salePricedPage((price) => ({
         [
           "Resolution",
           "5K or higher",
-          `${macwallCatalog.liveCountLabel} curated loops, most in 4K`,
+          `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K`,
         ],
         [
           "Multiple displays",
@@ -294,7 +294,7 @@ export const plashAlternativePage = salePricedPage((price) => ({
     { type: "h2", text: "What MacWall is good at" },
     {
       type: "p",
-      text: `MacWall is built for video. It has ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K, across categories such as anime, nature, cars and space, plays a different loop on each display or the same loop on all of them, and decodes video in hardware. On ${macwallLockScreenMacOSVersion} or later the same loop can play on the Lock Screen and as the Screen Saver. MacWall cannot show a website; it only plays video files.`,
+      text: `MacWall is built for video. It has a catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K, across categories such as anime, nature, cars and space, plays a different loop on each display or the same loop on all of them, and decodes video in hardware. On ${macwallLockScreenMacOSVersion} or later the same loop can play on the Lock Screen and as the Screen Saver. MacWall cannot show a website; it only plays video files.`,
     },
     { type: "h2", text: "Pick Plash if" },
     {
@@ -414,7 +414,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
           "Free creator with Sun Mode and Time Mode",
           "Import your own MP4, MOV and M4V clips during the trial or with Pro",
         ],
-        ["Resolution", "Up to 5K", "Most in 4K"],
+        ["Resolution", "Up to 5K", "Most labeled 4K"],
         ["Lock Screen", "Not stated", MACWALL_LOCK_SCREEN],
       ],
       caption: `Dynamic Wallpaper Club facts from dynamicwallpaper.club, accessed ${CHECKED}.`,
@@ -431,7 +431,7 @@ export const dynamicWallpaperClubPage = salePricedPage((price) => ({
     { type: "h2", text: "How a live wallpaper differs" },
     {
       type: "p",
-      text: `A live wallpaper is a video loop that keeps moving whenever the desktop is visible. MacWall plays ${macwallCatalog.liveCountLabel} curated loops (most in 4K), decodes them in hardware, pauses behind full-screen apps while it is open, and on ${macwallLockScreenMacOSVersion} or later can play on the Lock Screen and as the Screen Saver. A video costs more energy than a still image, so a dynamic wallpaper is the lighter choice on battery. More detail: [dynamic vs live wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).`,
+      text: `A live wallpaper is a video loop that keeps moving whenever the desktop is visible. MacWall has a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries (most labeled 4K), decodes video in hardware, pauses behind full-screen apps while it is open, and on ${macwallLockScreenMacOSVersion} or later can play on the Lock Screen and as the Screen Saver. A video costs more energy than a still image, so a dynamic wallpaper is the lighter choice on battery. More detail: [dynamic vs live wallpaper on Mac](/blog/dynamic-wallpaper-vs-live-wallpaper-mac).`,
     },
     { type: "h2", text: "Pick Dynamic Wallpaper Club if" },
     {
@@ -583,7 +583,7 @@ export const iwallpaperAlternativePage = salePricedPage((price) => ({
         [
           "Library",
           "Wallpapers shared by its users, ranked by popularity and date; new ones every day, per the listing",
-          `${macwallCatalog.liveCountLabel} curated loops, most in 4K, in 9 categories`,
+          `Catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K, in 9 categories`,
         ],
         [
           "Your own videos",
@@ -1318,7 +1318,7 @@ export function compareLiveSections(price: MacwallPriceFacts): ContentBlock[] {
         "**Dynamic Wallpaper Studio** and **4K Live Wallpaper**: 5,000+ each, plus 700+ exclusive ones.",
         "**Paper**: 4,000+ wallpapers.",
         "**Wallper**: 3,300+ wallpapers.",
-        `**MacWall**: ${macwallCatalog.liveCountLabel} curated live wallpapers, most in 4K.`,
+        `**MacWall**: a catalog of ${macwallCatalog.liveCountLabel} curated live wallpaper entries, most labeled 4K.`,
         "**Muro**: 1,029 live wallpapers.",
         "**Backdrop**: “thousands of community-created live wallpapers”.",
         "**iWallpaper**: wallpapers shared by its users, new ones every day; no total stated.",

@@ -125,7 +125,7 @@ export function DetailBody({
         intro={
           <>
             <Em>
-              {macwallCatalog.liveCountLabel} live wallpapers, most in 4K
+              Catalog of {macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K
             </Em>
             , for your Mac desktop and Lock Screen. Try {macwall.name} free,
             then pay once.

@@ -140,7 +140,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Gojo Wallpapers for Mac: 4K Live & Animated",
     description:
-      "Satoru Gojo live wallpapers for Mac: Infinity, Hollow Purple and the blindfold as animated loops, most in 4K. Set one on your Mac desktop in one click.",
+      "Satoru Gojo live wallpapers for Mac: Infinity, Hollow Purple and the blindfold as animated loops, most labeled 4K. Set one on your Mac desktop in one click.",
     keywords: [
       "gojo wallpaper",
       "gojo live wallpaper",
@@ -168,7 +168,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Jujutsu Kaisen Wallpapers for Mac: 4K Live Loops",
     description:
-      "Jujutsu Kaisen live wallpapers for Mac: animated Gojo, Sukuna, Yuji, and Megumi loops, most in 4K. Preview every JJK wallpaper and set it on your Mac desktop.",
+      "Jujutsu Kaisen live wallpapers for Mac: animated Gojo, Sukuna, Yuji, and Megumi loops, most labeled 4K. Preview every JJK wallpaper and set it on your Mac desktop.",
     keywords: [
       "jujutsu kaisen wallpaper",
       "jujutsu kaisen live wallpaper",
@@ -207,7 +207,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Naruto Wallpapers for Mac: 4K Live & Animated",
     description:
-      "Naruto live wallpapers for Mac: animated Itachi, Sasuke, Kakashi, and Akatsuki loops, most in 4K. Preview each Naruto wallpaper and set it on your Mac.",
+      "Naruto live wallpapers for Mac: animated Itachi, Sasuke, Kakashi, and Akatsuki loops, most labeled 4K. Preview each Naruto wallpaper and set it on your Mac.",
     keywords: [
       "naruto wallpaper",
       "naruto live wallpaper",
@@ -245,7 +245,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Goku Wallpapers for Mac: Dragon Ball 4K Live Loops",
     description:
-      "Goku live wallpapers for Mac: animated Dragon Ball loops of Super Saiyan transformations, Ultra Instinct, and Vegeta rivalries, most in 4K. Set one on your Mac.",
+      "Goku live wallpapers for Mac: animated Dragon Ball loops of Super Saiyan transformations, Ultra Instinct, and Vegeta rivalries, most labeled 4K. Set one on your Mac.",
     keywords: [
       "goku wallpaper",
       "goku live wallpaper",
@@ -280,7 +280,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "One Piece Wallpapers for Mac: Luffy 4K Live Loops",
     description:
-      "One Piece live wallpapers for Mac: animated Luffy Gear 5, Zoro, and Straw Hat loops, most in 4K. Preview every One Piece wallpaper and set it on your Mac.",
+      "One Piece live wallpapers for Mac: animated Luffy Gear 5, Zoro, and Straw Hat loops, most labeled 4K. Preview every One Piece wallpaper and set it on your Mac.",
     keywords: [
       "one piece live wallpaper",
       "luffy wallpaper",
@@ -316,7 +316,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Demon Slayer Wallpapers for Mac: 4K Live Loops",
     description:
-      "Demon Slayer live wallpapers for Mac: animated Tanjiro, Nezuko, Rengoku, and Hashira loops, most in 4K. Preview each wallpaper and set it on your Mac desktop.",
+      "Demon Slayer live wallpapers for Mac: animated Tanjiro, Nezuko, Rengoku, and Hashira loops, most labeled 4K. Preview each wallpaper and set it on your Mac desktop.",
     keywords: [
       "demon slayer live wallpaper",
       "demon slayer wallpaper mac",
@@ -352,7 +352,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Spider-Man Wallpapers for Mac: 4K Live & Animated",
     description:
-      "Spider-Man live wallpapers for Mac: animated Miles Morales, Spider-Verse, and web-swinging loops, most in 4K. Preview each one and set it on your Mac desktop.",
+      "Spider-Man live wallpapers for Mac: animated Miles Morales, Spider-Verse, and web-swinging loops, most labeled 4K. Preview each one and set it on your Mac desktop.",
     keywords: [
       "spiderman wallpaper",
       "spider man live wallpaper",
@@ -429,7 +429,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Batman Live Wallpapers for Mac: Dark 4K Loops",
     description:
-      "Batman live wallpapers for Mac: animated Gotham rooftops, Joker scenes, and Dark Knight silhouettes, most in 4K. Preview each loop and set it on your Mac.",
+      "Batman live wallpapers for Mac: animated Gotham rooftops, Joker scenes, and Dark Knight silhouettes, most labeled 4K. Preview each loop and set it on your Mac.",
     keywords: [
       "batman live wallpaper",
       "batman wallpaper mac",
@@ -463,7 +463,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Football Live Wallpapers for Mac: Ronaldo & Messi",
     description:
-      "Football live wallpapers for Mac: Ronaldo, Messi, Mbappé, Neymar, and Real Madrid loops, most in 4K. Preview every soccer wallpaper and set it on your Mac.",
+      "Football live wallpapers for Mac: Ronaldo, Messi, Mbappé, Neymar, and Real Madrid loops, most labeled 4K. Preview every soccer wallpaper and set it on your Mac.",
     keywords: [
       "football live wallpaper",
       "soccer live wallpaper",
@@ -504,7 +504,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Cristiano Ronaldo Live Wallpapers for Mac in 4K",
     description:
-      "Cristiano Ronaldo live wallpapers for Mac: CR7 celebrations, Real Madrid, Portugal, and Al Nassr loops, most in 4K. Set any Ronaldo wallpaper on your Mac.",
+      "Cristiano Ronaldo live wallpapers for Mac: CR7 celebrations, Real Madrid, Portugal, and Al Nassr loops, most labeled 4K. Set any Ronaldo wallpaper on your Mac.",
     keywords: [
       "cristiano ronaldo wallpaper",
       "ronaldo live wallpaper",
@@ -530,7 +530,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "JDM Live Wallpapers for Mac: Supra, GT-R & Drift",
     description:
-      "JDM live wallpapers for Mac: animated Toyota Supra, Nissan GT-R, Skyline, RX-7, and drift loops, most in 4K. Preview every car wallpaper and set it on your Mac.",
+      "JDM live wallpapers for Mac: animated Toyota Supra, Nissan GT-R, Skyline, RX-7, and drift loops, most labeled 4K. Preview every car wallpaper and set it on your Mac.",
     keywords: [
       "jdm wallpaper",
       "jdm live wallpaper",
@@ -574,7 +574,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "BMW Live Wallpapers for Mac: M3, M4 & M5 4K Loops",
     description:
-      "BMW live wallpapers for Mac: animated M3, M4, M5, and E30 loops, most in 4K, from night drives to track days. Preview each BMW wallpaper and set it on your Mac.",
+      "BMW live wallpapers for Mac: animated M3, M4, M5, and E30 loops, most labeled 4K, from night drives to track days. Preview each BMW wallpaper and set it on your Mac.",
     keywords: [
       "bmw wallpaper",
       "bmw live wallpaper",
@@ -609,7 +609,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Porsche Live Wallpapers for Mac: 911 & GT3 in 4K",
     description:
-      "Porsche live wallpapers for Mac: animated 911, GT3 RS, and Taycan loops, most in 4K. Preview every Porsche wallpaper and set it on your Mac.",
+      "Porsche live wallpapers for Mac: animated 911, GT3 RS, and Taycan loops, most labeled 4K. Preview every Porsche wallpaper and set it on your Mac.",
     keywords: [
       "porsche wallpaper",
       "porsche live wallpaper",
@@ -636,7 +636,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Supercar Live Wallpapers for Mac in 4K",
     description:
-      "Supercar live wallpapers for Mac: Lamborghini, McLaren, Ferrari, and Bugatti loops, most in 4K. Preview each exotic car wallpaper and set it on your Mac.",
+      "Supercar live wallpapers for Mac: Lamborghini, McLaren, Ferrari, and Bugatti loops, most labeled 4K. Preview each exotic car wallpaper and set it on your Mac.",
     keywords: [
       "supercar live wallpaper",
       "lamborghini live wallpaper",
@@ -675,7 +675,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "F1 Live Wallpapers for Mac: Formula 1 4K Loops",
     description:
-      "F1 live wallpapers for Mac: Formula 1 loops of Leclerc, Ferrari, McLaren, and night races, most in 4K. Preview each F1 wallpaper and set it on your Mac.",
+      "F1 live wallpapers for Mac: Formula 1 loops of Leclerc, Ferrari, McLaren, and night races, most labeled 4K. Preview each F1 wallpaper and set it on your Mac.",
     keywords: [
       "f1 live wallpaper",
       "formula 1 wallpaper",
@@ -711,7 +711,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Rain Live Wallpapers for Mac: Rainy 4K Loops",
     description:
-      "Rain live wallpapers for Mac: animated rainy windows, wet city streets, and storm loops, most in 4K. Calm, focus-friendly motion for your Mac desktop.",
+      "Rain live wallpapers for Mac: animated rainy windows, wet city streets, and storm loops, most labeled 4K. Calm, focus-friendly motion for your Mac desktop.",
     keywords: [
       "rain live wallpaper",
       "rainy live wallpaper",
@@ -745,7 +745,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "City Live Wallpapers for Mac: Night Skylines in 4K",
     description:
-      "City live wallpapers for Mac: night skylines, Tokyo streets, New York aerials, and urban timelapses, most in 4K. Preview each loop and set it on your Mac.",
+      "City live wallpapers for Mac: night skylines, Tokyo streets, New York aerials, and urban timelapses, most labeled 4K. Preview each loop and set it on your Mac.",
     keywords: [
       "city live wallpaper",
       "city wallpaper mac",
@@ -783,7 +783,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Cyberpunk Wallpapers for Mac: Neon 4K Live Loops",
     description:
-      "Cyberpunk live wallpapers for Mac: neon cities, futuristic streets, and synthwave glow, most in 4K. Preview every cyberpunk wallpaper and set it on your Mac.",
+      "Cyberpunk live wallpapers for Mac: neon cities, futuristic streets, and synthwave glow, most labeled 4K. Preview every cyberpunk wallpaper and set it on your Mac.",
     keywords: [
       "cyberpunk wallpaper",
       "cyberpunk live wallpaper",
@@ -817,7 +817,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Japanese Live Wallpapers for Mac: Torii & Sakura",
     description:
-      "Japanese live wallpapers for Mac: torii gates, shrines, quiet streets and sakura as video loops, most in 4K. Preview each one, then set it with MacWall.",
+      "Japanese live wallpapers for Mac: torii gates, shrines, quiet streets and sakura as video loops, most labeled 4K. Preview each one, then set it with MacWall.",
     keywords: [
       "japanese live wallpaper",
       "torii gate wallpaper",
@@ -854,7 +854,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Samurai Live Wallpapers for Mac: Katana & Ronin",
     description:
-      "Samurai live wallpapers for Mac: lone ronin, katana and cherry blossom scenes as video loops, most in 4K. Preview each one here, then set it with MacWall.",
+      "Samurai live wallpapers for Mac: lone ronin, katana and cherry blossom scenes as video loops, most labeled 4K. Preview each one here, then set it with MacWall.",
     keywords: [
       "samurai live wallpaper",
       "samurai wallpaper mac",
@@ -1028,7 +1028,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Snow Wallpapers for Mac: Live 4K Winter Loops",
     description:
-      "Snow wallpapers for Mac that move: falling snow, winter cabins and snowy mountains, most in 4K. Preview each loop here, then set it on your MacBook or iMac.",
+      "Snow wallpapers for Mac that move: falling snow, winter cabins and snowy mountains, most labeled 4K. Preview each loop here, then set it on your MacBook or iMac.",
     keywords: [
       "snow wallpaper for mac",
       "snow live wallpaper",
@@ -1103,7 +1103,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Galaxy Live Wallpapers for Mac: Nebulas in 4K",
     description:
-      "Galaxy live wallpapers for Mac: nebulae, star fields and the Milky Way as video loops, most in 4K. Preview each one here, then set it with MacWall.",
+      "Galaxy live wallpapers for Mac: nebulae, star fields and the Milky Way as video loops, most labeled 4K. Preview each one here, then set it with MacWall.",
     keywords: [
       "galaxy wallpaper",
       "galaxy live wallpaper",
@@ -1139,7 +1139,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Black Hole Live Wallpaper 4K: Gargantua for Mac",
     description:
-      "Black hole live wallpapers for Mac, most in 4K: glowing accretion disks and Gargantua-style loops. Preview each one here, then set it on your desktop.",
+      "Black hole live wallpapers for Mac, most labeled 4K: glowing accretion disks and Gargantua-style loops. Preview each one here, then set it on your desktop.",
     keywords: [
       "black hole live wallpaper",
       "black hole wallpaper mac",
@@ -1215,7 +1215,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Dark Fantasy Live Wallpapers for Mac: 4K Loops",
     description:
-      "Dark fantasy live wallpapers for Mac: knights, dragons, gothic crowns and ruined temples as video loops, most in 4K. Preview each one, then set it.",
+      "Dark fantasy live wallpapers for Mac: knights, dragons, gothic crowns and ruined temples as video loops, most labeled 4K. Preview each one, then set it.",
     keywords: [
       "dark fantasy live wallpaper",
       "fantasy live wallpaper",
@@ -1255,7 +1255,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Miles Morales Live Wallpapers for Mac in 4K",
     description:
-      "Miles Morales live wallpapers for Mac: animated Spider-Verse loops of Miles swinging, glitching, and posing in the rain, most in 4K. Set one on your Mac.",
+      "Miles Morales live wallpapers for Mac: animated Spider-Verse loops of Miles swinging, glitching, and posing in the rain, most labeled 4K. Set one on your Mac.",
     keywords: [
       "miles morales wallpaper",
       "miles morales live wallpaper",
@@ -1282,7 +1282,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Sukuna Live Wallpapers for Mac: Jujutsu Kaisen",
     description:
-      "Ryomen Sukuna live wallpapers for Mac: animated Malevolent Shrine, Fuga flames, and Gojo vs Sukuna domain clashes, most in 4K. Set one on your Mac desktop.",
+      "Ryomen Sukuna live wallpapers for Mac: animated Malevolent Shrine, Fuga flames, and Gojo vs Sukuna domain clashes, most labeled 4K. Set one on your Mac desktop.",
     keywords: [
       "sukuna wallpaper",
       "sukuna live wallpaper",
@@ -1309,7 +1309,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Itachi Wallpapers for Mac: 4K Live Sharingan Loops",
     description:
-      "Itachi Uchiha live wallpapers for Mac: animated Sharingan, red moon, and crimson forest loops, most in 4K. Preview each Itachi wallpaper and set it on your Mac.",
+      "Itachi Uchiha live wallpapers for Mac: animated Sharingan, red moon, and crimson forest loops, most labeled 4K. Preview each Itachi wallpaper and set it on your Mac.",
     keywords: [
       "itachi wallpaper",
       "itachi live wallpaper",
@@ -1336,7 +1336,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Anime Girl Wallpapers for Mac: 4K Live & Aesthetic",
     description:
-      "Anime girl live wallpapers for Mac: aesthetic animated loops of anime girls in rain, neon cities, and quiet rooms, most in 4K. Set one on your Mac desktop.",
+      "Anime girl live wallpapers for Mac: aesthetic animated loops of anime girls in rain, neon cities, and quiet rooms, most labeled 4K. Set one on your Mac desktop.",
     keywords: [
       "anime girl wallpaper",
       "anime girl live wallpaper",
@@ -1397,7 +1397,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Ferrari Live Wallpapers for Mac: F1 & Road Cars",
     description:
-      "Ferrari live wallpapers for Mac: animated F40, 812 Superfast, 458, and Scuderia Ferrari F1 loops, most in 4K. Preview each one and set it on your Mac desktop.",
+      "Ferrari live wallpapers for Mac: animated F40, 812 Superfast, 458, and Scuderia Ferrari F1 loops, most labeled 4K. Preview each one and set it on your Mac desktop.",
     keywords: [
       "ferrari wallpaper",
       "ferrari live wallpaper",
@@ -1424,7 +1424,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "McLaren Live Wallpapers for Mac: P1 & 720S in 4K",
     description:
-      "McLaren live wallpapers for Mac: animated P1, 720S, and McLaren F1 loops, most in 4K, from sunset drives to foggy garages. Set any one on your Mac desktop.",
+      "McLaren live wallpapers for Mac: animated P1, 720S, and McLaren F1 loops, most labeled 4K, from sunset drives to foggy garages. Set any one on your Mac desktop.",
     keywords: [
       "mclaren wallpaper",
       "mclaren p1 wallpaper",
@@ -1478,7 +1478,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Moon Live Wallpapers for Mac: Moonlit 4K Loops",
     description:
-      "Moon live wallpapers for Mac: full moons, blood moons, moonlit water and the lunar surface as video loops, most in 4K. Preview each one, then set it.",
+      "Moon live wallpapers for Mac: full moons, blood moons, moonlit water and the lunar surface as video loops, most labeled 4K. Preview each one, then set it.",
     keywords: [
       "moon wallpaper",
       "moon live wallpaper",
@@ -1566,7 +1566,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Purple Wallpapers for Mac: 4K Live & Aesthetic",
     description:
-      "Purple live wallpapers for Mac: aesthetic violet nebulae, neon portraits, and purple night skies, most in 4K. Animated purple backgrounds for your Mac desktop.",
+      "Purple live wallpapers for Mac: aesthetic violet nebulae, neon portraits, and purple night skies, most labeled 4K. Animated purple backgrounds for your Mac desktop.",
     keywords: [
       "purple wallpaper",
       "purple aesthetic wallpaper",
@@ -1594,7 +1594,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Red Wallpapers for Mac: 4K Live & Dark Red Loops",
     description:
-      "Red live wallpapers for Mac: crimson skies, red moons, Sharingan eyes, and red neon, most in 4K. Dark, dramatic animated red backgrounds for your Mac desktop.",
+      "Red live wallpapers for Mac: crimson skies, red moons, Sharingan eyes, and red neon, most labeled 4K. Dark, dramatic animated red backgrounds for your Mac desktop.",
     keywords: [
       "red wallpaper",
       "dark red wallpaper",
@@ -1624,7 +1624,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     title: "Black and Monochrome Live Wallpapers for Mac",
     headline: "Black and monochrome live wallpapers for Mac",
     description:
-      "Black and monochrome live wallpapers for Mac: black holes, dark silk and liquid, and near-black scenes as video loops, most in 4K. Preview, then set one.",
+      "Black and monochrome live wallpapers for Mac: black holes, dark silk and liquid, and near-black scenes as video loops, most labeled 4K. Preview, then set one.",
     keywords: [
       "black wallpaper",
       "black aesthetic wallpaper",
@@ -1652,7 +1652,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Blue MacBook Wallpapers: Live 4K Loops",
     description:
-      "Blue wallpapers for Mac that move: ocean water, night skylines, code rain and deep space as video loops, most in 4K. Preview each one, then set it.",
+      "Blue wallpapers for Mac that move: ocean water, night skylines, code rain and deep space as video loops, most labeled 4K. Preview each one, then set it.",
     keywords: [
       "blue wallpaper",
       "blue aesthetic wallpaper",
@@ -1681,7 +1681,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Pink MacBook Wallpaper: Live 4K Loops",
     description:
-      "Pink MacBook wallpapers that move: cherry blossom trees, a lotus flower and sunset skies as video loops, most in 4K. Preview each one, then set it.",
+      "Pink MacBook wallpapers that move: cherry blossom trees, a lotus flower and sunset skies as video loops, most labeled 4K. Preview each one, then set it.",
     keywords: [
       "pink macbook wallpaper",
       "pink mac wallpaper",
@@ -1711,7 +1711,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     title: "Christmas MacBook Wallpaper: Live 4K Winter Loops",
     headline: "Christmas and winter live wallpapers for Mac",
     description:
-      "Christmas wallpapers for MacBook and Mac that move: lit trees, candlelight and snowy forests as video loops, most in 4K. Preview each one, then set it.",
+      "Christmas wallpapers for MacBook and Mac that move: lit trees, candlelight and snowy forests as video loops, most labeled 4K. Preview each one, then set it.",
     keywords: [
       "christmas macbook wallpaper",
       "christmas live wallpaper",
@@ -1799,7 +1799,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Neon Live Wallpapers for Mac: Glowing 4K Loops",
     description:
-      "Neon live wallpapers for Mac: glowing city skylines, lit-up garages and cars under neon light, as animated loops, most in 4K, for a dark, high-contrast desktop.",
+      "Neon live wallpapers for Mac: glowing city skylines, lit-up garages and cars under neon light, as animated loops, most labeled 4K, for a dark, high-contrast desktop.",
     keywords: [
       "neon wallpaper",
       "neon live wallpaper",
@@ -1861,7 +1861,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Cherry Blossom Live Wallpapers for Mac: Sakura 4K",
     description:
-      "Cherry blossom live wallpapers for Mac: sakura trees, petals and spring courtyards as video loops, most in 4K. Preview each one, then set it on your Mac.",
+      "Cherry blossom live wallpapers for Mac: sakura trees, petals and spring courtyards as video loops, most labeled 4K. Preview each one, then set it on your Mac.",
     keywords: [
       "cherry blossom wallpaper",
       "cherry blossom live wallpaper",
@@ -1920,7 +1920,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Orange Live Wallpapers for Mac (4K)",
     description:
-      "Orange live wallpapers for Mac: sunset skies, autumn forests and warm-lit streets, picked by measured colour, as animated loops, most in 4K, for your desktop.",
+      "Orange live wallpapers for Mac: sunset skies, autumn forests and warm-lit streets, picked by measured colour, as animated loops, most labeled 4K, for your desktop.",
     keywords: [
       "orange wallpaper",
       "orange aesthetic wallpaper",
@@ -1948,7 +1948,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     rightsCleared: false,
     title: "Teal Live Wallpapers for Mac (4K)",
     description:
-      "Teal live wallpapers for Mac: ocean waves, moonlit water and blue-green city lights, picked by measured colour, as animated loops, most in 4K, for your desktop.",
+      "Teal live wallpapers for Mac: ocean waves, moonlit water and blue-green city lights, picked by measured colour, as animated loops, most labeled 4K, for your desktop.",
     keywords: [
       "teal wallpaper",
       "teal aesthetic wallpaper",
@@ -1977,7 +1977,7 @@ export const wallpaperCollections: WallpaperCollection[] = [
     title: "White Live Wallpapers for Mac: Light 4K Loops",
     headline: "White and light live wallpapers for Mac",
     description:
-      "White and light live wallpapers for Mac: pale skies, torii gates at dawn and bright scenes, picked by measured colour, as loops, most in 4K, for your desktop.",
+      "White and light live wallpapers for Mac: pale skies, torii gates at dawn and bright scenes, picked by measured colour, as loops, most labeled 4K, for your desktop.",
     keywords: [
       "white wallpaper",
       "white aesthetic wallpaper",

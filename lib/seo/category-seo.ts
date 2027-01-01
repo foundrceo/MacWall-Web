@@ -65,14 +65,14 @@ export const categorySeo = {
     title: "Anime Wallpapers for MacBook: 4K Live Loops",
     headline: "Anime live wallpapers for Mac",
     description:
-      "Anime live wallpapers for Mac and MacBook: Jujutsu Kaisen, Naruto, One Piece, Demon Slayer and lofi scenes, most in 4K. Preview free, set in MacWall.",
+      "Anime live wallpapers for Mac and MacBook: Jujutsu Kaisen, Naruto, One Piece, Demon Slayer and lofi scenes, most labeled 4K. Preview free, set in MacWall.",
     keywords: [
       "anime wallpaper macbook",
       "anime live wallpaper mac",
       "anime wallpaper mac",
       "animated anime wallpaper mac",
     ],
-    intro: `**Anime live wallpapers for Mac and MacBook, most in 4K.** Jujutsu Kaisen, Naruto, One Piece, Demon Slayer and lofi scenes, the largest category in MacWall.`,
+    intro: `**Anime live wallpapers for Mac and MacBook, most labeled 4K.** Jujutsu Kaisen, Naruto, One Piece, Demon Slayer and lofi scenes, the largest category in MacWall.`,
     faq: [
       {
         question: "Do anime live wallpapers work on a MacBook?",
@@ -149,14 +149,14 @@ export const categorySeo = {
     title: "Car Live Wallpapers for Mac",
     headline: "Car live wallpapers for Mac",
     description:
-      "Car live wallpapers for Mac, most in 4K: JDM night drives, F1 cockpits, Porsche, BMW and supercar loops. Preview them free here, then set them in MacWall.",
+      "Car live wallpapers for Mac, most labeled 4K: JDM night drives, F1 cockpits, Porsche, BMW and supercar loops. Preview them free here, then set them in MacWall.",
     keywords: [
       "car live wallpaper",
       "car live wallpaper mac",
       "car wallpaper mac",
       "car wallpaper 4k mac",
     ],
-    intro: `**Car live wallpapers for Mac, most in 4K.** JDM night drives, F1 cockpits, Porsche, BMW, Ferrari and Lamborghini, ready to set in MacWall.`,
+    intro: `**Car live wallpapers for Mac, most labeled 4K.** JDM night drives, F1 cockpits, Porsche, BMW, Ferrari and Lamborghini, ready to set in MacWall.`,
     faq: [
       {
         question: "Can I put a different car on each display?",
@@ -188,14 +188,14 @@ export const categorySeo = {
     title: "Minecraft and Gaming Live Wallpapers for Mac",
     headline: "Gaming live wallpapers for Mac",
     description:
-      "Gaming live wallpapers for Mac: Minecraft lakes, pixel art rooms, Pokémon, Genshin Impact, Red Dead and Halo loops, most in 4K. Set them with MacWall.",
+      "Gaming live wallpapers for Mac: Minecraft lakes, pixel art rooms, Pokémon, Genshin Impact, Red Dead and Halo loops, most labeled 4K. Set them with MacWall.",
     keywords: [
       "gaming live wallpaper mac",
       "gaming wallpaper mac",
       "minecraft live wallpaper mac",
       "pixel art live wallpaper mac",
     ],
-    intro: `**Gaming live wallpapers for Mac, most in 4K.** Minecraft, Pokémon, Genshin Impact, Red Dead and pixel art, ready to set in MacWall.`,
+    intro: `**Gaming live wallpapers for Mac, most labeled 4K.** Minecraft, Pokémon, Genshin Impact, Red Dead and pixel art, ready to set in MacWall.`,
     faq: [
       {
         question: "Does a live wallpaper slow down games on a Mac?",
@@ -219,14 +219,14 @@ export const categorySeo = {
     title: "Space Live Wallpapers for Mac: Planets and Earth",
     headline: "Space live wallpapers for Mac",
     description:
-      "Space live wallpapers for Mac: galaxies, nebulae, planets, moons and astronauts, most in 4K. Preview each one here, then set it with MacWall.",
+      "Space live wallpapers for Mac: galaxies, nebulae, planets, moons and astronauts, most labeled 4K. Preview each one here, then set it with MacWall.",
     keywords: [
       "space live wallpaper mac",
       "space wallpaper 4k mac",
       "galaxy live wallpaper mac",
       "earth live wallpaper mac",
     ],
-    intro: `**Space live wallpapers for Mac, most in 4K.** Galaxies, nebulae, planets, the Moon and Earth from orbit. Most scenes are dark, so they suit macOS dark mode.`,
+    intro: `**Space live wallpapers for Mac, most labeled 4K.** Galaxies, nebulae, planets, the Moon and Earth from orbit. Most scenes are dark, so they suit macOS dark mode.`,
     faq: [
       {
         question: "Are there live wallpapers of Earth from space?",
@@ -250,14 +250,14 @@ export const categorySeo = {
     title: "Superhero Live Wallpapers for Mac",
     headline: "Superhero live wallpapers for Mac",
     description:
-      "Superhero live wallpapers for Mac: Spider-Man, Miles Morales, Batman, Iron Man and other Marvel and DC loops, most in 4K. Set them with MacWall.",
+      "Superhero live wallpapers for Mac: Spider-Man, Miles Morales, Batman, Iron Man and other Marvel and DC loops, most labeled 4K. Set them with MacWall.",
     keywords: [
       "superhero live wallpaper mac",
       "superhero wallpaper mac",
       "spider-man live wallpaper mac",
       "marvel live wallpaper mac",
     ],
-    intro: `**Superhero live wallpapers for Mac, most in 4K.** Spider-Man, Miles Morales, Batman, Iron Man and more Marvel and DC, ready to set in MacWall.`,
+    intro: `**Superhero live wallpapers for Mac, most labeled 4K.** Spider-Man, Miles Morales, Batman, Iron Man and more Marvel and DC, ready to set in MacWall.`,
     faq: [
       {
         question: "Are these official Marvel or DC wallpapers?",
@@ -320,14 +320,14 @@ export const categorySeo = {
     title: "Abstract Live Wallpapers for Mac in 4K",
     headline: "Abstract live wallpapers for Mac",
     description:
-      "Abstract live wallpapers for Mac: liquid, silk, marble, gradients and wave forms as video loops, most in 4K. Preview each one, then set it with MacWall.",
+      "Abstract live wallpapers for Mac: liquid, silk, marble, gradients and wave forms as video loops, most labeled 4K. Preview each one, then set it with MacWall.",
     keywords: [
       "abstract live wallpaper mac",
       "abstract wallpaper mac",
       "minimal live wallpaper mac",
       "liquid live wallpaper mac",
     ],
-    intro: `**Abstract live wallpapers for Mac, most in 4K.** Liquid, silk, marble, gradients and layered paper waves, plus contour lines, dot fields and falling code.`,
+    intro: `**Abstract live wallpapers for Mac, most labeled 4K.** Liquid, silk, marble, gradients and layered paper waves, plus contour lines, dot fields and falling code.`,
     faq: [
       {
         question: "Can I make my own abstract live wallpaper?",
@@ -351,14 +351,14 @@ export const categorySeo = {
     title: "More Live Wallpapers for Mac: Lofi, Cats and Code",
     headline: "More live wallpapers for Mac",
     description:
-      "More live wallpapers for Mac: cozy lofi rooms, cats in the rain, scrolling code, sports and fantasy loops, most in 4K, outside the main categories.",
+      "More live wallpapers for Mac: cozy lofi rooms, cats in the rain, scrolling code, sports and fantasy loops, most labeled 4K, outside the main categories.",
     keywords: [
       "lofi live wallpaper mac",
       "cat live wallpaper mac",
       "aesthetic live wallpaper mac",
       "coding live wallpaper mac",
     ],
-    intro: `**More live wallpapers for Mac, most in 4K.** Cozy lofi rooms, cats, code screens, sports and dark fantasy, everything outside the eight themes.`,
+    intro: `**More live wallpapers for Mac, most labeled 4K.** Cozy lofi rooms, cats, code screens, sports and dark fantasy, everything outside the eight themes.`,
     faq: [
       {
         question: "Why is this category called Others in the app?",
@@ -410,7 +410,7 @@ export function categoryHubIntro(name: string, total?: number): string {
   void total
   return (
     entry?.intro ??
-    `**${name} live wallpapers for Mac, most in 4K.** Looping video from MacWall's catalog of ${CATALOG} live wallpapers.`
+    `**${name} live wallpapers for Mac, most labeled 4K.** Looping video from MacWall's catalog of ${CATALOG} live wallpaper entries.`
   )
 }
 
@@ -459,10 +459,10 @@ export type GalleryIndexSeo = {
 
 /** /wallpapers: the browse page for the whole gallery, aimed at "mac wallpapers". */
 export const galleryIndexSeo: GalleryIndexSeo = {
-  title: `Mac Wallpapers: Browse ${CATALOG} Live Video Loops`,
+  title: `Mac Wallpapers: Catalog of ${CATALOG} Live Wallpaper Entries`,
   headline: "4K live wallpapers for Mac",
   description:
-    "Browse Mac wallpapers that move: anime, cars, nature, space and more, most in 4K. Preview each video loop here, then set it on your Mac with MacWall.",
+    "Browse Mac wallpapers that move: anime, cars, nature, space and more, most labeled 4K. Preview each video loop here, then set it on your Mac with MacWall.",
   keywords: [
     "mac wallpapers",
     "live wallpapers for mac",
@@ -471,7 +471,7 @@ export const galleryIndexSeo: GalleryIndexSeo = {
   ],
   // Short and keyword-first (owner, 2026-12-09): the long how-it-works
   // paragraph moved out; the FAQ below still answers it.
-  intro: `**${CATALOG} live wallpapers for Mac and MacBook, most in 4K.** Anime, nature, cars, gaming, space and more, ready to set in MacWall.`,
+  intro: `**Catalog of ${CATALOG} live wallpaper entries for Mac and MacBook, most labeled 4K.** Anime, nature, cars, gaming, space and more, ready to set in MacWall.`,
   faq: [
     {
       question: "Are these live wallpapers free?",

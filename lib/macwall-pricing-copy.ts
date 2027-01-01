@@ -86,7 +86,7 @@ export const macwallPricingCopy = {
    */
   pro: {
     features: [
-      `${macwallCatalog.liveCountLabel} live wallpapers, most in 4K`,
+      `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K`,
       `Live Lock Screen & Screen Saver (${systemPlayback.minimumMacOS}+)`,
       `Depth Effect clock on the Lock Screen (${systemPlayback.minimumMacOS}+, ${systemPlayback.setting} playback)`,
       "Import your own videos and pictures, up to 10 at once",

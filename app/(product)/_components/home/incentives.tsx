@@ -85,7 +85,7 @@ const INCENTIVES: readonly Incentive[] = [
         <p>
           Every Mac gets one free {macwallTrial.days}-day trial. It covers{" "}
           <Strong>{macwallTrial.includesLabel}</Strong>, so you can set any of
-          the {macwallCatalog.liveCountLabel} live wallpapers and live with it
+          the catalog of {macwallCatalog.liveCountLabel} live wallpaper entries and live with it
           for three days.
         </p>
         <p>

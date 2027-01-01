@@ -93,7 +93,8 @@ function Split() {
           <span className="text-ink-faint">Built for Mac.</span>
         </p>
         <p className="mt-7 text-[22px] leading-[1.36] tracking-[0.004em] text-ink-soft">
-          {macwallCatalog.liveCountLabel} wallpapers for your desktop,
+          Catalog of {macwallCatalog.liveCountLabel} live wallpaper entries for
+          your desktop,
           <br />
           Lock Screen and screen saver.
         </p>
@@ -139,8 +140,8 @@ function Poster() {
 
       <div className="absolute inset-x-[56px] bottom-[40px] flex items-end justify-between text-[20px] tracking-[0.004em] text-night-ink/85 [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
         <span>
-          {macwallCatalog.liveCountLabel} live wallpapers · Desktop and Lock
-          Screen
+          Catalog of {macwallCatalog.liveCountLabel} live wallpaper entries ·
+          Desktop and Lock Screen
         </span>
         <span className="font-semibold text-night-ink">macwall.app</span>
       </div>

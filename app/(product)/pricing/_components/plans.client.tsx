@@ -54,7 +54,7 @@ const PACKS = [MIN_MACS, 5, 10] as const
 /** With the slides beside it, everything in MacWall by name. */
 const INCLUDED = [
   "One payment, every future update",
-  `All ${macwallCatalog.liveCountLabel} wallpapers, most in 4K`,
+  `The full catalog: ${macwallCatalog.liveCountLabel} entries, most labeled 4K`,
   "Synced lyrics, music scenes and Notch Hub",
   "Lyrics Editor, Listening Journal and Bend",
   `Full refund for ${macwall.refundWindowDays} days, no reason needed`,

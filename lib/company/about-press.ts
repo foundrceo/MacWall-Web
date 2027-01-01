@@ -46,7 +46,7 @@ const appPlayback = macwallPlaybackModes.app
 
 /** One-paragraph description for articles, listings and directories. */
 export function macwallBoilerplate(now: number = Date.now()): string {
-  return `${macwall.name} is a native macOS app that plays live video wallpapers on the desktop, and on the Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later. It has a curated catalog of ${macwallCatalog.liveCountLabel} loops, most in 4K, plays your own videos, and decodes video in hardware. It also includes synced lyrics for the music you play and the Notch Hub. ${macwall.name} runs on ${macwallSupportedMacOS.label}. Every Mac gets a free 3-day trial; Pro is a one-time ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, and one license can cover up to ${MAX_LICENSE_MACS} Macs, with no subscription. ${macwall.name} is made by ${macwall.legalCompanyName} and available at macwall.app.`
+  return `${macwall.name} is a native macOS app that plays live video wallpapers on the desktop, and on the Lock Screen and screen saver on ${macwallLockScreenMacOSVersion} or later. It has a curated catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K, plays your own videos, and decodes video in hardware. It also includes synced lyrics for the music you play and the Notch Hub. ${macwall.name} runs on ${macwallSupportedMacOS.label}. Every Mac gets a free 3-day trial; Pro is a one-time ${proPriceText("default", now)} for ${MACS_PER_KEY} Macs, and one license can cover up to ${MAX_LICENSE_MACS} Macs, with no subscription. ${macwall.name} is made by ${macwall.legalCompanyName} and available at macwall.app.`
 }
 
 export const ABOUT_TITLE = "About MacWall: Who Makes the Live Wallpaper App"
@@ -75,7 +75,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
       },
       {
         type: "p",
-        text: `It plays a catalog of ${macwallCatalog.liveCountLabel} loops in ${macwall.categories.length} categories, browsable in the app and in the [gallery](/wallpapers), and your own ${macwallImportFormatsLabel} files, which stay on your Mac. ${macwallTrial.imports} Pro users can also [upload a wallpaper](/upload) to the community catalog with a rights declaration; a person on the team reviews each one before it appears in Explore. Around the loop: one wallpaper on every display or a different one per display, Shuffle and Playlists, music scenes and synced lyrics for Apple Music and Spotify, the Notch Hub, Bend on Apple silicon MacBooks, and menu bar controls with shortcuts that work in every app. It plays video loops only, not interactive scenes or web pages.`,
+        text: `It has a catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries in ${macwall.categories.length} categories, browsable in the app and in the [gallery](/wallpapers), and your own ${macwallImportFormatsLabel} files, which stay on your Mac. ${macwallTrial.imports} Pro users can also [upload a wallpaper](/upload) to the community catalog with a rights declaration; a person on the team reviews each one before it appears in Explore. Around the loop: one wallpaper on every display or a different one per display, Shuffle and Playlists, music scenes and synced lyrics for Apple Music and Spotify, the Notch Hub, Bend on Apple silicon MacBooks, and menu bar controls with shortcuts that work in every app. It plays video loops only, not interactive scenes or web pages.`,
       },
       {
         type: "p",
@@ -119,7 +119,7 @@ export function getAboutPage(now: number = Date.now()): SeoContentPage {
           ["Subscription", "None"],
           [
             "Catalog",
-            `${macwallCatalog.liveCountLabel} live wallpapers, most in 4K`,
+            `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K`,
           ],
           [
             "Categories",

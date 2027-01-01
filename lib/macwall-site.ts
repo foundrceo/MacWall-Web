@@ -297,13 +297,18 @@ export const macwallPermissions = {
 
 /**
  * Catalog count used by every page, meta description, FAQ and llms.txt line.
- * A fixed label, not computed from the live catalog. The founder set it to
- * "1,500+" on 2026-12-31 (API total 1,457, 1,280 wallpaper pages in the
- * sitemap). The seo-check catalog-claim check fails while the API total or the
- * sitemap's wallpaper pages are below it.
+ * A fixed label, not computed from the live catalog: catalog entries, rounded
+ * down to the hundred, never up (1,461 on 2027-01-01; a video file answered
+ * for 1,450). Write "entries" after it: it isn't a count of distinct videos,
+ * or of videos checked to play. 178 entries are kept out of search on purpose,
+ * so the sitemap has fewer. The seo-check catalog-claim check fails while the
+ * API total is below it; sitemap-coverage accounts for the difference.
+ *
+ * "Labeled 4K" is the size recorded when a file was uploaded. Nothing checks
+ * the stored file again, so don't write that the files are 4K.
  */
 export const macwallCatalog = {
-  liveCountLabel: "1,500+",
+  liveCountLabel: "1,400+",
   stillCount: 22,
 } as const
 
@@ -407,7 +412,7 @@ export const macwall = {
     suffix: "permanent",
     socialProofDownloads: macwallSocialProof.downloadsLabel,
     features: [
-      `Complete cloud catalog (${macwallCatalog.liveCountLabel} live wallpapers)`,
+      `Complete cloud catalog (${macwallCatalog.liveCountLabel} live wallpaper entries)`,
       `Live Lock Screen & Screen Saver (${macwallLockScreenMacOSVersion}+)`,
       "Unlimited favorites, Shuffle and Playlists",
       "Free updates",
@@ -427,7 +432,7 @@ export const macwall = {
    * free after the trial, so no copy may say lyrics or the Notch Hub are.
    */
   proIncludedFeatures: [
-    `The full catalog of ${macwallCatalog.liveCountLabel} live wallpapers`,
+    `The full catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries`,
     `Live Lock Screen and Screen Saver on ${macwallLockScreenMacOSVersion} or later`,
     `Import your own ${macwallImportFormatsLabel} videos`,
     "Share your wallpapers with the community",

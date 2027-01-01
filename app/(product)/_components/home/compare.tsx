@@ -79,8 +79,8 @@ const SPEC_ORDER: readonly SpecId[] = [
 const paidSpecs = (macs: Spec): Record<SpecId, Spec> => ({
   macs,
   catalog: {
-    title: `${macwallCatalog.liveCountLabel} live wallpapers`,
-    detail: "most in 4K",
+    title: `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries`,
+    detail: "most labeled 4K",
   },
   lock: {
     title: "Live Lock Screen",
@@ -116,7 +116,7 @@ const PLANS: readonly Plan[] = [
     specs: {
       macs: { title: "Every Mac", detail: "gets one free trial" },
       catalog: {
-        title: `${macwallCatalog.liveCountLabel} live wallpapers`,
+        title: `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries`,
         detail: `for ${macwallTrial.days} days`,
       },
       lock: {

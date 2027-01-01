@@ -88,7 +88,7 @@ export function getAboutData(now: number = Date.now()) {
     stats: [
       {
         value: macwallCatalog.liveCountLabel,
-        caption: "live wallpapers, most in 4K",
+        caption: "catalog entries, most labeled 4K",
       },
       {
         value: String(macwall.categories.length),

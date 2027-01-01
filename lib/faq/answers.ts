@@ -147,7 +147,7 @@ function buildFaqAnswers(now: number): FaqAnswer[] {
         { type: "h2", text: "What the free trial covers" },
         {
           type: "p",
-          text: `${macwallTrial.summary} The catalog has ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K.`,
+          text: `${macwallTrial.summary} The catalog has ${macwallCatalog.liveCountLabel} live wallpaper entries, most labeled 4K.`,
         },
         {
           type: "p",

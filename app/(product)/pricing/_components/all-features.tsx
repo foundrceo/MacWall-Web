@@ -132,8 +132,8 @@ const FEATURES: readonly Feature[] = [
   // Wallpapers
   {
     icon: WallpaperIcon,
-    name: `${macwallCatalog.liveCountLabel} Live Wallpapers`,
-    note: "Most in 4K",
+    name: `Catalog of ${macwallCatalog.liveCountLabel} Live Wallpaper Entries`,
+    note: "Most labeled 4K",
     accent: "blue",
   },
   { icon: Moon02Icon, name: "Live Screen Saver", note: `${system}+` },

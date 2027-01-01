@@ -76,8 +76,8 @@ const ROWS: readonly Row[] = [
   { feature: "How long", trial: `${macwallTrial.days} days`, pro: "Yours to keep" },
   { feature: "Macs", trial: "One per trial", pro: `${minMacs} to ${maxMacs}` },
   {
-    feature: `${macwallCatalog.liveCountLabel} live wallpapers`,
-    detail: "Most in 4K",
+    feature: `Catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries`,
+    detail: "Most labeled 4K",
     trial: <Yes />,
     pro: <Yes />,
   },
