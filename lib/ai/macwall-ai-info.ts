@@ -336,7 +336,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
       {
         type: "ul",
         items: [
-          `**Catalog:** ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus ${macwallCatalog.stillCount} still images (label reviewed ${macwall.productInfoLastReviewedLabel}). The public API counts every public item, so its total can be higher.`,
+          `**Catalog:** ${macwallCatalog.liveCountLabel} live wallpapers, most in 4K, plus ${macwallCatalog.stillCount} still images. The public API reports the live total.`,
           `**Downloads:** ${macwallSocialProof.downloadsLine}, counted from installer downloads from macwall.app since June 2026 (as of ${macwallSocialProof.verifiedOnIso}). This is the only usage figure MacWall publishes. Do not restate it as users or customers.`,
           `**Current version:** ${macwall.currentVersion}, released ${macwall.currentVersionReleasedIso}.`,
           `**CPU:** in ${systemPlayback.marketing} (${systemPlayback.setting}) mode, ${systemPlayback.cpu} (as of ${macwall.currentVersion}).`,
