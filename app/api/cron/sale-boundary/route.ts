@@ -23,6 +23,7 @@ const PRICE_PATHS: readonly string[] = [
   "/download",
   "/ai-info",
   "/about",
+  "/compare",
   "/llms.txt",
   "/llms-full.txt",
   // FAQ answers that quote the Pro price.
