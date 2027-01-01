@@ -111,9 +111,21 @@ export function trackMetaAddToCart(): void {
   trackWhenReady("AddToCart", macwallMetaPurchaseParams(), eventId)
 }
 
-export function trackMetaInitiateCheckout(): void {
+/** `value` in US dollars; null sends no price rather than a wrong one. */
+export function trackMetaInitiateCheckout(value: number | null): void {
   const eventId = createEventId()
-  trackWhenReady("InitiateCheckout", macwallMetaPurchaseParams(), eventId)
+  if (value !== null) {
+    const params = macwallMetaPurchaseParams({ value })
+    trackWhenReady("InitiateCheckout", params, eventId)
+    return
+  }
+  const { content_ids, content_type, content_name } =
+    macwallMetaPurchaseParams()
+  trackWhenReady(
+    "InitiateCheckout",
+    { content_ids, content_type, content_name },
+    eventId
+  )
 }
 
 /** Id for a Send to my Mac Lead, shared with `/api/send-to-mac`'s server copy. */

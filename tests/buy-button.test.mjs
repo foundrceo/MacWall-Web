@@ -54,6 +54,8 @@ function buyButton({ href = HREF, eventName = "pricing_click" } = {}) {
           trackSiteOutcome: (name) => events.push(name),
           withAnalyticsSessionHref: (value) => value,
         },
+        "@/components/pricing/pricing-context.client": inert,
+        "@/lib/analytics/checkout-value": inert,
         "@/lib/analytics/marketing-attribution": {
           withMarketingAttribution: (value) => value,
         },

@@ -17,6 +17,8 @@ import type {
   SiteAnalyticsEventName,
   SiteAnalyticsMetadata,
 } from "@/lib/analytics/events"
+import { useMarketingPricing } from "@/components/pricing/pricing-context.client"
+import { checkoutValueUsd } from "@/lib/analytics/checkout-value"
 import { withMarketingAttribution } from "@/lib/analytics/marketing-attribution"
 import { announceDownloadStarted } from "@/lib/install-guide-event"
 import { trackMetaInitiateCheckout } from "@/lib/analytics/meta-client"
@@ -60,6 +62,7 @@ export function TrackedLink({
   ariaLabel,
   onClick,
 }: TrackedLinkProps) {
+  const pricing = useMarketingPricing()
   const isDownloadClick = eventName === "download_click"
   const isCheckoutClick = isCheckoutApiHref(href)
   const checkoutParams = isCheckoutClick ? parseCheckoutHrefParams(href) : null
@@ -85,7 +88,7 @@ export function TrackedLink({
     ) {
       markCheckoutStartedInSession()
       trackSiteEventClient("checkout_started", metadata)
-      trackMetaInitiateCheckout()
+      trackMetaInitiateCheckout(checkoutValueUsd(checkoutParams, pricing))
       trackOpenAiCheckoutStarted()
       void trackTikTokInitiateCheckoutWithIdentify()
     }
