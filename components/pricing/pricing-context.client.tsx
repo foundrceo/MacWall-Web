@@ -14,12 +14,14 @@ import { getVisitorCountry } from "@/lib/geo/country-client"
 import { pricingRegionForCountry } from "@/lib/pricing/ppp-regions"
 import {
   activeSiteSale,
+  checkoutSaleTimeZone,
   saleEndMs,
   saleInPhase,
   salePhaseStartMs,
 } from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
+  pricingWithSale,
   type MarketingPricing,
 } from "@/lib/pricing/marketing-pricing"
 
@@ -54,7 +56,12 @@ let inflightFetch: Promise<MarketingPricing | null> | null = null
  * 24h TTL at the wrong price.
  */
 function expectedSaleId(country: string): string | null {
-  return activeSiteSale(pricingRegionForCountry(country))?.id ?? null
+  const sale = activeSiteSale(
+    pricingRegionForCountry(country),
+    Date.now(),
+    checkoutSaleTimeZone({ country })
+  )
+  return sale?.id ?? null
 }
 
 function isFresh(entry: CachedPricing | null, ttlMs: number): boolean {
@@ -190,6 +197,20 @@ export function MarketingPricingProvider({
   }, [initialPricing])
 
 
+  // `/api/pricing` ends a sale without knowing this clock, and checkout goes by
+  // this clock. Where the sale is still on here (Hawaii, or a Mac in India set
+  // to US time), keep showing the price checkout still gives.
+  const [kept, setKept] = useState<MarketingPricing | null>(null)
+  useIsomorphicLayoutEffect(() => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const live =
+      pricing.sale || !pricing.country
+        ? null
+        : activeSiteSale(pricing.region, Date.now(), zone)
+    setKept(live ? pricingWithSale(pricing, live) : null)
+  }, [pricing])
+  const shown = kept ?? pricing
+
   // Prices are cached (CDN, localStorage, prerendered HTML), so the sale can
   // outlive its window there. It ends at the sale's last midnight on this
   // device's clock (`saleEndMs`), the same moment the ribbon goes away. The first render trusts
@@ -197,7 +218,7 @@ export function MarketingPricingProvider({
   // A sale with phases also takes its next name at midnight on this clock.
   const [saleEnded, setSaleEnded] = useState(false)
   const [phased, setPhased] = useState<MarketingPricing | null>(null)
-  const sale = pricing.sale
+  const sale = shown.sale
   useIsomorphicLayoutEffect(() => {
     if (!sale) return
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -216,7 +237,7 @@ export function MarketingPricingProvider({
         return
       }
       const current = saleInPhase(sale, now, zone)
-      setPhased(current === sale ? null : { ...pricing, sale: current })
+      setPhased(current === sale ? null : { ...shown, sale: current })
       const next = Math.min(
         end,
         ...(sale.phases ?? [])
@@ -233,13 +254,13 @@ export function MarketingPricingProvider({
       document.removeEventListener("visibilitychange", update)
       window.clearTimeout(timer)
     }
-  }, [sale, pricing])
+  }, [sale, shown])
   const value =
     sale && saleEnded
       ? sale.regular
       : sale && phased?.sale?.id === sale.id
         ? phased
-        : pricing
+        : shown
 
   return (
     <MarketingPricingContext.Provider value={value}>

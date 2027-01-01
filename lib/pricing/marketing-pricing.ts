@@ -14,6 +14,7 @@ import { macwall } from "@/lib/macwall-site"
 import {
   activeSiteSale,
   applySaleCents,
+  checkoutSaleTimeZone,
   type SiteSale,
 } from "@/lib/sale.shared"
 import {
@@ -154,8 +155,33 @@ export function buildMarketingPricingFromLocalized(
 ): MarketingPricing {
   const regular = buildPricing(bundle, null)
   const region: PricingRegion = pricingRegionForCountry(bundle.country)
-  const sale = activeSiteSale(region, now)
+  // The clock checkout uses when a request names no time zone, so a price
+  // shown from the country alone is the price charged.
+  const sale = activeSiteSale(
+    region,
+    now,
+    checkoutSaleTimeZone({ country: bundle.country })
+  )
   if (!sale) return regular
+  return { ...buildPricing(bundle, sale), sale: { ...sale, regular } }
+}
+
+/**
+ * `regular` with `sale` taken off, for a browser whose own clock still has a
+ * sale that `/api/pricing`, which can't see that clock, has already ended.
+ */
+export function pricingWithSale(
+  regular: MarketingPricing,
+  sale: SiteSale
+): MarketingPricing {
+  const { country, currency, locale, permanentPriceMajor: major } = regular
+  const usd =
+    licenseOfferPriceCents(LICENSE_OFFERS.permanent, regular.region) / 100
+  const fx =
+    regular.isLocalized && major > 0
+      ? { currency, locale, usdPerUnit: usd / major }
+      : null
+  const bundle = { country, permanentLocal: null, proPlusLocal: null, fx }
   return { ...buildPricing(bundle, sale), sale: { ...sale, regular } }
 }
 

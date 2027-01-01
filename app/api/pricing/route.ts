@@ -19,7 +19,11 @@ import {
   maxExtraSeats,
   quoteMacSeats,
 } from "@/lib/pricing/mac-seats"
-import { activeSiteSale, applySaleCents } from "@/lib/sale.shared"
+import {
+  activeSiteSale,
+  applySaleCents,
+  checkoutSaleTimeZone,
+} from "@/lib/sale.shared"
 import {
   buildDefaultMarketingPricing,
   buildMarketingPricingFromLocalized,
@@ -70,9 +74,13 @@ type MacPrice = {
  * (`mac_seats_1_<extra>`) is what it sends to checkout. A running sale is
  * taken off here too, as it is off every other price in the response.
  */
-function macPrices(region: ReturnType<typeof pricingRegionForCountry>, fx: FxRate | null): MacPrice[] {
+function macPrices(
+  country: string | null,
+  region: ReturnType<typeof pricingRegionForCountry>,
+  fx: FxRate | null
+): MacPrice[] {
   const rows: MacPrice[] = []
-  const salePercent = activeSiteSale(region)?.percentOff ?? 0
+  const salePercent = saleForCountry(country, region)?.percentOff ?? 0
   for (let extra = 0; extra <= maxExtraSeats(1); extra += 1) {
     const quote = quoteMacSeats(1, extra, region)
     const cents = applySaleCents(quote.chargeCents, salePercent)
@@ -95,6 +103,17 @@ function macPrices(region: ReturnType<typeof pricingRegionForCountry>, fx: FxRat
   return rows
 }
 
+/**
+ * The sale checkout would apply for this country when it isn't told a time
+ * zone, which is all this route knows too (India ends at its own midnight).
+ */
+function saleForCountry(
+  country: string | null,
+  region: ReturnType<typeof pricingRegionForCountry>
+) {
+  return activeSiteSale(region, Date.now(), checkoutSaleTimeZone({ country }))
+}
+
 function normalizeCountryParam(value: string | null): string | null {
   const code = value?.trim().toUpperCase()
   if (!code || !/^[A-Z]{2}$/.test(code) || code === "XX") return null
@@ -114,7 +133,7 @@ async function resolvePricingForCountry(
       fx = { currency: rate.currency, locale: rate.locale, usdPerUnit: rate.usdPerUnit }
     }
   }
-  return { ...pricing, macPrices: macPrices(pricing.region, fx) }
+  return { ...pricing, macPrices: macPrices(country, pricing.region, fx) }
 }
 
 async function resolveMarketingPricing(
@@ -178,9 +197,10 @@ const cachedPricingForSale = unstable_cache(
 )
 
 function cachedPricingForCountry(countryKey: string) {
-  const region = pricingRegionForCountry(countryKey === "_" ? null : countryKey)
+  const country = countryKey === "_" ? null : countryKey
+  const region = pricingRegionForCountry(country)
   const point = PRICE_POINTS[region]
-  const sale = activeSiteSale(region)
+  const sale = saleForCountry(country, region)
   return cachedPricingForSale(
     countryKey,
     // The name too: a sale can change it midway (Christmas, then New Year).
