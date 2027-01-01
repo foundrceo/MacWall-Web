@@ -48,11 +48,11 @@ test("Black Friday prices in every region until Dec 1", () => {
   ])
   assert.equal(
     priceWithSaleText(global[0]),
-    "$9.09 (Black Friday price, 30% off until Dec 1, 2026; regular $12.99)"
+    "$9.09 (Black Friday price, 30% off until the end of Nov 30, 2026, your time; regular $12.99)"
   )
   assert.equal(
     currentPromotionLine("default", now),
-    "Black Friday: 30% off every Pro license until Dec 1, 2026 (code BLACKFRIDAY, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99."
+    "Black Friday: 30% off every Pro license until the end of Nov 30, 2026, your time (code BLACKFRIDAY, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99."
   )
   assert.deepEqual(schemaOfferPricing(global[0]), {
     price: "9.09",
@@ -132,7 +132,7 @@ test("priceValidUntil is the last day of the sale", () => {
 
 test("holiday sale copy and JSON-LD follow the name of the day", () => {
   const line = (name) =>
-    `${name}: 30% off every Pro license until Dec 31, 2026 (code HOLIDAY30, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99.`
+    `${name}: 30% off every Pro license until the end of Dec 31, 2026, your time (code HOLIDAY30, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99.`
   const christmas = at("2026-12-24T12:00:00Z")
   assert.equal(currentPromotionLine("default", christmas), line("Christmas Sale"))
   assert.equal(

@@ -135,15 +135,28 @@ export function saleLastDay(endsAt: string): string {
   return new Date(lastMoment - 12 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-/** "Dec 1, 2026": the banner's end date with its year, for prose. */
-function saleEndsText(price: SaleAwarePrice): string | null {
-  if (!price.endsAt || !price.endsLabel) return null
-  return `${price.endsLabel}, ${saleLastDay(price.endsAt).slice(0, 4)}`
+/**
+ * "the end of Nov 30, 2026, your time": checkout ends a sale at midnight on
+ * the buyer's own clock, and a saved page can't know which one that is.
+ */
+export function saleEndsText(
+  price: Pick<SaleAwarePrice, "endsAt">
+): string | null {
+  if (!price.endsAt) return null
+  const day = new Date(`${saleLastDay(price.endsAt)}T00:00:00Z`)
+  const label = day.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+  return `the end of ${label}, your time`
 }
 
 /**
  * The current price for prose, with its sale context while one runs:
- * "$9.09 (Black Friday price, 30% off until Dec 1, 2026; regular $12.99)",
+ * "$9.09 (Black Friday price, 30% off until the end of Nov 30, 2026, your
+ * time; regular $12.99)",
  * or "$12.99". Callers still say "one-time" or "paid once" next to it.
  */
 export function priceWithSaleText(price: SaleAwarePrice): string {
@@ -156,7 +169,8 @@ export function priceWithSaleText(price: SaleAwarePrice): string {
 /**
  * One line on the running sale for llms.txt, /ai-info and pricing.md, or
  * null when no sale runs for the region:
- * "Black Friday: 30% off Pro and Pro+ until Dec 1, 2026 (code BLACKFRIDAY,
+ * "Black Friday: 30% off every Pro license until the end of Nov 30, 2026,
+ * your time (code BLACKFRIDAY,
  * applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99."
  * Only the starting price is quoted; bigger licenses are never priced here.
  */

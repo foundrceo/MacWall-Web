@@ -123,7 +123,10 @@ test("prices follow the sale calendar", () => {
   const during = getFaqAnswer("is-macwall-free", at("2026-11-20T00:00:00Z"))
   const proSale = proPriceFor("default", at("2026-11-20T00:00:00Z"))
   assert.ok(during.answer.includes(formatPriceCents(proSale.currentCents)))
-  assert.match(during.answer, /Black Friday sale, 30% off until Dec 1, 2026\./)
+  assert.match(
+    during.answer,
+    /Black Friday sale, 30% off until the end of Nov 30, 2026, your time\./
+  )
   assert.ok(!pageText(during).includes("$12.99"))
 
   const after = getFaqAnswer("is-macwall-free", at("2026-12-03T00:00:00Z"))

@@ -15,7 +15,7 @@ import { LICENSE_MAX_MACS, LICENSE_MIN_MACS } from "@/lib/ai/price-facts"
 import {
   formatPriceCents,
   proPriceFor,
-  saleLastDay,
+  saleEndsText,
   type SaleAwarePrice,
 } from "@/lib/pricing/sale-aware-price"
 
@@ -104,12 +104,6 @@ function saleName(label: string): string {
   return /\bsale$/i.test(label) ? `the ${label}` : `the ${label} sale`
 }
 
-/** "Dec 1, 2026": the banner's end date with its year. */
-function saleEndsText(price: SaleAwarePrice): string | null {
-  if (!price.endsAt || !price.endsLabel) return null
-  return `${price.endsLabel}, ${saleLastDay(price.endsAt).slice(0, 4)}`
-}
-
 /** The answer's closing sentence on what Pro costs today. */
 function proCostSentence(price: SaleAwarePrice): string {
   const current = formatPriceCents(price.currentCents)
@@ -120,7 +114,8 @@ function proCostSentence(price: SaleAwarePrice): string {
   return `It costs ${current} in ${saleName(price.label)}, ${price.percentOff}% off until ${ends}.`
 }
 
-/** "These are Black Friday prices, 30% off until Dec 1, 2026. " while a sale runs. */
+/** "These are Black Friday prices, 30% off until the end of Nov 30, 2026,
+ * your time. " while a sale runs. */
 function salePricesNote(price: SaleAwarePrice): string {
   const ends = saleEndsText(price)
   if (price.saleCents === null || !price.label || !ends) return ""
