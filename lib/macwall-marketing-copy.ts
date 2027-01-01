@@ -46,7 +46,7 @@ export const macwallMarketingCopy = {
     title: "The live wallpaper app for Mac,",
     titleMuted: "in cinematic 4K.",
     /** The hero poster (the LCP image), also the home page's primaryImageOfPage. */
-    heroPosterAlt: `${macwall.name} app playing a 4K live wallpaper on a MacBook desktop`,
+    heroPosterAlt: `${macwall.name} app playing a live wallpaper on a MacBook desktop`,
     heroLead: `A catalog of ${macwallCatalog.liveCountLabel} live wallpaper entries for your desktop, Lock Screen and screen saver, plus synced lyrics, the Notch Hub and your own videos. A native app that decodes video in hardware and, while it's open, pauses behind full-screen apps.`,
   },
   pricing: {

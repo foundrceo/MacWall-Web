@@ -216,7 +216,7 @@ test("the 5K page counts native and 4K loops from the catalog", () => {
   assert.ok(
     page.sections.some((s) =>
       s.text?.includes(
-        `Of the ${catalog.length.toLocaleString("en-US")} wallpapers in the catalog, ${native} have enough pixels to fill a Studio Display with no enlargement, and ${uhd.length} are`
+        `Of the ${catalog.length.toLocaleString("en-US")} wallpapers in the catalog, ${native} have a recorded size large enough to fill a Studio Display with no enlargement, and ${uhd.length} are`
       )
     )
   )

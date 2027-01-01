@@ -1210,7 +1210,7 @@ export const screenSaverMacPage: SeoContentPage = {
   title: "Mac Screensaver App: Your Own Video, macOS 26+",
   headline: "Live video screen savers for Mac",
   description:
-    "Turn a video into your Mac screensaver on macOS 26 Tahoe or later. Use your own clip or a 4K loop, on the Lock Screen too. 3-day trial, then pay once.",
+    "Turn a video into your Mac screensaver on macOS 26 Tahoe or later. Use your own clip or a catalog loop, on the Lock Screen too. 3-day trial, then pay once.",
   keywords: [
     "mac screensaver app",
     "mac screensaver",
@@ -1383,7 +1383,7 @@ export function wallpaperCategoryPage(
     headline: entry?.headline ?? fallbackTitle,
     description:
       entry?.description ??
-      `${categoryName} live wallpapers for Mac from the ${macwall.name} catalog, as 4K video loops you can preview free and set on your desktop and Lock Screen.`,
+      `${categoryName} live wallpapers for Mac from the ${macwall.name} catalog, as video loops you can preview free and set on your desktop and Lock Screen.`,
     keywords: entry ? [...entry.keywords] : [],
     sections: [
       { type: "p", text: categoryHubIntro(categoryName, options.total) },

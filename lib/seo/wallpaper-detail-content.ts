@@ -62,7 +62,11 @@ export type WallpaperDetailTag = {
 }
 
 export type WallpaperDetailContent = {
-  /** "8K", "4K", "1440p", "1080p", or null when unknown. */
+  /**
+   * "8K", "4K", "1440p", "1080p", or null when unknown. From the size text
+   * stored at upload, which nothing checks against the file again: show it as
+   * a label, never as a measured resolution.
+   */
   qualityLabel: string | null
   /** H1: "{Name} Live Wallpaper for Mac". */
   heading: string
@@ -71,7 +75,7 @@ export type WallpaperDetailContent = {
   /** Muted line under the H1: quality, loop length, a named author only. */
   metaLine: string[]
   lead: string
-  /** Encoded size, loop length and how it fits current Macs; may be empty. */
+  /** Recorded size, loop length and how it fits current Macs; may be empty. */
   detail: string
   /** Lead and detail, untruncated: the description for structured data. */
   summary: string
@@ -215,7 +219,7 @@ export function buildWallpaperDetailContent(
 
   const headingSuffix = wallpaperHeadingSuffix(name)
   const metaLine = [
-    qualityLabel,
+    qualityLabel ? `Labeled ${qualityLabel}` : null,
     loopAdjective ? `${loopAdjective} loop` : null,
     namedAuthor ? `by ${namedAuthor}` : null,
   ].filter((part): part is string => Boolean(part))
@@ -226,7 +230,6 @@ export function buildWallpaperDetailContent(
     isCommunitySubmission(wallpaper) && !namedAuthor
       ? "community-submitted"
       : null,
-    qualityLabel,
     categoryLabel || null,
   ]
     .filter(Boolean)
@@ -248,8 +251,8 @@ export function buildWallpaperDetailContent(
     size ? "At that size" : undefined
   )
   const facts = size
-    ? `It is encoded at ${size}${aspect ? ` (${aspect})` : ""}${
-        loop ? ` and loops every ${loop}` : ""
+    ? `Its recorded size is ${size}${aspect ? ` (${aspect})` : ""}${
+        loop ? `, and it loops every ${loop}` : ""
       }.`
     : loop
       ? `It loops every ${loop}.`
@@ -279,7 +282,7 @@ export function buildWallpaperDetailContent(
       question: `Is ${name} a video or a still wallpaper?`,
       answer: `A video. ${name} is ${withIndefiniteArticle(
         loopAdjective ? `${loopAdjective} loop` : "video loop"
-      )}${size ? ` encoded at ${size}` : ""}, and ${macwall.name} plays it behind your windows as a moving desktop rather than a still image.`,
+      )}${size ? `, recorded at ${size}` : ""}, and ${macwall.name} plays it behind your windows as a moving desktop rather than a still image.`,
     },
   ]
 
@@ -307,7 +310,6 @@ export function buildWallpaperDetailContent(
     faq,
     metaDescription: wallpaperMetaDescription({
       name,
-      qualityLabel,
       categoryLabel,
       durationSeconds: wallpaper.durationSeconds,
       colorNames: colors.map((color) => color.name),

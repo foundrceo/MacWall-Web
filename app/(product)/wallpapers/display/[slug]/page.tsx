@@ -116,7 +116,7 @@ export default async function DisplayWallpapersPage({ params }: PageProps) {
       moreHref={
         def.paginate || !fourK ? undefined : displayPagePath(fourK.slug)
       }
-      moreLabel={def.paginate ? undefined : "Browse every 4K live wallpaper"}
+      moreLabel={def.paginate ? undefined : "Browse every wallpaper labeled 4K"}
     />
   )
 }

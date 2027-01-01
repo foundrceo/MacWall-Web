@@ -61,8 +61,8 @@ export function TechSpecs({
                   value={content.qualityLabel ?? content.resolutionLabel}
                   caption={
                     content.qualityLabel
-                      ? `${content.resolutionLabel} resolution`
-                      : "Resolution"
+                      ? `Catalog label, recorded at ${content.resolutionLabel}`
+                      : "Recorded size"
                   }
                 />
               ) : null}
@@ -149,8 +149,9 @@ export function TechSpecs({
             </div>
             <p className="mt-4 text-fine text-ink-soft">
               Screen resolutions from Apple&apos;s tech specs, read{" "}
-              {accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}. Upscaled is how much
-              the loop is enlarged to cover the screen.
+              {accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}. The loop&apos;s size is
+              the one recorded at upload. Upscaled is how much a loop of that
+              size is enlarged to cover the screen.
             </p>
           </SpecRow>
         ) : null}

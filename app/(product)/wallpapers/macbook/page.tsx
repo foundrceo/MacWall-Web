@@ -33,14 +33,14 @@ export default async function MacbookWallpapersPage() {
       offset={data.offset}
       pageNumber={1}
       totalPages={data.totalPages}
-      meta={`${data.fitCount} 4K loops, each fills every current MacBook · page 1 of ${data.totalPages}`}
+      meta={`${data.fitCount} loops labeled 4K, sized for every current MacBook · page 1 of ${data.totalPages}`}
       current={MACBOOK_HUB_PATH}
       specs={[
         {
           value: data.fitCount.toLocaleString("en-US"),
-          caption: "4K loops, each fills every current MacBook",
+          caption: "loops labeled 4K, sized for every current MacBook",
         },
-        { lead: "At least", value: "3840 × 2160", caption: "Every loop listed here" },
+        { lead: "At least", value: "3840 × 2160", caption: "Recorded size of every loop here" },
       ]}
     />
   )

@@ -38,7 +38,7 @@ import {
  *
  * Almost every 4K loop fits every MacBook, so "most-liked fits first" would
  * give the MacBook pages one grid. Instead each model page leads with the
- * loops encoded at its exact or native size, then mixes the most-liked fits
+ * loops recorded at its exact or native size, then mixes the most-liked fits
  * in an order seeded by its slug, and `planGrids` keeps any two pages to at
  * most half of their first 24 wallpapers in common. The 4K, ultrawide and
  * MacBook pages list every match over numbered pages.
@@ -102,6 +102,13 @@ function displayIdsOn(slug: DisplayPageSlug): string[] {
 const CPU_GUIDE = "[CPU and battery guide](/blog/live-wallpaper-cpu-usage-mac)"
 const BEND_NOTE = `On Apple silicon MacBooks with a lid sensor, [Bend](/bend) frosts and dims the top of the screen as you close the lid. It is part of the ${macwall.name} app and works over any wallpaper.`
 
+/** "MacBook Air live wallpapers"; a size is only ever a label. */
+export function displayPageName(label: string): string {
+  return label === "4K"
+    ? "Live wallpapers labeled 4K"
+    : `${label} live wallpapers`
+}
+
 function batteryFaq(device: string): ContentFaq {
   const { pauseOnBattery, lowerQualityOnBattery, settingsPath } =
     macwallBatteryPolicy
@@ -115,10 +122,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
   {
     slug: "macbook-air",
     title: "MacBook Air Live Wallpapers in 4K, 13 and 15-inch",
-    headline: "MacBook Air live wallpapers in 4K",
+    headline: "MacBook Air live wallpapers, labeled 4K",
     label: "MacBook Air",
     description:
-      "Live wallpapers for MacBook Air in 4K, picked to fill the 13-inch 2560 × 1664 or 15-inch 2880 × 1864 screen. Preview each one here, then set it with MacWall.",
+      "Live wallpapers for MacBook Air labeled 4K, sized for the 13-inch 2560 × 1664 or 15-inch 2880 × 1864 screen. Preview each one here, then set it with MacWall.",
     keywords: [
       "macbook air wallpaper",
       "macbook air wallpaper 4k",
@@ -137,10 +144,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
   {
     slug: "macbook-pro",
     title: "MacBook Pro Live Wallpapers in 4K, 14 and 16-inch",
-    headline: "MacBook Pro live wallpapers in 4K",
+    headline: "MacBook Pro live wallpapers, labeled 4K",
     label: "MacBook Pro",
     description:
-      "Live wallpapers for MacBook Pro in 4K, picked for the 14-inch and 16-inch screens, including the PROLED XDR models. Preview each one here, then set it.",
+      "Live wallpapers for MacBook Pro, labeled 4K and picked for the 14-inch and 16-inch screens, including the PROLED XDR models. Preview each one here, then set it.",
     keywords: [
       "macbook pro wallpaper",
       "macbook pro wallpaper 4k",
@@ -160,10 +167,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
   {
     slug: "macbook-neo",
     title: "MacBook Neo Wallpapers: Live 4K Loops That Fit",
-    headline: "MacBook Neo wallpapers, live and in 4K",
+    headline: "MacBook Neo live wallpapers, labeled 4K",
     label: "MacBook Neo",
     description:
-      "Live wallpapers for the 13-inch MacBook Neo, picked by resolution to fill its 2408 × 1506 screen. Preview every 4K loop free, then set it with MacWall.",
+      "Live wallpapers for the 13-inch MacBook Neo, picked by recorded size to fill its 2408 × 1506 screen. Preview every loop free, then set it with MacWall.",
     keywords: [
       "macbook neo wallpaper",
       "wallpaper for macbook neo",
@@ -181,7 +188,7 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
     headline: "iMac 24-inch live wallpapers",
     label: "iMac 24-inch",
     description:
-      "Live wallpapers for the 24-inch iMac and its 4480 × 2520 screen. The few loops that fill it at native size come first, then the sharpest 4K loops, scaled up.",
+      "Live wallpapers for the 24-inch iMac and its 4480 × 2520 screen. The few recorded at that size come first, then the largest ones, scaled up.",
     keywords: [
       "imac wallpaper",
       "imac 24 wallpaper",
@@ -197,10 +204,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
   {
     slug: "studio-display",
     title: "Studio Display Wallpapers: Live 4K and 5K Loops",
-    headline: "5K and 4K live wallpapers for Studio Display",
+    headline: "Live wallpapers for Studio Display, labeled 5K and 4K",
     label: "Studio Display",
     description:
-      "Live wallpapers for Studio Display, Studio Display XDR and Pro Display XDR. A few loops reach native 5K and come first; the rest are 4K, scaled up to fit.",
+      "Live wallpapers for Studio Display, Studio Display XDR and Pro Display XDR. A few loops labeled 5K come first; the rest are labeled 4K and scaled up to fit.",
     keywords: [
       "studio display wallpaper",
       "5k wallpaper",
@@ -240,10 +247,10 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
   {
     slug: "4k",
     title: "Mac Wallpaper 4K: Live Loops, 3840 x 2160 and Up",
-    headline: "Every 4K live wallpaper for Mac",
+    headline: "Every live wallpaper for Mac labeled 4K",
     label: "4K",
     description:
-      "4K wallpapers for Mac that move. Every one is a video loop at 3840 × 2160 or larger, most-liked first. Preview each one here, then set it with MacWall.",
+      "Live wallpapers for Mac labeled 4K: video loops recorded at 3840 × 2160 or larger, most-liked first. Preview each one here, then set it with MacWall.",
     keywords: [
       "4k wallpaper mac",
       "mac wallpaper 4k",
@@ -255,7 +262,7 @@ export const displayPageDefs: readonly DisplayPageDef[] = [
     match: "uhd",
     copyUpdatedAt: DISPLAY_COPY_REVISED,
     paginate: true,
-    pageLabel: "4K Wallpapers for Mac",
+    pageLabel: "Mac Wallpapers Labeled 4K",
   },
 ]
 
@@ -264,10 +271,10 @@ export const macbookHubDef = {
   slug: "macbook",
   pathname: MACBOOK_HUB_PATH,
   title: "MacBook Live Wallpapers in 4K: Air, Pro and Neo",
-  headline: "MacBook live wallpapers in 4K",
+  headline: "MacBook live wallpapers, labeled 4K",
   label: "MacBook",
   description:
-    "Live wallpapers for MacBook in 4K. Every loop fills the screen of a current MacBook Air, MacBook Pro or MacBook Neo. Preview each one here, then set it.",
+    "Live wallpapers for MacBook, labeled 4K and sized for the current MacBook Air, MacBook Pro and MacBook Neo. Preview each one here, then set it.",
   keywords: [
     "macbook live wallpaper",
     "live wallpaper for macbook",
@@ -278,7 +285,7 @@ export const macbookHubDef = {
     "macbook backgrounds",
     "mac wallpaper",
   ],
-  pageLabel: "MacBook Wallpapers in 4K",
+  pageLabel: "MacBook Wallpapers Labeled 4K",
 } as const
 
 /** The /wallpapers/display index. */
@@ -795,7 +802,7 @@ function modelSections(
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**According to Apple's tech specs, ${joinList(natives)} pixels. A live wallpaper encoded at ${displayResolutionLabel(target)} or larger fills ${natives.length > 2 ? "all of them" : `the ${target.shortName} screen`} at native resolution. ${countLabel(fitCount)} wallpapers in the ${macwall.name} catalog fill ${natives.length > 2 ? `the largest, the ${target.shortName},` : "it"} at native resolution or with no more than 5% upscaling.**`,
+      text: `**According to Apple's tech specs, ${joinList(natives)} pixels. A live wallpaper of ${displayResolutionLabel(target)} or larger fills ${natives.length > 2 ? "all of them" : `the ${target.shortName} screen`} at native resolution. ${countLabel(fitCount)} wallpapers in the ${macwall.name} catalog have a recorded size that fills ${natives.length > 2 ? `the largest, the ${target.shortName},` : "it"} at native resolution or with no more than 5% upscaling.**`,
     },
     {
       type: "table",
@@ -838,7 +845,7 @@ function modelSections(
           : ""
       }scaled up ${enlargedList}.${
         smallestNative
-          ? ` ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "loop" : "loops"} in the catalog, such as ${plan.native.length === 1 ? "the one" : "those"} encoded at ${nativeFrom}, ${plan.native.length === 1 ? "covers" : "cover"} ${shown.length > 1 ? "every one of these screens" : "it"} with no upscaling at all. The grid leads with loops like that, then mixes in the most-liked 4K loops.`
+          ? ` ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "loop" : "loops"} in the catalog, such as ${plan.native.length === 1 ? "the one" : "those"} recorded at ${nativeFrom}, ${plan.native.length === 1 ? "covers" : "cover"} ${shown.length > 1 ? "every one of these screens" : "it"} with no upscaling at all. The grid leads with loops like that, then mixes in the most-liked loops labeled 4K.`
           : ""
       }`,
     })
@@ -848,7 +855,7 @@ function modelSections(
       .map((wallpaper) => percent(upscaleToCover(wallpaper, target) ?? 1))
     sections.push({
       type: "p",
-      text: `Of the ${countLabel(catalog.length)} wallpapers in the catalog, ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "has" : "have"} enough pixels to fill ${withArticle(target.shortName)} with no enlargement, and ${countLabel(catalog.filter(isUhd).length)} are at least 4K (3840 × 2160). A loop counts when it is at least as large as the screen in both directions, and the count updates as wallpapers are added.`,
+      text: `Of the ${countLabel(catalog.length)} wallpapers in the catalog, ${countLabel(plan.native.length)} ${plan.native.length === 1 ? "has" : "have"} a recorded size large enough to fill ${withArticle(target.shortName)} with no enlargement, and ${countLabel(catalog.filter(isUhd).length)} are recorded at 3840 × 2160 or larger. A loop counts when it is at least as large as the screen in both directions, and the count updates as wallpapers are added.`,
     })
     if (upscaled.length > 0) {
       sections.push({
@@ -859,7 +866,7 @@ function modelSections(
             : plan.fits.length === plan.native.length
               ? `The grid starts with ${plan.fits.length === 1 ? "that loop" : `those ${plan.fits.length}`} and continues with`
               : `The grid starts with the ${plan.fits.length === 1 ? "loop that covers" : `${plan.fits.length} loops that cover`} this screen within 5% and continues with`
-        } the sharpest 4K and larger loops, which are scaled up ${percentRange(upscaled)} to fill it. Up close they look a little softer than a native-resolution file.`,
+        } the loops with the largest recorded sizes, which are scaled up ${percentRange(upscaled)} to fill it. Up close they look a little softer than a native-resolution file.`,
       })
     }
   }
@@ -890,7 +897,7 @@ function modelSections(
     { type: "h2", text: "How these wallpapers are picked" },
     {
       type: "p",
-      text: `Each wallpaper's encoded resolution comes from the ${macwall.name} catalog. A loop counts as a fit when it covers the ${target.shortName} at native resolution with no more than 5% upscaling. The grid starts with loops at the screen's exact or native size, then mixes the most-liked fits in an order picked for this page, and it updates as wallpapers are added. Every 4K loop, most-liked first, is on the [4K page](${displayPagePathFor("4k")}). To size your own image for a Mac screen, use the ${SIZE_GUIDE} or the ${RESIZER}.`,
+      text: `Each wallpaper's size is the one the ${macwall.name} catalog recorded at upload; the stored file isn't measured again. A loop counts as a fit when it covers the ${target.shortName} at native resolution with no more than 5% upscaling. The grid starts with loops at the screen's exact or native size, then mixes the most-liked fits in an order picked for this page, and it updates as wallpapers are added. Every loop labeled 4K, most-liked first, is on the [4K page](${displayPagePathFor("4k")}). To size your own image for a Mac screen, use the ${SIZE_GUIDE} or the ${RESIZER}.`,
     },
     ...sourcesFor(displays)
   )
@@ -907,12 +914,12 @@ function modelSections(
     {
       question: `Is a 4K wallpaper sharp on ${mixed ? withArticle(def.label) : `the ${target.shortName}`}?`,
       answer: mixed
-        ? `Yes on the ${joinList(uhdCovers.map((d) => d.name))}: a 3840 × 2160 loop is larger than those screens, so it is scaled down. Nearly on the rest: it is scaled up ${enlargedList}. Loops encoded at ${nativeFrom} or larger cover every one with no upscaling, and this page lists them first.`
+        ? `Yes on the ${joinList(uhdCovers.map((d) => d.name))}: a 3840 × 2160 loop is larger than those screens, so it is scaled down. Nearly on the rest: it is scaled up ${enlargedList}. Loops recorded at ${nativeFrom} or larger cover every one with no upscaling, and this page lists them first.`
         : uhdScale <= 1
           ? `Yes. At 3840 × 2160 a 4K loop is larger than the ${displayResolutionLabel(target)} screen, so it is scaled down, never up.`
           : uhdScale <= MAX_UPSCALE
-            ? `Nearly. A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to cover the ${displayResolutionLabel(target)} screen. Loops encoded at ${nativeFrom} or larger cover it with no upscaling, and this page lists them first.`
-            : `${uhdScale <= 1.2 ? "Mostly" : "Not fully"}. A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to cover the ${displayResolutionLabel(target)} screen, so it looks a little softer up close than a native-resolution file. Loops encoded at ${displayResolutionLabel(target)} or larger stay fully sharp, and this page lists them first.`,
+            ? `Nearly. A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to cover the ${displayResolutionLabel(target)} screen. Loops recorded at ${nativeFrom} or larger cover it with no upscaling, and this page lists them first.`
+            : `${uhdScale <= 1.2 ? "Mostly" : "Not fully"}. A 3840 × 2160 loop is scaled up ${percent(uhdScale)}% to cover the ${displayResolutionLabel(target)} screen, so it looks a little softer up close than a native-resolution file. Loops recorded at ${displayResolutionLabel(target)} or larger stay fully sharp, and this page lists them first.`,
     },
     ...(def.faq ?? []),
     stillOrVideoFaq,
@@ -947,20 +954,20 @@ function ultrawideSections(plan: Plan): {
     },
     {
       type: "table",
-      columns: ["Encoded size", "Shape", "Loops"],
+      columns: ["Recorded size", "Shape", "Loops"],
       rows: sizeCounts.slice(0, 8).map(([size, count]) => {
         const dims = parseResolution(size)
         const shape = dims && dims.width / dims.height >= 3.2 ? "32:9" : "21:9"
         return [size, shape, String(count)]
       }),
-      caption: `Counted from the ${macwall.name} catalog's encoded resolutions. Each size plays at native resolution on a monitor of that size.`,
+      caption: `Counted from the ${macwall.name} catalog's recorded sizes. Each size plays at native resolution on a monitor of that size.`,
     },
     { type: "h2", text: "3440 × 1440 ultrawide wallpapers (21:9)" },
     {
       type: "p",
       text: `3440 × 1440 is a common resolution for 34-inch ultrawide monitors${
         sizeCounts[0]?.[0] === "3440 × 1440"
-          ? `, and ${sizeCounts[0][1]} of the ultrawide loops here are encoded at exactly that size`
+          ? `, and ${sizeCounts[0][1]} of the ultrawide loops here are recorded at exactly that size`
           : ""
       }. On a monitor of that size a 3440 × 1440 loop plays at native resolution; on a 2560 × 1080 ultrawide it is scaled down and stays sharp.`,
     },
@@ -969,14 +976,14 @@ function ultrawideSections(plan: Plan): {
       type: "p",
       text:
         superWide.length > 0
-          ? `${superWide.length} ${superWide.length === 1 ? "loop is" : "loops are"} encoded in the 32:9 shape, for 5120 × 1440 super-ultrawide monitors. A 21:9 loop also fills a 32:9 screen: ${macwall.name} fills the screen edge to edge, so it is enlarged and loses about ${wideOnSuper}% of its height at the top and bottom.`
+          ? `${superWide.length} ${superWide.length === 1 ? "loop is" : "loops are"} recorded in the 32:9 shape, for 5120 × 1440 super-ultrawide monitors. A 21:9 loop also fills a 32:9 screen: ${macwall.name} fills the screen edge to edge, so it is enlarged and loses about ${wideOnSuper}% of its height at the top and bottom.`
           : `No 32:9 loops are in the catalog yet. A 21:9 loop still fills a 5120 × 1440 screen: ${macwall.name} fills it edge to edge, so the loop is enlarged and loses about ${wideOnSuper}% of its height at the top and bottom.`,
     },
     ...howToSet("Mac"),
     { type: "h2", text: "How these wallpapers are picked" },
     {
       type: "p",
-      text: `Each wallpaper's encoded resolution comes from the ${macwall.name} catalog. Every loop with an aspect ratio of 2.3:1 or wider is listed, most-liked first, ${DISPLAY_GRID_LIMIT} per page, and the list updates as wallpapers are added. For a 16:9 monitor, the [4K page](${displayPagePathFor("4k")}) fits better. To spread one still picture across several monitors, use the [dual monitor wallpaper tool](/tools/dual-monitor-wallpaper).`,
+      text: `Each wallpaper's size is the one the ${macwall.name} catalog recorded at upload; the stored file isn't measured again. Every loop with an aspect ratio of 2.3:1 or wider is listed, most-liked first, ${DISPLAY_GRID_LIMIT} per page, and the list updates as wallpapers are added. For a 16:9 monitor, the [4K page](${displayPagePathFor("4k")}) fits better. To spread one still picture across several monitors, use the [dual monitor wallpaper tool](/tools/dual-monitor-wallpaper).`,
     },
   ]
 
@@ -1031,7 +1038,7 @@ function uhdSections(plan: Plan): {
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**${countLabel(fits.length)} wallpapers in the ${macwall.name} catalog are encoded at 3840 × 2160 or larger, and this page lists every one, most-liked first. At that size a loop fills most external 4K monitors and the ${joinList(noUpscale.map((d) => d.shortName))} without upscaling.**${
+      text: `**${countLabel(fits.length)} wallpapers in the ${macwall.name} catalog are recorded at 3840 × 2160 or larger, and this page lists every one, most-liked first. At that size a loop fills most external 4K monitors and the ${joinList(noUpscale.map((d) => d.shortName))} without upscaling.**${
         slight.length > 0
           ? ` The ${joinList(slight.map((d) => `${d.shortName} (${d.height} pixels tall)`))} ${slight.length === 1 ? "needs" : "need"} a little more height, so a 3840 × 2160 loop is scaled up by about ${percentRange(slight.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} there.`
           : ""
@@ -1039,7 +1046,7 @@ function uhdSections(plan: Plan): {
     },
     {
       type: "table",
-      columns: ["Encoded size", "Loops", "Fills without upscaling"],
+      columns: ["Recorded size", "Loops", "Fills without upscaling"],
       rows: sizeCounts.slice(0, 8).map(([size, count]) => {
         const sample = { resolution: size }
         const covered = appleScreens.filter(
@@ -1053,13 +1060,13 @@ function uhdSections(plan: Plan): {
             : covered.map((d) => d.shortName).join(", ") || "None",
         ]
       }),
-      caption: `Counted from the ${macwall.name} catalog's encoded resolutions; screens from Apple's tech specs, read ${accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}.`,
+      caption: `Counted from the ${macwall.name} catalog's recorded sizes; screens from Apple's tech specs, read ${accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}.`,
     },
     ...howToSet("Mac"),
     { type: "h2", text: "How these wallpapers are picked" },
     {
       type: "p",
-      text: `Each wallpaper's encoded resolution comes from the ${macwall.name} catalog. Every loop at 3840 × 2160 or larger is listed, most-liked first, ${DISPLAY_GRID_LIMIT} per page, and the list updates as wallpapers are added. For picks sized to one Mac, see the [display pages](${DISPLAY_PAGES_PATH}) or the [MacBook wallpapers](${MACBOOK_HUB_PATH}) hub. For a 21:9 or 32:9 monitor, the [ultrawide page](${displayPagePathFor("ultrawide")}) lists loops in that shape. For a still picture, the ${RESIZER} crops your own photo to your Mac's exact screen size.`,
+      text: `Each wallpaper's size is the one the ${macwall.name} catalog recorded at upload; the stored file isn't measured again. Every loop at 3840 × 2160 or larger is listed, most-liked first, ${DISPLAY_GRID_LIMIT} per page, and the list updates as wallpapers are added. For picks sized to one Mac, see the [display pages](${DISPLAY_PAGES_PATH}) or the [MacBook wallpapers](${MACBOOK_HUB_PATH}) hub. For a 21:9 or 32:9 monitor, the [ultrawide page](${displayPagePathFor("ultrawide")}) lists loops in that shape. For a still picture, the ${RESIZER} crops your own photo to your Mac's exact screen size.`,
     },
   ]
 
@@ -1126,7 +1133,7 @@ export function buildDisplayPage(
   if (pageNumber > 1) {
     const copy = numberedPageCopy({
       pageLabel: def.pageLabel ?? def.title,
-      what: `${def.label} live wallpapers`,
+      what: displayPageName(def.label),
       page: pageNumber,
       totalPages,
       total: plan.list.length,
@@ -1220,7 +1227,7 @@ export function buildMacbookHub(
   if (pageNumber > 1) {
     const copy = numberedPageCopy({
       pageLabel: macbookHubDef.pageLabel,
-      what: "4K MacBook live wallpapers",
+      what: "MacBook live wallpapers labeled 4K",
       page: pageNumber,
       totalPages,
       total: plan.list.length,
@@ -1279,7 +1286,7 @@ export function buildMacbookHub(
   const sections: ContentBlock[] = [
     {
       type: "p",
-      text: `**A MacBook wallpaper looks sharpest at the screen's native resolution. According to Apple's tech specs, the current models are ${currentLine}. A 4K loop (3840 × 2160) covers every one of them at native resolution or within 5%, and ${countLabel(plan.fits.length)} live wallpapers in the ${macwall.name} catalog are 4K or larger.**`,
+      text: `**A MacBook wallpaper looks sharpest at the screen's native resolution. According to Apple's tech specs, the current models are ${currentLine}. A 4K loop (3840 × 2160) covers every one of them at native resolution or within 5%, and ${countLabel(plan.fits.length)} live wallpapers in the ${macwall.name} catalog are labeled 4K or larger.**`,
     },
     { type: "h2", text: "MacBook screen sizes" },
     {
@@ -1342,7 +1349,7 @@ export function buildMacbookHub(
           : `3840 × 2160 is wider and taller than every current MacBook screen except the ${joinList(enlarged.map((d) => `${d.shortName} (${d.height} pixels tall)`))}, so a 4K loop is enlarged ${percentRange(enlarged.map((d) => percent(upscaleToCover(UHD_SAMPLE, d) ?? 1)))} there.`
       }${
         proNative
-          ? ` The [MacBook Pro page](${displayPagePathFor("macbook-pro")}) leads with loops encoded at ${proNative} or larger, which need no enlarging at all.`
+          ? ` The [MacBook Pro page](${displayPagePathFor("macbook-pro")}) leads with loops recorded at ${proNative} or larger, which need no enlarging at all.`
           : ""
       }`,
     },
@@ -1355,7 +1362,7 @@ export function buildMacbookHub(
     { type: "h2", text: "How this grid is picked" },
     {
       type: "p",
-      text: `This grid mixes the most-liked 4K loops in an order picked for this page. Every 4K loop, most-liked first, is on the [4K page](${displayPagePathFor("4k")}); picks for one model are on the ${joinList(
+      text: `This grid mixes the most-liked loops labeled 4K in an order picked for this page. Every loop labeled 4K, most-liked first, is on the [4K page](${displayPagePathFor("4k")}); picks for one model are on the ${joinList(
         (["macbook-air", "macbook-pro", "macbook-neo"] as const).map(
           (slug) =>
             `[${displayPageDef(slug)?.label ?? slug}](${displayPagePathFor(slug)})`
@@ -1454,7 +1461,7 @@ export function buildDisplayIndex(
       macbookHubDef.slug,
       MACBOOK_HUB_PATH,
       "Every MacBook",
-      "4K loops that fill every current MacBook"
+      "Loops labeled 4K, sized for every current MacBook"
     ),
     ...displayPageDefs.map((def) => {
       const displays = displaysFor(def).filter((d) => d.current)
@@ -1503,7 +1510,7 @@ export function buildDisplayIndex(
     { type: "h2", text: "Monitors from other makers" },
     {
       type: "p",
-      text: `${macwall.name} plays on any display connected to your Mac, and each display can have its own loop. The [ultrawide page](${displayPagePathFor("ultrawide")}) covers 21:9 and 32:9 monitors such as 3440 × 1440 and 5120 × 1440, and the [4K page](${displayPagePathFor("4k")}) lists every loop encoded at 3840 × 2160 or larger, which fills a 4K monitor at native resolution.`,
+      text: `${macwall.name} plays on any display connected to your Mac, and each display can have its own loop. The [ultrawide page](${displayPagePathFor("ultrawide")}) covers 21:9 and 32:9 monitors such as 3440 × 1440 and 5120 × 1440, and the [4K page](${displayPagePathFor("4k")}) lists every loop recorded at 3840 × 2160 or larger, which fills a 4K monitor at native resolution.`,
     },
     { type: "h2", text: "How to find your screen's resolution" },
     {

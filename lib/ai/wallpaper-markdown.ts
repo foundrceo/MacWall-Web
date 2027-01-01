@@ -68,8 +68,8 @@ export async function wallpaperDetailMarkdown(
   const facts = [
     `- Category: ${wallpaper.category}`,
     content.resolutionLabel
-      ? `- Resolution: ${content.resolutionLabel}${
-          content.qualityLabel ? ` (${content.qualityLabel})` : ""
+      ? `- Recorded size: ${content.resolutionLabel}${
+          content.qualityLabel ? ` (labeled ${content.qualityLabel})` : ""
         }`
       : null,
     wallpaper.durationSeconds > 0
@@ -95,7 +95,7 @@ export async function wallpaperDetailMarkdown(
             return `| ${mac} | ${displayResolutionLabel(row.display)} | ${macFitLabel(row)} |`
           }),
         ].join("\n"),
-        `Screen resolutions from Apple's tech specs, read ${accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}.`,
+        `Screen resolutions from Apple's tech specs, read ${accessedLabel(MAC_DISPLAY_SPECS_ACCESSED)}. The loop's size is the one recorded at upload.`,
       ].join("\n\n")
     : ""
 

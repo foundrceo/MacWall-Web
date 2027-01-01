@@ -56,7 +56,7 @@ function wallpaperLinks(
     return [
       {
         href: displayPagePathFor("4k"),
-        label: "4K wallpapers that fill this screen",
+        label: "Wallpapers labeled 4K for this screen",
       },
     ]
   }

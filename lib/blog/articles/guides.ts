@@ -724,7 +724,7 @@ export const guideArticles: BlogArticleInput[] = [
           "**A desktop that changes through the day**: a Dynamic Wallpaper, or make your own with Dynamic Wallpaper Club.",
           "**A web page or dashboard as the wallpaper**: Plash.",
           "**Video on the desktop at no cost**: try a free app and check its limits against the list above.",
-          "**A large 4K catalog, your own clips and a moving Lock Screen**: try MacWall free for 3 days and decide.",
+          "**A large catalog, most labeled 4K, your own clips and a moving Lock Screen**: try MacWall free for 3 days and decide.",
         ],
       },
       { type: "h2", text: "Sources" },

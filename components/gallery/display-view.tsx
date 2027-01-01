@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import type { SeoContentPage } from "@/lib/content/types"
 import type { PublicWallpaper } from "@/lib/public-catalog/types"
 import { wallpaperDetailPath } from "@/lib/public-catalog/urls"
-import { displayRelatedLinks } from "@/lib/seo/display-pages"
+import { displayPageName, displayRelatedLinks } from "@/lib/seo/display-pages"
 import {
   faqPageJsonLd,
   webPageJsonLd,
@@ -152,8 +152,8 @@ export function DisplayView({
         wallpapers={wallpapers}
         gridLabel={
           numbered
-            ? `${label} live wallpapers, page ${pageNumber}`
-            : `${label} live wallpapers`
+            ? `${displayPageName(label)}, page ${pageNumber}`
+            : displayPageName(label)
         }
         footer={
           <GalleryPagination

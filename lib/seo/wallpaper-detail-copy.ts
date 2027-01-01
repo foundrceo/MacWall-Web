@@ -3,6 +3,7 @@ import { isUuidWallpaperId } from "@/lib/public-catalog/urls"
 import {
   displayPageDef,
   displayPageDefs,
+  displayPageName,
   displayPagePath,
   upscaleToCover,
 } from "@/lib/seo/display-pages"
@@ -39,7 +40,7 @@ export function withIndefiniteArticle(phrase: string): string {
 }
 
 /**
- * Quality from the encoded size, judged on both edges, so a 5760 × 1080
+ * Quality from the recorded size, judged on both edges, so a 5760 × 1080
  * triple-wide is 1080p rather than "5K" and 7680 × 4320 is 8K. Slightly
  * cropped 4K encodes (3812 × 2160, 3840 × 1712) still count as 4K.
  */
@@ -209,14 +210,13 @@ function descriptionCallsToAction(brand: string): string[] {
 
 /**
  * Meta description in whole clauses, at most 155 characters, never cut:
- * "{Name}: a 4K anime live wallpaper for Mac that loops every 12 seconds, in
+ * "{Name}: an anime live wallpaper for Mac that loops every 12 seconds, in
  * blue and purple tones. Preview it free, then set it with MacWall." The
  * loop length comes first, then colours and themes while the shortest call
  * to action still fits after them, then the longest call to action that does.
  */
 export function wallpaperMetaDescription(input: {
   name: string
-  qualityLabel: string | null
   /** Category as an adjective ("anime", "car"); "" for the catch-all. */
   categoryLabel: string
   durationSeconds: number
@@ -226,11 +226,8 @@ export function wallpaperMetaDescription(input: {
   themes: readonly string[]
   brand: string
 }): string {
-  const kind = [input.qualityLabel, input.categoryLabel || null]
-    .filter(Boolean)
-    .join(" ")
   const core = `${input.name}: ${withIndefiniteArticle(
-    `${kind ? `${kind} ` : ""}live wallpaper`
+    `${input.categoryLabel ? `${input.categoryLabel} ` : ""}live wallpaper`
   )} for Mac`
   const loop = loopLengthPhrase(input.durationSeconds)
   const colors = distinctiveColorNames(input.colorNames)
@@ -416,7 +413,7 @@ export function matchingDisplayPage(
     if (def)
       return {
         href: displayPagePath(def.slug),
-        label: `${def.label} live wallpapers`,
+        label: displayPageName(def.label),
       }
   }
   const best = [...rows]
@@ -425,5 +422,5 @@ export function matchingDisplayPage(
   if (!best?.href) return null
   const slug = best.href.split("/").pop() ?? ""
   const def = displayPageDef(slug)
-  return def ? { href: best.href, label: `${def.label} live wallpapers` } : null
+  return def ? { href: best.href, label: displayPageName(def.label) } : null
 }

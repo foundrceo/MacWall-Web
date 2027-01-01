@@ -151,7 +151,7 @@ test("meta descriptions are whole clauses within 155 characters", () => {
   const text = wallpaperMetaDescription(base)
   assert.equal(
     text,
-    "Magma Vortex: a 4K abstract live wallpaper for Mac that loops every 19 seconds, in purple and orange tones. Preview it free, then set it with MacWall."
+    "Magma Vortex: an abstract live wallpaper for Mac that loops every 19 seconds, in purple and orange tones, featuring fire. Set it on your Mac with MacWall."
   )
   assert.ok(text.length <= WALLPAPER_DESCRIPTION_MAX)
 

@@ -129,7 +129,7 @@ export async function CollectionView({
         intro={entry.intro}
         meta={
           count > 0
-            ? `${count} ${count === 1 ? "wallpaper" : "wallpapers"} · up to 4K · updated as new loops publish`
+            ? `${count} ${count === 1 ? "wallpaper" : "wallpapers"} · labeled up to 4K · updated as new loops publish`
             : undefined
         }
         wallpapers={shown}

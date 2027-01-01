@@ -163,7 +163,7 @@ export function markdownPathFor(path: string): string {
   return `${path}.md`
 }
 
-const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for 4K live video wallpapers on the desktop, a Live Lock Screen and screen saver, synced lyrics and the Notch Hub, with a free ${macwallTrial.days}-day trial and a one-time Pro license.`
+const HOME_DESCRIPTION = `${macwall.name} is a native macOS app for live video wallpapers on the desktop, a Live Lock Screen and screen saver, synced lyrics and the Notch Hub, with a free ${macwallTrial.days}-day trial and a one-time Pro license.`
 
 const systemPlayback = macwallPlaybackModes.systemWallpaper
 const appPlayback = macwallPlaybackModes.app
@@ -651,7 +651,7 @@ canonical: "${origin}${WALLPAPER_COLLECTIONS_HUB_PATH}"
 
 # Live wallpaper collections for Mac
 
-Hand-picked topic sets from the ${macwall.name} catalog. Each collection lists every matching 4K loop and updates automatically as new wallpapers are published.
+Hand-picked topic sets from the ${macwall.name} catalog. Each collection lists every matching loop and updates automatically as new wallpapers are published.
 
 ${groups}
 

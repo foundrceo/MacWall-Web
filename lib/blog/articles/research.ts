@@ -16,9 +16,9 @@ export const researchArticles: BlogArticleInput[] = [
     title: "What 1,441 Mac Live Wallpapers Are Made Of",
     headline: "What 1,441 Live Wallpapers for Mac Are Made Of",
     description:
-      "Size, length, codec and color for the 1,441 public wallpapers in MacWall. The typical one is a 4K, 19-second loop of about 30 MB.",
+      "Size, length, codec and color for the 1,441 public wallpapers in MacWall. The typical one is recorded as 4K and runs 19 seconds, at about 30 MB.",
     excerpt:
-      "Nearly three in four are 4K, half run under 19 seconds, and a 4K file is still not tall enough for a 16-inch MacBook Pro.",
+      "Nearly three in four are recorded as 4K, half run under 19 seconds, and a 4K file is still not tall enough for a 16-inch MacBook Pro.",
     category: "wallpapers",
     publishedAt: MEASURED,
     keywords: [
@@ -32,14 +32,18 @@ export const researchArticles: BlogArticleInput[] = [
     sections: [
       {
         type: "p",
-        text: "**The typical live wallpaper in MacWall's catalog is a 3840 × 2160 video that loops every 18.8 seconds and takes 29.6 MB.** We counted all 1,441 public wallpapers on 26 December 2026. We also read the technical details of 145 files picked at random to learn their codec, frame rate and sound.",
+        text: "**The typical live wallpaper in MacWall's catalog is recorded as a 3840 × 2160 video that loops every 18.8 seconds and takes 29.6 MB.** We counted all 1,441 public wallpapers on 26 December 2026. We also read the technical details of 145 files picked at random to learn their codec, frame rate and sound.",
       },
       { type: "h2", text: "The main numbers", id: "main-numbers" },
       {
         type: "table",
         columns: ["What we counted", "Result", "Counted from"],
         rows: [
-          ["At least 3840 × 2160", "1,057 files (73.4%)", "All 1,441"],
+          [
+            "Recorded at 3840 × 2160 or larger",
+            "1,057 files (73.4%)",
+            "All 1,441",
+          ],
           ["Middle loop length", "18.8 seconds", "All 1,441"],
           ["Middle file size", "29.6 MB", "All 1,441"],
           ["Middle bitrate", "12.0 Mbps", "All 1,441"],
@@ -109,7 +113,7 @@ export const researchArticles: BlogArticleInput[] = [
           ["Studio Display", "5120 × 2880", "5 (0.3%)", "5 (0.3%)"],
         ],
         caption:
-          "A file fills a screen when it has at least as many pixels both ways. The edges can still be cropped when the shapes differ.",
+          "Counted from recorded sizes. A file fills a screen when its size is at least as large both ways. The edges can still be cropped when the shapes differ.",
       },
       {
         type: "p",
@@ -136,7 +140,7 @@ export const researchArticles: BlogArticleInput[] = [
         items: [
           "72 loops (5.0%) last a minute or more. The longest runs for 10 minutes 40 seconds.",
           "119 files (8.3%) are 100 MB or larger. The largest is 421.8 MB.",
-          "The middle 4K file is 30.7 MB, against 17.4 MB for 1920 × 1080.",
+          "The middle file recorded as 4K is 30.7 MB, against 17.4 MB for 1920 × 1080.",
           "Played once each, all 1,441 would last about 10 hours. Together they take 62.3 GB.",
         ],
       },
@@ -182,7 +186,7 @@ export const researchArticles: BlogArticleInput[] = [
       {
         type: "ol",
         items: [
-          "**The whole catalog.** Size, length and file size come from the MacWall catalog for every public wallpaper on 26 December 2026. Bitrate is file size divided by length, so it includes any sound.",
+          "**The whole catalog.** Size, length and file size come from the MacWall catalog for every public wallpaper on 26 December 2026. They are the values recorded at upload; we didn’t measure every file again. Bitrate is file size divided by length, so it includes any sound.",
           "**The sample.** We drew 145 wallpapers at random, using a fixed seed so the draw can be repeated. We read each file's header with ffprobe, a free video tool. We didn't watch the videos.",
           "**The screens.** Pixel sizes come from Apple's specifications for each Mac and display.",
           "**The ranges.** They use the Wilson method, a standard way to show the uncertainty in a sample.",
@@ -263,7 +267,7 @@ export const researchArticles: BlogArticleInput[] = [
       {
         question: "How big is a 4K live wallpaper file?",
         answer:
-          "The middle 3840 × 2160 file here is 30.7 MB. Size depends on length and bitrate, so files range far on both sides of that.",
+          "The middle file recorded at 3840 × 2160 here is 30.7 MB. Size depends on length and bitrate, so files range far on both sides of that.",
       },
       {
         question: "Are most live wallpapers 60 fps?",

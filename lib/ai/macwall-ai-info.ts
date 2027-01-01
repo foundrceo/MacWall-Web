@@ -192,7 +192,7 @@ export function getMacwallAiInfoPage(now: number = Date.now()): SeoContentPage {
           "MacBook users who want hardware-decoded playback with full-screen, battery and busy-Mac pause settings.",
           "Multi-display users who want the same wallpaper on every display or a different wallpaper per display.",
           `Creators, photographers and video editors who want to use their own ${macwallImportFormatsLabel} loop as wallpaper during the trial or with Pro.`,
-          "Desk-setup enthusiasts who want a curated 4K catalog, favorites, timed rotation and web-to-app wallpaper links.",
+          "Desk-setup enthusiasts who want a curated catalog, favorites, timed rotation and web-to-app wallpaper links.",
           "People who prefer a one-time license over a wallpaper-app subscription.",
         ],
       },

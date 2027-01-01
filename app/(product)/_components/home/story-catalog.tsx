@@ -107,8 +107,8 @@ export function StoryCatalog() {
               quiet nature to anime cities and deep space. Each wallpaper is
               downloaded once, then plays offline, and some come with their own
               sound. When you would rather save battery,{" "}
-              <Em>{macwallCatalog.stillCount} stills in 4K</Em> keep the look
-              without the motion.
+              <Em>{macwallCatalog.stillCount} stills</Em> keep the look without
+              the motion.
             </p>
           }
         />

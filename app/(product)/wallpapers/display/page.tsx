@@ -16,6 +16,7 @@ import {
   DISPLAY_PAGES_PATH,
   buildDisplayIndex,
   displayIndexDef,
+  displayPageName,
   displayRelatedLinks,
 } from "@/lib/seo/display-pages"
 import {
@@ -62,7 +63,7 @@ export default async function DisplayIndexPage() {
               itemListElement: entries.map((entry, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
-                name: `${entry.label} live wallpapers`,
+                name: displayPageName(entry.label),
                 url: canonicalSitePath(entry.href),
               })),
             },

@@ -109,14 +109,14 @@ export const categorySeo = {
     title: "Nature Live Wallpapers for Mac: Rain and Forest",
     headline: "Nature live wallpapers for Mac",
     description:
-      "Nature live wallpapers for Mac: rain, misty forests, ocean waves and cherry blossom as video loops, up to 4K. Preview each one, then set it with MacWall.",
+      "Nature live wallpapers for Mac: rain, misty forests, ocean waves and cherry blossom as video loops. Preview each one, then set it with MacWall.",
     keywords: [
       "nature live wallpaper mac",
       "nature wallpaper mac",
       "rain live wallpaper mac",
       "forest live wallpaper mac",
     ],
-    intro: `**Nature live wallpapers for Mac, up to 4K.** Rain, waterfalls, sunsets, cherry blossom and more. For one kind of scenery, see the [forest](/wallpapers/collections/forest), [ocean](/wallpapers/collections/ocean), [snow](/wallpapers/collections/snow), [mountain](/wallpapers/collections/mountain) and [autumn](/wallpapers/collections/autumn) collections.`,
+    intro: `**Nature live wallpapers for Mac, labeled up to 4K.** Rain, waterfalls, sunsets, cherry blossom and more. For one kind of scenery, see the [forest](/wallpapers/collections/forest), [ocean](/wallpapers/collections/ocean), [snow](/wallpapers/collections/snow), [mountain](/wallpapers/collections/mountain) and [autumn](/wallpapers/collections/autumn) collections.`,
     faq: [
       {
         question: "Do nature live wallpapers drain a MacBook battery?",
@@ -281,14 +281,14 @@ export const categorySeo = {
     title: "Dark and Neon Live Wallpapers for Mac",
     headline: "Dark live wallpapers for Mac",
     description:
-      "Dark live wallpapers for Mac: night cities, falling code, blood moons and gothic scenes as video loops, up to 4K, that suit macOS dark mode.",
+      "Dark live wallpapers for Mac: night cities, falling code, blood moons and gothic scenes as video loops, labeled up to 4K, that suit macOS dark mode.",
     keywords: [
       "dark live wallpaper mac",
       "dark wallpaper mac",
       "neon live wallpaper mac",
       "cyberpunk live wallpaper mac",
     ],
-    intro: `**Dark live wallpapers for Mac, up to 4K.** Night skylines, neon streets, falling code and gothic scenes that suit macOS dark mode. For one theme, see the [black](/wallpapers/collections/black), [moon](/wallpapers/collections/moon) and [hacker](/wallpapers/collections/hacker) collections.`,
+    intro: `**Dark live wallpapers for Mac, labeled up to 4K.** Night skylines, neon streets, falling code and gothic scenes that suit macOS dark mode. For one theme, see the [black](/wallpapers/collections/black), [moon](/wallpapers/collections/moon) and [hacker](/wallpapers/collections/hacker) collections.`,
     faq: [
       {
         question: "Do dark live wallpapers change with dark mode?",
@@ -459,8 +459,8 @@ export type GalleryIndexSeo = {
 
 /** /wallpapers: the browse page for the whole gallery, aimed at "mac wallpapers". */
 export const galleryIndexSeo: GalleryIndexSeo = {
-  title: `Mac Wallpapers: Catalog of ${CATALOG} Live Wallpaper Entries`,
-  headline: "4K live wallpapers for Mac",
+  title: `Mac Wallpapers: Live Catalog, ${CATALOG} Entries`,
+  headline: "Live wallpapers for Mac, most labeled 4K",
   description:
     "Browse Mac wallpapers that move: anime, cars, nature, space and more, most labeled 4K. Preview each video loop here, then set it on your Mac with MacWall.",
   keywords: [

@@ -26,7 +26,7 @@ const STATS = [
   {
     term: "Resolution",
     value: "4K",
-    caption: "for most of the catalog, decoded by your Mac’s video hardware.",
+    caption: "is the label on most of the catalog. Your Mac’s video hardware decodes it.",
   },
   {
     term: "On battery",

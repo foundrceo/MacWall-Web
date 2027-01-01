@@ -38,7 +38,7 @@ const LONE_GROUP_HOST: Partial<
 > = { gaming: "moods", sports: "cars" }
 
 const TITLE = "Live Wallpaper Collections for Mac"
-const DESCRIPTION = `Browse ${wallpaperCollections.length} curated live wallpaper collections for Mac: Gojo, Naruto, Spider-Man, BMW, F1, rain, lofi, galaxy, and more. 4K loops for your desktop.`
+const DESCRIPTION = `Browse ${wallpaperCollections.length} curated live wallpaper collections for Mac: Gojo, Naruto, Spider-Man, BMW, F1, rain, lofi, galaxy, and more. Video loops for your desktop.`
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -141,7 +141,7 @@ export default async function WallpaperCollectionsHubPage() {
           <p>
             Hand-picked sets from the {macwall.name} catalog, grouped by the
             characters, cars, and moods people search for most. Every
-            collection updates automatically as new 4K loops are published.
+            collection updates automatically as new loops are published.
           </p>
         }
         className="pb-6 md:pb-8"
