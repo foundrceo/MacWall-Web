@@ -121,7 +121,7 @@ test("priceValidUntil is the last day of the sale", () => {
   const lastDays = {
     // "until Dec 1" meant up to the start of it.
     "black-friday-2026": ["2026-11-30", "Dec 1"],
-    "holiday-sale-2026": ["2026-12-31", "Dec 31"],
+    "holiday-sale-2026": ["2027-01-03", "Jan 3"],
   }
   for (const sale of SITE_SALES) {
     const [lastDay, label] = lastDays[sale.id]
@@ -132,7 +132,7 @@ test("priceValidUntil is the last day of the sale", () => {
 
 test("holiday sale copy and JSON-LD follow the name of the day", () => {
   const line = (name) =>
-    `${name}: 30% off every Pro license until the end of Dec 31, 2026, your time (code HOLIDAY30, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99.`
+    `${name}: 30% off every Pro license until the end of Jan 3, 2027, your time (code HOLIDAY30, applied automatically at checkout). Pro (3 Macs) $9.09 instead of $12.99.`
   const christmas = at("2026-12-24T12:00:00Z")
   assert.equal(currentPromotionLine("default", christmas), line("Christmas Sale"))
   assert.equal(
@@ -141,13 +141,13 @@ test("holiday sale copy and JSON-LD follow the name of the day", () => {
   )
   assert.equal(
     schemaOfferPricing(proPriceFor("default", christmas)).priceValidUntil,
-    "2026-12-31"
+    "2027-01-03"
   )
 })
 
 test("cached pages re-render when the sale changes its name", () => {
   assert.deepEqual(crossedAt(at("2026-12-26T08:01:00Z")), ["holiday-sale-2026:phase"])
-  assert.deepEqual(crossedAt(at("2027-01-01T08:01:00Z")), ["holiday-sale-2026:end"])
+  assert.deepEqual(crossedAt(at("2027-01-04T08:01:00Z")), ["holiday-sale-2026:end"])
 })
 
 test("wrangler.jsonc schedules exactly the crons worker/crons.ts dispatches", () => {

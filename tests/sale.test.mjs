@@ -122,20 +122,20 @@ test("every region: Black Friday until the BLACKFRIDAY code expires", () => {
   }
 })
 
-test("holiday sale: Christmas, then New Year from Dec 26, over when Dec 31 ends", () => {
+test("holiday sale: Christmas, then New Year from Dec 26, over when Jan 3 ends", () => {
   const holiday = SITE_SALES.find((sale) => sale.id === "holiday-sale-2026")
   for (const region of ["default", "india"]) {
     assert.equal(activeSiteSale(region, at("2026-12-19T23:59:59Z")), null, region)
     assert.equal(activeSiteSale(region, at("2026-12-25T00:00:00Z"))?.name, "Christmas Sale", region)
-    assert.equal(activeSiteSale(region, at("2027-01-01T07:59:59Z"))?.name, "New Year Sale", region)
-    assert.equal(activeSiteSale(region, at("2027-01-01T08:00:00Z")), null, region)
+    assert.equal(activeSiteSale(region, at("2027-01-04T07:59:59Z"))?.name, "New Year Sale", region)
+    assert.equal(activeSiteSale(region, at("2027-01-04T08:00:00Z")), null, region)
   }
   // [New Year Sale starts, sale ends] on each clock.
   const clocks = {
-    "Asia/Kolkata": ["2026-12-25T18:30:00Z", "2026-12-31T18:30:00Z"],
-    "America/New_York": ["2026-12-26T05:00:00Z", "2027-01-01T05:00:00Z"],
-    "America/Los_Angeles": ["2026-12-26T08:00:00Z", "2027-01-01T08:00:00Z"],
-    "Pacific/Auckland": ["2026-12-25T11:00:00Z", "2026-12-31T11:00:00Z"],
+    "Asia/Kolkata": ["2026-12-25T18:30:00Z", "2027-01-03T18:30:00Z"],
+    "America/New_York": ["2026-12-26T05:00:00Z", "2027-01-04T05:00:00Z"],
+    "America/Los_Angeles": ["2026-12-26T08:00:00Z", "2027-01-04T08:00:00Z"],
+    "Pacific/Auckland": ["2026-12-25T11:00:00Z", "2027-01-03T11:00:00Z"],
   }
   for (const [zone, [newYear, end]] of Object.entries(clocks)) {
     const before = activeSiteSale("default", at(newYear) - 1, zone)
@@ -162,11 +162,11 @@ test("the banner's timer counts days, hours, minutes and seconds", () => {
   assert.equal(formatSaleRemaining(end, end), null)
 })
 
-test("the countdown runs to the end of Dec 25, then to the end of Dec 31", () => {
+test("the countdown runs to the end of Dec 25, then to the end of Jan 3", () => {
   const holiday = SITE_SALES.find((sale) => sale.id === "holiday-sale-2026")
   const zone = "Asia/Kolkata"
   const newYear = at("2026-12-25T18:30:00Z")
-  const end = at("2026-12-31T18:30:00Z")
+  const end = at("2027-01-03T18:30:00Z")
   assert.equal(salePhaseEndMs(holiday, at("2026-12-20T06:00:00Z"), zone), newYear)
   assert.equal(
     formatSaleRemaining(newYear, at("2026-12-20T06:00:00Z")),
@@ -175,7 +175,7 @@ test("the countdown runs to the end of Dec 25, then to the end of Dec 31", () =>
   // At zero the next sale is live and its own countdown starts.
   assert.equal(activeSiteSale("india", newYear, zone).name, "New Year Sale")
   assert.equal(salePhaseEndMs(holiday, newYear, zone), end)
-  assert.equal(formatSaleRemaining(end, newYear), "6d 00h 00m 00s")
+  assert.equal(formatSaleRemaining(end, newYear), "9d 00h 00m 00s")
   assert.equal(activeSiteSale("india", end, zone), null)
 })
 
