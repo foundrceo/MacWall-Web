@@ -7,6 +7,7 @@ import {
   SALE_BOUNDARY_LOOKBACK_MS,
   saleBoundariesBetween,
 } from "@/lib/pricing/sale-aware-price"
+import { comparisonPages } from "@/lib/seo/compare-pages"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 
 export const runtime = "nodejs"
@@ -24,6 +25,8 @@ const PRICE_PATHS: readonly string[] = [
   "/ai-info",
   "/about",
   "/compare",
+  // Each one sets MacWall's price beside the other app's.
+  ...comparisonPages.map((page) => page.pathname),
   "/llms.txt",
   "/llms-full.txt",
   // FAQ answers that quote the Pro price.

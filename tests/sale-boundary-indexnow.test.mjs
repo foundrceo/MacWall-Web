@@ -21,6 +21,9 @@ async function run({ boundaries = [], token = "synthetic", query = "" } = {}) {
         SALE_BOUNDARY_LOOKBACK_MS: 360_000,
         saleBoundariesBetween: () => boundaries,
       },
+      "@/lib/seo/compare-pages": {
+        comparisonPages: [{ pathname: "/alternatives/one" }],
+      },
       "@/lib/seo/indexnow": {
         submitToIndexNow: async (paths) => {
           submitted.push([...paths])
@@ -59,6 +62,7 @@ test("a price change sends /compare to IndexNow, once, with the other priced pag
       "/ai-info",
       "/about",
       "/compare",
+      "/alternatives/one",
       "/llms.txt",
       "/llms-full.txt",
       "/faq/is-macwall-free",
