@@ -66,16 +66,16 @@ export const SITE_SALES: readonly SiteSale[] = [
     theme: "black-friday",
   },
   {
-    // Christmas Sale through Dec 25, New Year Sale from Dec 26 to Dec 31.
+    // Christmas Sale through Dec 25, New Year Sale from Dec 26 to Jan 3.
     id: "holiday-sale-2026",
     name: "Christmas Sale",
     code: "HOLIDAY30",
     percentOff: 30,
     startsAt: "2026-12-20T00:00:00Z",
-    // 12:00am US Pacific, the moment Dec 31 is over.
-    endsAt: "2027-01-01T08:00:00Z",
-    endsOn: "2027-01-01",
-    endsLabel: "Dec 31",
+    // 12:00am US Pacific, the moment Jan 3 is over.
+    endsAt: "2027-01-04T08:00:00Z",
+    endsOn: "2027-01-04",
+    endsLabel: "Jan 3",
     regions: "all",
     theme: "christmas",
     phases: [{ from: "2026-12-26", name: "New Year Sale", theme: "new-year" }],
