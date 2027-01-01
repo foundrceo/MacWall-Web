@@ -58,11 +58,6 @@ export function wallpaperQualityLabel(resolution: string): string | null {
   return null
 }
 
-/** The quality word a title may carry: 4K and up, never 1080p or 1440p. */
-export function titleQualityWord(qualityLabel: string | null): string | null {
-  return qualityLabel && /^\dK$/.test(qualityLabel) ? qualityLabel : null
-}
-
 /** "3840 × 2160", whatever separator the catalog stored; "" when unknown. */
 export function resolutionLabel(resolution: string): string {
   const dims = parseResolution(resolution)
@@ -78,17 +73,15 @@ export function wallpaperHeadingSuffix(name: string): string {
 }
 
 /**
- * Document title: "{Name} 4K Live Wallpaper for Mac | MacWall". When that is
+ * Document title: "{Name} Live Wallpaper for Mac | MacWall". It names no
+ * resolution: the size on record isn't checked against the file. When that is
  * over 60 characters the brand suffix goes first; the name is never cut.
  */
 export function wallpaperTitles(
   name: string,
-  qualityLabel: string | null,
   brand: string
 ): { pageTitle: string; documentTitle: string } {
-  const quality = titleQualityWord(qualityLabel)
-  const suffix = wallpaperHeadingSuffix(name)
-  const pageTitle = `${name}${quality ? ` ${quality}` : ""}${suffix}`
+  const pageTitle = `${name}${wallpaperHeadingSuffix(name)}`
   const branded = `${pageTitle} | ${brand}`
   return {
     pageTitle,

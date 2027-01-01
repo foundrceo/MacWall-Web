@@ -39,21 +39,16 @@ test("quality is judged on both edges", () => {
 })
 
 test("titles keep the whole name and drop the brand suffix first", () => {
-  assert.deepEqual(wallpaperTitles("Gojo Domain", "4K", "MacWall"), {
-    pageTitle: "Gojo Domain 4K Live Wallpaper for Mac",
-    documentTitle: "Gojo Domain 4K Live Wallpaper for Mac | MacWall",
+  assert.deepEqual(wallpaperTitles("Gojo Domain", "MacWall"), {
+    pageTitle: "Gojo Domain Live Wallpaper for Mac",
+    documentTitle: "Gojo Domain Live Wallpaper for Mac | MacWall",
   })
-  // The quality word only when the loop is 4K or more.
-  assert.equal(
-    wallpaperTitles("Harbor Twilight", "1080p", "MacWall").documentTitle,
-    "Harbor Twilight Live Wallpaper for Mac | MacWall"
-  )
   const long = "Totoro Chilling in the Sunlight My Neighbor Totoro"
-  const titles = wallpaperTitles(long, "4K", "MacWall")
-  assert.equal(titles.documentTitle, `${long} 4K Live Wallpaper for Mac`)
+  const titles = wallpaperTitles(long, "MacWall")
+  assert.equal(titles.documentTitle, `${long} Live Wallpaper for Mac`)
   assert.ok(!titles.documentTitle.includes("…"))
   assert.equal(
-    wallpaperTitles("Sunset Wallpaper", null, "MacWall").pageTitle,
+    wallpaperTitles("Sunset Wallpaper", "MacWall").pageTitle,
     "Sunset Wallpaper for Mac"
   )
 })

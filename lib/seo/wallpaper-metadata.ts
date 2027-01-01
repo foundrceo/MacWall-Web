@@ -182,7 +182,7 @@ function absoluteMediaUrl(url: string): string {
 /** Detail page metadata with absolute OG/Twitter thumbnail URLs. */
 export function wallpaperDetailMetadata(wallpaper: PublicWallpaper): Metadata {
   const content = buildWallpaperDetailContent(wallpaper)
-  // "{Name} 4K Live Wallpaper for Mac | MacWall": the name people search for
+  // "{Name} Live Wallpaper for Mac | MacWall": the name people search for
   // leads, and a long name drops the brand suffix rather than its own words.
   const title = content.documentTitle
   const description = content.metaDescription

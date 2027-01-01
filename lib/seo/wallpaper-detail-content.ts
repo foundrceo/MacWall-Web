@@ -286,11 +286,7 @@ export function buildWallpaperDetailContent(
     },
   ]
 
-  const { pageTitle, documentTitle } = wallpaperTitles(
-    name,
-    qualityLabel,
-    macwall.name
-  )
+  const { pageTitle, documentTitle } = wallpaperTitles(name, macwall.name)
 
   return {
     qualityLabel,
